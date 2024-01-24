@@ -1,0 +1,44 @@
+syntax = "proto3";
+package webtoon_viewer.rpc.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/duration.proto";
+import "google/protobuf/timestamp.proto";
+
+service ProjectService {
+    rpc GetProject(GetProjectRequest) returns (GetProjectResponse) {
+        option (google.api.http) = {
+            get: "/projects/{project_id}"
+        };
+    };
+    rpc ListProjects(ListProjectsRequest) returns (ListProjectsResponse) {
+        option (google.api.http) = {
+            get: "/projects"
+        };
+    };
+}
+
+message GetProjectRequest {
+    // 프로젝트 ID
+    int64 project_id = 1;
+}
+
+message GetProjectResponse {
+    // 프로젝트 ID
+    int64 project_id = 1;
+    // 프로젝트 이름
+    string name = 2;
+    // 프로젝트 약어
+    string abbreviation = 3;
+}
+
+message ListProjectsRequest {
+    // TODO
+}
+
+message ListProjectsResponse {
+    repeated GetProjectResponse projects = 1;
+}
+
+
+
