@@ -1,0 +1,68 @@
+syntax = "proto3";
+package webtoon_viewer.rpc.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/duration.proto";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/wrappers.proto";
+import "google/protobuf/empty.proto";
+
+service ReactionService {
+    rpc CreateReaction(CreateReactionRequest) returns (CreateReactionResponse) {
+        option (google.api.http) = {
+            post: "/reactions"
+            body: "*"
+        };
+    };
+
+    rpc UpdateReaction(UpdateReactionRequest) returns (UpdateReactionResponse) {
+        option (google.api.http) = {
+            post: "/reactions/{reaction_id}"
+            body: "*"
+        };
+    };
+
+    rpc DeletePage(DeleteReactionRequest) returns (DeleteReactionResponse) {
+        option (google.api.http) = {
+            delete: "/reactions/{reaction_id}"
+        };
+    };
+}
+
+enum REACTION {
+    REACTION_GOOD = 0;
+    REACTION_CHECK = 1;
+    REACTION_BAD = 2;
+    REACTION_THINKING = 3;
+}
+
+message CreateReactionRequest {
+    string page_process_output_id = 1;
+    REACTION reaction = 2;
+}
+
+message CreateReactionResponse {
+    int64 output_reaction_id = 1;
+    REACTION reaction = 2;
+    string nickname = 3;
+    google.protobuf.Timestamp update_time = 4;
+}
+
+message UpdateReactionRequest {
+    int64 output_reaction_id = 1;
+    REACTION reaction = 2;
+}
+
+message UpdateReactionResponse {
+    int64 output_reaction_id = 1;
+    REACTION reaction = 2;
+    google.protobuf.Timestamp update_time = 3;
+}
+
+message DeleteReactionRequest {
+    int64 output_reaction_id = 1;
+}
+
+message DeleteReactionResponse {
+    string done = 1;
+}

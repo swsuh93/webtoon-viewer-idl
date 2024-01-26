@@ -3,7 +3,7 @@
 /* eslint-disable */
 // @ts-nocheck
 
-import { proto3 } from "@bufbuild/protobuf";
+import { proto3, Timestamp } from "@bufbuild/protobuf";
 
 /**
  * @generated from message webtoon_viewer.rpc.v1.GetProjectRequest
@@ -24,17 +24,20 @@ export const GetProjectResponse = proto3.makeMessageType(
     { no: 1, name: "project_id", kind: "scalar", T: 3 /* ScalarType.INT64 */ },
     { no: 2, name: "name", kind: "scalar", T: 9 /* ScalarType.STRING */ },
     { no: 3, name: "abbreviation", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 4, name: "thumbnail", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 5, name: "total_episode_count", kind: "scalar", T: 5 /* ScalarType.INT32 */ },
   ],
 );
 
 /**
- * TODO
- *
  * @generated from message webtoon_viewer.rpc.v1.ListProjectsRequest
  */
 export const ListProjectsRequest = proto3.makeMessageType(
   "webtoon_viewer.rpc.v1.ListProjectsRequest",
-  [],
+  () => [
+    { no: 1, name: "skip", kind: "scalar", T: 5 /* ScalarType.INT32 */ },
+    { no: 2, name: "limit", kind: "scalar", T: 5 /* ScalarType.INT32 */ },
+  ],
 );
 
 /**
@@ -44,6 +47,63 @@ export const ListProjectsResponse = proto3.makeMessageType(
   "webtoon_viewer.rpc.v1.ListProjectsResponse",
   () => [
     { no: 1, name: "projects", kind: "message", T: GetProjectResponse, repeated: true },
+  ],
+);
+
+/**
+ * @generated from message webtoon_viewer.rpc.v1.CreateProjectRequest
+ */
+export const CreateProjectRequest = proto3.makeMessageType(
+  "webtoon_viewer.rpc.v1.CreateProjectRequest",
+  () => [
+    { no: 1, name: "name", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 2, name: "abbreviation", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+  ],
+);
+
+/**
+ * @generated from message webtoon_viewer.rpc.v1.CreateEpisodeRequest
+ */
+export const CreateEpisodeRequest = proto3.makeMessageType(
+  "webtoon_viewer.rpc.v1.CreateEpisodeRequest",
+  () => [
+    { no: 1, name: "name", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+  ],
+);
+
+/**
+ * @generated from message webtoon_viewer.rpc.v1.CreateEpisodeResponse
+ */
+export const CreateEpisodeResponse = proto3.makeMessageType(
+  "webtoon_viewer.rpc.v1.CreateEpisodeResponse",
+  () => [
+    { no: 1, name: "episode_id", kind: "scalar", T: 3 /* ScalarType.INT64 */ },
+    { no: 2, name: "name", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 3, name: "status", kind: "scalar", T: 5 /* ScalarType.INT32 */ },
+    { no: 4, name: "nickname", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 5, name: "complete_time", kind: "message", T: Timestamp },
+  ],
+);
+
+/**
+ * @generated from message webtoon_viewer.rpc.v1.ListEpisodesRequest
+ */
+export const ListEpisodesRequest = proto3.makeMessageType(
+  "webtoon_viewer.rpc.v1.ListEpisodesRequest",
+  () => [
+    { no: 1, name: "skip", kind: "scalar", T: 5 /* ScalarType.INT32 */ },
+    { no: 2, name: "limit", kind: "scalar", T: 5 /* ScalarType.INT32 */ },
+  ],
+);
+
+/**
+ * @generated from message webtoon_viewer.rpc.v1.ListEpisodesResponse
+ */
+export const ListEpisodesResponse = proto3.makeMessageType(
+  "webtoon_viewer.rpc.v1.ListEpisodesResponse",
+  () => [
+    { no: 1, name: "total_count", kind: "scalar", T: 5 /* ScalarType.INT32 */ },
+    { no: 2, name: "episodes", kind: "message", T: CreateEpisodeResponse, repeated: true },
   ],
 );
 

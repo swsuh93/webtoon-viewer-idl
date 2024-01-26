@@ -1,0 +1,43 @@
+syntax = "proto3";
+package webtoon_viewer.rpc.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/duration.proto";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/wrappers.proto";
+import "google/protobuf/empty.proto";
+
+service PublishService {
+    rpc CreatePublishLink(CreatePublishLinkRequest) returns (CreatePublishLinkResponse) {
+        option (google.api.http) = {
+            post: "/publishes/link"
+            body: "*"
+        };
+    };
+
+    rpc ListPublishImages(ListPublishImagesRequest) returns (ListPublishImagesResponse) {
+        option (google.api.http) = {
+            get: "/publishes/{publish_link_id}/images"
+        };
+    };
+}
+
+message CreatePublishLinkRequest {
+    int64 episode_process_id = 1;
+    string password = 2;
+    string recipient = 3;
+}
+
+message CreatePublishLinkResponse {
+    string link = 1;
+    string expire_time = 2;
+}
+
+message ListPublishImagesRequest {
+    int64 publish_link_id = 1;
+}
+
+message ListPublishImagesResponse {
+    string prcess_name = 1;
+    repeated string output_images = 2;
+}

@@ -16,6 +16,32 @@ service ProjectService {
             get: "/projects"
         };
     };
+
+    rpc CreateProject(CreateProjectRequest) returns (GetProjectResponse) {
+        option (google.api.http) = {
+            post: "/projects"
+            body: "*"
+        };
+    };
+
+    rpc CreateEpisode(CreateEpisodeRequest) returns (CreateEpisodeResponse) {
+        option (google.api.http) = {
+            post: "/projects/{project_id}/episodes"
+            body: "*"
+        };
+    };
+
+    rpc ListEpisodes(ListEpisodesRequest) returns (ListEpisodesResponse) {
+        option (google.api.http) = {
+            get: "/projects/{project_id}/episodes"
+        };
+    };
+}
+
+enum STATUS {
+    STATUS_PENDING = 0;
+    STATUS_PROCESS = 1;
+    STATUS_COMPLETE = 2;
 }
 
 message GetProjectRequest {
@@ -30,15 +56,48 @@ message GetProjectResponse {
     string name = 2;
     // 프로젝트 약어
     string abbreviation = 3;
+    // 프로젝트 썸네일
+    string thumbnail = 4;
+    // 프로젝트에 등록 된 에피소드 수
+    int32 total_episode_count = 5;
 }
 
 message ListProjectsRequest {
-    // TODO
+    int32 skip = 1;
+    int32 limit = 2;
 }
 
 message ListProjectsResponse {
     repeated GetProjectResponse projects = 1;
 }
 
+message CreateProjectRequest {
+    // 프로젝트 이름
+    string name = 1;
+    // 프로젝트 약어
+    string abbreviation = 2;
+}
 
+message CreateEpisodeRequest {
+    // 에피소드 이름
+    string name = 1;
+}
 
+message CreateEpisodeResponse {
+    // 에피소드 ID
+    int64 episode_id = 1;
+    string name = 2;
+    STATUS status = 3;
+    string nickname = 4;
+    google.protobuf.Timestamp complete_time = 5;
+}
+
+message ListEpisodesRequest {
+    int32 skip = 1;
+    int32 limit = 2;
+}
+
+message ListEpisodesResponse {
+    int32 total_count = 1;
+    repeated CreateEpisodeResponse episodes = 2;
+}

@@ -3,7 +3,7 @@
 /* eslint-disable */
 // @ts-nocheck
 
-import type { BinaryReadOptions, FieldList, JsonReadOptions, JsonValue, PartialMessage, PlainMessage } from "@bufbuild/protobuf";
+import type { BinaryReadOptions, FieldList, JsonReadOptions, JsonValue, PartialMessage, PlainMessage, Timestamp } from "@bufbuild/protobuf";
 import { Message, proto3 } from "@bufbuild/protobuf";
 
 /**
@@ -57,6 +57,20 @@ export declare class GetProjectResponse extends Message<GetProjectResponse> {
    */
   abbreviation: string;
 
+  /**
+   * 프로젝트 썸네일
+   *
+   * @generated from field: string thumbnail = 4;
+   */
+  thumbnail: string;
+
+  /**
+   * 프로젝트에 등록 된 에피소드 수
+   *
+   * @generated from field: int32 total_episode_count = 5;
+   */
+  totalEpisodeCount: number;
+
   constructor(data?: PartialMessage<GetProjectResponse>);
 
   static readonly runtime: typeof proto3;
@@ -73,11 +87,19 @@ export declare class GetProjectResponse extends Message<GetProjectResponse> {
 }
 
 /**
- * TODO
- *
  * @generated from message webtoon_viewer.rpc.v1.ListProjectsRequest
  */
 export declare class ListProjectsRequest extends Message<ListProjectsRequest> {
+  /**
+   * @generated from field: int32 skip = 1;
+   */
+  skip: number;
+
+  /**
+   * @generated from field: int32 limit = 2;
+   */
+  limit: number;
+
   constructor(data?: PartialMessage<ListProjectsRequest>);
 
   static readonly runtime: typeof proto3;
@@ -115,5 +137,168 @@ export declare class ListProjectsResponse extends Message<ListProjectsResponse> 
   static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): ListProjectsResponse;
 
   static equals(a: ListProjectsResponse | PlainMessage<ListProjectsResponse> | undefined, b: ListProjectsResponse | PlainMessage<ListProjectsResponse> | undefined): boolean;
+}
+
+/**
+ * @generated from message webtoon_viewer.rpc.v1.CreateProjectRequest
+ */
+export declare class CreateProjectRequest extends Message<CreateProjectRequest> {
+  /**
+   * 프로젝트 이름
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * 프로젝트 약어
+   *
+   * @generated from field: string abbreviation = 2;
+   */
+  abbreviation: string;
+
+  constructor(data?: PartialMessage<CreateProjectRequest>);
+
+  static readonly runtime: typeof proto3;
+  static readonly typeName = "webtoon_viewer.rpc.v1.CreateProjectRequest";
+  static readonly fields: FieldList;
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): CreateProjectRequest;
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): CreateProjectRequest;
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): CreateProjectRequest;
+
+  static equals(a: CreateProjectRequest | PlainMessage<CreateProjectRequest> | undefined, b: CreateProjectRequest | PlainMessage<CreateProjectRequest> | undefined): boolean;
+}
+
+/**
+ * @generated from message webtoon_viewer.rpc.v1.CreateEpisodeRequest
+ */
+export declare class CreateEpisodeRequest extends Message<CreateEpisodeRequest> {
+  /**
+   * 에피소드 이름
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  constructor(data?: PartialMessage<CreateEpisodeRequest>);
+
+  static readonly runtime: typeof proto3;
+  static readonly typeName = "webtoon_viewer.rpc.v1.CreateEpisodeRequest";
+  static readonly fields: FieldList;
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): CreateEpisodeRequest;
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): CreateEpisodeRequest;
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): CreateEpisodeRequest;
+
+  static equals(a: CreateEpisodeRequest | PlainMessage<CreateEpisodeRequest> | undefined, b: CreateEpisodeRequest | PlainMessage<CreateEpisodeRequest> | undefined): boolean;
+}
+
+/**
+ * @generated from message webtoon_viewer.rpc.v1.CreateEpisodeResponse
+ */
+export declare class CreateEpisodeResponse extends Message<CreateEpisodeResponse> {
+  /**
+   * 에피소드 ID
+   *
+   * @generated from field: int64 episode_id = 1;
+   */
+  episodeId: bigint;
+
+  /**
+   * @generated from field: string name = 2;
+   */
+  name: string;
+
+  /**
+   * @generated from field: int32 status = 3;
+   */
+  status: number;
+
+  /**
+   * @generated from field: string nickname = 4;
+   */
+  nickname: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp complete_time = 5;
+   */
+  completeTime?: Timestamp;
+
+  constructor(data?: PartialMessage<CreateEpisodeResponse>);
+
+  static readonly runtime: typeof proto3;
+  static readonly typeName = "webtoon_viewer.rpc.v1.CreateEpisodeResponse";
+  static readonly fields: FieldList;
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): CreateEpisodeResponse;
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): CreateEpisodeResponse;
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): CreateEpisodeResponse;
+
+  static equals(a: CreateEpisodeResponse | PlainMessage<CreateEpisodeResponse> | undefined, b: CreateEpisodeResponse | PlainMessage<CreateEpisodeResponse> | undefined): boolean;
+}
+
+/**
+ * @generated from message webtoon_viewer.rpc.v1.ListEpisodesRequest
+ */
+export declare class ListEpisodesRequest extends Message<ListEpisodesRequest> {
+  /**
+   * @generated from field: int32 skip = 1;
+   */
+  skip: number;
+
+  /**
+   * @generated from field: int32 limit = 2;
+   */
+  limit: number;
+
+  constructor(data?: PartialMessage<ListEpisodesRequest>);
+
+  static readonly runtime: typeof proto3;
+  static readonly typeName = "webtoon_viewer.rpc.v1.ListEpisodesRequest";
+  static readonly fields: FieldList;
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): ListEpisodesRequest;
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): ListEpisodesRequest;
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): ListEpisodesRequest;
+
+  static equals(a: ListEpisodesRequest | PlainMessage<ListEpisodesRequest> | undefined, b: ListEpisodesRequest | PlainMessage<ListEpisodesRequest> | undefined): boolean;
+}
+
+/**
+ * @generated from message webtoon_viewer.rpc.v1.ListEpisodesResponse
+ */
+export declare class ListEpisodesResponse extends Message<ListEpisodesResponse> {
+  /**
+   * @generated from field: int32 total_count = 1;
+   */
+  totalCount: number;
+
+  /**
+   * @generated from field: repeated webtoon_viewer.rpc.v1.CreateEpisodeResponse episodes = 2;
+   */
+  episodes: CreateEpisodeResponse[];
+
+  constructor(data?: PartialMessage<ListEpisodesResponse>);
+
+  static readonly runtime: typeof proto3;
+  static readonly typeName = "webtoon_viewer.rpc.v1.ListEpisodesResponse";
+  static readonly fields: FieldList;
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): ListEpisodesResponse;
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): ListEpisodesResponse;
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): ListEpisodesResponse;
+
+  static equals(a: ListEpisodesResponse | PlainMessage<ListEpisodesResponse> | undefined, b: ListEpisodesResponse | PlainMessage<ListEpisodesResponse> | undefined): boolean;
 }
 

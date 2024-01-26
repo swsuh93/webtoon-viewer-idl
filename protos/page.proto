@@ -1,0 +1,93 @@
+syntax = "proto3";
+package webtoon_viewer.rpc.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/duration.proto";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/wrappers.proto";
+import "google/protobuf/empty.proto";
+
+service PageService {
+    rpc GetPageProcess(GetPageProcessReqeust) returns (GetPageProcessResponse) {
+        option (google.api.http) = {
+            get: "/pages/{episode_page_id}/processes/{episode_process_id}"
+        };
+    };
+
+    rpc CreatePageProcessOutput(CreatePageProcessRequest) returns (CreatePageProcessResponse) {
+        option (google.api.http) = {
+            post: "/pages/{episode_page_id}/processes/{episode_process_id}"
+            body: "*"
+        };
+    };
+
+    rpc DeletePage(DeletePageRequest) returns (DeletePageResponse) {
+        option (google.api.http) = {
+            delete: "/pages/{episode_page_id}"
+        };
+    };
+
+    rpc UpdatePage(UpdatepPageRequest) returns (DeletePageResponse) {
+        option (google.api.http) = {
+            patch: "/pages/{episode_page_id}"
+            body: "*"
+        };
+    };
+}
+
+enum STATUS {
+    STATUS_PENDING = 0;
+    STATUS_PROCESS = 1;
+    STATUS_COMPLETE = 2;
+}
+
+message GetPageProcessReqeust {
+    string episode_page_id = 1;
+    string episode_process_id = 2;
+    string version = 3;
+}
+
+message GetPageProcessResponse {
+    message OutputReactionSpec {
+        int64 output_reaction_id = 1;
+        int32 reaction = 2;
+        string nickname = 3;
+        google.protobuf.Timestamp update_time = 4;
+    }
+
+    message PageProcessOutputSpec {
+        int64 page_process_output_id = 1;
+        int32 version = 2;
+        string output_image = 3;
+        repeated OutputReactionSpec reactions = 4;
+    }
+
+    int64 page_process_id = 1;
+    STATUS status = 2;
+    repeated PageProcessOutputSpec output_spec = 3;
+}
+
+message DeletePageRequest {
+    string episode_page_id = 1;
+}
+
+message DeletePageResponse {
+    string done = 1;
+}
+
+message UpdatepPageRequest {
+    string episode_page_id = 1;
+    google.protobuf.Int32Value status = 2;
+    google.protobuf.Int32Value rating = 3;
+}
+
+message CreatePageProcessRequest {
+    string episode_page_id = 1;
+    string episode_process_id = 2;
+    string image = 3;
+}
+
+message CreatePageProcessResponse {
+    int64 page_process_id = 1;
+    int32 version = 2;
+}
