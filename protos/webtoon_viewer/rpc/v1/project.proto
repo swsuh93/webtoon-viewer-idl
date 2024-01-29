@@ -1,0 +1,171 @@
+syntax = "proto3";
+package webtoon_viewer.rpc.v1;
+
+import "google/api/annotations.proto";
+
+import "webtoon_viewer/rpc/v1/common.proto";
+
+service ProjectService {
+    // 프로젝트 상세 정보 조회
+    rpc GetProject(GetProjectRequest) returns (GetProjectResponse) {
+        option (google.api.http) = {
+            get: "/v1/projects/{project_id}"
+        };
+    };
+
+    // 프로젝트 리스트 조회
+    rpc ListProjects(ListProjectsRequest) returns (ListProjectsResponse) {
+        option (google.api.http) = {
+            get: "/v1/projects"
+        };
+    };
+
+    // 프로젝트 생성
+    rpc CreateProject(CreateProjectRequest) returns (CreateProjectResponse) {
+        option (google.api.http) = {
+            post: "/v1/projects"
+            body: "*"
+        };
+    };
+
+    // 회차 생성
+    rpc CreateEpisode(CreateEpisodeRequest) returns (CreateEpisodeResponse) {
+        option (google.api.http) = {
+            post: "/v1/projects/{project_id}/episodes"
+            body: "*"
+        };
+    };
+
+    // 회차 리스트 조회
+    rpc ListEpisodes(ListEpisodesRequest) returns (ListEpisodesResponse) {
+        option (google.api.http) = {
+            get: "/v1/projects/{project_id}/episodes"
+        };
+    };
+}
+
+message GetProjectRequest {
+    // 프로젝트 ID
+    int64 project_id = 1;
+}
+
+message GetProjectResponse {
+    message ProcessTemplate {
+        // 공정 이름
+        string name = 1;
+        // 완료된 공정 개수
+        int32 complete_count = 2;
+    }
+
+    // 프로젝트 ID
+    int64 project_id = 1;
+    // 프로젝트 이름
+    string name = 2;
+    // 프로젝트 약어
+    string abbreviation = 3;
+    // 프로젝트 썸네일
+    string thumbnail = 4;
+    // 프로젝트에 등록 된 회차 수
+    int32 total_episode_count = 5;
+    // 프로젝트에 등록 된 공정 별 진행 상황(완료)
+    repeated ProcessTemplate process_templates = 6;
+}
+
+message ListProjectsRequest {
+    // 프로젝트 리스트 호출시 시작 인덱스
+    int32 skip = 1;
+    // 한번에 요청하는 프로젝트 최대 개수
+    int32 limit = 2;
+}
+
+message ListProjectsResponse {
+    message ProjectSpec {
+        // 프로젝트 id
+        int64 project_id = 1;
+        // 프로젝트 약어
+        string abbreviation = 2;
+        // 프로젝트 썸네일
+        string thumbnail = 3;
+    }
+    
+    // 프로젝트 배열
+    repeated ProjectSpec projects = 1;
+    // TODO : 총개수 필요시 아래 추가
+}
+
+message CreateProjectRequest {
+    // Thumbnail(이미지)의 경우 multi/form-data를 통해 전송
+    // 아래의 형태로 전송 됩니다.
+    /*
+        image: img.png,
+        data: {
+            name: "프로젝트 이름",
+            abbreviation: "프로젝트 약어"
+        }
+    */
+    // 프로젝트 이름
+    string name = 1;
+    // 프로젝트 약어
+    string abbreviation = 2;
+}
+
+message CreateProjectResponse {
+    // 프로젝트 ID
+    int64 project_id = 1;
+    // 프로젝트 이름
+    string name = 2;
+    // 프로젝트 약어
+    string abbreviation = 3;
+    // 프로젝트 썸네일
+    string thumbnail = 4;
+}
+
+message CreateEpisodeRequest {
+    // 회차 이름
+    string name = 1;
+}
+
+message CreateEpisodeResponse {
+    // 회차 ID
+    int64 episode_id = 1;
+    // 회차 이름
+    string name = 2;
+    // 회차 상태 (default : STATUS_PENDING(0))
+    STATUS status = 3;
+    // 회차 등록자 닉네임
+    // TODO: 등록자 정보를 노출하지 않은 경우 제거
+    string nickname = 4;
+}
+
+message ListEpisodesRequest {
+    // 회차 리스트 호출시 시작 인덱스
+    int32 skip = 1;
+    // 한번에 요청하는 에피소디 최대 개수
+    int32 limit = 2;
+}
+
+message ListEpisodesResponse {
+    message EpisodeSpec {
+        message ProcessSpec {
+            // 공정 이름
+            string name = 1;
+            // 완료된 공정별 페이지 개수
+            int32 complete_page_count = 2;
+        }
+        // 회차 id
+        int64 episode_id = 1;
+        // 회차 명
+        string name = 2;
+        // 회차 진행 상황 
+        STATUS status = 3;
+        // 회차 총 페이지 수
+        int32 total_page_count = 4;
+        // 회차에 등록 된 공정 별 진행 상황(완료 기준)
+        repeated ProcessSpec processes = 5;
+    }
+
+    // 페이지네이션을 위한 총 회차 개수
+    // TODO: 인피니티 스크롤로 진행하는 경우 해당 정보 필요 없음
+    int32 total_count = 1;
+    repeated CreateEpisodeResponse episodes = 2;
+}

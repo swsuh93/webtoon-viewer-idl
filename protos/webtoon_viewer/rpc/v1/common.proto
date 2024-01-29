@@ -1,0 +1,8 @@
+syntax = "proto3";
+package webtoon_viewer.rpc.v1;
+
+enum STATUS {
+    STATUS_PENDING = 0;
+    STATUS_PROCESS = 1;
+    STATUS_COMPLETE = 2;
+}

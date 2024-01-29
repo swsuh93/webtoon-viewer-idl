@@ -2,29 +2,26 @@ syntax = "proto3";
 package webtoon_viewer.rpc.v1;
 
 import "google/api/annotations.proto";
-import "google/protobuf/duration.proto";
 import "google/protobuf/timestamp.proto";
-import "google/protobuf/wrappers.proto";
-import "google/protobuf/empty.proto";
 
 service ReactionService {
     rpc CreateReaction(CreateReactionRequest) returns (CreateReactionResponse) {
         option (google.api.http) = {
-            post: "/reactions"
+            post: "/v1/reactions"
             body: "*"
         };
     };
 
     rpc UpdateReaction(UpdateReactionRequest) returns (UpdateReactionResponse) {
         option (google.api.http) = {
-            post: "/reactions/{reaction_id}"
+            post: "/v1/reactions/{reaction_id}"
             body: "*"
         };
     };
 
-    rpc DeletePage(DeleteReactionRequest) returns (DeleteReactionResponse) {
+    rpc DeleteReaction(DeleteReactionRequest) returns (DeleteReactionResponse) {
         option (google.api.http) = {
-            delete: "/reactions/{reaction_id}"
+            delete: "/v1/reactions/{reaction_id}"
         };
     };
 }

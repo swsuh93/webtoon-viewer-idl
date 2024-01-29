@@ -1,0 +1,66 @@
+syntax = "proto3";
+package webtoon_viewer.rpc.v1;
+
+import "google/api/annotations.proto";
+
+service PublishService {
+    rpc CreatePublishLink(CreatePublishLinkRequest) returns (CreatePublishLinkResponse) {
+        option (google.api.http) = {
+            post: "/v1/publishes/link"
+            body: "*"
+        };
+    };
+
+    rpc ListPublishImages(ListPublishImagesRequest) returns (ListPublishImagesResponse) {
+        option (google.api.http) = {
+            get: "/v1/publishes/{publish_link_id}/images"
+        };
+    };
+
+    rpc LoginPulishLink(LoginPublishLinkRequest) returns (LoginPublishLinkResponse) {
+        option (google.api.http) = {
+            post: "/v1/publishes/{publish_link_id}/login"
+            body: "*"
+        };
+    };
+}
+
+message CreatePublishLinkRequest {
+    // 공유 할 회차의 공정 id
+    int64 episode_process_id = 1;
+    // 공유 할 링크의 비밀번호
+    string password = 2;
+    // 공유 링크 대상
+    string recipient = 3;
+}
+
+message CreatePublishLinkResponse {
+    // 생성된 공유 링크 ex) https://xxx.xxx/published/{:publish-link-id}
+    string link = 1;
+    // 만료 되는 일자
+    string expire_time = 2;
+    // 설정 된 비밀번호(유저 확인용)
+    string password = 3;
+}
+
+message ListPublishImagesRequest {
+    // 공유 받은 공정 id
+    int64 publish_link_id = 1;
+}
+
+message ListPublishImagesResponse {
+    // 공유 된 공정 이름
+    string prcess_name = 1;
+    // 공유 된 공정 이미지 리스트
+    repeated string output_images = 2;
+}
+
+message LoginPublishLinkRequest {
+    // 공유 받은 공정 id
+    int64 publish_link_id = 1;
+    // 공유 링크 비밀번호
+    string password = 2;
+}
+
+message LoginPublishLinkResponse {
+}
