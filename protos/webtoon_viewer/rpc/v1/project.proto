@@ -103,10 +103,11 @@ message CreateProjectRequest {
             abbreviation: "프로젝트 약어"
         }
     */
+    bytes image = 1;
     // 프로젝트 이름
-    string name = 1;
+    string name = 2;
     // 프로젝트 약어
-    string abbreviation = 2;
+    string abbreviation = 3;
 }
 
 message CreateProjectResponse {

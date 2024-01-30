@@ -46,20 +46,13 @@ service PageService {
     };
 }
 
-message GetPageProcessVersionRequest {
-    // 요청하는 페이지 ID (파라미터)
-    string episode_page_id = 1;
-    // 요청하는 공정 ID (파라미터)
-    string episode_process_id = 2;
-    // 요청할 페이지-공정 버전 (쿼리)
-    string version = 3;
-}
-
 message GetPageProcessRequest {
     // 요청하는 페이지 ID (파라미터)
     string episode_page_id = 1;
     // 요청하는 공정 ID (파라미터)
     string episode_process_id = 2;
+    // 요청할 페이지-공정 버전 (쿼리)
+    optional string version = 3;
 }
 
 message GetPageProcessResponse {
@@ -90,7 +83,7 @@ message GetPageProcessResponse {
     // 페이지-공정 상태
     STATUS status = 2;
     // 페이지-공정 이미지
-    repeated PageProcessOutputSpec output_spec = 3;
+    PageProcessOutputSpec output_spec = 3;
 }
 
 message DeletePageRequest {
