@@ -3,7 +3,7 @@ package webtoon_viewer.rpc.v1;
 
 import "google/api/annotations.proto";
 
-import "webtoon_viewer/rpc/v1/common.proto";
+import "webtoon_viewer/rpc/v1/enum.proto";
 
 service ProjectService {
     // 프로젝트 상세 정보 조회
@@ -147,10 +147,11 @@ message ListEpisodesRequest {
 message ListEpisodesResponse {
     message EpisodeSpec {
         message ProcessSpec {
+            int64 process_id = 1;
             // 공정 이름
-            string name = 1;
+            string name = 2;
             // 완료된 공정별 페이지 개수
-            int32 complete_page_count = 2;
+            int32 complete_page_count = 3;
         }
         // 회차 id
         int64 episode_id = 1;

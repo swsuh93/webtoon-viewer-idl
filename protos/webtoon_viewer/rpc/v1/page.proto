@@ -5,10 +5,17 @@ import "google/api/annotations.proto";
 import "google/protobuf/timestamp.proto";
 import "google/protobuf/wrappers.proto";
 
-import "webtoon_viewer/rpc/v1/common.proto";
+import "webtoon_viewer/rpc/v1/enum.proto";
 
 service PageService {
     // 페이지-공정 버전별 단일 조회
+    rpc GetPageProcessVersion(GetPageProcessRequest) returns (GetPageProcessResponse) {
+        option (google.api.http) = {
+            get: "/v1/pages/{episode_page_id}/processes/{episode_process_id}/version"
+        };
+    };
+
+    // 페이지-공정 공정별 단일 조회
     rpc GetPageProcess(GetPageProcessRequest) returns (GetPageProcessResponse) {
         option (google.api.http) = {
             get: "/v1/pages/{episode_page_id}/processes/{episode_process_id}"
@@ -39,13 +46,20 @@ service PageService {
     };
 }
 
-message GetPageProcessRequest {
+message GetPageProcessVersionRequest {
     // 요청하는 페이지 ID (파라미터)
     string episode_page_id = 1;
     // 요청하는 공정 ID (파라미터)
     string episode_process_id = 2;
     // 요청할 페이지-공정 버전 (쿼리)
     string version = 3;
+}
+
+message GetPageProcessRequest {
+    // 요청하는 페이지 ID (파라미터)
+    string episode_page_id = 1;
+    // 요청하는 공정 ID (파라미터)
+    string episode_process_id = 2;
 }
 
 message GetPageProcessResponse {

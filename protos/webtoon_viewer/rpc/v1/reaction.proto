@@ -4,6 +4,8 @@ package webtoon_viewer.rpc.v1;
 import "google/api/annotations.proto";
 import "google/protobuf/timestamp.proto";
 
+import "webtoon_viewer/rpc/v1/enum.proto";
+
 service ReactionService {
     rpc CreateReaction(CreateReactionRequest) returns (CreateReactionResponse) {
         option (google.api.http) = {
@@ -24,13 +26,6 @@ service ReactionService {
             delete: "/v1/reactions/{reaction_id}"
         };
     };
-}
-
-enum REACTION {
-    REACTION_GOOD = 0;
-    REACTION_CHECK = 1;
-    REACTION_BAD = 2;
-    REACTION_THINKING = 3;
 }
 
 message CreateReactionRequest {

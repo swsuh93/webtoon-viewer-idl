@@ -5,7 +5,7 @@ import "google/api/annotations.proto";
 import "google/protobuf/timestamp.proto";
 import "google/protobuf/wrappers.proto";
 
-import "webtoon_viewer/rpc/v1/common.proto";
+import "webtoon_viewer/rpc/v1/enum.proto";
 
 service EpisodeService {
     // 회차 정보 조회
@@ -31,7 +31,7 @@ service EpisodeService {
         };
     };
 
-    // 공정 기준 조회
+    // 공정 기준 전체 조회
     rpc ListEpisodeProcess(ListEpisodeProcessRequest) returns (ListEpisodeProcessResponse) {
         option (google.api.http) = {
             get: "/v1/episodes/{episode_id}/processes/{episode_process_id}"
