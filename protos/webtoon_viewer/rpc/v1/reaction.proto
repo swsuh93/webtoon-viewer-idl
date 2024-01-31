@@ -7,54 +7,54 @@ import "google/protobuf/timestamp.proto";
 import "webtoon_viewer/rpc/v1/enum.proto";
 
 service ReactionService {
-    rpc CreateReaction(CreateReactionRequest) returns (CreateReactionResponse) {
+    rpc CreateOutputReaction(CreateOutputReactionRequest) returns (CreateOutputReactionResponse) {
         option (google.api.http) = {
             post: "/v1/reactions"
             body: "*"
         };
     };
 
-    rpc UpdateReaction(UpdateReactionRequest) returns (UpdateReactionResponse) {
+    rpc UpdateOutputReaction(UpdateOutputReactionRequest) returns (UpdateOutputReactionResponse) {
         option (google.api.http) = {
             post: "/v1/reactions/{reaction_id}"
             body: "*"
         };
     };
 
-    rpc DeleteReaction(DeleteReactionRequest) returns (DeleteReactionResponse) {
+    rpc DeleteReaction(DeleteOutputReactionRequest) returns (DeleteOutputReactionResponse) {
         option (google.api.http) = {
             delete: "/v1/reactions/{reaction_id}"
         };
     };
 }
 
-message CreateReactionRequest {
+message CreateOutputReactionRequest {
     string page_process_output_id = 1;
     REACTION reaction = 2;
 }
 
-message CreateReactionResponse {
+message CreateOutputReactionResponse {
     int64 output_reaction_id = 1;
     REACTION reaction = 2;
     string nickname = 3;
     google.protobuf.Timestamp update_time = 4;
 }
 
-message UpdateReactionRequest {
+message UpdateOutputReactionRequest {
     int64 output_reaction_id = 1;
     REACTION reaction = 2;
 }
 
-message UpdateReactionResponse {
+message UpdateOutputReactionResponse {
     int64 output_reaction_id = 1;
     REACTION reaction = 2;
     google.protobuf.Timestamp update_time = 3;
 }
 
-message DeleteReactionRequest {
+message DeleteOutputReactionRequest {
     int64 output_reaction_id = 1;
 }
 
-message DeleteReactionResponse {
+message DeleteOutputReactionResponse {
     string done = 1;
 }

@@ -38,14 +38,6 @@ service EpisodeService {
         };
     };
 
-    // 회차 뷰 히스토리 생성
-    rpc CreateViewHistory(CreateViewHistoryRequest) returns (CreateViewHistoryResponse) {
-        option (google.api.http) = {
-            post: "/v1/episodes/{episode_id}/view_histories"
-            body: "*"
-        };
-    };
-
     // 회차 뷰 히스토리 조회
     rpc ListViewHistories(ListViewHistoriesRequest) returns (ListViewHistoriesResponse) {
         option (google.api.http) = {
@@ -87,18 +79,18 @@ message UpdateEpisodeRequest {
     // 업데이트 할 회차 ID
     int64 episode_id = 1;
     // 수정 되는 회차 명 (optional)
-    google.protobuf.StringValue name = 2;
+    optional string name = 2;
     // 수정 되는 회차 상태 (optional)
-    google.protobuf.Int32Value status = 3;
+    optional int32 status = 3;
 }
 
 message UpdateEpisodeResponse {
     // 업데이트 된 회차 ID
     int64 episode_id = 1;
     // 수정된 회차 명
-    google.protobuf.StringValue name = 2;
+    optional string name = 2;
     // 수정된 회차 상태
-    google.protobuf.Int32Value status = 3;
+    optional int32 status = 3;
     // 회차 완료 시간(완료 된 경우)
     google.protobuf.Timestamp complete_time = 4;
 }
@@ -122,8 +114,8 @@ message ListEpisodeProcessRequest {
 }
 
 message ListEpisodeProcessResponse {
-    // 1. 아웃풋의 모든 버전을 한번에 반환 할 것인지? - 해당 페이지에서 이미지 스왑(버전 별)할떄 유리
-    // 2. 최신 버전만 반환 할 것인지? - 해당 페이지 최초 접근시 유리
+    // delete : 아웃풋의 모든 버전을 한번에 반환 할 것인지? - 해당 페이지에서 이미지 스왑(버전 별)할떄 유리
+    // 1. 최신 버전만 반환 할 것인지? - 해당 페이지 최초 접근시 유리
     // 따로 페이지, 버전별 확인 할 수 있는 에딧 기능이 들어가면 1로 진행
     message OutputReactionSpec {
         // 리액션 ID
@@ -154,26 +146,12 @@ message ListEpisodeProcessResponse {
         STATUS status = 2;
         // 페이지-공정-아웃풋 목록
         // 최신 버전만 반환 하는 경우 1개만 반환
-        // 모든 버전을 반환 하는 경우 최신 버전이 가장 앞에 오도록 정렬
+        // delete : 모든 버전을 반환 하는 경우 최신 버전이 가장 앞에 오도록 정렬
         repeated PageProcessOutputSpec outputs = 3;
     }
 
     // 회차-공정 목록
     repeated PageProcessSpec episode_process = 1;
-}
-
-message CreateViewHistoryRequest {
-    // 뷰 히스토리가 생성 되는 episode_id (파라미터)
-    int64 episode_id = 1;
-}
-
-message CreateViewHistoryResponse {
-    // 뷰 히스토리 ID
-    string id = 1;
-    // 뷰 히스토리에 추가 된 유저 닉네임
-    string nickname = 2;
-    // 뷰 히스토리 생성 시간
-    string create_time = 3;
 }
 
 message ListViewHistoriesRequest {
@@ -186,14 +164,14 @@ message ListViewHistoriesRequest {
 }
 
 message ListViewHistoriesResponse {
-    message UserSpec {
+    message ViewHistorySpec {
         // 뷰 히스토리 ID
-        string id = 1;
+        string view_history_id = 1;
         // 뷰 히스토리에 추가 된 유저 닉네임
         string nickname = 2;
         // 뷰 히스토리 생성 시간
         string create_time = 3;
     }
 
-    repeated UserSpec users = 1;
+    repeated ViewHistorySpec view_histories = 1;
 }

@@ -50,7 +50,7 @@ message GetProjectRequest {
 }
 
 message GetProjectResponse {
-    message ProcessTemplate {
+    message ProductProcessSpec {
         // 공정 이름
         string name = 1;
         // 완료된 공정 개수
@@ -68,7 +68,7 @@ message GetProjectResponse {
     // 프로젝트에 등록 된 회차 수
     int32 total_episode_count = 5;
     // 프로젝트에 등록 된 공정 별 진행 상황(완료)
-    repeated ProcessTemplate process_templates = 6;
+    repeated ProductProcessSpec product_processes = 6;
 }
 
 message ListProjectsRequest {
@@ -147,8 +147,8 @@ message ListEpisodesRequest {
 
 message ListEpisodesResponse {
     message EpisodeSpec {
-        message ProcessSpec {
-            int64 process_id = 1;
+        message EpisodeProcessSpec {
+            int64 episode_process_id = 1;
             // 공정 이름
             string name = 2;
             // 완료된 공정별 페이지 개수
@@ -163,11 +163,11 @@ message ListEpisodesResponse {
         // 회차 총 페이지 수
         int32 total_page_count = 4;
         // 회차에 등록 된 공정 별 진행 상황(완료 기준)
-        repeated ProcessSpec processes = 5;
+        repeated EpisodeProcessSpec episode_processes = 5;
     }
 
     // 페이지네이션을 위한 총 회차 개수
     // TODO: 인피니티 스크롤로 진행하는 경우 해당 정보 필요 없음
     int32 total_count = 1;
-    repeated CreateEpisodeResponse episodes = 2;
+    repeated EpisodeSpec episodes = 2;
 }
