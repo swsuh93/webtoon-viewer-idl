@@ -3,29 +3,29 @@ package webtoon_viewer.rpc.v1;
 
 import "google/api/annotations.proto";
 
-service PublishService {
+service PublishLinkService {
     rpc CreatePublishLink(CreatePublishLinkRequest) returns (CreatePublishLinkResponse) {
         option (google.api.http) = {
-            post: "/v1/publishes/link"
+            post: "/v1/publishe_links"
             body: "*"
         };
     };
 
     rpc GetPublishLink(GetPublishLinkRequest) returns (GetPublishLinkResponse) {
         option (google.api.http) = {
-            get: "/v1/publishes/{publish_link_id}"
+            get: "/v1/publishe_links/{publish_link_id}"
         };
     };
 
-    rpc ListPublishImages(ListPublishImagesRequest) returns (ListPublishImagesResponse) {
+    rpc ListPublishLinkImages(ListPublishLinkImagesRequest) returns (ListPublishLinkImagesResponse) {
         option (google.api.http) = {
-            get: "/v1/publishes/{publish_link_id}/images"
+            get: "/v1/publishe_links/{publish_link_id}/images"
         };
     };
 
     rpc LoginPulishLink(LoginPublishLinkRequest) returns (LoginPublishLinkResponse) {
         option (google.api.http) = {
-            post: "/v1/publishes/{publish_link_id}/login"
+            post: "/v1/publishe_links/{publish_link_id}/login"
             body: "*"
         };
     };
@@ -49,12 +49,12 @@ message CreatePublishLinkResponse {
     string password = 3;
 }
 
-message ListPublishImagesRequest {
+message ListPublishLinkImagesRequest {
     // 공유 받은 공정 id
     int64 publish_link_id = 1;
 }
 
-message ListPublishImagesResponse {
+message ListPublishLinkImagesResponse {
     // 공유 된 공정 이름
     string process_name = 1;
     // 공유 된 공정 이미지 리스트

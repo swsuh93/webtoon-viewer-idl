@@ -34,7 +34,7 @@ service EpisodeService {
     // 공정 기준 전체 조회
     rpc ListEpisodeProcess(ListEpisodeProcessRequest) returns (ListEpisodeProcessResponse) {
         option (google.api.http) = {
-            get: "/v1/episodes/{episode_id}/processes/{episode_process_id}"
+            get: "/v1/episodes/{episode_id}/episode-processes/{episode_process_id}"
         };
     };
 

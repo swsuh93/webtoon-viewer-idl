@@ -6,24 +6,24 @@ import "google/protobuf/timestamp.proto";
 
 import "webtoon_viewer/rpc/v1/enum.proto";
 
-service ReactionService {
+service OutputReactionService {
     rpc CreateOutputReaction(CreateOutputReactionRequest) returns (CreateOutputReactionResponse) {
         option (google.api.http) = {
-            post: "/v1/reactions"
+            post: "/v1/output-reactions/"
             body: "*"
         };
     };
 
     rpc UpdateOutputReaction(UpdateOutputReactionRequest) returns (UpdateOutputReactionResponse) {
         option (google.api.http) = {
-            post: "/v1/reactions/{reaction_id}"
+            post: "/v1/outputs-reactions/{output_reaction_id}"
             body: "*"
         };
     };
 
     rpc DeleteReaction(DeleteOutputReactionRequest) returns (DeleteOutputReactionResponse) {
         option (google.api.http) = {
-            delete: "/v1/reactions/{reaction_id}"
+            delete: "/v1/outputs-reaction/{output_reaction_id}"
         };
     };
 }
