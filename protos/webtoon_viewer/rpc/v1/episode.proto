@@ -46,23 +46,65 @@ service EpisodeService {
     };
 }
 
+message EpisodeProcess {
+    // 회차-공정 ID
+    int64 episode_process_id = 1;
+    // 회차-공정 상태
+    Status status = 2;
+    // 회차-공정 순서
+    int64 rating = 3;
+    // 회차-공정 이름
+    string name = 4;
+}
+
+message OutputReaction {
+    // 리액션 ID
+    int64 output_reaction_id = 1;
+    // 리액션 타입
+    int32 reaction = 2;
+    // 리액션한 유저 닉네임
+    string nickname = 3;
+    // 리액션한 시간
+    google.protobuf.Timestamp update_time = 4;
+}
+
+message PageProcessOutput {
+    // 페이지-공정-아웃풋 ID
+    int64 page_process_output_id = 1;
+    // 페이지-공정-아웃풋 버전
+    int32 version = 2;
+    // 페이지-공정-아웃풋 이미지 key & url
+    string output_image = 3;
+    // 해당 페이지-공정-아웃풋 리액션 목록
+    repeated OutputReaction reactions = 4;
+}
+
+message PageProcess {
+    // 페이지-공정 ID
+    int64 page_process_id = 1;
+    // 페이지-공정 상태
+    Status status = 2;
+    // 페이지-공정-아웃풋 목록
+    // 최신 버전만 반환 하는 경우 1개만 반환
+    // delete : 모든 버전을 반환 하는 경우 최신 버전이 가장 앞에 오도록 정렬
+    repeated PageProcessOutput outputs = 3;
+}
+
+message ViewHistory {
+    // 뷰 히스토리 ID
+    string view_history_id = 1;
+    // 뷰 히스토리에 추가 된 유저 닉네임
+    string nickname = 2;
+    // 뷰 히스토리 생성 시간
+    string create_time = 3;
+}
+
 message GetEpisodeRequest {
     // 회차 ID
     int64 episode_id = 1;
 }
 
 message GetEpisodeResponse {
-    message EpisodeProcessSpec {
-        // 회차-공정 ID
-        int64 episode_process_id = 1;
-        // 회차-공정 상태
-        Status status = 2;
-        // 회차-공정 순서
-        int64 rating = 3;
-        // 회차-공정 이름
-        string name = 4;
-    }
-
     // 회차 ID
     int64 episode_id = 1;
     // 회차 명
@@ -72,7 +114,7 @@ message GetEpisodeResponse {
     // 회차 완료 시간(완료 된 경우)
     google.protobuf.Timestamp complete_time = 4;
     // 회차-공정 목록
-    repeated EpisodeProcessSpec process_spec = 5;
+    repeated EpisodeProcess episode_process = 5;
 }
 
 message UpdateEpisodeRequest {
@@ -117,41 +159,9 @@ message ListEpisodeProcessResponse {
     // delete : 아웃풋의 모든 버전을 한번에 반환 할 것인지? - 해당 페이지에서 이미지 스왑(버전 별)할떄 유리
     // 1. 최신 버전만 반환 할 것인지? - 해당 페이지 최초 접근시 유리
     // 따로 페이지, 버전별 확인 할 수 있는 에딧 기능이 들어가면 1로 진행
-    message OutputReactionSpec {
-        // 리액션 ID
-        int64 output_reaction_id = 1;
-        // 리액션 타입
-        int32 reaction = 2;
-        // 리액션한 유저 닉네임
-        string nickname = 3;
-        // 리액션한 시간
-        google.protobuf.Timestamp update_time = 4;
-    }
-
-    message PageProcessOutputSpec {
-        // 페이지-공정-아웃풋 ID
-        int64 page_process_output_id = 1;
-        // 페이지-공정-아웃풋 버전
-        int32 version = 2;
-        // 페이지-공정-아웃풋 이미지 key & url
-        string output_image = 3;
-        // 해당 페이지-공정-아웃풋 리액션 목록
-        repeated OutputReactionSpec reactions = 4;
-    }
-
-    message PageProcessSpec {
-        // 페이지-공정 ID
-        int64 page_process_id = 1;
-        // 페이지-공정 상태
-        Status status = 2;
-        // 페이지-공정-아웃풋 목록
-        // 최신 버전만 반환 하는 경우 1개만 반환
-        // delete : 모든 버전을 반환 하는 경우 최신 버전이 가장 앞에 오도록 정렬
-        repeated PageProcessOutputSpec outputs = 3;
-    }
 
     // 회차-공정 목록
-    repeated PageProcessSpec episode_process = 1;
+    repeated PageProcess page_process = 1;
 }
 
 message ListViewHistoriesRequest {
@@ -164,14 +174,5 @@ message ListViewHistoriesRequest {
 }
 
 message ListViewHistoriesResponse {
-    message ViewHistorySpec {
-        // 뷰 히스토리 ID
-        string view_history_id = 1;
-        // 뷰 히스토리에 추가 된 유저 닉네임
-        string nickname = 2;
-        // 뷰 히스토리 생성 시간
-        string create_time = 3;
-    }
-
-    repeated ViewHistorySpec view_histories = 1;
+    repeated ViewHistory view_histories = 1;
 }

@@ -4,6 +4,61 @@ import { Timestamp } from "../../../google/protobuf/timestamp";
 import { Status, statusFromJSON, statusToJSON } from "./enum";
 import Long = require("long");
 
+export interface EpisodeProcess {
+  /** 회차-공정 ID */
+  episodeProcessId: bigint;
+  /** 회차-공정 상태 */
+  status: Status;
+  /** 회차-공정 순서 */
+  rating: bigint;
+  /** 회차-공정 이름 */
+  name: string;
+}
+
+export interface OutputReaction {
+  /** 리액션 ID */
+  outputReactionId: bigint;
+  /** 리액션 타입 */
+  reaction: number;
+  /** 리액션한 유저 닉네임 */
+  nickname: string;
+  /** 리액션한 시간 */
+  updateTime: Date | undefined;
+}
+
+export interface PageProcessOutput {
+  /** 페이지-공정-아웃풋 ID */
+  pageProcessOutputId: bigint;
+  /** 페이지-공정-아웃풋 버전 */
+  version: number;
+  /** 페이지-공정-아웃풋 이미지 key & url */
+  outputImage: string;
+  /** 해당 페이지-공정-아웃풋 리액션 목록 */
+  reactions: OutputReaction[];
+}
+
+export interface PageProcess {
+  /** 페이지-공정 ID */
+  pageProcessId: bigint;
+  /** 페이지-공정 상태 */
+  status: Status;
+  /**
+   * 페이지-공정-아웃풋 목록
+   * 최신 버전만 반환 하는 경우 1개만 반환
+   * delete : 모든 버전을 반환 하는 경우 최신 버전이 가장 앞에 오도록 정렬
+   */
+  outputs: PageProcessOutput[];
+}
+
+export interface ViewHistory {
+  /** 뷰 히스토리 ID */
+  viewHistoryId: string;
+  /** 뷰 히스토리에 추가 된 유저 닉네임 */
+  nickname: string;
+  /** 뷰 히스토리 생성 시간 */
+  createTime: string;
+}
+
 export interface GetEpisodeRequest {
   /** 회차 ID */
   episodeId: bigint;
@@ -21,18 +76,7 @@ export interface GetEpisodeResponse {
     | Date
     | undefined;
   /** 회차-공정 목록 */
-  processSpec: GetEpisodeResponseEpisodeProcessSpec[];
-}
-
-export interface GetEpisodeResponseEpisodeProcessSpec {
-  /** 회차-공정 ID */
-  episodeProcessId: bigint;
-  /** 회차-공정 상태 */
-  status: Status;
-  /** 회차-공정 순서 */
-  rating: bigint;
-  /** 회차-공정 이름 */
-  name: string;
+  episodeProcess: EpisodeProcess[];
 }
 
 export interface UpdateEpisodeRequest {
@@ -81,49 +125,14 @@ export interface ListEpisodeProcessRequest {
   episodeProcessId: bigint;
 }
 
-export interface ListEpisodeProcessResponse {
-  /** 회차-공정 목록 */
-  episodeProcess: ListEpisodeProcessResponsePageProcessSpec[];
-}
-
 /**
  * delete : 아웃풋의 모든 버전을 한번에 반환 할 것인지? - 해당 페이지에서 이미지 스왑(버전 별)할떄 유리
  * 1. 최신 버전만 반환 할 것인지? - 해당 페이지 최초 접근시 유리
  * 따로 페이지, 버전별 확인 할 수 있는 에딧 기능이 들어가면 1로 진행
  */
-export interface ListEpisodeProcessResponseOutputReactionSpec {
-  /** 리액션 ID */
-  outputReactionId: bigint;
-  /** 리액션 타입 */
-  reaction: number;
-  /** 리액션한 유저 닉네임 */
-  nickname: string;
-  /** 리액션한 시간 */
-  updateTime: Date | undefined;
-}
-
-export interface ListEpisodeProcessResponsePageProcessOutputSpec {
-  /** 페이지-공정-아웃풋 ID */
-  pageProcessOutputId: bigint;
-  /** 페이지-공정-아웃풋 버전 */
-  version: number;
-  /** 페이지-공정-아웃풋 이미지 key & url */
-  outputImage: string;
-  /** 해당 페이지-공정-아웃풋 리액션 목록 */
-  reactions: ListEpisodeProcessResponseOutputReactionSpec[];
-}
-
-export interface ListEpisodeProcessResponsePageProcessSpec {
-  /** 페이지-공정 ID */
-  pageProcessId: bigint;
-  /** 페이지-공정 상태 */
-  status: Status;
-  /**
-   * 페이지-공정-아웃풋 목록
-   * 최신 버전만 반환 하는 경우 1개만 반환
-   * delete : 모든 버전을 반환 하는 경우 최신 버전이 가장 앞에 오도록 정렬
-   */
-  outputs: ListEpisodeProcessResponsePageProcessOutputSpec[];
+export interface ListEpisodeProcessResponse {
+  /** 회차-공정 목록 */
+  pageProcess: PageProcess[];
 }
 
 export interface ListViewHistoriesRequest {
@@ -136,17 +145,517 @@ export interface ListViewHistoriesRequest {
 }
 
 export interface ListViewHistoriesResponse {
-  viewHistories: ListViewHistoriesResponseViewHistorySpec[];
+  viewHistories: ViewHistory[];
 }
 
-export interface ListViewHistoriesResponseViewHistorySpec {
-  /** 뷰 히스토리 ID */
-  viewHistoryId: string;
-  /** 뷰 히스토리에 추가 된 유저 닉네임 */
-  nickname: string;
-  /** 뷰 히스토리 생성 시간 */
-  createTime: string;
+function createBaseEpisodeProcess(): EpisodeProcess {
+  return { episodeProcessId: BigInt("0"), status: 0, rating: BigInt("0"), name: "" };
 }
+
+export const EpisodeProcess = {
+  encode(message: EpisodeProcess, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.episodeProcessId !== BigInt("0")) {
+      if (BigInt.asIntN(64, message.episodeProcessId) !== message.episodeProcessId) {
+        throw new globalThis.Error("value provided for field message.episodeProcessId of type int64 too large");
+      }
+      writer.uint32(8).int64(message.episodeProcessId.toString());
+    }
+    if (message.status !== 0) {
+      writer.uint32(16).int32(message.status);
+    }
+    if (message.rating !== BigInt("0")) {
+      if (BigInt.asIntN(64, message.rating) !== message.rating) {
+        throw new globalThis.Error("value provided for field message.rating of type int64 too large");
+      }
+      writer.uint32(24).int64(message.rating.toString());
+    }
+    if (message.name !== "") {
+      writer.uint32(34).string(message.name);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): EpisodeProcess {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseEpisodeProcess();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.episodeProcessId = longToBigint(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.status = reader.int32() as any;
+          continue;
+        case 3:
+          if (tag !== 24) {
+            break;
+          }
+
+          message.rating = longToBigint(reader.int64() as Long);
+          continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.name = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): EpisodeProcess {
+    return {
+      episodeProcessId: isSet(object.episodeProcessId) ? BigInt(object.episodeProcessId) : BigInt("0"),
+      status: isSet(object.status) ? statusFromJSON(object.status) : 0,
+      rating: isSet(object.rating) ? BigInt(object.rating) : BigInt("0"),
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+    };
+  },
+
+  toJSON(message: EpisodeProcess): unknown {
+    const obj: any = {};
+    if (message.episodeProcessId !== BigInt("0")) {
+      obj.episodeProcessId = message.episodeProcessId.toString();
+    }
+    if (message.status !== 0) {
+      obj.status = statusToJSON(message.status);
+    }
+    if (message.rating !== BigInt("0")) {
+      obj.rating = message.rating.toString();
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<EpisodeProcess>, I>>(base?: I): EpisodeProcess {
+    return EpisodeProcess.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<EpisodeProcess>, I>>(object: I): EpisodeProcess {
+    const message = createBaseEpisodeProcess();
+    message.episodeProcessId = object.episodeProcessId ?? BigInt("0");
+    message.status = object.status ?? 0;
+    message.rating = object.rating ?? BigInt("0");
+    message.name = object.name ?? "";
+    return message;
+  },
+};
+
+function createBaseOutputReaction(): OutputReaction {
+  return { outputReactionId: BigInt("0"), reaction: 0, nickname: "", updateTime: undefined };
+}
+
+export const OutputReaction = {
+  encode(message: OutputReaction, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.outputReactionId !== BigInt("0")) {
+      if (BigInt.asIntN(64, message.outputReactionId) !== message.outputReactionId) {
+        throw new globalThis.Error("value provided for field message.outputReactionId of type int64 too large");
+      }
+      writer.uint32(8).int64(message.outputReactionId.toString());
+    }
+    if (message.reaction !== 0) {
+      writer.uint32(16).int32(message.reaction);
+    }
+    if (message.nickname !== "") {
+      writer.uint32(26).string(message.nickname);
+    }
+    if (message.updateTime !== undefined) {
+      Timestamp.encode(toTimestamp(message.updateTime), writer.uint32(34).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): OutputReaction {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseOutputReaction();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.outputReactionId = longToBigint(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.reaction = reader.int32();
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.nickname = reader.string();
+          continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.updateTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): OutputReaction {
+    return {
+      outputReactionId: isSet(object.outputReactionId) ? BigInt(object.outputReactionId) : BigInt("0"),
+      reaction: isSet(object.reaction) ? globalThis.Number(object.reaction) : 0,
+      nickname: isSet(object.nickname) ? globalThis.String(object.nickname) : "",
+      updateTime: isSet(object.updateTime) ? fromJsonTimestamp(object.updateTime) : undefined,
+    };
+  },
+
+  toJSON(message: OutputReaction): unknown {
+    const obj: any = {};
+    if (message.outputReactionId !== BigInt("0")) {
+      obj.outputReactionId = message.outputReactionId.toString();
+    }
+    if (message.reaction !== 0) {
+      obj.reaction = Math.round(message.reaction);
+    }
+    if (message.nickname !== "") {
+      obj.nickname = message.nickname;
+    }
+    if (message.updateTime !== undefined) {
+      obj.updateTime = message.updateTime.toISOString();
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<OutputReaction>, I>>(base?: I): OutputReaction {
+    return OutputReaction.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<OutputReaction>, I>>(object: I): OutputReaction {
+    const message = createBaseOutputReaction();
+    message.outputReactionId = object.outputReactionId ?? BigInt("0");
+    message.reaction = object.reaction ?? 0;
+    message.nickname = object.nickname ?? "";
+    message.updateTime = object.updateTime ?? undefined;
+    return message;
+  },
+};
+
+function createBasePageProcessOutput(): PageProcessOutput {
+  return { pageProcessOutputId: BigInt("0"), version: 0, outputImage: "", reactions: [] };
+}
+
+export const PageProcessOutput = {
+  encode(message: PageProcessOutput, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.pageProcessOutputId !== BigInt("0")) {
+      if (BigInt.asIntN(64, message.pageProcessOutputId) !== message.pageProcessOutputId) {
+        throw new globalThis.Error("value provided for field message.pageProcessOutputId of type int64 too large");
+      }
+      writer.uint32(8).int64(message.pageProcessOutputId.toString());
+    }
+    if (message.version !== 0) {
+      writer.uint32(16).int32(message.version);
+    }
+    if (message.outputImage !== "") {
+      writer.uint32(26).string(message.outputImage);
+    }
+    for (const v of message.reactions) {
+      OutputReaction.encode(v!, writer.uint32(34).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): PageProcessOutput {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBasePageProcessOutput();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.pageProcessOutputId = longToBigint(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.version = reader.int32();
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.outputImage = reader.string();
+          continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.reactions.push(OutputReaction.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): PageProcessOutput {
+    return {
+      pageProcessOutputId: isSet(object.pageProcessOutputId) ? BigInt(object.pageProcessOutputId) : BigInt("0"),
+      version: isSet(object.version) ? globalThis.Number(object.version) : 0,
+      outputImage: isSet(object.outputImage) ? globalThis.String(object.outputImage) : "",
+      reactions: globalThis.Array.isArray(object?.reactions)
+        ? object.reactions.map((e: any) => OutputReaction.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: PageProcessOutput): unknown {
+    const obj: any = {};
+    if (message.pageProcessOutputId !== BigInt("0")) {
+      obj.pageProcessOutputId = message.pageProcessOutputId.toString();
+    }
+    if (message.version !== 0) {
+      obj.version = Math.round(message.version);
+    }
+    if (message.outputImage !== "") {
+      obj.outputImage = message.outputImage;
+    }
+    if (message.reactions?.length) {
+      obj.reactions = message.reactions.map((e) => OutputReaction.toJSON(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<PageProcessOutput>, I>>(base?: I): PageProcessOutput {
+    return PageProcessOutput.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<PageProcessOutput>, I>>(object: I): PageProcessOutput {
+    const message = createBasePageProcessOutput();
+    message.pageProcessOutputId = object.pageProcessOutputId ?? BigInt("0");
+    message.version = object.version ?? 0;
+    message.outputImage = object.outputImage ?? "";
+    message.reactions = object.reactions?.map((e) => OutputReaction.fromPartial(e)) || [];
+    return message;
+  },
+};
+
+function createBasePageProcess(): PageProcess {
+  return { pageProcessId: BigInt("0"), status: 0, outputs: [] };
+}
+
+export const PageProcess = {
+  encode(message: PageProcess, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.pageProcessId !== BigInt("0")) {
+      if (BigInt.asIntN(64, message.pageProcessId) !== message.pageProcessId) {
+        throw new globalThis.Error("value provided for field message.pageProcessId of type int64 too large");
+      }
+      writer.uint32(8).int64(message.pageProcessId.toString());
+    }
+    if (message.status !== 0) {
+      writer.uint32(16).int32(message.status);
+    }
+    for (const v of message.outputs) {
+      PageProcessOutput.encode(v!, writer.uint32(26).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): PageProcess {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBasePageProcess();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.pageProcessId = longToBigint(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.status = reader.int32() as any;
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.outputs.push(PageProcessOutput.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): PageProcess {
+    return {
+      pageProcessId: isSet(object.pageProcessId) ? BigInt(object.pageProcessId) : BigInt("0"),
+      status: isSet(object.status) ? statusFromJSON(object.status) : 0,
+      outputs: globalThis.Array.isArray(object?.outputs)
+        ? object.outputs.map((e: any) => PageProcessOutput.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: PageProcess): unknown {
+    const obj: any = {};
+    if (message.pageProcessId !== BigInt("0")) {
+      obj.pageProcessId = message.pageProcessId.toString();
+    }
+    if (message.status !== 0) {
+      obj.status = statusToJSON(message.status);
+    }
+    if (message.outputs?.length) {
+      obj.outputs = message.outputs.map((e) => PageProcessOutput.toJSON(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<PageProcess>, I>>(base?: I): PageProcess {
+    return PageProcess.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<PageProcess>, I>>(object: I): PageProcess {
+    const message = createBasePageProcess();
+    message.pageProcessId = object.pageProcessId ?? BigInt("0");
+    message.status = object.status ?? 0;
+    message.outputs = object.outputs?.map((e) => PageProcessOutput.fromPartial(e)) || [];
+    return message;
+  },
+};
+
+function createBaseViewHistory(): ViewHistory {
+  return { viewHistoryId: "", nickname: "", createTime: "" };
+}
+
+export const ViewHistory = {
+  encode(message: ViewHistory, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.viewHistoryId !== "") {
+      writer.uint32(10).string(message.viewHistoryId);
+    }
+    if (message.nickname !== "") {
+      writer.uint32(18).string(message.nickname);
+    }
+    if (message.createTime !== "") {
+      writer.uint32(26).string(message.createTime);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): ViewHistory {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseViewHistory();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.viewHistoryId = reader.string();
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.nickname = reader.string();
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.createTime = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ViewHistory {
+    return {
+      viewHistoryId: isSet(object.viewHistoryId) ? globalThis.String(object.viewHistoryId) : "",
+      nickname: isSet(object.nickname) ? globalThis.String(object.nickname) : "",
+      createTime: isSet(object.createTime) ? globalThis.String(object.createTime) : "",
+    };
+  },
+
+  toJSON(message: ViewHistory): unknown {
+    const obj: any = {};
+    if (message.viewHistoryId !== "") {
+      obj.viewHistoryId = message.viewHistoryId;
+    }
+    if (message.nickname !== "") {
+      obj.nickname = message.nickname;
+    }
+    if (message.createTime !== "") {
+      obj.createTime = message.createTime;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ViewHistory>, I>>(base?: I): ViewHistory {
+    return ViewHistory.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ViewHistory>, I>>(object: I): ViewHistory {
+    const message = createBaseViewHistory();
+    message.viewHistoryId = object.viewHistoryId ?? "";
+    message.nickname = object.nickname ?? "";
+    message.createTime = object.createTime ?? "";
+    return message;
+  },
+};
 
 function createBaseGetEpisodeRequest(): GetEpisodeRequest {
   return { episodeId: BigInt("0") };
@@ -209,7 +718,7 @@ export const GetEpisodeRequest = {
 };
 
 function createBaseGetEpisodeResponse(): GetEpisodeResponse {
-  return { episodeId: BigInt("0"), name: "", status: 0, completeTime: undefined, processSpec: [] };
+  return { episodeId: BigInt("0"), name: "", status: 0, completeTime: undefined, episodeProcess: [] };
 }
 
 export const GetEpisodeResponse = {
@@ -229,8 +738,8 @@ export const GetEpisodeResponse = {
     if (message.completeTime !== undefined) {
       Timestamp.encode(toTimestamp(message.completeTime), writer.uint32(34).fork()).ldelim();
     }
-    for (const v of message.processSpec) {
-      GetEpisodeResponseEpisodeProcessSpec.encode(v!, writer.uint32(42).fork()).ldelim();
+    for (const v of message.episodeProcess) {
+      EpisodeProcess.encode(v!, writer.uint32(42).fork()).ldelim();
     }
     return writer;
   },
@@ -275,7 +784,7 @@ export const GetEpisodeResponse = {
             break;
           }
 
-          message.processSpec.push(GetEpisodeResponseEpisodeProcessSpec.decode(reader, reader.uint32()));
+          message.episodeProcess.push(EpisodeProcess.decode(reader, reader.uint32()));
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -292,8 +801,8 @@ export const GetEpisodeResponse = {
       name: isSet(object.name) ? globalThis.String(object.name) : "",
       status: isSet(object.status) ? statusFromJSON(object.status) : 0,
       completeTime: isSet(object.completeTime) ? fromJsonTimestamp(object.completeTime) : undefined,
-      processSpec: globalThis.Array.isArray(object?.processSpec)
-        ? object.processSpec.map((e: any) => GetEpisodeResponseEpisodeProcessSpec.fromJSON(e))
+      episodeProcess: globalThis.Array.isArray(object?.episodeProcess)
+        ? object.episodeProcess.map((e: any) => EpisodeProcess.fromJSON(e))
         : [],
     };
   },
@@ -312,8 +821,8 @@ export const GetEpisodeResponse = {
     if (message.completeTime !== undefined) {
       obj.completeTime = message.completeTime.toISOString();
     }
-    if (message.processSpec?.length) {
-      obj.processSpec = message.processSpec.map((e) => GetEpisodeResponseEpisodeProcessSpec.toJSON(e));
+    if (message.episodeProcess?.length) {
+      obj.episodeProcess = message.episodeProcess.map((e) => EpisodeProcess.toJSON(e));
     }
     return obj;
   },
@@ -327,121 +836,7 @@ export const GetEpisodeResponse = {
     message.name = object.name ?? "";
     message.status = object.status ?? 0;
     message.completeTime = object.completeTime ?? undefined;
-    message.processSpec = object.processSpec?.map((e) => GetEpisodeResponseEpisodeProcessSpec.fromPartial(e)) || [];
-    return message;
-  },
-};
-
-function createBaseGetEpisodeResponseEpisodeProcessSpec(): GetEpisodeResponseEpisodeProcessSpec {
-  return { episodeProcessId: BigInt("0"), status: 0, rating: BigInt("0"), name: "" };
-}
-
-export const GetEpisodeResponseEpisodeProcessSpec = {
-  encode(message: GetEpisodeResponseEpisodeProcessSpec, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.episodeProcessId !== BigInt("0")) {
-      if (BigInt.asIntN(64, message.episodeProcessId) !== message.episodeProcessId) {
-        throw new globalThis.Error("value provided for field message.episodeProcessId of type int64 too large");
-      }
-      writer.uint32(8).int64(message.episodeProcessId.toString());
-    }
-    if (message.status !== 0) {
-      writer.uint32(16).int32(message.status);
-    }
-    if (message.rating !== BigInt("0")) {
-      if (BigInt.asIntN(64, message.rating) !== message.rating) {
-        throw new globalThis.Error("value provided for field message.rating of type int64 too large");
-      }
-      writer.uint32(24).int64(message.rating.toString());
-    }
-    if (message.name !== "") {
-      writer.uint32(34).string(message.name);
-    }
-    return writer;
-  },
-
-  decode(input: _m0.Reader | Uint8Array, length?: number): GetEpisodeResponseEpisodeProcessSpec {
-    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseGetEpisodeResponseEpisodeProcessSpec();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1:
-          if (tag !== 8) {
-            break;
-          }
-
-          message.episodeProcessId = longToBigint(reader.int64() as Long);
-          continue;
-        case 2:
-          if (tag !== 16) {
-            break;
-          }
-
-          message.status = reader.int32() as any;
-          continue;
-        case 3:
-          if (tag !== 24) {
-            break;
-          }
-
-          message.rating = longToBigint(reader.int64() as Long);
-          continue;
-        case 4:
-          if (tag !== 34) {
-            break;
-          }
-
-          message.name = reader.string();
-          continue;
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skipType(tag & 7);
-    }
-    return message;
-  },
-
-  fromJSON(object: any): GetEpisodeResponseEpisodeProcessSpec {
-    return {
-      episodeProcessId: isSet(object.episodeProcessId) ? BigInt(object.episodeProcessId) : BigInt("0"),
-      status: isSet(object.status) ? statusFromJSON(object.status) : 0,
-      rating: isSet(object.rating) ? BigInt(object.rating) : BigInt("0"),
-      name: isSet(object.name) ? globalThis.String(object.name) : "",
-    };
-  },
-
-  toJSON(message: GetEpisodeResponseEpisodeProcessSpec): unknown {
-    const obj: any = {};
-    if (message.episodeProcessId !== BigInt("0")) {
-      obj.episodeProcessId = message.episodeProcessId.toString();
-    }
-    if (message.status !== 0) {
-      obj.status = statusToJSON(message.status);
-    }
-    if (message.rating !== BigInt("0")) {
-      obj.rating = message.rating.toString();
-    }
-    if (message.name !== "") {
-      obj.name = message.name;
-    }
-    return obj;
-  },
-
-  create<I extends Exact<DeepPartial<GetEpisodeResponseEpisodeProcessSpec>, I>>(
-    base?: I,
-  ): GetEpisodeResponseEpisodeProcessSpec {
-    return GetEpisodeResponseEpisodeProcessSpec.fromPartial(base ?? ({} as any));
-  },
-  fromPartial<I extends Exact<DeepPartial<GetEpisodeResponseEpisodeProcessSpec>, I>>(
-    object: I,
-  ): GetEpisodeResponseEpisodeProcessSpec {
-    const message = createBaseGetEpisodeResponseEpisodeProcessSpec();
-    message.episodeProcessId = object.episodeProcessId ?? BigInt("0");
-    message.status = object.status ?? 0;
-    message.rating = object.rating ?? BigInt("0");
-    message.name = object.name ?? "";
+    message.episodeProcess = object.episodeProcess?.map((e) => EpisodeProcess.fromPartial(e)) || [];
     return message;
   },
 };
@@ -846,13 +1241,13 @@ export const ListEpisodeProcessRequest = {
 };
 
 function createBaseListEpisodeProcessResponse(): ListEpisodeProcessResponse {
-  return { episodeProcess: [] };
+  return { pageProcess: [] };
 }
 
 export const ListEpisodeProcessResponse = {
   encode(message: ListEpisodeProcessResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    for (const v of message.episodeProcess) {
-      ListEpisodeProcessResponsePageProcessSpec.encode(v!, writer.uint32(10).fork()).ldelim();
+    for (const v of message.pageProcess) {
+      PageProcess.encode(v!, writer.uint32(10).fork()).ldelim();
     }
     return writer;
   },
@@ -869,7 +1264,7 @@ export const ListEpisodeProcessResponse = {
             break;
           }
 
-          message.episodeProcess.push(ListEpisodeProcessResponsePageProcessSpec.decode(reader, reader.uint32()));
+          message.pageProcess.push(PageProcess.decode(reader, reader.uint32()));
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -882,16 +1277,16 @@ export const ListEpisodeProcessResponse = {
 
   fromJSON(object: any): ListEpisodeProcessResponse {
     return {
-      episodeProcess: globalThis.Array.isArray(object?.episodeProcess)
-        ? object.episodeProcess.map((e: any) => ListEpisodeProcessResponsePageProcessSpec.fromJSON(e))
+      pageProcess: globalThis.Array.isArray(object?.pageProcess)
+        ? object.pageProcess.map((e: any) => PageProcess.fromJSON(e))
         : [],
     };
   },
 
   toJSON(message: ListEpisodeProcessResponse): unknown {
     const obj: any = {};
-    if (message.episodeProcess?.length) {
-      obj.episodeProcess = message.episodeProcess.map((e) => ListEpisodeProcessResponsePageProcessSpec.toJSON(e));
+    if (message.pageProcess?.length) {
+      obj.pageProcess = message.pageProcess.map((e) => PageProcess.toJSON(e));
     }
     return obj;
   },
@@ -901,333 +1296,7 @@ export const ListEpisodeProcessResponse = {
   },
   fromPartial<I extends Exact<DeepPartial<ListEpisodeProcessResponse>, I>>(object: I): ListEpisodeProcessResponse {
     const message = createBaseListEpisodeProcessResponse();
-    message.episodeProcess =
-      object.episodeProcess?.map((e) => ListEpisodeProcessResponsePageProcessSpec.fromPartial(e)) || [];
-    return message;
-  },
-};
-
-function createBaseListEpisodeProcessResponseOutputReactionSpec(): ListEpisodeProcessResponseOutputReactionSpec {
-  return { outputReactionId: BigInt("0"), reaction: 0, nickname: "", updateTime: undefined };
-}
-
-export const ListEpisodeProcessResponseOutputReactionSpec = {
-  encode(message: ListEpisodeProcessResponseOutputReactionSpec, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.outputReactionId !== BigInt("0")) {
-      if (BigInt.asIntN(64, message.outputReactionId) !== message.outputReactionId) {
-        throw new globalThis.Error("value provided for field message.outputReactionId of type int64 too large");
-      }
-      writer.uint32(8).int64(message.outputReactionId.toString());
-    }
-    if (message.reaction !== 0) {
-      writer.uint32(16).int32(message.reaction);
-    }
-    if (message.nickname !== "") {
-      writer.uint32(26).string(message.nickname);
-    }
-    if (message.updateTime !== undefined) {
-      Timestamp.encode(toTimestamp(message.updateTime), writer.uint32(34).fork()).ldelim();
-    }
-    return writer;
-  },
-
-  decode(input: _m0.Reader | Uint8Array, length?: number): ListEpisodeProcessResponseOutputReactionSpec {
-    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseListEpisodeProcessResponseOutputReactionSpec();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1:
-          if (tag !== 8) {
-            break;
-          }
-
-          message.outputReactionId = longToBigint(reader.int64() as Long);
-          continue;
-        case 2:
-          if (tag !== 16) {
-            break;
-          }
-
-          message.reaction = reader.int32();
-          continue;
-        case 3:
-          if (tag !== 26) {
-            break;
-          }
-
-          message.nickname = reader.string();
-          continue;
-        case 4:
-          if (tag !== 34) {
-            break;
-          }
-
-          message.updateTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
-          continue;
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skipType(tag & 7);
-    }
-    return message;
-  },
-
-  fromJSON(object: any): ListEpisodeProcessResponseOutputReactionSpec {
-    return {
-      outputReactionId: isSet(object.outputReactionId) ? BigInt(object.outputReactionId) : BigInt("0"),
-      reaction: isSet(object.reaction) ? globalThis.Number(object.reaction) : 0,
-      nickname: isSet(object.nickname) ? globalThis.String(object.nickname) : "",
-      updateTime: isSet(object.updateTime) ? fromJsonTimestamp(object.updateTime) : undefined,
-    };
-  },
-
-  toJSON(message: ListEpisodeProcessResponseOutputReactionSpec): unknown {
-    const obj: any = {};
-    if (message.outputReactionId !== BigInt("0")) {
-      obj.outputReactionId = message.outputReactionId.toString();
-    }
-    if (message.reaction !== 0) {
-      obj.reaction = Math.round(message.reaction);
-    }
-    if (message.nickname !== "") {
-      obj.nickname = message.nickname;
-    }
-    if (message.updateTime !== undefined) {
-      obj.updateTime = message.updateTime.toISOString();
-    }
-    return obj;
-  },
-
-  create<I extends Exact<DeepPartial<ListEpisodeProcessResponseOutputReactionSpec>, I>>(
-    base?: I,
-  ): ListEpisodeProcessResponseOutputReactionSpec {
-    return ListEpisodeProcessResponseOutputReactionSpec.fromPartial(base ?? ({} as any));
-  },
-  fromPartial<I extends Exact<DeepPartial<ListEpisodeProcessResponseOutputReactionSpec>, I>>(
-    object: I,
-  ): ListEpisodeProcessResponseOutputReactionSpec {
-    const message = createBaseListEpisodeProcessResponseOutputReactionSpec();
-    message.outputReactionId = object.outputReactionId ?? BigInt("0");
-    message.reaction = object.reaction ?? 0;
-    message.nickname = object.nickname ?? "";
-    message.updateTime = object.updateTime ?? undefined;
-    return message;
-  },
-};
-
-function createBaseListEpisodeProcessResponsePageProcessOutputSpec(): ListEpisodeProcessResponsePageProcessOutputSpec {
-  return { pageProcessOutputId: BigInt("0"), version: 0, outputImage: "", reactions: [] };
-}
-
-export const ListEpisodeProcessResponsePageProcessOutputSpec = {
-  encode(
-    message: ListEpisodeProcessResponsePageProcessOutputSpec,
-    writer: _m0.Writer = _m0.Writer.create(),
-  ): _m0.Writer {
-    if (message.pageProcessOutputId !== BigInt("0")) {
-      if (BigInt.asIntN(64, message.pageProcessOutputId) !== message.pageProcessOutputId) {
-        throw new globalThis.Error("value provided for field message.pageProcessOutputId of type int64 too large");
-      }
-      writer.uint32(8).int64(message.pageProcessOutputId.toString());
-    }
-    if (message.version !== 0) {
-      writer.uint32(16).int32(message.version);
-    }
-    if (message.outputImage !== "") {
-      writer.uint32(26).string(message.outputImage);
-    }
-    for (const v of message.reactions) {
-      ListEpisodeProcessResponseOutputReactionSpec.encode(v!, writer.uint32(34).fork()).ldelim();
-    }
-    return writer;
-  },
-
-  decode(input: _m0.Reader | Uint8Array, length?: number): ListEpisodeProcessResponsePageProcessOutputSpec {
-    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseListEpisodeProcessResponsePageProcessOutputSpec();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1:
-          if (tag !== 8) {
-            break;
-          }
-
-          message.pageProcessOutputId = longToBigint(reader.int64() as Long);
-          continue;
-        case 2:
-          if (tag !== 16) {
-            break;
-          }
-
-          message.version = reader.int32();
-          continue;
-        case 3:
-          if (tag !== 26) {
-            break;
-          }
-
-          message.outputImage = reader.string();
-          continue;
-        case 4:
-          if (tag !== 34) {
-            break;
-          }
-
-          message.reactions.push(ListEpisodeProcessResponseOutputReactionSpec.decode(reader, reader.uint32()));
-          continue;
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skipType(tag & 7);
-    }
-    return message;
-  },
-
-  fromJSON(object: any): ListEpisodeProcessResponsePageProcessOutputSpec {
-    return {
-      pageProcessOutputId: isSet(object.pageProcessOutputId) ? BigInt(object.pageProcessOutputId) : BigInt("0"),
-      version: isSet(object.version) ? globalThis.Number(object.version) : 0,
-      outputImage: isSet(object.outputImage) ? globalThis.String(object.outputImage) : "",
-      reactions: globalThis.Array.isArray(object?.reactions)
-        ? object.reactions.map((e: any) => ListEpisodeProcessResponseOutputReactionSpec.fromJSON(e))
-        : [],
-    };
-  },
-
-  toJSON(message: ListEpisodeProcessResponsePageProcessOutputSpec): unknown {
-    const obj: any = {};
-    if (message.pageProcessOutputId !== BigInt("0")) {
-      obj.pageProcessOutputId = message.pageProcessOutputId.toString();
-    }
-    if (message.version !== 0) {
-      obj.version = Math.round(message.version);
-    }
-    if (message.outputImage !== "") {
-      obj.outputImage = message.outputImage;
-    }
-    if (message.reactions?.length) {
-      obj.reactions = message.reactions.map((e) => ListEpisodeProcessResponseOutputReactionSpec.toJSON(e));
-    }
-    return obj;
-  },
-
-  create<I extends Exact<DeepPartial<ListEpisodeProcessResponsePageProcessOutputSpec>, I>>(
-    base?: I,
-  ): ListEpisodeProcessResponsePageProcessOutputSpec {
-    return ListEpisodeProcessResponsePageProcessOutputSpec.fromPartial(base ?? ({} as any));
-  },
-  fromPartial<I extends Exact<DeepPartial<ListEpisodeProcessResponsePageProcessOutputSpec>, I>>(
-    object: I,
-  ): ListEpisodeProcessResponsePageProcessOutputSpec {
-    const message = createBaseListEpisodeProcessResponsePageProcessOutputSpec();
-    message.pageProcessOutputId = object.pageProcessOutputId ?? BigInt("0");
-    message.version = object.version ?? 0;
-    message.outputImage = object.outputImage ?? "";
-    message.reactions = object.reactions?.map((e) => ListEpisodeProcessResponseOutputReactionSpec.fromPartial(e)) || [];
-    return message;
-  },
-};
-
-function createBaseListEpisodeProcessResponsePageProcessSpec(): ListEpisodeProcessResponsePageProcessSpec {
-  return { pageProcessId: BigInt("0"), status: 0, outputs: [] };
-}
-
-export const ListEpisodeProcessResponsePageProcessSpec = {
-  encode(message: ListEpisodeProcessResponsePageProcessSpec, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.pageProcessId !== BigInt("0")) {
-      if (BigInt.asIntN(64, message.pageProcessId) !== message.pageProcessId) {
-        throw new globalThis.Error("value provided for field message.pageProcessId of type int64 too large");
-      }
-      writer.uint32(8).int64(message.pageProcessId.toString());
-    }
-    if (message.status !== 0) {
-      writer.uint32(16).int32(message.status);
-    }
-    for (const v of message.outputs) {
-      ListEpisodeProcessResponsePageProcessOutputSpec.encode(v!, writer.uint32(26).fork()).ldelim();
-    }
-    return writer;
-  },
-
-  decode(input: _m0.Reader | Uint8Array, length?: number): ListEpisodeProcessResponsePageProcessSpec {
-    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseListEpisodeProcessResponsePageProcessSpec();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1:
-          if (tag !== 8) {
-            break;
-          }
-
-          message.pageProcessId = longToBigint(reader.int64() as Long);
-          continue;
-        case 2:
-          if (tag !== 16) {
-            break;
-          }
-
-          message.status = reader.int32() as any;
-          continue;
-        case 3:
-          if (tag !== 26) {
-            break;
-          }
-
-          message.outputs.push(ListEpisodeProcessResponsePageProcessOutputSpec.decode(reader, reader.uint32()));
-          continue;
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skipType(tag & 7);
-    }
-    return message;
-  },
-
-  fromJSON(object: any): ListEpisodeProcessResponsePageProcessSpec {
-    return {
-      pageProcessId: isSet(object.pageProcessId) ? BigInt(object.pageProcessId) : BigInt("0"),
-      status: isSet(object.status) ? statusFromJSON(object.status) : 0,
-      outputs: globalThis.Array.isArray(object?.outputs)
-        ? object.outputs.map((e: any) => ListEpisodeProcessResponsePageProcessOutputSpec.fromJSON(e))
-        : [],
-    };
-  },
-
-  toJSON(message: ListEpisodeProcessResponsePageProcessSpec): unknown {
-    const obj: any = {};
-    if (message.pageProcessId !== BigInt("0")) {
-      obj.pageProcessId = message.pageProcessId.toString();
-    }
-    if (message.status !== 0) {
-      obj.status = statusToJSON(message.status);
-    }
-    if (message.outputs?.length) {
-      obj.outputs = message.outputs.map((e) => ListEpisodeProcessResponsePageProcessOutputSpec.toJSON(e));
-    }
-    return obj;
-  },
-
-  create<I extends Exact<DeepPartial<ListEpisodeProcessResponsePageProcessSpec>, I>>(
-    base?: I,
-  ): ListEpisodeProcessResponsePageProcessSpec {
-    return ListEpisodeProcessResponsePageProcessSpec.fromPartial(base ?? ({} as any));
-  },
-  fromPartial<I extends Exact<DeepPartial<ListEpisodeProcessResponsePageProcessSpec>, I>>(
-    object: I,
-  ): ListEpisodeProcessResponsePageProcessSpec {
-    const message = createBaseListEpisodeProcessResponsePageProcessSpec();
-    message.pageProcessId = object.pageProcessId ?? BigInt("0");
-    message.status = object.status ?? 0;
-    message.outputs = object.outputs?.map((e) => ListEpisodeProcessResponsePageProcessOutputSpec.fromPartial(e)) || [];
+    message.pageProcess = object.pageProcess?.map((e) => PageProcess.fromPartial(e)) || [];
     return message;
   },
 };
@@ -1331,7 +1400,7 @@ function createBaseListViewHistoriesResponse(): ListViewHistoriesResponse {
 export const ListViewHistoriesResponse = {
   encode(message: ListViewHistoriesResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
     for (const v of message.viewHistories) {
-      ListViewHistoriesResponseViewHistorySpec.encode(v!, writer.uint32(10).fork()).ldelim();
+      ViewHistory.encode(v!, writer.uint32(10).fork()).ldelim();
     }
     return writer;
   },
@@ -1348,7 +1417,7 @@ export const ListViewHistoriesResponse = {
             break;
           }
 
-          message.viewHistories.push(ListViewHistoriesResponseViewHistorySpec.decode(reader, reader.uint32()));
+          message.viewHistories.push(ViewHistory.decode(reader, reader.uint32()));
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -1362,7 +1431,7 @@ export const ListViewHistoriesResponse = {
   fromJSON(object: any): ListViewHistoriesResponse {
     return {
       viewHistories: globalThis.Array.isArray(object?.viewHistories)
-        ? object.viewHistories.map((e: any) => ListViewHistoriesResponseViewHistorySpec.fromJSON(e))
+        ? object.viewHistories.map((e: any) => ViewHistory.fromJSON(e))
         : [],
     };
   },
@@ -1370,7 +1439,7 @@ export const ListViewHistoriesResponse = {
   toJSON(message: ListViewHistoriesResponse): unknown {
     const obj: any = {};
     if (message.viewHistories?.length) {
-      obj.viewHistories = message.viewHistories.map((e) => ListViewHistoriesResponseViewHistorySpec.toJSON(e));
+      obj.viewHistories = message.viewHistories.map((e) => ViewHistory.toJSON(e));
     }
     return obj;
   },
@@ -1380,101 +1449,7 @@ export const ListViewHistoriesResponse = {
   },
   fromPartial<I extends Exact<DeepPartial<ListViewHistoriesResponse>, I>>(object: I): ListViewHistoriesResponse {
     const message = createBaseListViewHistoriesResponse();
-    message.viewHistories = object.viewHistories?.map((e) => ListViewHistoriesResponseViewHistorySpec.fromPartial(e)) ||
-      [];
-    return message;
-  },
-};
-
-function createBaseListViewHistoriesResponseViewHistorySpec(): ListViewHistoriesResponseViewHistorySpec {
-  return { viewHistoryId: "", nickname: "", createTime: "" };
-}
-
-export const ListViewHistoriesResponseViewHistorySpec = {
-  encode(message: ListViewHistoriesResponseViewHistorySpec, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.viewHistoryId !== "") {
-      writer.uint32(10).string(message.viewHistoryId);
-    }
-    if (message.nickname !== "") {
-      writer.uint32(18).string(message.nickname);
-    }
-    if (message.createTime !== "") {
-      writer.uint32(26).string(message.createTime);
-    }
-    return writer;
-  },
-
-  decode(input: _m0.Reader | Uint8Array, length?: number): ListViewHistoriesResponseViewHistorySpec {
-    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseListViewHistoriesResponseViewHistorySpec();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1:
-          if (tag !== 10) {
-            break;
-          }
-
-          message.viewHistoryId = reader.string();
-          continue;
-        case 2:
-          if (tag !== 18) {
-            break;
-          }
-
-          message.nickname = reader.string();
-          continue;
-        case 3:
-          if (tag !== 26) {
-            break;
-          }
-
-          message.createTime = reader.string();
-          continue;
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skipType(tag & 7);
-    }
-    return message;
-  },
-
-  fromJSON(object: any): ListViewHistoriesResponseViewHistorySpec {
-    return {
-      viewHistoryId: isSet(object.viewHistoryId) ? globalThis.String(object.viewHistoryId) : "",
-      nickname: isSet(object.nickname) ? globalThis.String(object.nickname) : "",
-      createTime: isSet(object.createTime) ? globalThis.String(object.createTime) : "",
-    };
-  },
-
-  toJSON(message: ListViewHistoriesResponseViewHistorySpec): unknown {
-    const obj: any = {};
-    if (message.viewHistoryId !== "") {
-      obj.viewHistoryId = message.viewHistoryId;
-    }
-    if (message.nickname !== "") {
-      obj.nickname = message.nickname;
-    }
-    if (message.createTime !== "") {
-      obj.createTime = message.createTime;
-    }
-    return obj;
-  },
-
-  create<I extends Exact<DeepPartial<ListViewHistoriesResponseViewHistorySpec>, I>>(
-    base?: I,
-  ): ListViewHistoriesResponseViewHistorySpec {
-    return ListViewHistoriesResponseViewHistorySpec.fromPartial(base ?? ({} as any));
-  },
-  fromPartial<I extends Exact<DeepPartial<ListViewHistoriesResponseViewHistorySpec>, I>>(
-    object: I,
-  ): ListViewHistoriesResponseViewHistorySpec {
-    const message = createBaseListViewHistoriesResponseViewHistorySpec();
-    message.viewHistoryId = object.viewHistoryId ?? "";
-    message.nickname = object.nickname ?? "";
-    message.createTime = object.createTime ?? "";
+    message.viewHistories = object.viewHistories?.map((e) => ViewHistory.fromPartial(e)) || [];
     return message;
   },
 };

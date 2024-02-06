@@ -44,19 +44,50 @@ service ProjectService {
     };
 }
 
+message Project {
+    // 프로젝트 id
+    int64 project_id = 1;
+    // 프로젝트 약어
+    string abbreviation = 2;
+    // 프로젝트 썸네일
+    string thumbnail = 3;
+}
+
+message ProejctProcess {
+    // 공정 이름
+    string name = 1;
+    // 완료된 공정 개수
+    int32 complete_count = 2;
+}
+
+message Episode {
+    // 회차 id
+    int64 episode_id = 1;
+    // 회차 명
+    string name = 2;
+    // 회차 진행 상황 
+    Status status = 3;
+    // 회차 총 페이지 수
+    int32 total_page_count = 4;
+    // 회차에 등록 된 공정 별 진행 상황(완료 기준)
+    repeated EpisodeProcessStatus episode_processes = 5;
+}
+
+message EpisodeProcessStatus {
+    int64 episode_process_id = 1;
+    // 공정 이름
+    string name = 2;
+    // 완료된 공정별 페이지 개수
+    int32 complete_page_count = 3;
+}
+
+
 message GetProjectRequest {
     // 프로젝트 ID
     int64 project_id = 1;
 }
 
 message GetProjectResponse {
-    message ProductProcessSpec {
-        // 공정 이름
-        string name = 1;
-        // 완료된 공정 개수
-        int32 complete_count = 2;
-    }
-
     // 프로젝트 ID
     int64 project_id = 1;
     // 프로젝트 이름
@@ -68,7 +99,7 @@ message GetProjectResponse {
     // 프로젝트에 등록 된 회차 수
     int32 total_episode_count = 5;
     // 프로젝트에 등록 된 공정 별 진행 상황(완료)
-    repeated ProductProcessSpec product_processes = 6;
+    repeated ProejctProcess project_processes = 6;
 }
 
 message ListProjectsRequest {
@@ -78,18 +109,9 @@ message ListProjectsRequest {
     int32 limit = 2;
 }
 
-message ListProjectsResponse {
-    message ProjectSpec {
-        // 프로젝트 id
-        int64 project_id = 1;
-        // 프로젝트 약어
-        string abbreviation = 2;
-        // 프로젝트 썸네일
-        string thumbnail = 3;
-    }
-    
+message ListProjectsResponse {  
     // 프로젝트 배열
-    repeated ProjectSpec projects = 1;
+    repeated Project projects = 1;
     // TODO : 총개수 필요시 아래 추가
 }
 
@@ -146,28 +168,8 @@ message ListEpisodesRequest {
 }
 
 message ListEpisodesResponse {
-    message EpisodeSpec {
-        message EpisodeProcessSpec {
-            int64 episode_process_id = 1;
-            // 공정 이름
-            string name = 2;
-            // 완료된 공정별 페이지 개수
-            int32 complete_page_count = 3;
-        }
-        // 회차 id
-        int64 episode_id = 1;
-        // 회차 명
-        string name = 2;
-        // 회차 진행 상황 
-        Status status = 3;
-        // 회차 총 페이지 수
-        int32 total_page_count = 4;
-        // 회차에 등록 된 공정 별 진행 상황(완료 기준)
-        repeated EpisodeProcessSpec episode_processes = 5;
-    }
-
     // 페이지네이션을 위한 총 회차 개수
     // TODO: 인피니티 스크롤로 진행하는 경우 해당 정보 필요 없음
     int32 total_count = 1;
-    repeated EpisodeSpec episodes = 2;
+    repeated Episode episodes = 2;
 }

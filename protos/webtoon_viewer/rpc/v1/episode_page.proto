@@ -6,6 +6,7 @@ import "google/protobuf/timestamp.proto";
 import "google/protobuf/wrappers.proto";
 
 import "webtoon_viewer/rpc/v1/enum.proto";
+import "webtoon_viewer/rpc/v1/episode.proto";
 
 service EpisodePageService {
     // 페이지-공정 단일 조회
@@ -56,35 +57,13 @@ message GetEpisodePageProcessOutputRequest {
 }
 
 message GetEpisodePageProcessOutputResponse {
-    message OutputReactionSpec {
-        // 리액션 ID
-        int64 output_reaction_id = 1;
-        // 리액션 타입
-        int32 reaction = 2;
-        // 리액션한 유저 닉네임
-        string nickname = 3;
-        // 리액션 시간
-        google.protobuf.Timestamp update_time = 4;
-    }
-
-    message PageProcessOutputSpec {
-        // 페이지-공정-아웃풋 ID
-        int64 page_process_output_id = 1;
-        // 요청한 이미지 버전
-        int32 version = 2;
-        // 이미지 key & url
-        string output_image = 3;
-        // 해당 페이지-공정-아웃풋에 대한 리액션 정보
-        repeated OutputReactionSpec reactions = 4;
-    }
-
     // 페이지-공정 ID
     int64 page_process_id = 1;
     // 페이지-공정 상태
     Status status = 2;
     
     // 페이지-공정 이미지
-    PageProcessOutputSpec page_process_output_spec = 3;
+    PageProcessOutput page_process_output = 3;
 }
 
 message DeleteEpisodePageRequest {

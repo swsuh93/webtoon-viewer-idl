@@ -1,7 +1,7 @@
 /* eslint-disable */
 import * as _m0 from "protobufjs/minimal";
-import { Timestamp } from "../../../google/protobuf/timestamp";
 import { Status, statusFromJSON, statusToJSON } from "./enum";
+import { PageProcessOutput } from "./episode";
 import Long = require("long");
 
 export interface GetEpisodePageProcessOutputRequest {
@@ -19,29 +19,7 @@ export interface GetEpisodePageProcessOutputResponse {
   /** 페이지-공정 상태 */
   status: Status;
   /** 페이지-공정 이미지 */
-  pageProcessOutputSpec: GetEpisodePageProcessOutputResponsePageProcessOutputSpec | undefined;
-}
-
-export interface GetEpisodePageProcessOutputResponseOutputReactionSpec {
-  /** 리액션 ID */
-  outputReactionId: bigint;
-  /** 리액션 타입 */
-  reaction: number;
-  /** 리액션한 유저 닉네임 */
-  nickname: string;
-  /** 리액션 시간 */
-  updateTime: Date | undefined;
-}
-
-export interface GetEpisodePageProcessOutputResponsePageProcessOutputSpec {
-  /** 페이지-공정-아웃풋 ID */
-  pageProcessOutputId: bigint;
-  /** 요청한 이미지 버전 */
-  version: number;
-  /** 이미지 key & url */
-  outputImage: string;
-  /** 해당 페이지-공정-아웃풋에 대한 리액션 정보 */
-  reactions: GetEpisodePageProcessOutputResponseOutputReactionSpec[];
+  pageProcessOutput: PageProcessOutput | undefined;
 }
 
 export interface DeleteEpisodePageRequest {
@@ -201,7 +179,7 @@ export const GetEpisodePageProcessOutputRequest = {
 };
 
 function createBaseGetEpisodePageProcessOutputResponse(): GetEpisodePageProcessOutputResponse {
-  return { pageProcessId: BigInt("0"), status: 0, pageProcessOutputSpec: undefined };
+  return { pageProcessId: BigInt("0"), status: 0, pageProcessOutput: undefined };
 }
 
 export const GetEpisodePageProcessOutputResponse = {
@@ -215,11 +193,8 @@ export const GetEpisodePageProcessOutputResponse = {
     if (message.status !== 0) {
       writer.uint32(16).int32(message.status);
     }
-    if (message.pageProcessOutputSpec !== undefined) {
-      GetEpisodePageProcessOutputResponsePageProcessOutputSpec.encode(
-        message.pageProcessOutputSpec,
-        writer.uint32(26).fork(),
-      ).ldelim();
+    if (message.pageProcessOutput !== undefined) {
+      PageProcessOutput.encode(message.pageProcessOutput, writer.uint32(26).fork()).ldelim();
     }
     return writer;
   },
@@ -250,10 +225,7 @@ export const GetEpisodePageProcessOutputResponse = {
             break;
           }
 
-          message.pageProcessOutputSpec = GetEpisodePageProcessOutputResponsePageProcessOutputSpec.decode(
-            reader,
-            reader.uint32(),
-          );
+          message.pageProcessOutput = PageProcessOutput.decode(reader, reader.uint32());
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -268,8 +240,8 @@ export const GetEpisodePageProcessOutputResponse = {
     return {
       pageProcessId: isSet(object.pageProcessId) ? BigInt(object.pageProcessId) : BigInt("0"),
       status: isSet(object.status) ? statusFromJSON(object.status) : 0,
-      pageProcessOutputSpec: isSet(object.pageProcessOutputSpec)
-        ? GetEpisodePageProcessOutputResponsePageProcessOutputSpec.fromJSON(object.pageProcessOutputSpec)
+      pageProcessOutput: isSet(object.pageProcessOutput)
+        ? PageProcessOutput.fromJSON(object.pageProcessOutput)
         : undefined,
     };
   },
@@ -282,10 +254,8 @@ export const GetEpisodePageProcessOutputResponse = {
     if (message.status !== 0) {
       obj.status = statusToJSON(message.status);
     }
-    if (message.pageProcessOutputSpec !== undefined) {
-      obj.pageProcessOutputSpec = GetEpisodePageProcessOutputResponsePageProcessOutputSpec.toJSON(
-        message.pageProcessOutputSpec,
-      );
+    if (message.pageProcessOutput !== undefined) {
+      obj.pageProcessOutput = PageProcessOutput.toJSON(message.pageProcessOutput);
     }
     return obj;
   },
@@ -301,241 +271,9 @@ export const GetEpisodePageProcessOutputResponse = {
     const message = createBaseGetEpisodePageProcessOutputResponse();
     message.pageProcessId = object.pageProcessId ?? BigInt("0");
     message.status = object.status ?? 0;
-    message.pageProcessOutputSpec =
-      (object.pageProcessOutputSpec !== undefined && object.pageProcessOutputSpec !== null)
-        ? GetEpisodePageProcessOutputResponsePageProcessOutputSpec.fromPartial(object.pageProcessOutputSpec)
-        : undefined;
-    return message;
-  },
-};
-
-function createBaseGetEpisodePageProcessOutputResponseOutputReactionSpec(): GetEpisodePageProcessOutputResponseOutputReactionSpec {
-  return { outputReactionId: BigInt("0"), reaction: 0, nickname: "", updateTime: undefined };
-}
-
-export const GetEpisodePageProcessOutputResponseOutputReactionSpec = {
-  encode(
-    message: GetEpisodePageProcessOutputResponseOutputReactionSpec,
-    writer: _m0.Writer = _m0.Writer.create(),
-  ): _m0.Writer {
-    if (message.outputReactionId !== BigInt("0")) {
-      if (BigInt.asIntN(64, message.outputReactionId) !== message.outputReactionId) {
-        throw new globalThis.Error("value provided for field message.outputReactionId of type int64 too large");
-      }
-      writer.uint32(8).int64(message.outputReactionId.toString());
-    }
-    if (message.reaction !== 0) {
-      writer.uint32(16).int32(message.reaction);
-    }
-    if (message.nickname !== "") {
-      writer.uint32(26).string(message.nickname);
-    }
-    if (message.updateTime !== undefined) {
-      Timestamp.encode(toTimestamp(message.updateTime), writer.uint32(34).fork()).ldelim();
-    }
-    return writer;
-  },
-
-  decode(input: _m0.Reader | Uint8Array, length?: number): GetEpisodePageProcessOutputResponseOutputReactionSpec {
-    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseGetEpisodePageProcessOutputResponseOutputReactionSpec();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1:
-          if (tag !== 8) {
-            break;
-          }
-
-          message.outputReactionId = longToBigint(reader.int64() as Long);
-          continue;
-        case 2:
-          if (tag !== 16) {
-            break;
-          }
-
-          message.reaction = reader.int32();
-          continue;
-        case 3:
-          if (tag !== 26) {
-            break;
-          }
-
-          message.nickname = reader.string();
-          continue;
-        case 4:
-          if (tag !== 34) {
-            break;
-          }
-
-          message.updateTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
-          continue;
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skipType(tag & 7);
-    }
-    return message;
-  },
-
-  fromJSON(object: any): GetEpisodePageProcessOutputResponseOutputReactionSpec {
-    return {
-      outputReactionId: isSet(object.outputReactionId) ? BigInt(object.outputReactionId) : BigInt("0"),
-      reaction: isSet(object.reaction) ? globalThis.Number(object.reaction) : 0,
-      nickname: isSet(object.nickname) ? globalThis.String(object.nickname) : "",
-      updateTime: isSet(object.updateTime) ? fromJsonTimestamp(object.updateTime) : undefined,
-    };
-  },
-
-  toJSON(message: GetEpisodePageProcessOutputResponseOutputReactionSpec): unknown {
-    const obj: any = {};
-    if (message.outputReactionId !== BigInt("0")) {
-      obj.outputReactionId = message.outputReactionId.toString();
-    }
-    if (message.reaction !== 0) {
-      obj.reaction = Math.round(message.reaction);
-    }
-    if (message.nickname !== "") {
-      obj.nickname = message.nickname;
-    }
-    if (message.updateTime !== undefined) {
-      obj.updateTime = message.updateTime.toISOString();
-    }
-    return obj;
-  },
-
-  create<I extends Exact<DeepPartial<GetEpisodePageProcessOutputResponseOutputReactionSpec>, I>>(
-    base?: I,
-  ): GetEpisodePageProcessOutputResponseOutputReactionSpec {
-    return GetEpisodePageProcessOutputResponseOutputReactionSpec.fromPartial(base ?? ({} as any));
-  },
-  fromPartial<I extends Exact<DeepPartial<GetEpisodePageProcessOutputResponseOutputReactionSpec>, I>>(
-    object: I,
-  ): GetEpisodePageProcessOutputResponseOutputReactionSpec {
-    const message = createBaseGetEpisodePageProcessOutputResponseOutputReactionSpec();
-    message.outputReactionId = object.outputReactionId ?? BigInt("0");
-    message.reaction = object.reaction ?? 0;
-    message.nickname = object.nickname ?? "";
-    message.updateTime = object.updateTime ?? undefined;
-    return message;
-  },
-};
-
-function createBaseGetEpisodePageProcessOutputResponsePageProcessOutputSpec(): GetEpisodePageProcessOutputResponsePageProcessOutputSpec {
-  return { pageProcessOutputId: BigInt("0"), version: 0, outputImage: "", reactions: [] };
-}
-
-export const GetEpisodePageProcessOutputResponsePageProcessOutputSpec = {
-  encode(
-    message: GetEpisodePageProcessOutputResponsePageProcessOutputSpec,
-    writer: _m0.Writer = _m0.Writer.create(),
-  ): _m0.Writer {
-    if (message.pageProcessOutputId !== BigInt("0")) {
-      if (BigInt.asIntN(64, message.pageProcessOutputId) !== message.pageProcessOutputId) {
-        throw new globalThis.Error("value provided for field message.pageProcessOutputId of type int64 too large");
-      }
-      writer.uint32(8).int64(message.pageProcessOutputId.toString());
-    }
-    if (message.version !== 0) {
-      writer.uint32(16).int32(message.version);
-    }
-    if (message.outputImage !== "") {
-      writer.uint32(26).string(message.outputImage);
-    }
-    for (const v of message.reactions) {
-      GetEpisodePageProcessOutputResponseOutputReactionSpec.encode(v!, writer.uint32(34).fork()).ldelim();
-    }
-    return writer;
-  },
-
-  decode(input: _m0.Reader | Uint8Array, length?: number): GetEpisodePageProcessOutputResponsePageProcessOutputSpec {
-    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseGetEpisodePageProcessOutputResponsePageProcessOutputSpec();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1:
-          if (tag !== 8) {
-            break;
-          }
-
-          message.pageProcessOutputId = longToBigint(reader.int64() as Long);
-          continue;
-        case 2:
-          if (tag !== 16) {
-            break;
-          }
-
-          message.version = reader.int32();
-          continue;
-        case 3:
-          if (tag !== 26) {
-            break;
-          }
-
-          message.outputImage = reader.string();
-          continue;
-        case 4:
-          if (tag !== 34) {
-            break;
-          }
-
-          message.reactions.push(GetEpisodePageProcessOutputResponseOutputReactionSpec.decode(reader, reader.uint32()));
-          continue;
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skipType(tag & 7);
-    }
-    return message;
-  },
-
-  fromJSON(object: any): GetEpisodePageProcessOutputResponsePageProcessOutputSpec {
-    return {
-      pageProcessOutputId: isSet(object.pageProcessOutputId) ? BigInt(object.pageProcessOutputId) : BigInt("0"),
-      version: isSet(object.version) ? globalThis.Number(object.version) : 0,
-      outputImage: isSet(object.outputImage) ? globalThis.String(object.outputImage) : "",
-      reactions: globalThis.Array.isArray(object?.reactions)
-        ? object.reactions.map((e: any) => GetEpisodePageProcessOutputResponseOutputReactionSpec.fromJSON(e))
-        : [],
-    };
-  },
-
-  toJSON(message: GetEpisodePageProcessOutputResponsePageProcessOutputSpec): unknown {
-    const obj: any = {};
-    if (message.pageProcessOutputId !== BigInt("0")) {
-      obj.pageProcessOutputId = message.pageProcessOutputId.toString();
-    }
-    if (message.version !== 0) {
-      obj.version = Math.round(message.version);
-    }
-    if (message.outputImage !== "") {
-      obj.outputImage = message.outputImage;
-    }
-    if (message.reactions?.length) {
-      obj.reactions = message.reactions.map((e) => GetEpisodePageProcessOutputResponseOutputReactionSpec.toJSON(e));
-    }
-    return obj;
-  },
-
-  create<I extends Exact<DeepPartial<GetEpisodePageProcessOutputResponsePageProcessOutputSpec>, I>>(
-    base?: I,
-  ): GetEpisodePageProcessOutputResponsePageProcessOutputSpec {
-    return GetEpisodePageProcessOutputResponsePageProcessOutputSpec.fromPartial(base ?? ({} as any));
-  },
-  fromPartial<I extends Exact<DeepPartial<GetEpisodePageProcessOutputResponsePageProcessOutputSpec>, I>>(
-    object: I,
-  ): GetEpisodePageProcessOutputResponsePageProcessOutputSpec {
-    const message = createBaseGetEpisodePageProcessOutputResponsePageProcessOutputSpec();
-    message.pageProcessOutputId = object.pageProcessOutputId ?? BigInt("0");
-    message.version = object.version ?? 0;
-    message.outputImage = object.outputImage ?? "";
-    message.reactions =
-      object.reactions?.map((e) => GetEpisodePageProcessOutputResponseOutputReactionSpec.fromPartial(e)) || [];
+    message.pageProcessOutput = (object.pageProcessOutput !== undefined && object.pageProcessOutput !== null)
+      ? PageProcessOutput.fromPartial(object.pageProcessOutput)
+      : undefined;
     return message;
   },
 };
@@ -1259,28 +997,6 @@ type DeepPartial<T> = T extends Builtin ? T
 type KeysOfUnion<T> = T extends T ? keyof T : never;
 type Exact<P, I extends P> = P extends Builtin ? P
   : P & { [K in keyof P]: Exact<P[K], I[K]> } & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
-
-function toTimestamp(date: Date): Timestamp {
-  const seconds = BigInt(Math.trunc(date.getTime() / 1_000));
-  const nanos = (date.getTime() % 1_000) * 1_000_000;
-  return { seconds, nanos };
-}
-
-function fromTimestamp(t: Timestamp): Date {
-  let millis = (globalThis.Number(t.seconds.toString()) || 0) * 1_000;
-  millis += (t.nanos || 0) / 1_000_000;
-  return new globalThis.Date(millis);
-}
-
-function fromJsonTimestamp(o: any): Date {
-  if (o instanceof globalThis.Date) {
-    return o;
-  } else if (typeof o === "string") {
-    return new globalThis.Date(o);
-  } else {
-    return fromTimestamp(Timestamp.fromJSON(o));
-  }
-}
 
 function longToBigint(long: Long) {
   return BigInt(long.toString());
