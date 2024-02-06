@@ -30,24 +30,24 @@ service OutputReactionService {
 
 message CreateOutputReactionRequest {
     string page_process_output_id = 1;
-    REACTION reaction = 2;
+    Reaction reaction = 2;
 }
 
 message CreateOutputReactionResponse {
     int64 output_reaction_id = 1;
-    REACTION reaction = 2;
+    Reaction reaction = 2;
     string nickname = 3;
     google.protobuf.Timestamp update_time = 4;
 }
 
 message UpdateOutputReactionRequest {
     int64 output_reaction_id = 1;
-    REACTION reaction = 2;
+    Reaction reaction = 2;
 }
 
 message UpdateOutputReactionResponse {
     int64 output_reaction_id = 1;
-    REACTION reaction = 2;
+    Reaction reaction = 2;
     google.protobuf.Timestamp update_time = 3;
 }
 

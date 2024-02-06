@@ -56,7 +56,7 @@ message GetEpisodeResponse {
         // 회차-공정 ID
         int64 episode_process_id = 1;
         // 회차-공정 상태
-        STATUS status = 2;
+        Status status = 2;
         // 회차-공정 순서
         int64 rating = 3;
         // 회차-공정 이름
@@ -68,7 +68,7 @@ message GetEpisodeResponse {
     // 회차 명
     string name = 2;
     // 회차 진행 상황
-    STATUS status = 3;
+    Status status = 3;
     // 회차 완료 시간(완료 된 경우)
     google.protobuf.Timestamp complete_time = 4;
     // 회차-공정 목록
@@ -143,7 +143,7 @@ message ListEpisodeProcessResponse {
         // 페이지-공정 ID
         int64 page_process_id = 1;
         // 페이지-공정 상태
-        STATUS status = 2;
+        Status status = 2;
         // 페이지-공정-아웃풋 목록
         // 최신 버전만 반환 하는 경우 1개만 반환
         // delete : 모든 버전을 반환 하는 경우 최신 버전이 가장 앞에 오도록 정렬

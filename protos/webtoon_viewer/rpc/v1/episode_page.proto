@@ -81,7 +81,7 @@ message GetEpisodePageProcessOutputResponse {
     // 페이지-공정 ID
     int64 page_process_id = 1;
     // 페이지-공정 상태
-    STATUS status = 2;
+    Status status = 2;
     
     // 페이지-공정 이미지
     PageProcessOutputSpec page_process_output_spec = 3;
