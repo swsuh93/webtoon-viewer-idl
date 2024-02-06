@@ -1,0 +1,15 @@
+syntax = "proto3";
+package webtoon_viewer.rpc.v1;
+
+enum STATUS {
+    STATUS_PENDING = 0;
+    STATUS_PROCESS = 1;
+    STATUS_COMPLETE = 2;
+}
+
+enum REACTION {
+    REACTION_GOOD = 0;
+    REACTION_CHECK = 1;
+    REACTION_BAD = 2;
+    REACTION_THINKING = 3;
+}

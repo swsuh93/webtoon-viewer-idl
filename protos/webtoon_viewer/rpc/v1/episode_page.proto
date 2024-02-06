@@ -1,0 +1,149 @@
+syntax = "proto3";
+package webtoon_viewer.rpc.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/wrappers.proto";
+
+import "webtoon_viewer/rpc/v1/enum.proto";
+
+service EpisodePageService {
+    // 페이지-공정 단일 조회
+    rpc GetEpisodeProcessOutput(GetEpisodePageProcessOutputRequest) returns (GetEpisodePageProcessOutputResponse) {
+        option (google.api.http) = {
+            get: "/v1/episode-pages/{episode_page_id}/episode-processes/{episode_process_id}"
+        };
+    };
+    
+    // 페이지-공정-아웃풋 삭제
+    rpc DeleteEpisodePageProcessOutput(DeleteEpisodePageProcessOutputRequest) returns (DeleteEpisodePageProcessOutputResponse) {
+        option (google.api.http) = {
+            delete: "/v1/episode-pages/{episode_page_id}/episode-processes/{episode_process_id}/version/{version}"
+        };
+    };
+
+    // 페이지-공정 생성
+    rpc CreatePageProcess(CreateEpisodePageProcessRequest) returns (CreateEpisodePageProcessResponse) {
+        option (google.api.http) = {
+            post: "/v1/episode-pages/{episode_page_id}/episode-processes/{episode_process_id}"
+            body: "*"
+        };
+    };
+
+    // 페이지 삭제
+    rpc DeleteEpisodePage(DeleteEpisodePageRequest) returns (DeleteEpisodePageResponse) {
+        option (google.api.http) = {
+            delete: "/v1/episode-pages/{episode_page_id}"
+        };
+    };
+
+    // 페이지 수정
+    rpc UpdateEpisodePage(UpdateEpisodePageRequest) returns (UpdateEpisodePageResponse) {
+        option (google.api.http) = {
+            patch: "/v1/episode-pages/{episode_page_id}"
+            body: "*"
+        };
+    };
+}
+
+message GetEpisodePageProcessOutputRequest {
+    // 요청하는 페이지 ID (파라미터)
+    string episode_page_id = 1;
+    // 요청하는 공정 ID (파라미터)
+    string episode_process_id = 2;
+    // 요청할 페이지-공정 버전 (쿼리)
+    optional string version = 3;
+}
+
+message GetEpisodePageProcessOutputResponse {
+    message OutputReactionSpec {
+        // 리액션 ID
+        int64 output_reaction_id = 1;
+        // 리액션 타입
+        int32 reaction = 2;
+        // 리액션한 유저 닉네임
+        string nickname = 3;
+        // 리액션 시간
+        google.protobuf.Timestamp update_time = 4;
+    }
+
+    message PageProcessOutputSpec {
+        // 페이지-공정-아웃풋 ID
+        int64 page_process_output_id = 1;
+        // 요청한 이미지 버전
+        int32 version = 2;
+        // 이미지 key & url
+        string output_image = 3;
+        // 해당 페이지-공정-아웃풋에 대한 리액션 정보
+        repeated OutputReactionSpec reactions = 4;
+    }
+
+    // 페이지-공정 ID
+    int64 page_process_id = 1;
+    // 페이지-공정 상태
+    STATUS status = 2;
+    
+    // 페이지-공정 이미지
+    PageProcessOutputSpec page_process_output_spec = 3;
+}
+
+message DeleteEpisodePageRequest {
+    // 삭제할 회차-페이지 ID
+    string episode_page_id = 1;
+}
+
+message DeleteEpisodePageResponse {
+    string done = 1;
+}
+
+message UpdateEpisodePageRequest {
+    // 업데이트 할 회차-페이지 ID
+    string episode_page_id = 1;
+    // 상태 업데이트 (optional)
+    optional int32 status = 2;
+    // 순서 업데이트 (optional)
+    optional int32 rating = 3;
+}
+
+message UpdateEpisodePageResponse {
+    // 업데이트 된 회차-페이지 ID
+    string episode_page_id = 1;
+    // 업데이트 된 회차-페이지 상태
+    optional int32 status = 2;
+    // 업데이트 된 회차-페이지 순서
+    optional int32 rating = 3;
+}
+
+message CreateEpisodePageProcessRequest {
+    // Thumbnail(이미지)의 경우 multi/form-data를 통해 전송
+    // 아래의 형태로 전송 됩니다.
+    /*
+        image: img.png
+    */
+
+    // 페이지-페이지 ID (파라미터)
+    string episode_page_id = 1;
+    // 페이지-공정 ID (파라미터)
+    string episode_process_id = 2;
+    bytes image = 3;
+}
+
+message CreateEpisodePageProcessResponse {
+    // 생성된 페이지-공정 ID
+    int64 page_process_id = 1;
+    // 생성된 페이지-공정 버전
+    int32 version = 2;
+}
+
+message DeleteEpisodePageProcessOutputRequest {
+    // 삭제할 페이지-공정 ID (파라미터)
+    string episode_page_id = 1;
+    // 삭제할 페이지-공정 버전 (파라미터)
+    string episode_process_id = 2;
+    // 삭제할 페이지-공정 버전 (파라미터)
+    string version = 3;
+}
+
+message DeleteEpisodePageProcessOutputResponse {
+    string done = 1;
+}
