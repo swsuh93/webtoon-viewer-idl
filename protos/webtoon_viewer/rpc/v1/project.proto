@@ -83,7 +83,7 @@ message EpisodeProcessStatus {
 
 
 message GetProjectRequest {
-    // 프로젝트 ID
+    // 프로젝트 ID (파라미터)
     int64 project_id = 1;
 }
 
@@ -103,9 +103,9 @@ message GetProjectResponse {
 }
 
 message ListProjectsRequest {
-    // 프로젝트 리스트 호출시 시작 인덱스
+    // 프로젝트 리스트 호출시 시작 인덱스 (쿼리)
     int32 skip = 1;
-    // 한번에 요청하는 프로젝트 최대 개수
+    // 한번에 요청하는 프로젝트 최대 개수 (쿼리)
     int32 limit = 2;
 }
 
@@ -144,8 +144,10 @@ message CreateProjectResponse {
 }
 
 message CreateEpisodeRequest {
+    // 프로젝트 ID (파라미터)
+    int64 project_id= 1;
     // 회차 이름
-    string name = 1;
+    string name = 2;
 }
 
 message CreateEpisodeResponse {
@@ -161,10 +163,12 @@ message CreateEpisodeResponse {
 }
 
 message ListEpisodesRequest {
-    // 회차 리스트 호출시 시작 인덱스
-    int32 skip = 1;
-    // 한번에 요청하는 에피소디 최대 개수
-    int32 limit = 2;
+    // 프로젝트 ID (파라미터)
+    int64 project_id = 1;
+    // 회차 리스트 호출시 시작 인덱스 (쿼리)
+    int32 skip = 2;
+    // 한번에 요청하는 에피소디 최대 개수 (쿼리)
+    int32 limit = 3;
 }
 
 message ListEpisodesResponse {

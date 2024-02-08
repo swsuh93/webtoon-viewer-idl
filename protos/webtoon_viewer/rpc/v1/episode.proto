@@ -15,24 +15,16 @@ service EpisodeService {
         };
     };
 
-    // 회차 수정
-    rpc UpdateEpisode(UpdateEpisodeRequest) returns (UpdateEpisodeResponse) {
-        option (google.api.http) = {
-            patch: "/v1/episodes/{episode_id}"
-            body: "*"
-        };
-    };
-
     // 페이지(컷) 생성
-    rpc CreatePage(CreatePageRequest) returns (CreatePageResponse) {
+    rpc CreateEpisodePage(CreateEpisodePageRequest) returns (CreateEpisodePageResponse) {
         option (google.api.http) = {
-            post: "/v1/episodes/{episode_id}/pages"
+            post: "/v1/episodes/{episode_id}/episode-pages"
             body: "*"
         };
     };
 
     // 공정 기준 전체 조회
-    rpc ListEpisodeProcess(ListEpisodeProcessRequest) returns (ListEpisodeProcessResponse) {
+    rpc ListEpisodeProcesses(ListEpisodeProcessesRequest) returns (ListEpisodeProcessesResponse) {
         option (google.api.http) = {
             get: "/v1/episodes/{episode_id}/episode-processes/{episode_process_id}"
         };
@@ -44,6 +36,39 @@ service EpisodeService {
             get: "/v1/episodes/{episode_id}/view_histories"
         };
     };
+
+    // 회차 전체 네비게이션 용 조회 
+    rpc GetEpisodeInformation(GetEpisodeInformationRequest) returns (GetEpisodeInformationResponse) {
+        option (google.api.http) = {
+            get: "/v1/episodes/{episode_id}/information"
+        };
+    }
+
+    // 회차-공정별 공정-아웃풋이 존재하는 페이지-공정 모두 수정
+    rpc UpdatePageProcessesByEpisodeProcess(UpdatePageProcessesByEpisodeProcessRequest) returns (UpdatePageProcessesByEpisodeProcessResponse) {
+        option (google.api.http) = {
+            update: "/v1/episodes/{episode_id}/episode-processes/{episode_process_id}"
+            body: "*";
+        };
+    }
+}
+
+message EpisodePageInformation {
+    // 회차 페이지 ID
+    int64 episode_page_id = 1;
+    // 회차 페이지 순서
+    int64 rating = 2 ;
+    // 회차 페이지 상태 
+    Status status = 3;
+    // 회차 페이지 컷 수
+    int32 cut_count = 4;
+    // 작업중인 공정 수 
+    int32 pending_episode_process_count = 5;
+    // 완료된 공정 수 
+    int32 complete_episode_process_count = 6;
+    // 포함된 페이지 공정
+    repeated PageProcess = 7;
+
 }
 
 message EpisodeProcess {
@@ -62,10 +87,8 @@ message OutputReaction {
     int64 output_reaction_id = 1;
     // 리액션 타입
     int32 reaction = 2;
-    // 리액션한 유저 닉네임
-    string nickname = 3;
-    // 리액션한 시간
-    google.protobuf.Timestamp update_time = 4;
+    // 리액션 수
+    int32 count = 3;
 }
 
 message PageProcessOutput {
@@ -75,8 +98,10 @@ message PageProcessOutput {
     int32 version = 2;
     // 페이지-공정-아웃풋 이미지 key & url
     string output_image = 3;
+    // 접근 회원의 리액션 여부 
+    boolean reactioned = 4;
     // 해당 페이지-공정-아웃풋 리액션 목록
-    repeated OutputReaction reactions = 4;
+    repeated OutputReaction reactions = 5;
 }
 
 message PageProcess {
@@ -84,10 +109,10 @@ message PageProcess {
     int64 page_process_id = 1;
     // 페이지-공정 상태
     Status status = 2;
-    // 페이지-공정-아웃풋 목록
-    // 최신 버전만 반환 하는 경우 1개만 반환
-    // delete : 모든 버전을 반환 하는 경우 최신 버전이 가장 앞에 오도록 정렬
-    repeated PageProcessOutput outputs = 3;
+    // 페이지 공정 이름 
+    string name = 3;
+    // 최신 버전의 페이지-공정-아웃풋 목록
+    optional PageProcessOutput outputs = 4;
 }
 
 message ViewHistory {
@@ -100,7 +125,7 @@ message ViewHistory {
 }
 
 message GetEpisodeRequest {
-    // 회차 ID
+    // 회차 ID (파라미터)
     int64 episode_id = 1;
 }
 
@@ -115,39 +140,23 @@ message GetEpisodeResponse {
     google.protobuf.Timestamp complete_time = 4;
     // 회차-공정 목록
     repeated EpisodeProcess episode_process = 5;
+    // 이전 회차 ID
+    int64 previous_episode_id = 6;
+    // 다음 회차 ID
+    int64 next_episode_id = 7;
 }
 
-message UpdateEpisodeRequest {
-    // 업데이트 할 회차 ID
-    int64 episode_id = 1;
-    // 수정 되는 회차 명 (optional)
-    optional string name = 2;
-    // 수정 되는 회차 상태 (optional)
-    optional int32 status = 3;
-}
-
-message UpdateEpisodeResponse {
-    // 업데이트 된 회차 ID
-    int64 episode_id = 1;
-    // 수정된 회차 명
-    optional string name = 2;
-    // 수정된 회차 상태
-    optional int32 status = 3;
-    // 회차 완료 시간(완료 된 경우)
-    google.protobuf.Timestamp complete_time = 4;
-}
-
-message CreatePageRequest {
+message CreateEpisodePageRequest {
     // 생성하는 episode_page의 회차 ID (파라미터)
     int64 episode_id = 1;
 }
 
-message CreatePageResponse {
+message CreateEpisodePageResponse {
     // 생성 된 episode_page의 ID
-    int64 page_id = 1;
+    int64 episode_page_id = 1;
 }
 
-message ListEpisodeProcessRequest {
+message ListEpisodeProcessesRequest {
     // 공정 단위 조회를 위한 리스트
     // 대상 회차 ID (파라미터)
     int64 episode_id = 1;
@@ -155,24 +164,46 @@ message ListEpisodeProcessRequest {
     int64 episode_process_id = 2;
 }
 
-message ListEpisodeProcessResponse {
-    // delete : 아웃풋의 모든 버전을 한번에 반환 할 것인지? - 해당 페이지에서 이미지 스왑(버전 별)할떄 유리
-    // 1. 최신 버전만 반환 할 것인지? - 해당 페이지 최초 접근시 유리
-    // 따로 페이지, 버전별 확인 할 수 있는 에딧 기능이 들어가면 1로 진행
-
+message ListEpisodeProcessesResponse {
     // 회차-공정 목록
     repeated PageProcess page_process = 1;
 }
 
 message ListViewHistoriesRequest {
-    // 뷰 히스토리 조회를 회차 ID
+    // 뷰 히스토리 조회를 회차 ID (파라미터)
     int64 episode_id = 1;
-    // 뷰 히스토리 조회를 시작 인덱스
+    // 뷰 히스토리 조회를 시작 인덱스 (쿼리)
     int32 start = 2;
-    // 뷰 히스토리 조회시 최대 조회 개수
+    // 뷰 히스토리 조회시 최대 조회 개수 (쿼리)
     int32 limit = 3;
 }
 
 message ListViewHistoriesResponse {
     repeated ViewHistory view_histories = 1;
+}
+
+message GetEpisodeInformationRequest {
+    // 회차 ID (파라미터)
+    int64 episode_id = 1;
+}
+
+message GetEpisodeInformationResponse {
+    // 전체 회차 공정 수
+    int32 total_episode_process_count = 1;
+    // 에피소드 페이지 정보 
+    repeated EpisodePageInformation episodePageInformation = 2;
+}
+
+message UpdatePageProcessesByEpisodeProcessRequest {
+    // 회차 ID (파라미터)
+    int64 episode_id = 1;
+    // 회차 공정 ID (파라미터)
+    int64 episode_process_id = 2;
+    // 상태
+    Status status = 3;
+}
+
+message UpdatePageProcessesByEpisodeProcessResponse {
+    // 회차의 페이지-공정
+    repeated PageProcess pageProcess = 1;
 }

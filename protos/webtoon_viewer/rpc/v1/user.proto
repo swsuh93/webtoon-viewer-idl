@@ -4,6 +4,13 @@ package webtoon_viewer.rpc.v1;
 import "google/api/annotations.proto";
 
 service UserService {
+    rpc CreateUser(CreateUserRequest) returns (CreateUserResponse) {
+        option (google.api.http) = {
+            post: "/v1/users"
+            body: "*"
+        }
+    };
+
     rpc Login(LoginRequest) returns (LoginResponse) {
         option (google.api.http) = {
             post: "/v1/users/login"
@@ -16,6 +23,19 @@ service UserService {
             get: "/v1/users/me"
         };
     };
+}
+
+message CreateUserRequest {
+    // 로그인 아이디
+    string eamil = 1;
+    // 로그인 비밀번호
+    string password = 2;
+    // 회원 닉네임
+    string nickname = 3;
+}
+
+message CreateUserResponse {
+    string done = 1;
 }
 
 message LoginRequest {

@@ -14,14 +14,7 @@ service OutputReactionService {
         };
     };
 
-    rpc UpdateOutputReaction(UpdateOutputReactionRequest) returns (UpdateOutputReactionResponse) {
-        option (google.api.http) = {
-            post: "/v1/outputs-reactions/{output_reaction_id}"
-            body: "*"
-        };
-    };
-
-    rpc DeleteReaction(DeleteOutputReactionRequest) returns (DeleteOutputReactionResponse) {
+    rpc DeleteOutputReaction(DeleteOutputReactionRequest) returns (DeleteOutputReactionResponse) {
         option (google.api.http) = {
             delete: "/v1/outputs-reaction/{output_reaction_id}"
         };
@@ -40,18 +33,8 @@ message CreateOutputReactionResponse {
     google.protobuf.Timestamp update_time = 4;
 }
 
-message UpdateOutputReactionRequest {
-    int64 output_reaction_id = 1;
-    Reaction reaction = 2;
-}
-
-message UpdateOutputReactionResponse {
-    int64 output_reaction_id = 1;
-    Reaction reaction = 2;
-    google.protobuf.Timestamp update_time = 3;
-}
-
 message DeleteOutputReactionRequest {
+    // 삭제할 아웃풋 리액션 ID (파라미터)
     int64 output_reaction_id = 1;
 }
 

@@ -16,21 +16,21 @@ service EpisodePageService {
         };
     };
     
+    // 페이지-공정 아웃풋 생성
+    rpc CreatePageProcessOutput(CreatePageProcessOutputRequest) returns (CreatePageProcessOutputResponse) {
+        option (google.api.http) = {
+            post: "/v1/episode-pages/{episode_page_id}/episode-processes/{episode_process_id}"
+            body: "*"
+        };
+    };
+    
     // 페이지-공정-아웃풋 삭제
     rpc DeleteEpisodePageProcessOutput(DeleteEpisodePageProcessOutputRequest) returns (DeleteEpisodePageProcessOutputResponse) {
         option (google.api.http) = {
             delete: "/v1/episode-pages/{episode_page_id}/episode-processes/{episode_process_id}/version/{version}"
         };
     };
-
-    // 페이지-공정 생성
-    rpc CreatePageProcess(CreateEpisodePageProcessRequest) returns (CreateEpisodePageProcessResponse) {
-        option (google.api.http) = {
-            post: "/v1/episode-pages/{episode_page_id}/episode-processes/{episode_process_id}"
-            body: "*"
-        };
-    };
-
+    
     // 페이지 삭제
     rpc DeleteEpisodePage(DeleteEpisodePageRequest) returns (DeleteEpisodePageResponse) {
         option (google.api.http) = {
@@ -93,7 +93,7 @@ message UpdateEpisodePageResponse {
     optional int32 rating = 3;
 }
 
-message CreateEpisodePageProcessRequest {
+message CreatePageProcessOutputRequest {
     // Thumbnail(이미지)의 경우 multi/form-data를 통해 전송
     // 아래의 형태로 전송 됩니다.
     /*
@@ -107,7 +107,7 @@ message CreateEpisodePageProcessRequest {
     bytes image = 3;
 }
 
-message CreateEpisodePageProcessResponse {
+message CreatePageProcessOutputResponse {
     // 생성된 페이지-공정 ID
     int64 page_process_id = 1;
     // 생성된 페이지-공정 버전

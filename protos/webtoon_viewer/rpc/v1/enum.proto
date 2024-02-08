@@ -8,8 +8,7 @@ enum Status {
 }
 
 enum Reaction {
-    GOOD = 0;
-    CHECK = 1;
+    THINKING = 0;
+    GOOD = 1;
     BAD = 2;
-    THINKING = 3;
 }

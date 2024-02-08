@@ -50,7 +50,7 @@ message CreatePublishLinkResponse {
 }
 
 message ListPublishLinkImagesRequest {
-    // 공유 받은 공정 id
+    // 공유 받은 공정 id (파라미터)
     int64 publish_link_id = 1;
 }
 
@@ -62,7 +62,7 @@ message ListPublishLinkImagesResponse {
 }
 
 message LoginPublishLinkRequest {
-    // 공유 받은 공정 id
+    // 공유 받은 공정 id (파라미터)
     int64 publish_link_id = 1;
     // 공유 링크 비밀번호
     string password = 2;
@@ -73,7 +73,7 @@ message LoginPublishLinkResponse {
 }
 
 message GetPublishLinkRequest {
-    // 공유 할 회차의 공정 id
+    // 공유 할 회차의 공정 id (파라미터)
     int64 publish_link_id = 1;
 }
 
