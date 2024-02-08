@@ -49,9 +49,9 @@ service EpisodePageService {
 
 message GetEpisodePageProcessOutputRequest {
     // 요청하는 페이지 ID (파라미터)
-    string episode_page_id = 1;
+    int64 episode_page_id = 1;
     // 요청하는 공정 ID (파라미터)
-    string episode_process_id = 2;
+    int64 episode_process_id = 2;
     // 요청할 페이지-공정 버전 (쿼리)
     optional string version = 3;
 }
@@ -67,8 +67,8 @@ message GetEpisodePageProcessOutputResponse {
 }
 
 message DeleteEpisodePageRequest {
-    // 삭제할 회차-페이지 ID
-    string episode_page_id = 1;
+    // 삭제할 회차-페이지 ID (파라미터)
+    int64 episode_page_id = 1;
 }
 
 message DeleteEpisodePageResponse {
@@ -76,8 +76,8 @@ message DeleteEpisodePageResponse {
 }
 
 message UpdateEpisodePageRequest {
-    // 업데이트 할 회차-페이지 ID
-    string episode_page_id = 1;
+    // 업데이트 할 회차-페이지 ID (파라미터)
+    int64 episode_page_id = 1;
     // 상태 업데이트 (optional)
     optional int32 status = 2;
     // 순서 업데이트 (optional)
@@ -86,7 +86,7 @@ message UpdateEpisodePageRequest {
 
 message UpdateEpisodePageResponse {
     // 업데이트 된 회차-페이지 ID
-    string episode_page_id = 1;
+    int64 episode_page_id = 1;
     // 업데이트 된 회차-페이지 상태
     optional int32 status = 2;
     // 업데이트 된 회차-페이지 순서
@@ -101,9 +101,9 @@ message CreatePageProcessOutputRequest {
     */
 
     // 페이지-페이지 ID (파라미터)
-    string episode_page_id = 1;
+    int64 episode_page_id = 1;
     // 페이지-공정 ID (파라미터)
-    string episode_process_id = 2;
+    int64 episode_process_id = 2;
     bytes image = 3;
 }
 
@@ -116,11 +116,11 @@ message CreatePageProcessOutputResponse {
 
 message DeleteEpisodePageProcessOutputRequest {
     // 삭제할 페이지-공정 ID (파라미터)
-    string episode_page_id = 1;
+    int64 episode_page_id = 1;
     // 삭제할 페이지-공정 버전 (파라미터)
-    string episode_process_id = 2;
+    int64 episode_process_id = 2;
     // 삭제할 페이지-공정 버전 (파라미터)
-    string version = 3;
+    int32 version = 3;
 }
 
 message DeleteEpisodePageProcessOutputResponse {
