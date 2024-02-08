@@ -2,15 +2,28 @@ syntax = "proto3";
 package webtoon_viewer.rpc.v1;
 
 import "google/api/annotations.proto";
-import "google/protobuf/timestamp.proto";
-import "google/protobuf/wrappers.proto";
 
 import "webtoon_viewer/rpc/v1/enum.proto";
 import "webtoon_viewer/rpc/v1/episode.proto";
 
 service EpisodePageService {
-    // 페이지-공정 단일 조회
-    rpc GetEpisodeProcessOutput(GetEpisodePageProcessOutputRequest) returns (GetEpisodePageProcessOutputResponse) {
+    // 회차 페이지 삭제
+    rpc DeleteEpisodePage(DeleteEpisodePageRequest) returns (DeleteEpisodePageResponse) {
+        option (google.api.http) = {
+            delete: "/v1/episode-pages/{episode_page_id}"
+        };
+    };
+    
+    // 회차 페이지 수정
+    rpc UpdateEpisodePage(UpdateEpisodePageRequest) returns (UpdateEpisodePageResponse) {
+        option (google.api.http) = {
+            patch: "/v1/episode-pages/{episode_page_id}"
+            body: "*"
+        };
+    };
+
+    // 페이지-공정 아웃풋 단일 조회
+    rpc GetPageProcessOutput(GetPageProcessOutputRequest) returns (GetPageProcessOutputResponse) {
         option (google.api.http) = {
             get: "/v1/episode-pages/{episode_page_id}/episode-processes/{episode_process_id}"
         };
@@ -24,45 +37,13 @@ service EpisodePageService {
         };
     };
     
-    // 페이지-공정-아웃풋 삭제
-    rpc DeleteEpisodePageProcessOutput(DeleteEpisodePageProcessOutputRequest) returns (DeleteEpisodePageProcessOutputResponse) {
+    // 페이지-공정 아웃풋 삭제
+    rpc DeletePageProcessOutput(DeletePageProcessOutputRequest) returns (DeletePageProcessOutputResponse) {
         option (google.api.http) = {
             delete: "/v1/episode-pages/{episode_page_id}/episode-processes/{episode_process_id}/version/{version}"
         };
     };
     
-    // 페이지 삭제
-    rpc DeleteEpisodePage(DeleteEpisodePageRequest) returns (DeleteEpisodePageResponse) {
-        option (google.api.http) = {
-            delete: "/v1/episode-pages/{episode_page_id}"
-        };
-    };
-
-    // 페이지 수정
-    rpc UpdateEpisodePage(UpdateEpisodePageRequest) returns (UpdateEpisodePageResponse) {
-        option (google.api.http) = {
-            patch: "/v1/episode-pages/{episode_page_id}"
-            body: "*"
-        };
-    };
-}
-
-message GetEpisodePageProcessOutputRequest {
-    // 요청하는 페이지 ID (파라미터)
-    int64 episode_page_id = 1;
-    // 요청하는 공정 ID (파라미터)
-    int64 episode_process_id = 2;
-    // 요청할 페이지-공정 아웃풋 버전 (쿼리)
-    optional int32 version = 3;
-}
-
-message GetEpisodePageProcessOutputResponse {
-    // 페이지-공정 ID
-    int64 page_process_id = 1;
-    // 페이지-공정 상태
-    Status status = 2;
-    // 페이지-공정 이미지
-    PageProcessOutput page_process_output = 3;
 }
 
 message DeleteEpisodePageRequest {
@@ -92,6 +73,24 @@ message UpdateEpisodePageResponse {
     optional int32 rating = 3;
 }
 
+message GetPageProcessOutputRequest {
+    // 요청하는 페이지 ID (파라미터)
+    int64 episode_page_id = 1;
+    // 요청하는 공정 ID (파라미터)
+    int64 episode_process_id = 2;
+    // 요청할 페이지-공정 아웃풋 버전 (쿼리)
+    optional int32 version = 3;
+}
+
+message GetPageProcessOutputResponse {
+    // 페이지-공정 ID
+    int64 page_process_id = 1;
+    // 페이지-공정 상태
+    Status status = 2;
+    // 페이지-공정 이미지
+    PageProcessOutput page_process_output = 3;
+}
+
 message CreatePageProcessOutputRequest {
     // Thumbnail(이미지)의 경우 multi/form-data를 통해 전송
     // 아래의 형태로 전송 됩니다.
@@ -113,7 +112,7 @@ message CreatePageProcessOutputResponse {
     int32 version = 2;
 }
 
-message DeleteEpisodePageProcessOutputRequest {
+message DeletePageProcessOutputRequest {
     // 삭제할 페이지-공정 ID (파라미터)
     int64 episode_page_id = 1;
     // 삭제할 페이지-공정 버전 (파라미터)
@@ -122,6 +121,6 @@ message DeleteEpisodePageProcessOutputRequest {
     int32 version = 3;
 }
 
-message DeleteEpisodePageProcessOutputResponse {
+message DeletePageProcessOutputResponse {
     string done = 1;
 }

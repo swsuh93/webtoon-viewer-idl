@@ -8,7 +8,7 @@ service UserService {
         option (google.api.http) = {
             post: "/v1/users"
             body: "*"
-        }
+        };
     };
 
     rpc Login(LoginRequest) returns (LoginResponse) {

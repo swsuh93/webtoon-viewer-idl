@@ -3,7 +3,6 @@ package webtoon_viewer.rpc.v1;
 
 import "google/api/annotations.proto";
 import "google/protobuf/timestamp.proto";
-import "google/protobuf/wrappers.proto";
 
 import "webtoon_viewer/rpc/v1/enum.proto";
 
@@ -47,7 +46,7 @@ service EpisodeService {
     // 회차-공정별 공정-아웃풋이 존재하는 페이지-공정 모두 수정
     rpc UpdatePageProcessesByEpisodeProcess(UpdatePageProcessesByEpisodeProcessRequest) returns (UpdatePageProcessesByEpisodeProcessResponse) {
         option (google.api.http) = {
-            update: "/v1/episodes/{episode_id}/episode-processes/{episode_process_id}"
+            patch: "/v1/episodes/{episode_id}/episode-processes/{episode_process_id}"
             body: "*";
         };
     }
@@ -57,7 +56,7 @@ message EpisodePageInformation {
     // 회차 페이지 ID
     int64 episode_page_id = 1;
     // 회차 페이지 순서
-    int64 rating = 2 ;
+    int64 rating = 2;
     // 회차 페이지 상태 
     Status status = 3;
     // 회차 페이지 컷 수
@@ -67,7 +66,7 @@ message EpisodePageInformation {
     // 완료된 공정 수 
     int32 complete_episode_process_count = 6;
     // 포함된 페이지 공정
-    repeated PageProcess = 7;
+    repeated PageProcess page_process= 7;
 
 }
 
@@ -99,7 +98,7 @@ message PageProcessOutput {
     // 페이지-공정-아웃풋 이미지 key & url
     string output_image = 3;
     // 접근 회원의 리액션 여부 
-    boolean reactioned = 4;
+    bool reactioned = 4;
     // 해당 페이지-공정-아웃풋 리액션 목록
     repeated OutputReaction reactions = 5;
 }
@@ -191,7 +190,7 @@ message GetEpisodeInformationResponse {
     // 전체 회차 공정 수
     int32 total_episode_process_count = 1;
     // 에피소드 페이지 정보 
-    repeated EpisodePageInformation episodePageInformation = 2;
+    repeated EpisodePageInformation episode_page_information = 2;
 }
 
 message UpdatePageProcessesByEpisodeProcessRequest {
@@ -205,5 +204,5 @@ message UpdatePageProcessesByEpisodeProcessRequest {
 
 message UpdatePageProcessesByEpisodeProcessResponse {
     // 회차의 페이지-공정
-    repeated PageProcess pageProcess = 1;
+    repeated PageProcess page_process = 1;
 }

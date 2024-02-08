@@ -23,7 +23,7 @@ service PublishLinkService {
         };
     };
 
-    rpc LoginPulishLink(LoginPublishLinkRequest) returns (LoginPublishLinkResponse) {
+    rpc LoginPublishLink(LoginPublishLinkRequest) returns (LoginPublishLinkResponse) {
         option (google.api.http) = {
             post: "/v1/publishe_links/{publish_link_id}/login"
             body: "*"
