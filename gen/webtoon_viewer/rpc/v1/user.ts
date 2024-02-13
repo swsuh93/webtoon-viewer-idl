@@ -1,9 +1,17 @@
 /* eslint-disable */
 import * as _m0 from "protobufjs/minimal";
+import { Empty } from "../../../google/protobuf/empty";
+
+export interface User {
+  /** 로그인 아이디 */
+  email: string;
+  /** 회원 닉네임 */
+  nickname: string;
+}
 
 export interface CreateUserRequest {
   /** 로그인 아이디 */
-  eamil: string;
+  email: string;
   /** 로그인 비밀번호 */
   password: string;
   /** 회원 닉네임 */
@@ -25,31 +33,91 @@ export interface LoginResponse {
   /** jwt token */
   accessToken: string;
   /** 유저 정보 */
-  user: GetMeResponse | undefined;
+  user: User | undefined;
 }
 
-export interface GetMeRequest {
-  /** bearer token */
-  accessToken: string;
+function createBaseUser(): User {
+  return { email: "", nickname: "" };
 }
 
-export interface GetMeResponse {
-  /** 유저 id */
-  id: string;
-  /** 유저 닉네임 */
-  nickname: string;
-  /** 유저 이메일 */
-  email: string;
-}
+export const User = {
+  encode(message: User, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.email !== "") {
+      writer.uint32(10).string(message.email);
+    }
+    if (message.nickname !== "") {
+      writer.uint32(18).string(message.nickname);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): User {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseUser();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.email = reader.string();
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.nickname = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): User {
+    return {
+      email: isSet(object.email) ? globalThis.String(object.email) : "",
+      nickname: isSet(object.nickname) ? globalThis.String(object.nickname) : "",
+    };
+  },
+
+  toJSON(message: User): unknown {
+    const obj: any = {};
+    if (message.email !== "") {
+      obj.email = message.email;
+    }
+    if (message.nickname !== "") {
+      obj.nickname = message.nickname;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<User>, I>>(base?: I): User {
+    return User.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<User>, I>>(object: I): User {
+    const message = createBaseUser();
+    message.email = object.email ?? "";
+    message.nickname = object.nickname ?? "";
+    return message;
+  },
+};
 
 function createBaseCreateUserRequest(): CreateUserRequest {
-  return { eamil: "", password: "", nickname: "" };
+  return { email: "", password: "", nickname: "" };
 }
 
 export const CreateUserRequest = {
   encode(message: CreateUserRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.eamil !== "") {
-      writer.uint32(10).string(message.eamil);
+    if (message.email !== "") {
+      writer.uint32(10).string(message.email);
     }
     if (message.password !== "") {
       writer.uint32(18).string(message.password);
@@ -72,7 +140,7 @@ export const CreateUserRequest = {
             break;
           }
 
-          message.eamil = reader.string();
+          message.email = reader.string();
           continue;
         case 2:
           if (tag !== 18) {
@@ -99,7 +167,7 @@ export const CreateUserRequest = {
 
   fromJSON(object: any): CreateUserRequest {
     return {
-      eamil: isSet(object.eamil) ? globalThis.String(object.eamil) : "",
+      email: isSet(object.email) ? globalThis.String(object.email) : "",
       password: isSet(object.password) ? globalThis.String(object.password) : "",
       nickname: isSet(object.nickname) ? globalThis.String(object.nickname) : "",
     };
@@ -107,8 +175,8 @@ export const CreateUserRequest = {
 
   toJSON(message: CreateUserRequest): unknown {
     const obj: any = {};
-    if (message.eamil !== "") {
-      obj.eamil = message.eamil;
+    if (message.email !== "") {
+      obj.email = message.email;
     }
     if (message.password !== "") {
       obj.password = message.password;
@@ -124,7 +192,7 @@ export const CreateUserRequest = {
   },
   fromPartial<I extends Exact<DeepPartial<CreateUserRequest>, I>>(object: I): CreateUserRequest {
     const message = createBaseCreateUserRequest();
-    message.eamil = object.eamil ?? "";
+    message.email = object.email ?? "";
     message.password = object.password ?? "";
     message.nickname = object.nickname ?? "";
     return message;
@@ -272,7 +340,7 @@ export const LoginResponse = {
       writer.uint32(10).string(message.accessToken);
     }
     if (message.user !== undefined) {
-      GetMeResponse.encode(message.user, writer.uint32(18).fork()).ldelim();
+      User.encode(message.user, writer.uint32(18).fork()).ldelim();
     }
     return writer;
   },
@@ -296,7 +364,7 @@ export const LoginResponse = {
             break;
           }
 
-          message.user = GetMeResponse.decode(reader, reader.uint32());
+          message.user = User.decode(reader, reader.uint32());
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -310,7 +378,7 @@ export const LoginResponse = {
   fromJSON(object: any): LoginResponse {
     return {
       accessToken: isSet(object.accessToken) ? globalThis.String(object.accessToken) : "",
-      user: isSet(object.user) ? GetMeResponse.fromJSON(object.user) : undefined,
+      user: isSet(object.user) ? User.fromJSON(object.user) : undefined,
     };
   },
 
@@ -320,7 +388,7 @@ export const LoginResponse = {
       obj.accessToken = message.accessToken;
     }
     if (message.user !== undefined) {
-      obj.user = GetMeResponse.toJSON(message.user);
+      obj.user = User.toJSON(message.user);
     }
     return obj;
   },
@@ -331,163 +399,15 @@ export const LoginResponse = {
   fromPartial<I extends Exact<DeepPartial<LoginResponse>, I>>(object: I): LoginResponse {
     const message = createBaseLoginResponse();
     message.accessToken = object.accessToken ?? "";
-    message.user = (object.user !== undefined && object.user !== null)
-      ? GetMeResponse.fromPartial(object.user)
-      : undefined;
-    return message;
-  },
-};
-
-function createBaseGetMeRequest(): GetMeRequest {
-  return { accessToken: "" };
-}
-
-export const GetMeRequest = {
-  encode(message: GetMeRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.accessToken !== "") {
-      writer.uint32(10).string(message.accessToken);
-    }
-    return writer;
-  },
-
-  decode(input: _m0.Reader | Uint8Array, length?: number): GetMeRequest {
-    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseGetMeRequest();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1:
-          if (tag !== 10) {
-            break;
-          }
-
-          message.accessToken = reader.string();
-          continue;
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skipType(tag & 7);
-    }
-    return message;
-  },
-
-  fromJSON(object: any): GetMeRequest {
-    return { accessToken: isSet(object.accessToken) ? globalThis.String(object.accessToken) : "" };
-  },
-
-  toJSON(message: GetMeRequest): unknown {
-    const obj: any = {};
-    if (message.accessToken !== "") {
-      obj.accessToken = message.accessToken;
-    }
-    return obj;
-  },
-
-  create<I extends Exact<DeepPartial<GetMeRequest>, I>>(base?: I): GetMeRequest {
-    return GetMeRequest.fromPartial(base ?? ({} as any));
-  },
-  fromPartial<I extends Exact<DeepPartial<GetMeRequest>, I>>(object: I): GetMeRequest {
-    const message = createBaseGetMeRequest();
-    message.accessToken = object.accessToken ?? "";
-    return message;
-  },
-};
-
-function createBaseGetMeResponse(): GetMeResponse {
-  return { id: "", nickname: "", email: "" };
-}
-
-export const GetMeResponse = {
-  encode(message: GetMeResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.id !== "") {
-      writer.uint32(10).string(message.id);
-    }
-    if (message.nickname !== "") {
-      writer.uint32(18).string(message.nickname);
-    }
-    if (message.email !== "") {
-      writer.uint32(26).string(message.email);
-    }
-    return writer;
-  },
-
-  decode(input: _m0.Reader | Uint8Array, length?: number): GetMeResponse {
-    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseGetMeResponse();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1:
-          if (tag !== 10) {
-            break;
-          }
-
-          message.id = reader.string();
-          continue;
-        case 2:
-          if (tag !== 18) {
-            break;
-          }
-
-          message.nickname = reader.string();
-          continue;
-        case 3:
-          if (tag !== 26) {
-            break;
-          }
-
-          message.email = reader.string();
-          continue;
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skipType(tag & 7);
-    }
-    return message;
-  },
-
-  fromJSON(object: any): GetMeResponse {
-    return {
-      id: isSet(object.id) ? globalThis.String(object.id) : "",
-      nickname: isSet(object.nickname) ? globalThis.String(object.nickname) : "",
-      email: isSet(object.email) ? globalThis.String(object.email) : "",
-    };
-  },
-
-  toJSON(message: GetMeResponse): unknown {
-    const obj: any = {};
-    if (message.id !== "") {
-      obj.id = message.id;
-    }
-    if (message.nickname !== "") {
-      obj.nickname = message.nickname;
-    }
-    if (message.email !== "") {
-      obj.email = message.email;
-    }
-    return obj;
-  },
-
-  create<I extends Exact<DeepPartial<GetMeResponse>, I>>(base?: I): GetMeResponse {
-    return GetMeResponse.fromPartial(base ?? ({} as any));
-  },
-  fromPartial<I extends Exact<DeepPartial<GetMeResponse>, I>>(object: I): GetMeResponse {
-    const message = createBaseGetMeResponse();
-    message.id = object.id ?? "";
-    message.nickname = object.nickname ?? "";
-    message.email = object.email ?? "";
+    message.user = (object.user !== undefined && object.user !== null) ? User.fromPartial(object.user) : undefined;
     return message;
   },
 };
 
 export interface UserService {
-  CreateUser(request: CreateUserRequest): Promise<CreateUserResponse>;
-  Login(request: LoginRequest): Promise<LoginResponse>;
-  GetMe(request: GetMeRequest): Promise<GetMeResponse>;
+  CreateUser(request: CreateUserRequest): Promise<User>;
+  Login(request: LoginRequest): Promise<User>;
+  GetMe(request: Empty): Promise<User>;
 }
 
 export const UserServiceServiceName = "webtoon_viewer.rpc.v1.UserService";
@@ -501,22 +421,22 @@ export class UserServiceClientImpl implements UserService {
     this.Login = this.Login.bind(this);
     this.GetMe = this.GetMe.bind(this);
   }
-  CreateUser(request: CreateUserRequest): Promise<CreateUserResponse> {
+  CreateUser(request: CreateUserRequest): Promise<User> {
     const data = CreateUserRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "CreateUser", data);
-    return promise.then((data) => CreateUserResponse.decode(_m0.Reader.create(data)));
+    return promise.then((data) => User.decode(_m0.Reader.create(data)));
   }
 
-  Login(request: LoginRequest): Promise<LoginResponse> {
+  Login(request: LoginRequest): Promise<User> {
     const data = LoginRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "Login", data);
-    return promise.then((data) => LoginResponse.decode(_m0.Reader.create(data)));
+    return promise.then((data) => User.decode(_m0.Reader.create(data)));
   }
 
-  GetMe(request: GetMeRequest): Promise<GetMeResponse> {
-    const data = GetMeRequest.encode(request).finish();
+  GetMe(request: Empty): Promise<User> {
+    const data = Empty.encode(request).finish();
     const promise = this.rpc.request(this.service, "GetMe", data);
-    return promise.then((data) => GetMeResponse.decode(_m0.Reader.create(data)));
+    return promise.then((data) => User.decode(_m0.Reader.create(data)));
   }
 }
 
