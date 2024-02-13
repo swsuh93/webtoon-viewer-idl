@@ -8,3 +8,5 @@ plugins:
       - exportCommonSymbols=false
       - forceLong=bigint
       - useSnakeTypeName=false
+      # - nestJs=true
+      # - addNestjsRestParameter=true
