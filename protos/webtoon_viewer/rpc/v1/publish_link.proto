@@ -4,31 +4,39 @@ package webtoon_viewer.rpc.v1;
 import "google/api/annotations.proto";
 
 service PublishLinkService {
-    rpc CreatePublishLink(CreatePublishLinkRequest) returns (CreatePublishLinkResponse) {
+    rpc CreatePublishLink(CreatePublishLinkRequest) returns (PublishLink) {
         option (google.api.http) = {
-            post: "/v1/publishe_links"
+            post: "/v1/publish_links"
             body: "*"
         };
     };
 
-    rpc GetPublishLink(GetPublishLinkRequest) returns (GetPublishLinkResponse) {
+    rpc GetPublishLink(GetPublishLinkRequest) returns (PublishLink) {
         option (google.api.http) = {
-            get: "/v1/publishe_links/{publish_link_id}"
+            get: "/v1/publish_links/{publish_link_id}"
         };
     };
 
     rpc ListPublishLinkImages(ListPublishLinkImagesRequest) returns (ListPublishLinkImagesResponse) {
         option (google.api.http) = {
-            get: "/v1/publishe_links/{publish_link_id}/images"
+            get: "/v1/publish_links/{publish_link_id}/images"
         };
     };
 
     rpc LoginPublishLink(LoginPublishLinkRequest) returns (LoginPublishLinkResponse) {
         option (google.api.http) = {
-            post: "/v1/publishe_links/{publish_link_id}/login"
+            post: "/v1/publish_links/{publish_link_id}/login"
             body: "*"
         };
     };
+}
+
+message PublishLink {
+    int64 id = 1;
+    // 생성된 공유 링크 ex) https://xxx.xxx/published/{:publish-link-id}
+    string link = 2;
+    // 만료 되는 일자
+    string expire_time = 3;
 }
 
 message CreatePublishLinkRequest {
@@ -41,16 +49,13 @@ message CreatePublishLinkRequest {
 }
 
 message CreatePublishLinkResponse {
-    // 생성된 공유 링크 ex) https://xxx.xxx/published/{:publish-link-id}
-    string link = 1;
-    // 만료 되는 일자
-    string expire_time = 2;
+    PublishLink publish_link = 1;
     // 설정 된 비밀번호(유저 확인용)
-    string password = 3;
+    string password = 2;
 }
 
 message ListPublishLinkImagesRequest {
-    // 공유 받은 공정 id (파라미터)
+    // 공유 받은 publish link id (파라미터)
     int64 publish_link_id = 1;
 }
 
@@ -62,7 +67,7 @@ message ListPublishLinkImagesResponse {
 }
 
 message LoginPublishLinkRequest {
-    // 공유 받은 공정 id (파라미터)
+    // 공유 받은 publish link id (파라미터)
     int64 publish_link_id = 1;
     // 공유 링크 비밀번호
     string password = 2;
@@ -73,13 +78,6 @@ message LoginPublishLinkResponse {
 }
 
 message GetPublishLinkRequest {
-    // 공유 할 회차의 공정 id (파라미터)
+    // 공유 받은 publish link id (파라미터)
     int64 publish_link_id = 1;
-}
-
-message GetPublishLinkResponse {
-    // 그 외의 상황에서는 에러 코드로 반환
-    // 1. 공유 링크가 만료 되었을 경우
-    // 2. 공유 링크가 존재 하지 않을 경우
-    string done = 1;
 }
