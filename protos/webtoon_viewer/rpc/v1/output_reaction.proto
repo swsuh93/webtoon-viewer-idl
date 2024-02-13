@@ -3,41 +3,42 @@ package webtoon_viewer.rpc.v1;
 
 import "google/api/annotations.proto";
 import "google/protobuf/timestamp.proto";
+import "google/protobuf/empty.proto";
 
 import "webtoon_viewer/rpc/v1/enum.proto";
 
 service OutputReactionService {
-    rpc CreateOutputReaction(CreateOutputReactionRequest) returns (CreateOutputReactionResponse) {
+    rpc CreateOutputReaction(CreateOutputReactionRequest) returns (OutputReaction) {
         option (google.api.http) = {
-            post: "/v1/output-reactions/"
+            post: "/v1/output-reactions"
             body: "*"
         };
     };
 
-    rpc DeleteOutputReaction(DeleteOutputReactionRequest) returns (DeleteOutputReactionResponse) {
+    rpc DeleteOutputReaction(DeleteOutputReactionRequest) returns (google.protobuf.Empty) {
         option (google.api.http) = {
-            delete: "/v1/outputs-reaction/{output_reaction_id}"
+            delete: "/v1/output-reactions/{output_reaction_id}"
         };
     };
 }
 
-message CreateOutputReactionRequest {
-    string page_process_output_id = 1;
-    Reaction reaction = 2;
+message OutputReaction {
+    int64 id = 1;
+    // 리액션 타입
+    ReactionType reaction_type = 2;
 }
 
-message CreateOutputReactionResponse {
-    int64 output_reaction_id = 1;
-    Reaction reaction = 2;
-    string nickname = 3;
-    google.protobuf.Timestamp update_time = 4;
+message OutputReactionStatistic {
+    ReactionType reaction_type = 1;
+    int32 reaction_count = 2;
+}
+
+message CreateOutputReactionRequest {
+    string page_process_output_id = 1;
+    ReactionType reaction_type = 2;
 }
 
 message DeleteOutputReactionRequest {
     // 삭제할 아웃풋 리액션 ID (파라미터)
     int64 output_reaction_id = 1;
-}
-
-message DeleteOutputReactionResponse {
-    string done = 1;
 }

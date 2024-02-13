@@ -7,7 +7,7 @@ enum Status {
     COMPLETE = 2;
 }
 
-enum Reaction {
+enum ReactionType {
     THINKING = 0;
     GOOD = 1;
     BAD = 2;

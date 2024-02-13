@@ -4,6 +4,7 @@ package webtoon_viewer.rpc.v1;
 import "google/api/annotations.proto";
 
 import "webtoon_viewer/rpc/v1/enum.proto";
+import "webtoon_viewer/rpc/v1/episode.proto";
 
 service ProjectService {
     // 프로젝트 상세 정보 조회
@@ -59,28 +60,6 @@ message ProejctProcess {
     // 완료된 공정 개수
     int32 complete_count = 2;
 }
-
-message Episode {
-    // 회차 id
-    int64 episode_id = 1;
-    // 회차 명
-    string name = 2;
-    // 회차 진행 상황 
-    Status status = 3;
-    // 회차 총 페이지 수
-    int32 total_page_count = 4;
-    // 회차에 등록 된 공정 별 진행 상황(완료 기준)
-    repeated EpisodeProcessStatus episode_processes = 5;
-}
-
-message EpisodeProcessStatus {
-    int64 episode_process_id = 1;
-    // 공정 이름
-    string name = 2;
-    // 완료된 공정별 페이지 개수
-    int32 complete_page_count = 3;
-}
-
 
 message GetProjectRequest {
     // 프로젝트 ID (파라미터)

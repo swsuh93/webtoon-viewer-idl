@@ -18,10 +18,6 @@ export interface CreateUserRequest {
   nickname: string;
 }
 
-export interface CreateUserResponse {
-  done: string;
-}
-
 export interface LoginRequest {
   /** 로그인 아이디 */
   email: string;
@@ -195,63 +191,6 @@ export const CreateUserRequest = {
     message.email = object.email ?? "";
     message.password = object.password ?? "";
     message.nickname = object.nickname ?? "";
-    return message;
-  },
-};
-
-function createBaseCreateUserResponse(): CreateUserResponse {
-  return { done: "" };
-}
-
-export const CreateUserResponse = {
-  encode(message: CreateUserResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.done !== "") {
-      writer.uint32(10).string(message.done);
-    }
-    return writer;
-  },
-
-  decode(input: _m0.Reader | Uint8Array, length?: number): CreateUserResponse {
-    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseCreateUserResponse();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1:
-          if (tag !== 10) {
-            break;
-          }
-
-          message.done = reader.string();
-          continue;
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skipType(tag & 7);
-    }
-    return message;
-  },
-
-  fromJSON(object: any): CreateUserResponse {
-    return { done: isSet(object.done) ? globalThis.String(object.done) : "" };
-  },
-
-  toJSON(message: CreateUserResponse): unknown {
-    const obj: any = {};
-    if (message.done !== "") {
-      obj.done = message.done;
-    }
-    return obj;
-  },
-
-  create<I extends Exact<DeepPartial<CreateUserResponse>, I>>(base?: I): CreateUserResponse {
-    return CreateUserResponse.fromPartial(base ?? ({} as any));
-  },
-  fromPartial<I extends Exact<DeepPartial<CreateUserResponse>, I>>(object: I): CreateUserResponse {
-    const message = createBaseCreateUserResponse();
-    message.done = object.done ?? "";
     return message;
   },
 };

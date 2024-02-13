@@ -1,19 +1,23 @@
 /* eslint-disable */
 import * as _m0 from "protobufjs/minimal";
-import { Timestamp } from "../../../google/protobuf/timestamp";
-import { Reaction, reactionFromJSON, reactionToJSON } from "./enum";
+import { Empty } from "../../../google/protobuf/empty";
+import { ReactionType, reactionTypeFromJSON, reactionTypeToJSON } from "./enum";
 import Long = require("long");
+
+export interface OutputReaction {
+  id: bigint;
+  /** 리액션 타입 */
+  reactionType: ReactionType;
+}
+
+export interface OutputReactionStatistic {
+  reactionType: ReactionType;
+  reactionCount: number;
+}
 
 export interface CreateOutputReactionRequest {
   pageProcessOutputId: string;
-  reaction: Reaction;
-}
-
-export interface CreateOutputReactionResponse {
-  outputReactionId: bigint;
-  reaction: Reaction;
-  nickname: string;
-  updateTime: Date | undefined;
+  reactionType: ReactionType;
 }
 
 export interface DeleteOutputReactionRequest {
@@ -21,12 +25,159 @@ export interface DeleteOutputReactionRequest {
   outputReactionId: bigint;
 }
 
-export interface DeleteOutputReactionResponse {
-  done: string;
+function createBaseOutputReaction(): OutputReaction {
+  return { id: BigInt("0"), reactionType: 0 };
 }
 
+export const OutputReaction = {
+  encode(message: OutputReaction, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.id !== BigInt("0")) {
+      if (BigInt.asIntN(64, message.id) !== message.id) {
+        throw new globalThis.Error("value provided for field message.id of type int64 too large");
+      }
+      writer.uint32(8).int64(message.id.toString());
+    }
+    if (message.reactionType !== 0) {
+      writer.uint32(16).int32(message.reactionType);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): OutputReaction {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseOutputReaction();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.id = longToBigint(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.reactionType = reader.int32() as any;
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): OutputReaction {
+    return {
+      id: isSet(object.id) ? BigInt(object.id) : BigInt("0"),
+      reactionType: isSet(object.reactionType) ? reactionTypeFromJSON(object.reactionType) : 0,
+    };
+  },
+
+  toJSON(message: OutputReaction): unknown {
+    const obj: any = {};
+    if (message.id !== BigInt("0")) {
+      obj.id = message.id.toString();
+    }
+    if (message.reactionType !== 0) {
+      obj.reactionType = reactionTypeToJSON(message.reactionType);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<OutputReaction>, I>>(base?: I): OutputReaction {
+    return OutputReaction.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<OutputReaction>, I>>(object: I): OutputReaction {
+    const message = createBaseOutputReaction();
+    message.id = object.id ?? BigInt("0");
+    message.reactionType = object.reactionType ?? 0;
+    return message;
+  },
+};
+
+function createBaseOutputReactionStatistic(): OutputReactionStatistic {
+  return { reactionType: 0, reactionCount: 0 };
+}
+
+export const OutputReactionStatistic = {
+  encode(message: OutputReactionStatistic, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.reactionType !== 0) {
+      writer.uint32(8).int32(message.reactionType);
+    }
+    if (message.reactionCount !== 0) {
+      writer.uint32(16).int32(message.reactionCount);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): OutputReactionStatistic {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseOutputReactionStatistic();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.reactionType = reader.int32() as any;
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.reactionCount = reader.int32();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): OutputReactionStatistic {
+    return {
+      reactionType: isSet(object.reactionType) ? reactionTypeFromJSON(object.reactionType) : 0,
+      reactionCount: isSet(object.reactionCount) ? globalThis.Number(object.reactionCount) : 0,
+    };
+  },
+
+  toJSON(message: OutputReactionStatistic): unknown {
+    const obj: any = {};
+    if (message.reactionType !== 0) {
+      obj.reactionType = reactionTypeToJSON(message.reactionType);
+    }
+    if (message.reactionCount !== 0) {
+      obj.reactionCount = Math.round(message.reactionCount);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<OutputReactionStatistic>, I>>(base?: I): OutputReactionStatistic {
+    return OutputReactionStatistic.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<OutputReactionStatistic>, I>>(object: I): OutputReactionStatistic {
+    const message = createBaseOutputReactionStatistic();
+    message.reactionType = object.reactionType ?? 0;
+    message.reactionCount = object.reactionCount ?? 0;
+    return message;
+  },
+};
+
 function createBaseCreateOutputReactionRequest(): CreateOutputReactionRequest {
-  return { pageProcessOutputId: "", reaction: 0 };
+  return { pageProcessOutputId: "", reactionType: 0 };
 }
 
 export const CreateOutputReactionRequest = {
@@ -34,8 +185,8 @@ export const CreateOutputReactionRequest = {
     if (message.pageProcessOutputId !== "") {
       writer.uint32(10).string(message.pageProcessOutputId);
     }
-    if (message.reaction !== 0) {
-      writer.uint32(16).int32(message.reaction);
+    if (message.reactionType !== 0) {
+      writer.uint32(16).int32(message.reactionType);
     }
     return writer;
   },
@@ -59,7 +210,7 @@ export const CreateOutputReactionRequest = {
             break;
           }
 
-          message.reaction = reader.int32() as any;
+          message.reactionType = reader.int32() as any;
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -73,7 +224,7 @@ export const CreateOutputReactionRequest = {
   fromJSON(object: any): CreateOutputReactionRequest {
     return {
       pageProcessOutputId: isSet(object.pageProcessOutputId) ? globalThis.String(object.pageProcessOutputId) : "",
-      reaction: isSet(object.reaction) ? reactionFromJSON(object.reaction) : 0,
+      reactionType: isSet(object.reactionType) ? reactionTypeFromJSON(object.reactionType) : 0,
     };
   },
 
@@ -82,8 +233,8 @@ export const CreateOutputReactionRequest = {
     if (message.pageProcessOutputId !== "") {
       obj.pageProcessOutputId = message.pageProcessOutputId;
     }
-    if (message.reaction !== 0) {
-      obj.reaction = reactionToJSON(message.reaction);
+    if (message.reactionType !== 0) {
+      obj.reactionType = reactionTypeToJSON(message.reactionType);
     }
     return obj;
   },
@@ -94,114 +245,7 @@ export const CreateOutputReactionRequest = {
   fromPartial<I extends Exact<DeepPartial<CreateOutputReactionRequest>, I>>(object: I): CreateOutputReactionRequest {
     const message = createBaseCreateOutputReactionRequest();
     message.pageProcessOutputId = object.pageProcessOutputId ?? "";
-    message.reaction = object.reaction ?? 0;
-    return message;
-  },
-};
-
-function createBaseCreateOutputReactionResponse(): CreateOutputReactionResponse {
-  return { outputReactionId: BigInt("0"), reaction: 0, nickname: "", updateTime: undefined };
-}
-
-export const CreateOutputReactionResponse = {
-  encode(message: CreateOutputReactionResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.outputReactionId !== BigInt("0")) {
-      if (BigInt.asIntN(64, message.outputReactionId) !== message.outputReactionId) {
-        throw new globalThis.Error("value provided for field message.outputReactionId of type int64 too large");
-      }
-      writer.uint32(8).int64(message.outputReactionId.toString());
-    }
-    if (message.reaction !== 0) {
-      writer.uint32(16).int32(message.reaction);
-    }
-    if (message.nickname !== "") {
-      writer.uint32(26).string(message.nickname);
-    }
-    if (message.updateTime !== undefined) {
-      Timestamp.encode(toTimestamp(message.updateTime), writer.uint32(34).fork()).ldelim();
-    }
-    return writer;
-  },
-
-  decode(input: _m0.Reader | Uint8Array, length?: number): CreateOutputReactionResponse {
-    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseCreateOutputReactionResponse();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1:
-          if (tag !== 8) {
-            break;
-          }
-
-          message.outputReactionId = longToBigint(reader.int64() as Long);
-          continue;
-        case 2:
-          if (tag !== 16) {
-            break;
-          }
-
-          message.reaction = reader.int32() as any;
-          continue;
-        case 3:
-          if (tag !== 26) {
-            break;
-          }
-
-          message.nickname = reader.string();
-          continue;
-        case 4:
-          if (tag !== 34) {
-            break;
-          }
-
-          message.updateTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
-          continue;
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skipType(tag & 7);
-    }
-    return message;
-  },
-
-  fromJSON(object: any): CreateOutputReactionResponse {
-    return {
-      outputReactionId: isSet(object.outputReactionId) ? BigInt(object.outputReactionId) : BigInt("0"),
-      reaction: isSet(object.reaction) ? reactionFromJSON(object.reaction) : 0,
-      nickname: isSet(object.nickname) ? globalThis.String(object.nickname) : "",
-      updateTime: isSet(object.updateTime) ? fromJsonTimestamp(object.updateTime) : undefined,
-    };
-  },
-
-  toJSON(message: CreateOutputReactionResponse): unknown {
-    const obj: any = {};
-    if (message.outputReactionId !== BigInt("0")) {
-      obj.outputReactionId = message.outputReactionId.toString();
-    }
-    if (message.reaction !== 0) {
-      obj.reaction = reactionToJSON(message.reaction);
-    }
-    if (message.nickname !== "") {
-      obj.nickname = message.nickname;
-    }
-    if (message.updateTime !== undefined) {
-      obj.updateTime = message.updateTime.toISOString();
-    }
-    return obj;
-  },
-
-  create<I extends Exact<DeepPartial<CreateOutputReactionResponse>, I>>(base?: I): CreateOutputReactionResponse {
-    return CreateOutputReactionResponse.fromPartial(base ?? ({} as any));
-  },
-  fromPartial<I extends Exact<DeepPartial<CreateOutputReactionResponse>, I>>(object: I): CreateOutputReactionResponse {
-    const message = createBaseCreateOutputReactionResponse();
-    message.outputReactionId = object.outputReactionId ?? BigInt("0");
-    message.reaction = object.reaction ?? 0;
-    message.nickname = object.nickname ?? "";
-    message.updateTime = object.updateTime ?? undefined;
+    message.reactionType = object.reactionType ?? 0;
     return message;
   },
 };
@@ -266,66 +310,9 @@ export const DeleteOutputReactionRequest = {
   },
 };
 
-function createBaseDeleteOutputReactionResponse(): DeleteOutputReactionResponse {
-  return { done: "" };
-}
-
-export const DeleteOutputReactionResponse = {
-  encode(message: DeleteOutputReactionResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.done !== "") {
-      writer.uint32(10).string(message.done);
-    }
-    return writer;
-  },
-
-  decode(input: _m0.Reader | Uint8Array, length?: number): DeleteOutputReactionResponse {
-    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseDeleteOutputReactionResponse();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1:
-          if (tag !== 10) {
-            break;
-          }
-
-          message.done = reader.string();
-          continue;
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skipType(tag & 7);
-    }
-    return message;
-  },
-
-  fromJSON(object: any): DeleteOutputReactionResponse {
-    return { done: isSet(object.done) ? globalThis.String(object.done) : "" };
-  },
-
-  toJSON(message: DeleteOutputReactionResponse): unknown {
-    const obj: any = {};
-    if (message.done !== "") {
-      obj.done = message.done;
-    }
-    return obj;
-  },
-
-  create<I extends Exact<DeepPartial<DeleteOutputReactionResponse>, I>>(base?: I): DeleteOutputReactionResponse {
-    return DeleteOutputReactionResponse.fromPartial(base ?? ({} as any));
-  },
-  fromPartial<I extends Exact<DeepPartial<DeleteOutputReactionResponse>, I>>(object: I): DeleteOutputReactionResponse {
-    const message = createBaseDeleteOutputReactionResponse();
-    message.done = object.done ?? "";
-    return message;
-  },
-};
-
 export interface OutputReactionService {
-  CreateOutputReaction(request: CreateOutputReactionRequest): Promise<CreateOutputReactionResponse>;
-  DeleteOutputReaction(request: DeleteOutputReactionRequest): Promise<DeleteOutputReactionResponse>;
+  CreateOutputReaction(request: CreateOutputReactionRequest): Promise<OutputReaction>;
+  DeleteOutputReaction(request: DeleteOutputReactionRequest): Promise<Empty>;
 }
 
 export const OutputReactionServiceServiceName = "webtoon_viewer.rpc.v1.OutputReactionService";
@@ -338,16 +325,16 @@ export class OutputReactionServiceClientImpl implements OutputReactionService {
     this.CreateOutputReaction = this.CreateOutputReaction.bind(this);
     this.DeleteOutputReaction = this.DeleteOutputReaction.bind(this);
   }
-  CreateOutputReaction(request: CreateOutputReactionRequest): Promise<CreateOutputReactionResponse> {
+  CreateOutputReaction(request: CreateOutputReactionRequest): Promise<OutputReaction> {
     const data = CreateOutputReactionRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "CreateOutputReaction", data);
-    return promise.then((data) => CreateOutputReactionResponse.decode(_m0.Reader.create(data)));
+    return promise.then((data) => OutputReaction.decode(_m0.Reader.create(data)));
   }
 
-  DeleteOutputReaction(request: DeleteOutputReactionRequest): Promise<DeleteOutputReactionResponse> {
+  DeleteOutputReaction(request: DeleteOutputReactionRequest): Promise<Empty> {
     const data = DeleteOutputReactionRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "DeleteOutputReaction", data);
-    return promise.then((data) => DeleteOutputReactionResponse.decode(_m0.Reader.create(data)));
+    return promise.then((data) => Empty.decode(_m0.Reader.create(data)));
   }
 }
 
@@ -366,28 +353,6 @@ type DeepPartial<T> = T extends Builtin ? T
 type KeysOfUnion<T> = T extends T ? keyof T : never;
 type Exact<P, I extends P> = P extends Builtin ? P
   : P & { [K in keyof P]: Exact<P[K], I[K]> } & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
-
-function toTimestamp(date: Date): Timestamp {
-  const seconds = BigInt(Math.trunc(date.getTime() / 1_000));
-  const nanos = (date.getTime() % 1_000) * 1_000_000;
-  return { seconds, nanos };
-}
-
-function fromTimestamp(t: Timestamp): Date {
-  let millis = (globalThis.Number(t.seconds.toString()) || 0) * 1_000;
-  millis += (t.nanos || 0) / 1_000_000;
-  return new globalThis.Date(millis);
-}
-
-function fromJsonTimestamp(o: any): Date {
-  if (o instanceof globalThis.Date) {
-    return o;
-  } else if (typeof o === "string") {
-    return new globalThis.Date(o);
-  } else {
-    return fromTimestamp(Timestamp.fromJSON(o));
-  }
-}
 
 function longToBigint(long: Long) {
   return BigInt(long.toString());

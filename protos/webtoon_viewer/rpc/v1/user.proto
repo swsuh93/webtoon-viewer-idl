@@ -42,10 +42,6 @@ message CreateUserRequest {
     string nickname = 3;
 }
 
-message CreateUserResponse {
-    string done = 1;
-}
-
 message LoginRequest {
     // 로그인 아이디
     string email = 1;
