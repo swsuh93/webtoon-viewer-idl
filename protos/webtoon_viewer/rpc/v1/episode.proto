@@ -82,12 +82,10 @@ message EpisodeProcess {
 }
 
 message OutputReaction {
-    // 리액션 ID
-    int64 output_reaction_id = 1;
     // 리액션 타입
-    int32 reaction = 2;
-    // 리액션 수
-    int32 count = 3;
+    int32 reaction = 1;
+    // 타입의 리액션 수 
+    int32 count = 2;
 }
 
 message PageProcessOutput {
@@ -98,7 +96,7 @@ message PageProcessOutput {
     // 페이지-공정-아웃풋 이미지 key & url
     string output_image = 3;
     // 접근 회원의 리액션 여부 
-    bool reactioned = 4;
+    optional bool reactioned = 4;
     // 해당 페이지-공정-아웃풋 리액션 목록
     repeated OutputReaction reactions = 5;
 }

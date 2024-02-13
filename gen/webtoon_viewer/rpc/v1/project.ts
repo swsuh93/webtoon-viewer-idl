@@ -41,7 +41,7 @@ export interface EpisodeProcessStatus {
 }
 
 export interface GetProjectRequest {
-  /** 프로젝트 ID */
+  /** 프로젝트 ID (파라미터) */
   projectId: bigint;
 }
 
@@ -61,9 +61,9 @@ export interface GetProjectResponse {
 }
 
 export interface ListProjectsRequest {
-  /** 프로젝트 리스트 호출시 시작 인덱스 */
+  /** 프로젝트 리스트 호출시 시작 인덱스 (쿼리) */
   skip: number;
-  /** 한번에 요청하는 프로젝트 최대 개수 */
+  /** 한번에 요청하는 프로젝트 최대 개수 (쿼리) */
   limit: number;
 }
 
@@ -103,6 +103,8 @@ export interface CreateProjectResponse {
 }
 
 export interface CreateEpisodeRequest {
+  /** 프로젝트 ID (파라미터) */
+  projectId: bigint;
   /** 회차 이름 */
   name: string;
 }
@@ -122,9 +124,11 @@ export interface CreateEpisodeResponse {
 }
 
 export interface ListEpisodesRequest {
-  /** 회차 리스트 호출시 시작 인덱스 */
+  /** 프로젝트 ID (파라미터) */
+  projectId: bigint;
+  /** 회차 리스트 호출시 시작 인덱스 (쿼리) */
   skip: number;
-  /** 한번에 요청하는 에피소디 최대 개수 */
+  /** 한번에 요청하는 에피소디 최대 개수 (쿼리) */
   limit: number;
 }
 
@@ -1055,13 +1059,19 @@ export const CreateProjectResponse = {
 };
 
 function createBaseCreateEpisodeRequest(): CreateEpisodeRequest {
-  return { name: "" };
+  return { projectId: BigInt("0"), name: "" };
 }
 
 export const CreateEpisodeRequest = {
   encode(message: CreateEpisodeRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.projectId !== BigInt("0")) {
+      if (BigInt.asIntN(64, message.projectId) !== message.projectId) {
+        throw new globalThis.Error("value provided for field message.projectId of type int64 too large");
+      }
+      writer.uint32(8).int64(message.projectId.toString());
+    }
     if (message.name !== "") {
-      writer.uint32(10).string(message.name);
+      writer.uint32(18).string(message.name);
     }
     return writer;
   },
@@ -1074,7 +1084,14 @@ export const CreateEpisodeRequest = {
       const tag = reader.uint32();
       switch (tag >>> 3) {
         case 1:
-          if (tag !== 10) {
+          if (tag !== 8) {
+            break;
+          }
+
+          message.projectId = longToBigint(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 18) {
             break;
           }
 
@@ -1090,11 +1107,17 @@ export const CreateEpisodeRequest = {
   },
 
   fromJSON(object: any): CreateEpisodeRequest {
-    return { name: isSet(object.name) ? globalThis.String(object.name) : "" };
+    return {
+      projectId: isSet(object.projectId) ? BigInt(object.projectId) : BigInt("0"),
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+    };
   },
 
   toJSON(message: CreateEpisodeRequest): unknown {
     const obj: any = {};
+    if (message.projectId !== BigInt("0")) {
+      obj.projectId = message.projectId.toString();
+    }
     if (message.name !== "") {
       obj.name = message.name;
     }
@@ -1106,6 +1129,7 @@ export const CreateEpisodeRequest = {
   },
   fromPartial<I extends Exact<DeepPartial<CreateEpisodeRequest>, I>>(object: I): CreateEpisodeRequest {
     const message = createBaseCreateEpisodeRequest();
+    message.projectId = object.projectId ?? BigInt("0");
     message.name = object.name ?? "";
     return message;
   },
@@ -1219,16 +1243,22 @@ export const CreateEpisodeResponse = {
 };
 
 function createBaseListEpisodesRequest(): ListEpisodesRequest {
-  return { skip: 0, limit: 0 };
+  return { projectId: BigInt("0"), skip: 0, limit: 0 };
 }
 
 export const ListEpisodesRequest = {
   encode(message: ListEpisodesRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.projectId !== BigInt("0")) {
+      if (BigInt.asIntN(64, message.projectId) !== message.projectId) {
+        throw new globalThis.Error("value provided for field message.projectId of type int64 too large");
+      }
+      writer.uint32(8).int64(message.projectId.toString());
+    }
     if (message.skip !== 0) {
-      writer.uint32(8).int32(message.skip);
+      writer.uint32(16).int32(message.skip);
     }
     if (message.limit !== 0) {
-      writer.uint32(16).int32(message.limit);
+      writer.uint32(24).int32(message.limit);
     }
     return writer;
   },
@@ -1245,10 +1275,17 @@ export const ListEpisodesRequest = {
             break;
           }
 
-          message.skip = reader.int32();
+          message.projectId = longToBigint(reader.int64() as Long);
           continue;
         case 2:
           if (tag !== 16) {
+            break;
+          }
+
+          message.skip = reader.int32();
+          continue;
+        case 3:
+          if (tag !== 24) {
             break;
           }
 
@@ -1265,6 +1302,7 @@ export const ListEpisodesRequest = {
 
   fromJSON(object: any): ListEpisodesRequest {
     return {
+      projectId: isSet(object.projectId) ? BigInt(object.projectId) : BigInt("0"),
       skip: isSet(object.skip) ? globalThis.Number(object.skip) : 0,
       limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
     };
@@ -1272,6 +1310,9 @@ export const ListEpisodesRequest = {
 
   toJSON(message: ListEpisodesRequest): unknown {
     const obj: any = {};
+    if (message.projectId !== BigInt("0")) {
+      obj.projectId = message.projectId.toString();
+    }
     if (message.skip !== 0) {
       obj.skip = Math.round(message.skip);
     }
@@ -1286,6 +1327,7 @@ export const ListEpisodesRequest = {
   },
   fromPartial<I extends Exact<DeepPartial<ListEpisodesRequest>, I>>(object: I): ListEpisodesRequest {
     const message = createBaseListEpisodesRequest();
+    message.projectId = object.projectId ?? BigInt("0");
     message.skip = object.skip ?? 0;
     message.limit = object.limit ?? 0;
     return message;

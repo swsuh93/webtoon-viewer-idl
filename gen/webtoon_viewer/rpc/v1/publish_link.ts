@@ -21,7 +21,7 @@ export interface CreatePublishLinkResponse {
 }
 
 export interface ListPublishLinkImagesRequest {
-  /** 공유 받은 공정 id */
+  /** 공유 받은 공정 id (파라미터) */
   publishLinkId: bigint;
 }
 
@@ -33,7 +33,7 @@ export interface ListPublishLinkImagesResponse {
 }
 
 export interface LoginPublishLinkRequest {
-  /** 공유 받은 공정 id */
+  /** 공유 받은 공정 id (파라미터) */
   publishLinkId: bigint;
   /** 공유 링크 비밀번호 */
   password: string;
@@ -44,7 +44,7 @@ export interface LoginPublishLinkResponse {
 }
 
 export interface GetPublishLinkRequest {
-  /** 공유 할 회차의 공정 id */
+  /** 공유 할 회차의 공정 id (파라미터) */
   publishLinkId: bigint;
 }
 
@@ -631,7 +631,7 @@ export interface PublishLinkService {
   CreatePublishLink(request: CreatePublishLinkRequest): Promise<CreatePublishLinkResponse>;
   GetPublishLink(request: GetPublishLinkRequest): Promise<GetPublishLinkResponse>;
   ListPublishLinkImages(request: ListPublishLinkImagesRequest): Promise<ListPublishLinkImagesResponse>;
-  LoginPulishLink(request: LoginPublishLinkRequest): Promise<LoginPublishLinkResponse>;
+  LoginPublishLink(request: LoginPublishLinkRequest): Promise<LoginPublishLinkResponse>;
 }
 
 export const PublishLinkServiceServiceName = "webtoon_viewer.rpc.v1.PublishLinkService";
@@ -644,7 +644,7 @@ export class PublishLinkServiceClientImpl implements PublishLinkService {
     this.CreatePublishLink = this.CreatePublishLink.bind(this);
     this.GetPublishLink = this.GetPublishLink.bind(this);
     this.ListPublishLinkImages = this.ListPublishLinkImages.bind(this);
-    this.LoginPulishLink = this.LoginPulishLink.bind(this);
+    this.LoginPublishLink = this.LoginPublishLink.bind(this);
   }
   CreatePublishLink(request: CreatePublishLinkRequest): Promise<CreatePublishLinkResponse> {
     const data = CreatePublishLinkRequest.encode(request).finish();
@@ -664,9 +664,9 @@ export class PublishLinkServiceClientImpl implements PublishLinkService {
     return promise.then((data) => ListPublishLinkImagesResponse.decode(_m0.Reader.create(data)));
   }
 
-  LoginPulishLink(request: LoginPublishLinkRequest): Promise<LoginPublishLinkResponse> {
+  LoginPublishLink(request: LoginPublishLinkRequest): Promise<LoginPublishLinkResponse> {
     const data = LoginPublishLinkRequest.encode(request).finish();
-    const promise = this.rpc.request(this.service, "LoginPulishLink", data);
+    const promise = this.rpc.request(this.service, "LoginPublishLink", data);
     return promise.then((data) => LoginPublishLinkResponse.decode(_m0.Reader.create(data)));
   }
 }
