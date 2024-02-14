@@ -1,10 +1,10 @@
 /* eslint-disable */
-import * as _m0 from "protobufjs/minimal";
+import Long from "long";
+import _m0 from "protobufjs/minimal";
 import { Empty } from "../../../google/protobuf/empty";
 import { Timestamp } from "../../../google/protobuf/timestamp";
 import { Status, statusFromJSON, statusToJSON } from "./enum";
 import { PageProcessOutputDetail } from "./page_process_output";
-import Long = require("long");
 
 export interface Episode {
   id: number;

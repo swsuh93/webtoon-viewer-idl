@@ -8,5 +8,6 @@ plugins:
       - exportCommonSymbols=false
       - forceLong=number
       - useSnakeTypeName=false
+      - esModuleInterop=true
       # - nestJs=true
       # - addNestjsRestParameter=true

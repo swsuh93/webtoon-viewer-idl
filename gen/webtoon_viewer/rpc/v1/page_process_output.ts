@@ -1,8 +1,8 @@
 /* eslint-disable */
-import * as _m0 from "protobufjs/minimal";
+import Long from "long";
+import _m0 from "protobufjs/minimal";
 import { Empty } from "../../../google/protobuf/empty";
 import { OutputReaction, OutputReactionStatistic } from "./output_reaction";
-import Long = require("long");
 
 export interface PageProcessOutput {
   /** 페이지-공정-아웃풋 ID */

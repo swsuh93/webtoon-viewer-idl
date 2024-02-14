@@ -1,8 +1,8 @@
 /* eslint-disable */
-import * as _m0 from "protobufjs/minimal";
+import Long from "long";
+import _m0 from "protobufjs/minimal";
 import { Empty } from "../../../google/protobuf/empty";
 import { ReactionType, reactionTypeFromJSON, reactionTypeToJSON } from "./enum";
-import Long = require("long");
 
 export interface OutputReaction {
   id: number;

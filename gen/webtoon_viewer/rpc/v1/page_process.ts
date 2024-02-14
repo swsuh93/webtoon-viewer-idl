@@ -1,8 +1,8 @@
 /* eslint-disable */
-import * as _m0 from "protobufjs/minimal";
+import Long from "long";
+import _m0 from "protobufjs/minimal";
 import { Empty } from "../../../google/protobuf/empty";
 import { Status, statusFromJSON, statusToJSON } from "./enum";
-import Long = require("long");
 
 export interface UpdateEpisodePageProcessRequest {
   pageProcessId: number;
