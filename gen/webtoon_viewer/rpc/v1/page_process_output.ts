@@ -6,7 +6,7 @@ import Long = require("long");
 
 export interface PageProcessOutput {
   /** 페이지-공정-아웃풋 ID */
-  id: bigint;
+  id: number;
   /** 페이지-공정-아웃풋 버전 */
   version: number;
   /** 페이지-공정-아웃풋 이미지 key & url */
@@ -15,7 +15,7 @@ export interface PageProcessOutput {
 
 export interface PageProcessOutputDetail {
   /** 페이지-공정-아웃풋 ID */
-  id: bigint;
+  id: number;
   /** 페이지-공정-아웃풋 버전 */
   version: number;
   /** 페이지-공정-아웃풋 이미지 key & url */
@@ -33,27 +33,24 @@ export interface PageProcessOutputDetail {
  */
 export interface CreateEpisodePageProcessOutputRequest {
   /** 페이지-페이지 ID (파라미터) */
-  episodePageId: bigint;
+  episodePageId: number;
   /** 페이지-공정 ID (파라미터) */
-  episodeProcessId: bigint;
+  episodeProcessId: number;
   image: Uint8Array;
 }
 
 export interface DeleteEpisodePageProcessOutputRequest {
-  pageProcessOutputId: bigint;
+  pageProcessOutputId: number;
 }
 
 function createBasePageProcessOutput(): PageProcessOutput {
-  return { id: BigInt("0"), version: 0, outputImage: "" };
+  return { id: 0, version: 0, outputImage: "" };
 }
 
 export const PageProcessOutput = {
   encode(message: PageProcessOutput, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.id !== BigInt("0")) {
-      if (BigInt.asIntN(64, message.id) !== message.id) {
-        throw new globalThis.Error("value provided for field message.id of type int64 too large");
-      }
-      writer.uint32(8).int64(message.id.toString());
+    if (message.id !== 0) {
+      writer.uint32(8).int64(message.id);
     }
     if (message.version !== 0) {
       writer.uint32(16).int32(message.version);
@@ -76,7 +73,7 @@ export const PageProcessOutput = {
             break;
           }
 
-          message.id = longToBigint(reader.int64() as Long);
+          message.id = longToNumber(reader.int64() as Long);
           continue;
         case 2:
           if (tag !== 16) {
@@ -103,7 +100,7 @@ export const PageProcessOutput = {
 
   fromJSON(object: any): PageProcessOutput {
     return {
-      id: isSet(object.id) ? BigInt(object.id) : BigInt("0"),
+      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
       version: isSet(object.version) ? globalThis.Number(object.version) : 0,
       outputImage: isSet(object.outputImage) ? globalThis.String(object.outputImage) : "",
     };
@@ -111,8 +108,8 @@ export const PageProcessOutput = {
 
   toJSON(message: PageProcessOutput): unknown {
     const obj: any = {};
-    if (message.id !== BigInt("0")) {
-      obj.id = message.id.toString();
+    if (message.id !== 0) {
+      obj.id = Math.round(message.id);
     }
     if (message.version !== 0) {
       obj.version = Math.round(message.version);
@@ -128,7 +125,7 @@ export const PageProcessOutput = {
   },
   fromPartial<I extends Exact<DeepPartial<PageProcessOutput>, I>>(object: I): PageProcessOutput {
     const message = createBasePageProcessOutput();
-    message.id = object.id ?? BigInt("0");
+    message.id = object.id ?? 0;
     message.version = object.version ?? 0;
     message.outputImage = object.outputImage ?? "";
     return message;
@@ -136,16 +133,13 @@ export const PageProcessOutput = {
 };
 
 function createBasePageProcessOutputDetail(): PageProcessOutputDetail {
-  return { id: BigInt("0"), version: 0, image: "", myReaction: undefined, outputReactionStatistics: [] };
+  return { id: 0, version: 0, image: "", myReaction: undefined, outputReactionStatistics: [] };
 }
 
 export const PageProcessOutputDetail = {
   encode(message: PageProcessOutputDetail, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.id !== BigInt("0")) {
-      if (BigInt.asIntN(64, message.id) !== message.id) {
-        throw new globalThis.Error("value provided for field message.id of type int64 too large");
-      }
-      writer.uint32(8).int64(message.id.toString());
+    if (message.id !== 0) {
+      writer.uint32(8).int64(message.id);
     }
     if (message.version !== 0) {
       writer.uint32(16).int32(message.version);
@@ -174,7 +168,7 @@ export const PageProcessOutputDetail = {
             break;
           }
 
-          message.id = longToBigint(reader.int64() as Long);
+          message.id = longToNumber(reader.int64() as Long);
           continue;
         case 2:
           if (tag !== 16) {
@@ -215,7 +209,7 @@ export const PageProcessOutputDetail = {
 
   fromJSON(object: any): PageProcessOutputDetail {
     return {
-      id: isSet(object.id) ? BigInt(object.id) : BigInt("0"),
+      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
       version: isSet(object.version) ? globalThis.Number(object.version) : 0,
       image: isSet(object.image) ? globalThis.String(object.image) : "",
       myReaction: isSet(object.myReaction) ? OutputReaction.fromJSON(object.myReaction) : undefined,
@@ -227,8 +221,8 @@ export const PageProcessOutputDetail = {
 
   toJSON(message: PageProcessOutputDetail): unknown {
     const obj: any = {};
-    if (message.id !== BigInt("0")) {
-      obj.id = message.id.toString();
+    if (message.id !== 0) {
+      obj.id = Math.round(message.id);
     }
     if (message.version !== 0) {
       obj.version = Math.round(message.version);
@@ -250,7 +244,7 @@ export const PageProcessOutputDetail = {
   },
   fromPartial<I extends Exact<DeepPartial<PageProcessOutputDetail>, I>>(object: I): PageProcessOutputDetail {
     const message = createBasePageProcessOutputDetail();
-    message.id = object.id ?? BigInt("0");
+    message.id = object.id ?? 0;
     message.version = object.version ?? 0;
     message.image = object.image ?? "";
     message.myReaction = (object.myReaction !== undefined && object.myReaction !== null)
@@ -263,22 +257,16 @@ export const PageProcessOutputDetail = {
 };
 
 function createBaseCreateEpisodePageProcessOutputRequest(): CreateEpisodePageProcessOutputRequest {
-  return { episodePageId: BigInt("0"), episodeProcessId: BigInt("0"), image: new Uint8Array(0) };
+  return { episodePageId: 0, episodeProcessId: 0, image: new Uint8Array(0) };
 }
 
 export const CreateEpisodePageProcessOutputRequest = {
   encode(message: CreateEpisodePageProcessOutputRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.episodePageId !== BigInt("0")) {
-      if (BigInt.asIntN(64, message.episodePageId) !== message.episodePageId) {
-        throw new globalThis.Error("value provided for field message.episodePageId of type int64 too large");
-      }
-      writer.uint32(8).int64(message.episodePageId.toString());
+    if (message.episodePageId !== 0) {
+      writer.uint32(8).int64(message.episodePageId);
     }
-    if (message.episodeProcessId !== BigInt("0")) {
-      if (BigInt.asIntN(64, message.episodeProcessId) !== message.episodeProcessId) {
-        throw new globalThis.Error("value provided for field message.episodeProcessId of type int64 too large");
-      }
-      writer.uint32(16).int64(message.episodeProcessId.toString());
+    if (message.episodeProcessId !== 0) {
+      writer.uint32(16).int64(message.episodeProcessId);
     }
     if (message.image.length !== 0) {
       writer.uint32(26).bytes(message.image);
@@ -298,14 +286,14 @@ export const CreateEpisodePageProcessOutputRequest = {
             break;
           }
 
-          message.episodePageId = longToBigint(reader.int64() as Long);
+          message.episodePageId = longToNumber(reader.int64() as Long);
           continue;
         case 2:
           if (tag !== 16) {
             break;
           }
 
-          message.episodeProcessId = longToBigint(reader.int64() as Long);
+          message.episodeProcessId = longToNumber(reader.int64() as Long);
           continue;
         case 3:
           if (tag !== 26) {
@@ -325,19 +313,19 @@ export const CreateEpisodePageProcessOutputRequest = {
 
   fromJSON(object: any): CreateEpisodePageProcessOutputRequest {
     return {
-      episodePageId: isSet(object.episodePageId) ? BigInt(object.episodePageId) : BigInt("0"),
-      episodeProcessId: isSet(object.episodeProcessId) ? BigInt(object.episodeProcessId) : BigInt("0"),
+      episodePageId: isSet(object.episodePageId) ? globalThis.Number(object.episodePageId) : 0,
+      episodeProcessId: isSet(object.episodeProcessId) ? globalThis.Number(object.episodeProcessId) : 0,
       image: isSet(object.image) ? bytesFromBase64(object.image) : new Uint8Array(0),
     };
   },
 
   toJSON(message: CreateEpisodePageProcessOutputRequest): unknown {
     const obj: any = {};
-    if (message.episodePageId !== BigInt("0")) {
-      obj.episodePageId = message.episodePageId.toString();
+    if (message.episodePageId !== 0) {
+      obj.episodePageId = Math.round(message.episodePageId);
     }
-    if (message.episodeProcessId !== BigInt("0")) {
-      obj.episodeProcessId = message.episodeProcessId.toString();
+    if (message.episodeProcessId !== 0) {
+      obj.episodeProcessId = Math.round(message.episodeProcessId);
     }
     if (message.image.length !== 0) {
       obj.image = base64FromBytes(message.image);
@@ -354,24 +342,21 @@ export const CreateEpisodePageProcessOutputRequest = {
     object: I,
   ): CreateEpisodePageProcessOutputRequest {
     const message = createBaseCreateEpisodePageProcessOutputRequest();
-    message.episodePageId = object.episodePageId ?? BigInt("0");
-    message.episodeProcessId = object.episodeProcessId ?? BigInt("0");
+    message.episodePageId = object.episodePageId ?? 0;
+    message.episodeProcessId = object.episodeProcessId ?? 0;
     message.image = object.image ?? new Uint8Array(0);
     return message;
   },
 };
 
 function createBaseDeleteEpisodePageProcessOutputRequest(): DeleteEpisodePageProcessOutputRequest {
-  return { pageProcessOutputId: BigInt("0") };
+  return { pageProcessOutputId: 0 };
 }
 
 export const DeleteEpisodePageProcessOutputRequest = {
   encode(message: DeleteEpisodePageProcessOutputRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.pageProcessOutputId !== BigInt("0")) {
-      if (BigInt.asIntN(64, message.pageProcessOutputId) !== message.pageProcessOutputId) {
-        throw new globalThis.Error("value provided for field message.pageProcessOutputId of type int64 too large");
-      }
-      writer.uint32(8).int64(message.pageProcessOutputId.toString());
+    if (message.pageProcessOutputId !== 0) {
+      writer.uint32(8).int64(message.pageProcessOutputId);
     }
     return writer;
   },
@@ -388,7 +373,7 @@ export const DeleteEpisodePageProcessOutputRequest = {
             break;
           }
 
-          message.pageProcessOutputId = longToBigint(reader.int64() as Long);
+          message.pageProcessOutputId = longToNumber(reader.int64() as Long);
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -401,14 +386,14 @@ export const DeleteEpisodePageProcessOutputRequest = {
 
   fromJSON(object: any): DeleteEpisodePageProcessOutputRequest {
     return {
-      pageProcessOutputId: isSet(object.pageProcessOutputId) ? BigInt(object.pageProcessOutputId) : BigInt("0"),
+      pageProcessOutputId: isSet(object.pageProcessOutputId) ? globalThis.Number(object.pageProcessOutputId) : 0,
     };
   },
 
   toJSON(message: DeleteEpisodePageProcessOutputRequest): unknown {
     const obj: any = {};
-    if (message.pageProcessOutputId !== BigInt("0")) {
-      obj.pageProcessOutputId = message.pageProcessOutputId.toString();
+    if (message.pageProcessOutputId !== 0) {
+      obj.pageProcessOutputId = Math.round(message.pageProcessOutputId);
     }
     return obj;
   },
@@ -422,7 +407,7 @@ export const DeleteEpisodePageProcessOutputRequest = {
     object: I,
   ): DeleteEpisodePageProcessOutputRequest {
     const message = createBaseDeleteEpisodePageProcessOutputRequest();
-    message.pageProcessOutputId = object.pageProcessOutputId ?? BigInt("0");
+    message.pageProcessOutputId = object.pageProcessOutputId ?? 0;
     return message;
   },
 };
@@ -486,7 +471,7 @@ function base64FromBytes(arr: Uint8Array): string {
   }
 }
 
-type Builtin = Date | Function | Uint8Array | string | number | boolean | bigint | undefined;
+type Builtin = Date | Function | Uint8Array | string | number | boolean | undefined;
 
 type DeepPartial<T> = T extends Builtin ? T
   : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>>
@@ -498,8 +483,11 @@ type KeysOfUnion<T> = T extends T ? keyof T : never;
 type Exact<P, I extends P> = P extends Builtin ? P
   : P & { [K in keyof P]: Exact<P[K], I[K]> } & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
 
-function longToBigint(long: Long) {
-  return BigInt(long.toString());
+function longToNumber(long: Long): number {
+  if (long.gt(globalThis.Number.MAX_SAFE_INTEGER)) {
+    throw new globalThis.Error("Value is larger than Number.MAX_SAFE_INTEGER");
+  }
+  return long.toNumber();
 }
 
 if (_m0.util.Long !== Long) {

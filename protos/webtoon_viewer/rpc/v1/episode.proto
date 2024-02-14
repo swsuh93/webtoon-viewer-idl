@@ -60,14 +60,6 @@ service EpisodeService {
             get: "/v1/episodes/{episode_id}/view_histories"
         };
     };
-
-    // 회차-공정별 공정-아웃풋이 존재하는 페이지-공정 모두 수정
-    rpc BatchUpdateEpisodePageProcesses(BatchUpdateEpisodePageProcessRequest) returns (google.protobuf.Empty) {
-        option (google.api.http) = {
-            patch: "/v1/episodes/{episode_id}/episode-processes/{episode_process_id}"
-            body: "*";
-        };
-    }
 }
 
 message Episode {
@@ -78,6 +70,7 @@ message Episode {
     optional google.protobuf.Timestamp complete_time = 4;
     // 회차에 등록 된 공정 별 진행 상황(완료 기준)
     repeated EpisodeProcessStatus episode_processes = 5;
+    int32 total_page_count = 6;
 }
 
 message EpisodeProcessStatus {
@@ -205,14 +198,4 @@ message ListEpisodePagesResponse {
     int32 total_episode_process_count = 1;
     // 에피소드 페이지 정보 
     repeated EpisodePage.Detail episode_page_details = 2;
-}
-
-
-message BatchUpdateEpisodePageProcessRequest {
-    // 회차 ID (파라미터)
-    int64 episode_id = 1;
-    // 회차 공정 ID (파라미터)
-    int64 episode_process_id = 2;
-    // 상태
-    Status status = 3;
 }

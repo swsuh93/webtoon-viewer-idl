@@ -34,7 +34,7 @@ message OutputReactionStatistic {
 }
 
 message CreateOutputReactionRequest {
-    string page_process_output_id = 1;
+    int64 page_process_output_id = 1;
     ReactionType reaction_type = 2;
 }
 

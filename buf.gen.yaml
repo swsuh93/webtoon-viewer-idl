@@ -6,7 +6,7 @@ plugins:
     out: gen
     opt:
       - exportCommonSymbols=false
-      - forceLong=bigint
+      - forceLong=number
       - useSnakeTypeName=false
       # - nestJs=true
       # - addNestjsRestParameter=true

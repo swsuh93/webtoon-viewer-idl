@@ -1,0 +1,39 @@
+syntax = "proto3";
+package webtoon_viewer.rpc.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/empty.proto";
+
+import "webtoon_viewer/rpc/v1/enum.proto";
+
+service PageProcessService {
+    rpc UpdateEpisodePageProcesses(UpdateEpisodePageProcessRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            patch: "/v1/page-processes/{page_process_id}"
+            body: "*";
+        };
+    }
+
+    // 회차-공정별 공정-아웃풋이 존재하는 페이지-공정 모두 수정
+    rpc BatchUpdateEpisodePageProcesses(BatchUpdateEpisodePageProcessRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            patch: "/v1/page-processes/batch_update"
+            body: "*";
+        };
+    }
+}
+
+message UpdateEpisodePageProcessRequest {
+    int64 page_process_id = 1;
+    Status status = 2;
+}
+
+message BatchUpdateEpisodePageProcessRequest {
+    // 회차 ID (파라미터)
+    int64 episode_id = 1;
+    // 회차 공정 ID (파라미터)
+    int64 episode_process_id = 2;
+    // 상태
+    Status status = 3;
+}

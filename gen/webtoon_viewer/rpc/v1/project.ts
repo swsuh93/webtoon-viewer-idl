@@ -5,7 +5,7 @@ import Long = require("long");
 
 export interface Project {
   /** 프로젝트 id */
-  id: bigint;
+  id: number;
   /** 프로젝트 이름 */
   name: string;
   /** 프로젝트 약어 */
@@ -16,7 +16,7 @@ export interface Project {
 
 export interface ProjectDetail {
   /** 프로젝트 ID */
-  id: bigint;
+  id: number;
   /** 프로젝트 이름 */
   name: string;
   /** 프로젝트 약어 */
@@ -38,7 +38,7 @@ export interface ProjectProcess {
 
 export interface GetProjectRequest {
   /** 프로젝트 ID (파라미터) */
-  projectId: bigint;
+  projectId: number;
 }
 
 export interface ListProjectsRequest {
@@ -74,14 +74,14 @@ export interface CreateProjectRequest {
 
 export interface CreateEpisodeRequest {
   /** 프로젝트 ID (파라미터) */
-  projectId: bigint;
+  projectId: number;
   /** 회차 이름 */
   name: string;
 }
 
 export interface ListEpisodesRequest {
   /** 프로젝트 ID (파라미터) */
-  projectId: bigint;
+  projectId: number;
   /** 회차 리스트 호출시 시작 인덱스 (쿼리) */
   skip: number;
   /** 한번에 요청하는 에피소디 최대 개수 (쿼리) */
@@ -98,16 +98,13 @@ export interface ListEpisodesResponse {
 }
 
 function createBaseProject(): Project {
-  return { id: BigInt("0"), name: "", abbreviation: "", thumbnail: "" };
+  return { id: 0, name: "", abbreviation: "", thumbnail: "" };
 }
 
 export const Project = {
   encode(message: Project, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.id !== BigInt("0")) {
-      if (BigInt.asIntN(64, message.id) !== message.id) {
-        throw new globalThis.Error("value provided for field message.id of type int64 too large");
-      }
-      writer.uint32(8).int64(message.id.toString());
+    if (message.id !== 0) {
+      writer.uint32(8).int64(message.id);
     }
     if (message.name !== "") {
       writer.uint32(18).string(message.name);
@@ -133,7 +130,7 @@ export const Project = {
             break;
           }
 
-          message.id = longToBigint(reader.int64() as Long);
+          message.id = longToNumber(reader.int64() as Long);
           continue;
         case 2:
           if (tag !== 18) {
@@ -167,7 +164,7 @@ export const Project = {
 
   fromJSON(object: any): Project {
     return {
-      id: isSet(object.id) ? BigInt(object.id) : BigInt("0"),
+      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
       name: isSet(object.name) ? globalThis.String(object.name) : "",
       abbreviation: isSet(object.abbreviation) ? globalThis.String(object.abbreviation) : "",
       thumbnail: isSet(object.thumbnail) ? globalThis.String(object.thumbnail) : "",
@@ -176,8 +173,8 @@ export const Project = {
 
   toJSON(message: Project): unknown {
     const obj: any = {};
-    if (message.id !== BigInt("0")) {
-      obj.id = message.id.toString();
+    if (message.id !== 0) {
+      obj.id = Math.round(message.id);
     }
     if (message.name !== "") {
       obj.name = message.name;
@@ -196,7 +193,7 @@ export const Project = {
   },
   fromPartial<I extends Exact<DeepPartial<Project>, I>>(object: I): Project {
     const message = createBaseProject();
-    message.id = object.id ?? BigInt("0");
+    message.id = object.id ?? 0;
     message.name = object.name ?? "";
     message.abbreviation = object.abbreviation ?? "";
     message.thumbnail = object.thumbnail ?? "";
@@ -205,16 +202,13 @@ export const Project = {
 };
 
 function createBaseProjectDetail(): ProjectDetail {
-  return { id: BigInt("0"), name: "", abbreviation: "", thumbnail: "", totalEpisodeCount: 0, projectProcesses: [] };
+  return { id: 0, name: "", abbreviation: "", thumbnail: "", totalEpisodeCount: 0, projectProcesses: [] };
 }
 
 export const ProjectDetail = {
   encode(message: ProjectDetail, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.id !== BigInt("0")) {
-      if (BigInt.asIntN(64, message.id) !== message.id) {
-        throw new globalThis.Error("value provided for field message.id of type int64 too large");
-      }
-      writer.uint32(8).int64(message.id.toString());
+    if (message.id !== 0) {
+      writer.uint32(8).int64(message.id);
     }
     if (message.name !== "") {
       writer.uint32(18).string(message.name);
@@ -246,7 +240,7 @@ export const ProjectDetail = {
             break;
           }
 
-          message.id = longToBigint(reader.int64() as Long);
+          message.id = longToNumber(reader.int64() as Long);
           continue;
         case 2:
           if (tag !== 18) {
@@ -294,7 +288,7 @@ export const ProjectDetail = {
 
   fromJSON(object: any): ProjectDetail {
     return {
-      id: isSet(object.id) ? BigInt(object.id) : BigInt("0"),
+      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
       name: isSet(object.name) ? globalThis.String(object.name) : "",
       abbreviation: isSet(object.abbreviation) ? globalThis.String(object.abbreviation) : "",
       thumbnail: isSet(object.thumbnail) ? globalThis.String(object.thumbnail) : "",
@@ -307,8 +301,8 @@ export const ProjectDetail = {
 
   toJSON(message: ProjectDetail): unknown {
     const obj: any = {};
-    if (message.id !== BigInt("0")) {
-      obj.id = message.id.toString();
+    if (message.id !== 0) {
+      obj.id = Math.round(message.id);
     }
     if (message.name !== "") {
       obj.name = message.name;
@@ -333,7 +327,7 @@ export const ProjectDetail = {
   },
   fromPartial<I extends Exact<DeepPartial<ProjectDetail>, I>>(object: I): ProjectDetail {
     const message = createBaseProjectDetail();
-    message.id = object.id ?? BigInt("0");
+    message.id = object.id ?? 0;
     message.name = object.name ?? "";
     message.abbreviation = object.abbreviation ?? "";
     message.thumbnail = object.thumbnail ?? "";
@@ -418,16 +412,13 @@ export const ProjectProcess = {
 };
 
 function createBaseGetProjectRequest(): GetProjectRequest {
-  return { projectId: BigInt("0") };
+  return { projectId: 0 };
 }
 
 export const GetProjectRequest = {
   encode(message: GetProjectRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.projectId !== BigInt("0")) {
-      if (BigInt.asIntN(64, message.projectId) !== message.projectId) {
-        throw new globalThis.Error("value provided for field message.projectId of type int64 too large");
-      }
-      writer.uint32(8).int64(message.projectId.toString());
+    if (message.projectId !== 0) {
+      writer.uint32(8).int64(message.projectId);
     }
     return writer;
   },
@@ -444,7 +435,7 @@ export const GetProjectRequest = {
             break;
           }
 
-          message.projectId = longToBigint(reader.int64() as Long);
+          message.projectId = longToNumber(reader.int64() as Long);
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -456,13 +447,13 @@ export const GetProjectRequest = {
   },
 
   fromJSON(object: any): GetProjectRequest {
-    return { projectId: isSet(object.projectId) ? BigInt(object.projectId) : BigInt("0") };
+    return { projectId: isSet(object.projectId) ? globalThis.Number(object.projectId) : 0 };
   },
 
   toJSON(message: GetProjectRequest): unknown {
     const obj: any = {};
-    if (message.projectId !== BigInt("0")) {
-      obj.projectId = message.projectId.toString();
+    if (message.projectId !== 0) {
+      obj.projectId = Math.round(message.projectId);
     }
     return obj;
   },
@@ -472,7 +463,7 @@ export const GetProjectRequest = {
   },
   fromPartial<I extends Exact<DeepPartial<GetProjectRequest>, I>>(object: I): GetProjectRequest {
     const message = createBaseGetProjectRequest();
-    message.projectId = object.projectId ?? BigInt("0");
+    message.projectId = object.projectId ?? 0;
     return message;
   },
 };
@@ -700,16 +691,13 @@ export const CreateProjectRequest = {
 };
 
 function createBaseCreateEpisodeRequest(): CreateEpisodeRequest {
-  return { projectId: BigInt("0"), name: "" };
+  return { projectId: 0, name: "" };
 }
 
 export const CreateEpisodeRequest = {
   encode(message: CreateEpisodeRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.projectId !== BigInt("0")) {
-      if (BigInt.asIntN(64, message.projectId) !== message.projectId) {
-        throw new globalThis.Error("value provided for field message.projectId of type int64 too large");
-      }
-      writer.uint32(8).int64(message.projectId.toString());
+    if (message.projectId !== 0) {
+      writer.uint32(8).int64(message.projectId);
     }
     if (message.name !== "") {
       writer.uint32(18).string(message.name);
@@ -729,7 +717,7 @@ export const CreateEpisodeRequest = {
             break;
           }
 
-          message.projectId = longToBigint(reader.int64() as Long);
+          message.projectId = longToNumber(reader.int64() as Long);
           continue;
         case 2:
           if (tag !== 18) {
@@ -749,15 +737,15 @@ export const CreateEpisodeRequest = {
 
   fromJSON(object: any): CreateEpisodeRequest {
     return {
-      projectId: isSet(object.projectId) ? BigInt(object.projectId) : BigInt("0"),
+      projectId: isSet(object.projectId) ? globalThis.Number(object.projectId) : 0,
       name: isSet(object.name) ? globalThis.String(object.name) : "",
     };
   },
 
   toJSON(message: CreateEpisodeRequest): unknown {
     const obj: any = {};
-    if (message.projectId !== BigInt("0")) {
-      obj.projectId = message.projectId.toString();
+    if (message.projectId !== 0) {
+      obj.projectId = Math.round(message.projectId);
     }
     if (message.name !== "") {
       obj.name = message.name;
@@ -770,23 +758,20 @@ export const CreateEpisodeRequest = {
   },
   fromPartial<I extends Exact<DeepPartial<CreateEpisodeRequest>, I>>(object: I): CreateEpisodeRequest {
     const message = createBaseCreateEpisodeRequest();
-    message.projectId = object.projectId ?? BigInt("0");
+    message.projectId = object.projectId ?? 0;
     message.name = object.name ?? "";
     return message;
   },
 };
 
 function createBaseListEpisodesRequest(): ListEpisodesRequest {
-  return { projectId: BigInt("0"), skip: 0, limit: 0 };
+  return { projectId: 0, skip: 0, limit: 0 };
 }
 
 export const ListEpisodesRequest = {
   encode(message: ListEpisodesRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.projectId !== BigInt("0")) {
-      if (BigInt.asIntN(64, message.projectId) !== message.projectId) {
-        throw new globalThis.Error("value provided for field message.projectId of type int64 too large");
-      }
-      writer.uint32(8).int64(message.projectId.toString());
+    if (message.projectId !== 0) {
+      writer.uint32(8).int64(message.projectId);
     }
     if (message.skip !== 0) {
       writer.uint32(16).int32(message.skip);
@@ -809,7 +794,7 @@ export const ListEpisodesRequest = {
             break;
           }
 
-          message.projectId = longToBigint(reader.int64() as Long);
+          message.projectId = longToNumber(reader.int64() as Long);
           continue;
         case 2:
           if (tag !== 16) {
@@ -836,7 +821,7 @@ export const ListEpisodesRequest = {
 
   fromJSON(object: any): ListEpisodesRequest {
     return {
-      projectId: isSet(object.projectId) ? BigInt(object.projectId) : BigInt("0"),
+      projectId: isSet(object.projectId) ? globalThis.Number(object.projectId) : 0,
       skip: isSet(object.skip) ? globalThis.Number(object.skip) : 0,
       limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
     };
@@ -844,8 +829,8 @@ export const ListEpisodesRequest = {
 
   toJSON(message: ListEpisodesRequest): unknown {
     const obj: any = {};
-    if (message.projectId !== BigInt("0")) {
-      obj.projectId = message.projectId.toString();
+    if (message.projectId !== 0) {
+      obj.projectId = Math.round(message.projectId);
     }
     if (message.skip !== 0) {
       obj.skip = Math.round(message.skip);
@@ -861,7 +846,7 @@ export const ListEpisodesRequest = {
   },
   fromPartial<I extends Exact<DeepPartial<ListEpisodesRequest>, I>>(object: I): ListEpisodesRequest {
     const message = createBaseListEpisodesRequest();
-    message.projectId = object.projectId ?? BigInt("0");
+    message.projectId = object.projectId ?? 0;
     message.skip = object.skip ?? 0;
     message.limit = object.limit ?? 0;
     return message;
@@ -1028,7 +1013,7 @@ function base64FromBytes(arr: Uint8Array): string {
   }
 }
 
-type Builtin = Date | Function | Uint8Array | string | number | boolean | bigint | undefined;
+type Builtin = Date | Function | Uint8Array | string | number | boolean | undefined;
 
 type DeepPartial<T> = T extends Builtin ? T
   : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>>
@@ -1040,8 +1025,11 @@ type KeysOfUnion<T> = T extends T ? keyof T : never;
 type Exact<P, I extends P> = P extends Builtin ? P
   : P & { [K in keyof P]: Exact<P[K], I[K]> } & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
 
-function longToBigint(long: Long) {
-  return BigInt(long.toString());
+function longToNumber(long: Long): number {
+  if (long.gt(globalThis.Number.MAX_SAFE_INTEGER)) {
+    throw new globalThis.Error("Value is larger than Number.MAX_SAFE_INTEGER");
+  }
+  return long.toNumber();
 }
 
 if (_m0.util.Long !== Long) {

@@ -93,7 +93,6 @@ message ListProjectsRequest {
 message ListProjectsResponse {  
     // 프로젝트 배열
     repeated Project projects = 1;
-    // TODO : 총개수 필요시 아래 추가
 }
 
 message CreateProjectRequest {

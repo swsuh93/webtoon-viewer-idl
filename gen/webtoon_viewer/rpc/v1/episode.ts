@@ -7,7 +7,7 @@ import { PageProcessOutputDetail } from "./page_process_output";
 import Long = require("long");
 
 export interface Episode {
-  id: bigint;
+  id: number;
   name: string;
   status: Status;
   /** 회차 완료 시간(완료 된 경우) */
@@ -16,10 +16,11 @@ export interface Episode {
     | undefined;
   /** 회차에 등록 된 공정 별 진행 상황(완료 기준) */
   episodeProcesses: EpisodeProcessStatus[];
+  totalPageCount: number;
 }
 
 export interface EpisodeProcessStatus {
-  episodeProcessId: bigint;
+  episodeProcessId: number;
   /** 공정 이름 */
   name: string;
   /** 완료된 공정별 페이지 개수 */
@@ -27,9 +28,9 @@ export interface EpisodeProcessStatus {
 }
 
 export interface EpisodePage {
-  id: bigint;
+  id: number;
   /** 회차 페이지 순서 */
-  rating: bigint;
+  rating: number;
   /** 회차 페이지 상태 */
   status: Status;
   /** 회차 페이지 컷 수 */
@@ -38,9 +39,9 @@ export interface EpisodePage {
 
 export interface EpisodePageDetail {
   /** 회차 페이지 ID */
-  id: bigint;
+  id: number;
   /** 회차 페이지 순서 */
-  rating: bigint;
+  rating: number;
   /** 회차 페이지 상태 */
   status: Status;
   /** 회차 페이지 컷 수 */
@@ -55,7 +56,7 @@ export interface EpisodePageDetail {
 
 export interface EpisodePageProcess {
   /** 페이지-공정 ID */
-  id: bigint;
+  id: number;
   /** 페이지-공정 상태 */
   status: Status;
   /** 페이지 공정 이름 */
@@ -64,7 +65,7 @@ export interface EpisodePageProcess {
 
 export interface EpisodePageProcessDetail {
   /** 페이지-공정 ID */
-  id: bigint;
+  id: number;
   /** 페이지-공정 상태 */
   status: Status;
   /** 페이지 공정 이름 */
@@ -84,7 +85,7 @@ export interface EpisodeViewHistory {
 
 export interface GetEpisodeRequest {
   /** 회차 ID (파라미터) */
-  episodeId: bigint;
+  episodeId: number;
 }
 
 export interface GetEpisodeResponse {
@@ -93,39 +94,39 @@ export interface GetEpisodeResponse {
     | undefined;
   /** 이전 회차 ID */
   previousEpisodeId?:
-    | bigint
+    | number
     | undefined;
   /** 다음 회차 ID */
-  nextEpisodeId?: bigint | undefined;
+  nextEpisodeId?: number | undefined;
 }
 
 export interface CreateEpisodePageRequest {
   /** 생성하는 episode_page의 회차 ID (파라미터) */
-  episodeId: bigint;
+  episodeId: number;
 }
 
 export interface DeleteEpisodePageRequest {
   /** 삭제할 회차-페이지 ID (파라미터) */
-  episodePageId: bigint;
+  episodePageId: number;
 }
 
 export interface UpdateEpisodePageRatingRequest {
   /** 업데이트 할 회차-페이지 ID (파라미터) */
-  episodePageId: bigint;
+  episodePageId: number;
   /** 순서 업데이트 */
   rating: number;
 }
 
 export interface UpdateEpisodePageCutCountRequest {
   /** 업데이트 할 회차-페이지 ID (파라미터) */
-  episodePageId: bigint;
+  episodePageId: number;
   /** cut_count */
   cutCount: number;
 }
 
 export interface ListViewHistoriesRequest {
   /** 뷰 히스토리 조회를 회차 ID (파라미터) */
-  episodeId: bigint;
+  episodeId: number;
   /** 뷰 히스토리 조회를 시작 인덱스 (쿼리) */
   skip: number;
   /** 뷰 히스토리 조회시 최대 조회 개수 (쿼리) */
@@ -138,7 +139,7 @@ export interface ListViewHistoriesResponse {
 
 export interface ListEpisodePagesRequest {
   /** 회차 ID (파라미터) */
-  episodeId: bigint;
+  episodeId: number;
 }
 
 export interface ListEpisodePagesResponse {
@@ -148,26 +149,14 @@ export interface ListEpisodePagesResponse {
   episodePageDetails: EpisodePageDetail[];
 }
 
-export interface BatchUpdateEpisodePageProcessRequest {
-  /** 회차 ID (파라미터) */
-  episodeId: bigint;
-  /** 회차 공정 ID (파라미터) */
-  episodeProcessId: bigint;
-  /** 상태 */
-  status: Status;
-}
-
 function createBaseEpisode(): Episode {
-  return { id: BigInt("0"), name: "", status: 0, completeTime: undefined, episodeProcesses: [] };
+  return { id: 0, name: "", status: 0, completeTime: undefined, episodeProcesses: [], totalPageCount: 0 };
 }
 
 export const Episode = {
   encode(message: Episode, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.id !== BigInt("0")) {
-      if (BigInt.asIntN(64, message.id) !== message.id) {
-        throw new globalThis.Error("value provided for field message.id of type int64 too large");
-      }
-      writer.uint32(8).int64(message.id.toString());
+    if (message.id !== 0) {
+      writer.uint32(8).int64(message.id);
     }
     if (message.name !== "") {
       writer.uint32(18).string(message.name);
@@ -180,6 +169,9 @@ export const Episode = {
     }
     for (const v of message.episodeProcesses) {
       EpisodeProcessStatus.encode(v!, writer.uint32(42).fork()).ldelim();
+    }
+    if (message.totalPageCount !== 0) {
+      writer.uint32(48).int32(message.totalPageCount);
     }
     return writer;
   },
@@ -196,7 +188,7 @@ export const Episode = {
             break;
           }
 
-          message.id = longToBigint(reader.int64() as Long);
+          message.id = longToNumber(reader.int64() as Long);
           continue;
         case 2:
           if (tag !== 18) {
@@ -226,6 +218,13 @@ export const Episode = {
 
           message.episodeProcesses.push(EpisodeProcessStatus.decode(reader, reader.uint32()));
           continue;
+        case 6:
+          if (tag !== 48) {
+            break;
+          }
+
+          message.totalPageCount = reader.int32();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -237,20 +236,21 @@ export const Episode = {
 
   fromJSON(object: any): Episode {
     return {
-      id: isSet(object.id) ? BigInt(object.id) : BigInt("0"),
+      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
       name: isSet(object.name) ? globalThis.String(object.name) : "",
       status: isSet(object.status) ? statusFromJSON(object.status) : 0,
       completeTime: isSet(object.completeTime) ? fromJsonTimestamp(object.completeTime) : undefined,
       episodeProcesses: globalThis.Array.isArray(object?.episodeProcesses)
         ? object.episodeProcesses.map((e: any) => EpisodeProcessStatus.fromJSON(e))
         : [],
+      totalPageCount: isSet(object.totalPageCount) ? globalThis.Number(object.totalPageCount) : 0,
     };
   },
 
   toJSON(message: Episode): unknown {
     const obj: any = {};
-    if (message.id !== BigInt("0")) {
-      obj.id = message.id.toString();
+    if (message.id !== 0) {
+      obj.id = Math.round(message.id);
     }
     if (message.name !== "") {
       obj.name = message.name;
@@ -264,6 +264,9 @@ export const Episode = {
     if (message.episodeProcesses?.length) {
       obj.episodeProcesses = message.episodeProcesses.map((e) => EpisodeProcessStatus.toJSON(e));
     }
+    if (message.totalPageCount !== 0) {
+      obj.totalPageCount = Math.round(message.totalPageCount);
+    }
     return obj;
   },
 
@@ -272,26 +275,24 @@ export const Episode = {
   },
   fromPartial<I extends Exact<DeepPartial<Episode>, I>>(object: I): Episode {
     const message = createBaseEpisode();
-    message.id = object.id ?? BigInt("0");
+    message.id = object.id ?? 0;
     message.name = object.name ?? "";
     message.status = object.status ?? 0;
     message.completeTime = object.completeTime ?? undefined;
     message.episodeProcesses = object.episodeProcesses?.map((e) => EpisodeProcessStatus.fromPartial(e)) || [];
+    message.totalPageCount = object.totalPageCount ?? 0;
     return message;
   },
 };
 
 function createBaseEpisodeProcessStatus(): EpisodeProcessStatus {
-  return { episodeProcessId: BigInt("0"), name: "", completePageCount: 0 };
+  return { episodeProcessId: 0, name: "", completePageCount: 0 };
 }
 
 export const EpisodeProcessStatus = {
   encode(message: EpisodeProcessStatus, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.episodeProcessId !== BigInt("0")) {
-      if (BigInt.asIntN(64, message.episodeProcessId) !== message.episodeProcessId) {
-        throw new globalThis.Error("value provided for field message.episodeProcessId of type int64 too large");
-      }
-      writer.uint32(8).int64(message.episodeProcessId.toString());
+    if (message.episodeProcessId !== 0) {
+      writer.uint32(8).int64(message.episodeProcessId);
     }
     if (message.name !== "") {
       writer.uint32(18).string(message.name);
@@ -314,7 +315,7 @@ export const EpisodeProcessStatus = {
             break;
           }
 
-          message.episodeProcessId = longToBigint(reader.int64() as Long);
+          message.episodeProcessId = longToNumber(reader.int64() as Long);
           continue;
         case 2:
           if (tag !== 18) {
@@ -341,7 +342,7 @@ export const EpisodeProcessStatus = {
 
   fromJSON(object: any): EpisodeProcessStatus {
     return {
-      episodeProcessId: isSet(object.episodeProcessId) ? BigInt(object.episodeProcessId) : BigInt("0"),
+      episodeProcessId: isSet(object.episodeProcessId) ? globalThis.Number(object.episodeProcessId) : 0,
       name: isSet(object.name) ? globalThis.String(object.name) : "",
       completePageCount: isSet(object.completePageCount) ? globalThis.Number(object.completePageCount) : 0,
     };
@@ -349,8 +350,8 @@ export const EpisodeProcessStatus = {
 
   toJSON(message: EpisodeProcessStatus): unknown {
     const obj: any = {};
-    if (message.episodeProcessId !== BigInt("0")) {
-      obj.episodeProcessId = message.episodeProcessId.toString();
+    if (message.episodeProcessId !== 0) {
+      obj.episodeProcessId = Math.round(message.episodeProcessId);
     }
     if (message.name !== "") {
       obj.name = message.name;
@@ -366,7 +367,7 @@ export const EpisodeProcessStatus = {
   },
   fromPartial<I extends Exact<DeepPartial<EpisodeProcessStatus>, I>>(object: I): EpisodeProcessStatus {
     const message = createBaseEpisodeProcessStatus();
-    message.episodeProcessId = object.episodeProcessId ?? BigInt("0");
+    message.episodeProcessId = object.episodeProcessId ?? 0;
     message.name = object.name ?? "";
     message.completePageCount = object.completePageCount ?? 0;
     return message;
@@ -374,22 +375,16 @@ export const EpisodeProcessStatus = {
 };
 
 function createBaseEpisodePage(): EpisodePage {
-  return { id: BigInt("0"), rating: BigInt("0"), status: 0, cutCount: 0 };
+  return { id: 0, rating: 0, status: 0, cutCount: 0 };
 }
 
 export const EpisodePage = {
   encode(message: EpisodePage, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.id !== BigInt("0")) {
-      if (BigInt.asIntN(64, message.id) !== message.id) {
-        throw new globalThis.Error("value provided for field message.id of type int64 too large");
-      }
-      writer.uint32(8).int64(message.id.toString());
+    if (message.id !== 0) {
+      writer.uint32(8).int64(message.id);
     }
-    if (message.rating !== BigInt("0")) {
-      if (BigInt.asIntN(64, message.rating) !== message.rating) {
-        throw new globalThis.Error("value provided for field message.rating of type int64 too large");
-      }
-      writer.uint32(16).int64(message.rating.toString());
+    if (message.rating !== 0) {
+      writer.uint32(16).int64(message.rating);
     }
     if (message.status !== 0) {
       writer.uint32(24).int32(message.status);
@@ -412,14 +407,14 @@ export const EpisodePage = {
             break;
           }
 
-          message.id = longToBigint(reader.int64() as Long);
+          message.id = longToNumber(reader.int64() as Long);
           continue;
         case 2:
           if (tag !== 16) {
             break;
           }
 
-          message.rating = longToBigint(reader.int64() as Long);
+          message.rating = longToNumber(reader.int64() as Long);
           continue;
         case 3:
           if (tag !== 24) {
@@ -446,8 +441,8 @@ export const EpisodePage = {
 
   fromJSON(object: any): EpisodePage {
     return {
-      id: isSet(object.id) ? BigInt(object.id) : BigInt("0"),
-      rating: isSet(object.rating) ? BigInt(object.rating) : BigInt("0"),
+      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
+      rating: isSet(object.rating) ? globalThis.Number(object.rating) : 0,
       status: isSet(object.status) ? statusFromJSON(object.status) : 0,
       cutCount: isSet(object.cutCount) ? globalThis.Number(object.cutCount) : 0,
     };
@@ -455,11 +450,11 @@ export const EpisodePage = {
 
   toJSON(message: EpisodePage): unknown {
     const obj: any = {};
-    if (message.id !== BigInt("0")) {
-      obj.id = message.id.toString();
+    if (message.id !== 0) {
+      obj.id = Math.round(message.id);
     }
-    if (message.rating !== BigInt("0")) {
-      obj.rating = message.rating.toString();
+    if (message.rating !== 0) {
+      obj.rating = Math.round(message.rating);
     }
     if (message.status !== 0) {
       obj.status = statusToJSON(message.status);
@@ -475,8 +470,8 @@ export const EpisodePage = {
   },
   fromPartial<I extends Exact<DeepPartial<EpisodePage>, I>>(object: I): EpisodePage {
     const message = createBaseEpisodePage();
-    message.id = object.id ?? BigInt("0");
-    message.rating = object.rating ?? BigInt("0");
+    message.id = object.id ?? 0;
+    message.rating = object.rating ?? 0;
     message.status = object.status ?? 0;
     message.cutCount = object.cutCount ?? 0;
     return message;
@@ -485,8 +480,8 @@ export const EpisodePage = {
 
 function createBaseEpisodePageDetail(): EpisodePageDetail {
   return {
-    id: BigInt("0"),
-    rating: BigInt("0"),
+    id: 0,
+    rating: 0,
     status: 0,
     cutCount: 0,
     pendingEpisodeProcessCount: 0,
@@ -497,17 +492,11 @@ function createBaseEpisodePageDetail(): EpisodePageDetail {
 
 export const EpisodePageDetail = {
   encode(message: EpisodePageDetail, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.id !== BigInt("0")) {
-      if (BigInt.asIntN(64, message.id) !== message.id) {
-        throw new globalThis.Error("value provided for field message.id of type int64 too large");
-      }
-      writer.uint32(8).int64(message.id.toString());
+    if (message.id !== 0) {
+      writer.uint32(8).int64(message.id);
     }
-    if (message.rating !== BigInt("0")) {
-      if (BigInt.asIntN(64, message.rating) !== message.rating) {
-        throw new globalThis.Error("value provided for field message.rating of type int64 too large");
-      }
-      writer.uint32(16).int64(message.rating.toString());
+    if (message.rating !== 0) {
+      writer.uint32(16).int64(message.rating);
     }
     if (message.status !== 0) {
       writer.uint32(24).int32(message.status);
@@ -539,14 +528,14 @@ export const EpisodePageDetail = {
             break;
           }
 
-          message.id = longToBigint(reader.int64() as Long);
+          message.id = longToNumber(reader.int64() as Long);
           continue;
         case 2:
           if (tag !== 16) {
             break;
           }
 
-          message.rating = longToBigint(reader.int64() as Long);
+          message.rating = longToNumber(reader.int64() as Long);
           continue;
         case 3:
           if (tag !== 24) {
@@ -594,8 +583,8 @@ export const EpisodePageDetail = {
 
   fromJSON(object: any): EpisodePageDetail {
     return {
-      id: isSet(object.id) ? BigInt(object.id) : BigInt("0"),
-      rating: isSet(object.rating) ? BigInt(object.rating) : BigInt("0"),
+      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
+      rating: isSet(object.rating) ? globalThis.Number(object.rating) : 0,
       status: isSet(object.status) ? statusFromJSON(object.status) : 0,
       cutCount: isSet(object.cutCount) ? globalThis.Number(object.cutCount) : 0,
       pendingEpisodeProcessCount: isSet(object.pendingEpisodeProcessCount)
@@ -612,11 +601,11 @@ export const EpisodePageDetail = {
 
   toJSON(message: EpisodePageDetail): unknown {
     const obj: any = {};
-    if (message.id !== BigInt("0")) {
-      obj.id = message.id.toString();
+    if (message.id !== 0) {
+      obj.id = Math.round(message.id);
     }
-    if (message.rating !== BigInt("0")) {
-      obj.rating = message.rating.toString();
+    if (message.rating !== 0) {
+      obj.rating = Math.round(message.rating);
     }
     if (message.status !== 0) {
       obj.status = statusToJSON(message.status);
@@ -641,8 +630,8 @@ export const EpisodePageDetail = {
   },
   fromPartial<I extends Exact<DeepPartial<EpisodePageDetail>, I>>(object: I): EpisodePageDetail {
     const message = createBaseEpisodePageDetail();
-    message.id = object.id ?? BigInt("0");
-    message.rating = object.rating ?? BigInt("0");
+    message.id = object.id ?? 0;
+    message.rating = object.rating ?? 0;
     message.status = object.status ?? 0;
     message.cutCount = object.cutCount ?? 0;
     message.pendingEpisodeProcessCount = object.pendingEpisodeProcessCount ?? 0;
@@ -654,16 +643,13 @@ export const EpisodePageDetail = {
 };
 
 function createBaseEpisodePageProcess(): EpisodePageProcess {
-  return { id: BigInt("0"), status: 0, name: "" };
+  return { id: 0, status: 0, name: "" };
 }
 
 export const EpisodePageProcess = {
   encode(message: EpisodePageProcess, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.id !== BigInt("0")) {
-      if (BigInt.asIntN(64, message.id) !== message.id) {
-        throw new globalThis.Error("value provided for field message.id of type int64 too large");
-      }
-      writer.uint32(8).int64(message.id.toString());
+    if (message.id !== 0) {
+      writer.uint32(8).int64(message.id);
     }
     if (message.status !== 0) {
       writer.uint32(16).int32(message.status);
@@ -686,7 +672,7 @@ export const EpisodePageProcess = {
             break;
           }
 
-          message.id = longToBigint(reader.int64() as Long);
+          message.id = longToNumber(reader.int64() as Long);
           continue;
         case 2:
           if (tag !== 16) {
@@ -713,7 +699,7 @@ export const EpisodePageProcess = {
 
   fromJSON(object: any): EpisodePageProcess {
     return {
-      id: isSet(object.id) ? BigInt(object.id) : BigInt("0"),
+      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
       status: isSet(object.status) ? statusFromJSON(object.status) : 0,
       name: isSet(object.name) ? globalThis.String(object.name) : "",
     };
@@ -721,8 +707,8 @@ export const EpisodePageProcess = {
 
   toJSON(message: EpisodePageProcess): unknown {
     const obj: any = {};
-    if (message.id !== BigInt("0")) {
-      obj.id = message.id.toString();
+    if (message.id !== 0) {
+      obj.id = Math.round(message.id);
     }
     if (message.status !== 0) {
       obj.status = statusToJSON(message.status);
@@ -738,7 +724,7 @@ export const EpisodePageProcess = {
   },
   fromPartial<I extends Exact<DeepPartial<EpisodePageProcess>, I>>(object: I): EpisodePageProcess {
     const message = createBaseEpisodePageProcess();
-    message.id = object.id ?? BigInt("0");
+    message.id = object.id ?? 0;
     message.status = object.status ?? 0;
     message.name = object.name ?? "";
     return message;
@@ -746,16 +732,13 @@ export const EpisodePageProcess = {
 };
 
 function createBaseEpisodePageProcessDetail(): EpisodePageProcessDetail {
-  return { id: BigInt("0"), status: 0, name: "", pageProcessOutputDetails: undefined };
+  return { id: 0, status: 0, name: "", pageProcessOutputDetails: undefined };
 }
 
 export const EpisodePageProcessDetail = {
   encode(message: EpisodePageProcessDetail, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.id !== BigInt("0")) {
-      if (BigInt.asIntN(64, message.id) !== message.id) {
-        throw new globalThis.Error("value provided for field message.id of type int64 too large");
-      }
-      writer.uint32(8).int64(message.id.toString());
+    if (message.id !== 0) {
+      writer.uint32(8).int64(message.id);
     }
     if (message.status !== 0) {
       writer.uint32(16).int32(message.status);
@@ -781,7 +764,7 @@ export const EpisodePageProcessDetail = {
             break;
           }
 
-          message.id = longToBigint(reader.int64() as Long);
+          message.id = longToNumber(reader.int64() as Long);
           continue;
         case 2:
           if (tag !== 16) {
@@ -815,7 +798,7 @@ export const EpisodePageProcessDetail = {
 
   fromJSON(object: any): EpisodePageProcessDetail {
     return {
-      id: isSet(object.id) ? BigInt(object.id) : BigInt("0"),
+      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
       status: isSet(object.status) ? statusFromJSON(object.status) : 0,
       name: isSet(object.name) ? globalThis.String(object.name) : "",
       pageProcessOutputDetails: isSet(object.pageProcessOutputDetails)
@@ -826,8 +809,8 @@ export const EpisodePageProcessDetail = {
 
   toJSON(message: EpisodePageProcessDetail): unknown {
     const obj: any = {};
-    if (message.id !== BigInt("0")) {
-      obj.id = message.id.toString();
+    if (message.id !== 0) {
+      obj.id = Math.round(message.id);
     }
     if (message.status !== 0) {
       obj.status = statusToJSON(message.status);
@@ -846,7 +829,7 @@ export const EpisodePageProcessDetail = {
   },
   fromPartial<I extends Exact<DeepPartial<EpisodePageProcessDetail>, I>>(object: I): EpisodePageProcessDetail {
     const message = createBaseEpisodePageProcessDetail();
-    message.id = object.id ?? BigInt("0");
+    message.id = object.id ?? 0;
     message.status = object.status ?? 0;
     message.name = object.name ?? "";
     message.pageProcessOutputDetails =
@@ -947,16 +930,13 @@ export const EpisodeViewHistory = {
 };
 
 function createBaseGetEpisodeRequest(): GetEpisodeRequest {
-  return { episodeId: BigInt("0") };
+  return { episodeId: 0 };
 }
 
 export const GetEpisodeRequest = {
   encode(message: GetEpisodeRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.episodeId !== BigInt("0")) {
-      if (BigInt.asIntN(64, message.episodeId) !== message.episodeId) {
-        throw new globalThis.Error("value provided for field message.episodeId of type int64 too large");
-      }
-      writer.uint32(8).int64(message.episodeId.toString());
+    if (message.episodeId !== 0) {
+      writer.uint32(8).int64(message.episodeId);
     }
     return writer;
   },
@@ -973,7 +953,7 @@ export const GetEpisodeRequest = {
             break;
           }
 
-          message.episodeId = longToBigint(reader.int64() as Long);
+          message.episodeId = longToNumber(reader.int64() as Long);
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -985,13 +965,13 @@ export const GetEpisodeRequest = {
   },
 
   fromJSON(object: any): GetEpisodeRequest {
-    return { episodeId: isSet(object.episodeId) ? BigInt(object.episodeId) : BigInt("0") };
+    return { episodeId: isSet(object.episodeId) ? globalThis.Number(object.episodeId) : 0 };
   },
 
   toJSON(message: GetEpisodeRequest): unknown {
     const obj: any = {};
-    if (message.episodeId !== BigInt("0")) {
-      obj.episodeId = message.episodeId.toString();
+    if (message.episodeId !== 0) {
+      obj.episodeId = Math.round(message.episodeId);
     }
     return obj;
   },
@@ -1001,7 +981,7 @@ export const GetEpisodeRequest = {
   },
   fromPartial<I extends Exact<DeepPartial<GetEpisodeRequest>, I>>(object: I): GetEpisodeRequest {
     const message = createBaseGetEpisodeRequest();
-    message.episodeId = object.episodeId ?? BigInt("0");
+    message.episodeId = object.episodeId ?? 0;
     return message;
   },
 };
@@ -1016,16 +996,10 @@ export const GetEpisodeResponse = {
       Episode.encode(message.episode, writer.uint32(10).fork()).ldelim();
     }
     if (message.previousEpisodeId !== undefined) {
-      if (BigInt.asIntN(64, message.previousEpisodeId) !== message.previousEpisodeId) {
-        throw new globalThis.Error("value provided for field message.previousEpisodeId of type int64 too large");
-      }
-      writer.uint32(16).int64(message.previousEpisodeId.toString());
+      writer.uint32(16).int64(message.previousEpisodeId);
     }
     if (message.nextEpisodeId !== undefined) {
-      if (BigInt.asIntN(64, message.nextEpisodeId) !== message.nextEpisodeId) {
-        throw new globalThis.Error("value provided for field message.nextEpisodeId of type int64 too large");
-      }
-      writer.uint32(24).int64(message.nextEpisodeId.toString());
+      writer.uint32(24).int64(message.nextEpisodeId);
     }
     return writer;
   },
@@ -1049,14 +1023,14 @@ export const GetEpisodeResponse = {
             break;
           }
 
-          message.previousEpisodeId = longToBigint(reader.int64() as Long);
+          message.previousEpisodeId = longToNumber(reader.int64() as Long);
           continue;
         case 3:
           if (tag !== 24) {
             break;
           }
 
-          message.nextEpisodeId = longToBigint(reader.int64() as Long);
+          message.nextEpisodeId = longToNumber(reader.int64() as Long);
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -1070,8 +1044,8 @@ export const GetEpisodeResponse = {
   fromJSON(object: any): GetEpisodeResponse {
     return {
       episode: isSet(object.episode) ? Episode.fromJSON(object.episode) : undefined,
-      previousEpisodeId: isSet(object.previousEpisodeId) ? BigInt(object.previousEpisodeId) : undefined,
-      nextEpisodeId: isSet(object.nextEpisodeId) ? BigInt(object.nextEpisodeId) : undefined,
+      previousEpisodeId: isSet(object.previousEpisodeId) ? globalThis.Number(object.previousEpisodeId) : undefined,
+      nextEpisodeId: isSet(object.nextEpisodeId) ? globalThis.Number(object.nextEpisodeId) : undefined,
     };
   },
 
@@ -1081,10 +1055,10 @@ export const GetEpisodeResponse = {
       obj.episode = Episode.toJSON(message.episode);
     }
     if (message.previousEpisodeId !== undefined) {
-      obj.previousEpisodeId = message.previousEpisodeId.toString();
+      obj.previousEpisodeId = Math.round(message.previousEpisodeId);
     }
     if (message.nextEpisodeId !== undefined) {
-      obj.nextEpisodeId = message.nextEpisodeId.toString();
+      obj.nextEpisodeId = Math.round(message.nextEpisodeId);
     }
     return obj;
   },
@@ -1104,16 +1078,13 @@ export const GetEpisodeResponse = {
 };
 
 function createBaseCreateEpisodePageRequest(): CreateEpisodePageRequest {
-  return { episodeId: BigInt("0") };
+  return { episodeId: 0 };
 }
 
 export const CreateEpisodePageRequest = {
   encode(message: CreateEpisodePageRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.episodeId !== BigInt("0")) {
-      if (BigInt.asIntN(64, message.episodeId) !== message.episodeId) {
-        throw new globalThis.Error("value provided for field message.episodeId of type int64 too large");
-      }
-      writer.uint32(8).int64(message.episodeId.toString());
+    if (message.episodeId !== 0) {
+      writer.uint32(8).int64(message.episodeId);
     }
     return writer;
   },
@@ -1130,7 +1101,7 @@ export const CreateEpisodePageRequest = {
             break;
           }
 
-          message.episodeId = longToBigint(reader.int64() as Long);
+          message.episodeId = longToNumber(reader.int64() as Long);
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -1142,13 +1113,13 @@ export const CreateEpisodePageRequest = {
   },
 
   fromJSON(object: any): CreateEpisodePageRequest {
-    return { episodeId: isSet(object.episodeId) ? BigInt(object.episodeId) : BigInt("0") };
+    return { episodeId: isSet(object.episodeId) ? globalThis.Number(object.episodeId) : 0 };
   },
 
   toJSON(message: CreateEpisodePageRequest): unknown {
     const obj: any = {};
-    if (message.episodeId !== BigInt("0")) {
-      obj.episodeId = message.episodeId.toString();
+    if (message.episodeId !== 0) {
+      obj.episodeId = Math.round(message.episodeId);
     }
     return obj;
   },
@@ -1158,22 +1129,19 @@ export const CreateEpisodePageRequest = {
   },
   fromPartial<I extends Exact<DeepPartial<CreateEpisodePageRequest>, I>>(object: I): CreateEpisodePageRequest {
     const message = createBaseCreateEpisodePageRequest();
-    message.episodeId = object.episodeId ?? BigInt("0");
+    message.episodeId = object.episodeId ?? 0;
     return message;
   },
 };
 
 function createBaseDeleteEpisodePageRequest(): DeleteEpisodePageRequest {
-  return { episodePageId: BigInt("0") };
+  return { episodePageId: 0 };
 }
 
 export const DeleteEpisodePageRequest = {
   encode(message: DeleteEpisodePageRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.episodePageId !== BigInt("0")) {
-      if (BigInt.asIntN(64, message.episodePageId) !== message.episodePageId) {
-        throw new globalThis.Error("value provided for field message.episodePageId of type int64 too large");
-      }
-      writer.uint32(8).int64(message.episodePageId.toString());
+    if (message.episodePageId !== 0) {
+      writer.uint32(8).int64(message.episodePageId);
     }
     return writer;
   },
@@ -1190,7 +1158,7 @@ export const DeleteEpisodePageRequest = {
             break;
           }
 
-          message.episodePageId = longToBigint(reader.int64() as Long);
+          message.episodePageId = longToNumber(reader.int64() as Long);
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -1202,13 +1170,13 @@ export const DeleteEpisodePageRequest = {
   },
 
   fromJSON(object: any): DeleteEpisodePageRequest {
-    return { episodePageId: isSet(object.episodePageId) ? BigInt(object.episodePageId) : BigInt("0") };
+    return { episodePageId: isSet(object.episodePageId) ? globalThis.Number(object.episodePageId) : 0 };
   },
 
   toJSON(message: DeleteEpisodePageRequest): unknown {
     const obj: any = {};
-    if (message.episodePageId !== BigInt("0")) {
-      obj.episodePageId = message.episodePageId.toString();
+    if (message.episodePageId !== 0) {
+      obj.episodePageId = Math.round(message.episodePageId);
     }
     return obj;
   },
@@ -1218,22 +1186,19 @@ export const DeleteEpisodePageRequest = {
   },
   fromPartial<I extends Exact<DeepPartial<DeleteEpisodePageRequest>, I>>(object: I): DeleteEpisodePageRequest {
     const message = createBaseDeleteEpisodePageRequest();
-    message.episodePageId = object.episodePageId ?? BigInt("0");
+    message.episodePageId = object.episodePageId ?? 0;
     return message;
   },
 };
 
 function createBaseUpdateEpisodePageRatingRequest(): UpdateEpisodePageRatingRequest {
-  return { episodePageId: BigInt("0"), rating: 0 };
+  return { episodePageId: 0, rating: 0 };
 }
 
 export const UpdateEpisodePageRatingRequest = {
   encode(message: UpdateEpisodePageRatingRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.episodePageId !== BigInt("0")) {
-      if (BigInt.asIntN(64, message.episodePageId) !== message.episodePageId) {
-        throw new globalThis.Error("value provided for field message.episodePageId of type int64 too large");
-      }
-      writer.uint32(8).int64(message.episodePageId.toString());
+    if (message.episodePageId !== 0) {
+      writer.uint32(8).int64(message.episodePageId);
     }
     if (message.rating !== 0) {
       writer.uint32(16).int32(message.rating);
@@ -1253,7 +1218,7 @@ export const UpdateEpisodePageRatingRequest = {
             break;
           }
 
-          message.episodePageId = longToBigint(reader.int64() as Long);
+          message.episodePageId = longToNumber(reader.int64() as Long);
           continue;
         case 2:
           if (tag !== 16) {
@@ -1273,15 +1238,15 @@ export const UpdateEpisodePageRatingRequest = {
 
   fromJSON(object: any): UpdateEpisodePageRatingRequest {
     return {
-      episodePageId: isSet(object.episodePageId) ? BigInt(object.episodePageId) : BigInt("0"),
+      episodePageId: isSet(object.episodePageId) ? globalThis.Number(object.episodePageId) : 0,
       rating: isSet(object.rating) ? globalThis.Number(object.rating) : 0,
     };
   },
 
   toJSON(message: UpdateEpisodePageRatingRequest): unknown {
     const obj: any = {};
-    if (message.episodePageId !== BigInt("0")) {
-      obj.episodePageId = message.episodePageId.toString();
+    if (message.episodePageId !== 0) {
+      obj.episodePageId = Math.round(message.episodePageId);
     }
     if (message.rating !== 0) {
       obj.rating = Math.round(message.rating);
@@ -1296,23 +1261,20 @@ export const UpdateEpisodePageRatingRequest = {
     object: I,
   ): UpdateEpisodePageRatingRequest {
     const message = createBaseUpdateEpisodePageRatingRequest();
-    message.episodePageId = object.episodePageId ?? BigInt("0");
+    message.episodePageId = object.episodePageId ?? 0;
     message.rating = object.rating ?? 0;
     return message;
   },
 };
 
 function createBaseUpdateEpisodePageCutCountRequest(): UpdateEpisodePageCutCountRequest {
-  return { episodePageId: BigInt("0"), cutCount: 0 };
+  return { episodePageId: 0, cutCount: 0 };
 }
 
 export const UpdateEpisodePageCutCountRequest = {
   encode(message: UpdateEpisodePageCutCountRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.episodePageId !== BigInt("0")) {
-      if (BigInt.asIntN(64, message.episodePageId) !== message.episodePageId) {
-        throw new globalThis.Error("value provided for field message.episodePageId of type int64 too large");
-      }
-      writer.uint32(8).int64(message.episodePageId.toString());
+    if (message.episodePageId !== 0) {
+      writer.uint32(8).int64(message.episodePageId);
     }
     if (message.cutCount !== 0) {
       writer.uint32(16).int32(message.cutCount);
@@ -1332,7 +1294,7 @@ export const UpdateEpisodePageCutCountRequest = {
             break;
           }
 
-          message.episodePageId = longToBigint(reader.int64() as Long);
+          message.episodePageId = longToNumber(reader.int64() as Long);
           continue;
         case 2:
           if (tag !== 16) {
@@ -1352,15 +1314,15 @@ export const UpdateEpisodePageCutCountRequest = {
 
   fromJSON(object: any): UpdateEpisodePageCutCountRequest {
     return {
-      episodePageId: isSet(object.episodePageId) ? BigInt(object.episodePageId) : BigInt("0"),
+      episodePageId: isSet(object.episodePageId) ? globalThis.Number(object.episodePageId) : 0,
       cutCount: isSet(object.cutCount) ? globalThis.Number(object.cutCount) : 0,
     };
   },
 
   toJSON(message: UpdateEpisodePageCutCountRequest): unknown {
     const obj: any = {};
-    if (message.episodePageId !== BigInt("0")) {
-      obj.episodePageId = message.episodePageId.toString();
+    if (message.episodePageId !== 0) {
+      obj.episodePageId = Math.round(message.episodePageId);
     }
     if (message.cutCount !== 0) {
       obj.cutCount = Math.round(message.cutCount);
@@ -1377,23 +1339,20 @@ export const UpdateEpisodePageCutCountRequest = {
     object: I,
   ): UpdateEpisodePageCutCountRequest {
     const message = createBaseUpdateEpisodePageCutCountRequest();
-    message.episodePageId = object.episodePageId ?? BigInt("0");
+    message.episodePageId = object.episodePageId ?? 0;
     message.cutCount = object.cutCount ?? 0;
     return message;
   },
 };
 
 function createBaseListViewHistoriesRequest(): ListViewHistoriesRequest {
-  return { episodeId: BigInt("0"), skip: 0, limit: 0 };
+  return { episodeId: 0, skip: 0, limit: 0 };
 }
 
 export const ListViewHistoriesRequest = {
   encode(message: ListViewHistoriesRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.episodeId !== BigInt("0")) {
-      if (BigInt.asIntN(64, message.episodeId) !== message.episodeId) {
-        throw new globalThis.Error("value provided for field message.episodeId of type int64 too large");
-      }
-      writer.uint32(8).int64(message.episodeId.toString());
+    if (message.episodeId !== 0) {
+      writer.uint32(8).int64(message.episodeId);
     }
     if (message.skip !== 0) {
       writer.uint32(16).int32(message.skip);
@@ -1416,7 +1375,7 @@ export const ListViewHistoriesRequest = {
             break;
           }
 
-          message.episodeId = longToBigint(reader.int64() as Long);
+          message.episodeId = longToNumber(reader.int64() as Long);
           continue;
         case 2:
           if (tag !== 16) {
@@ -1443,7 +1402,7 @@ export const ListViewHistoriesRequest = {
 
   fromJSON(object: any): ListViewHistoriesRequest {
     return {
-      episodeId: isSet(object.episodeId) ? BigInt(object.episodeId) : BigInt("0"),
+      episodeId: isSet(object.episodeId) ? globalThis.Number(object.episodeId) : 0,
       skip: isSet(object.skip) ? globalThis.Number(object.skip) : 0,
       limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
     };
@@ -1451,8 +1410,8 @@ export const ListViewHistoriesRequest = {
 
   toJSON(message: ListViewHistoriesRequest): unknown {
     const obj: any = {};
-    if (message.episodeId !== BigInt("0")) {
-      obj.episodeId = message.episodeId.toString();
+    if (message.episodeId !== 0) {
+      obj.episodeId = Math.round(message.episodeId);
     }
     if (message.skip !== 0) {
       obj.skip = Math.round(message.skip);
@@ -1468,7 +1427,7 @@ export const ListViewHistoriesRequest = {
   },
   fromPartial<I extends Exact<DeepPartial<ListViewHistoriesRequest>, I>>(object: I): ListViewHistoriesRequest {
     const message = createBaseListViewHistoriesRequest();
-    message.episodeId = object.episodeId ?? BigInt("0");
+    message.episodeId = object.episodeId ?? 0;
     message.skip = object.skip ?? 0;
     message.limit = object.limit ?? 0;
     return message;
@@ -1537,16 +1496,13 @@ export const ListViewHistoriesResponse = {
 };
 
 function createBaseListEpisodePagesRequest(): ListEpisodePagesRequest {
-  return { episodeId: BigInt("0") };
+  return { episodeId: 0 };
 }
 
 export const ListEpisodePagesRequest = {
   encode(message: ListEpisodePagesRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.episodeId !== BigInt("0")) {
-      if (BigInt.asIntN(64, message.episodeId) !== message.episodeId) {
-        throw new globalThis.Error("value provided for field message.episodeId of type int64 too large");
-      }
-      writer.uint32(8).int64(message.episodeId.toString());
+    if (message.episodeId !== 0) {
+      writer.uint32(8).int64(message.episodeId);
     }
     return writer;
   },
@@ -1563,7 +1519,7 @@ export const ListEpisodePagesRequest = {
             break;
           }
 
-          message.episodeId = longToBigint(reader.int64() as Long);
+          message.episodeId = longToNumber(reader.int64() as Long);
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -1575,13 +1531,13 @@ export const ListEpisodePagesRequest = {
   },
 
   fromJSON(object: any): ListEpisodePagesRequest {
-    return { episodeId: isSet(object.episodeId) ? BigInt(object.episodeId) : BigInt("0") };
+    return { episodeId: isSet(object.episodeId) ? globalThis.Number(object.episodeId) : 0 };
   },
 
   toJSON(message: ListEpisodePagesRequest): unknown {
     const obj: any = {};
-    if (message.episodeId !== BigInt("0")) {
-      obj.episodeId = message.episodeId.toString();
+    if (message.episodeId !== 0) {
+      obj.episodeId = Math.round(message.episodeId);
     }
     return obj;
   },
@@ -1591,7 +1547,7 @@ export const ListEpisodePagesRequest = {
   },
   fromPartial<I extends Exact<DeepPartial<ListEpisodePagesRequest>, I>>(object: I): ListEpisodePagesRequest {
     const message = createBaseListEpisodePagesRequest();
-    message.episodeId = object.episodeId ?? BigInt("0");
+    message.episodeId = object.episodeId ?? 0;
     return message;
   },
 };
@@ -1674,105 +1630,6 @@ export const ListEpisodePagesResponse = {
   },
 };
 
-function createBaseBatchUpdateEpisodePageProcessRequest(): BatchUpdateEpisodePageProcessRequest {
-  return { episodeId: BigInt("0"), episodeProcessId: BigInt("0"), status: 0 };
-}
-
-export const BatchUpdateEpisodePageProcessRequest = {
-  encode(message: BatchUpdateEpisodePageProcessRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.episodeId !== BigInt("0")) {
-      if (BigInt.asIntN(64, message.episodeId) !== message.episodeId) {
-        throw new globalThis.Error("value provided for field message.episodeId of type int64 too large");
-      }
-      writer.uint32(8).int64(message.episodeId.toString());
-    }
-    if (message.episodeProcessId !== BigInt("0")) {
-      if (BigInt.asIntN(64, message.episodeProcessId) !== message.episodeProcessId) {
-        throw new globalThis.Error("value provided for field message.episodeProcessId of type int64 too large");
-      }
-      writer.uint32(16).int64(message.episodeProcessId.toString());
-    }
-    if (message.status !== 0) {
-      writer.uint32(24).int32(message.status);
-    }
-    return writer;
-  },
-
-  decode(input: _m0.Reader | Uint8Array, length?: number): BatchUpdateEpisodePageProcessRequest {
-    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseBatchUpdateEpisodePageProcessRequest();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1:
-          if (tag !== 8) {
-            break;
-          }
-
-          message.episodeId = longToBigint(reader.int64() as Long);
-          continue;
-        case 2:
-          if (tag !== 16) {
-            break;
-          }
-
-          message.episodeProcessId = longToBigint(reader.int64() as Long);
-          continue;
-        case 3:
-          if (tag !== 24) {
-            break;
-          }
-
-          message.status = reader.int32() as any;
-          continue;
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skipType(tag & 7);
-    }
-    return message;
-  },
-
-  fromJSON(object: any): BatchUpdateEpisodePageProcessRequest {
-    return {
-      episodeId: isSet(object.episodeId) ? BigInt(object.episodeId) : BigInt("0"),
-      episodeProcessId: isSet(object.episodeProcessId) ? BigInt(object.episodeProcessId) : BigInt("0"),
-      status: isSet(object.status) ? statusFromJSON(object.status) : 0,
-    };
-  },
-
-  toJSON(message: BatchUpdateEpisodePageProcessRequest): unknown {
-    const obj: any = {};
-    if (message.episodeId !== BigInt("0")) {
-      obj.episodeId = message.episodeId.toString();
-    }
-    if (message.episodeProcessId !== BigInt("0")) {
-      obj.episodeProcessId = message.episodeProcessId.toString();
-    }
-    if (message.status !== 0) {
-      obj.status = statusToJSON(message.status);
-    }
-    return obj;
-  },
-
-  create<I extends Exact<DeepPartial<BatchUpdateEpisodePageProcessRequest>, I>>(
-    base?: I,
-  ): BatchUpdateEpisodePageProcessRequest {
-    return BatchUpdateEpisodePageProcessRequest.fromPartial(base ?? ({} as any));
-  },
-  fromPartial<I extends Exact<DeepPartial<BatchUpdateEpisodePageProcessRequest>, I>>(
-    object: I,
-  ): BatchUpdateEpisodePageProcessRequest {
-    const message = createBaseBatchUpdateEpisodePageProcessRequest();
-    message.episodeId = object.episodeId ?? BigInt("0");
-    message.episodeProcessId = object.episodeProcessId ?? BigInt("0");
-    message.status = object.status ?? 0;
-    return message;
-  },
-};
-
 export interface EpisodeService {
   /** 회차 정보 조회 */
   GetEpisode(request: GetEpisodeRequest): Promise<GetEpisodeResponse>;
@@ -1788,8 +1645,6 @@ export interface EpisodeService {
   ListEpisodePages(request: ListEpisodePagesRequest): Promise<ListEpisodePagesResponse>;
   /** 회차 뷰 히스토리 조회 */
   ListViewHistories(request: ListViewHistoriesRequest): Promise<ListViewHistoriesResponse>;
-  /** 회차-공정별 공정-아웃풋이 존재하는 페이지-공정 모두 수정 */
-  BatchUpdateEpisodePageProcesses(request: BatchUpdateEpisodePageProcessRequest): Promise<Empty>;
 }
 
 export const EpisodeServiceServiceName = "webtoon_viewer.rpc.v1.EpisodeService";
@@ -1806,7 +1661,6 @@ export class EpisodeServiceClientImpl implements EpisodeService {
     this.UpdateEpisodePageCutCount = this.UpdateEpisodePageCutCount.bind(this);
     this.ListEpisodePages = this.ListEpisodePages.bind(this);
     this.ListViewHistories = this.ListViewHistories.bind(this);
-    this.BatchUpdateEpisodePageProcesses = this.BatchUpdateEpisodePageProcesses.bind(this);
   }
   GetEpisode(request: GetEpisodeRequest): Promise<GetEpisodeResponse> {
     const data = GetEpisodeRequest.encode(request).finish();
@@ -1849,19 +1703,13 @@ export class EpisodeServiceClientImpl implements EpisodeService {
     const promise = this.rpc.request(this.service, "ListViewHistories", data);
     return promise.then((data) => ListViewHistoriesResponse.decode(_m0.Reader.create(data)));
   }
-
-  BatchUpdateEpisodePageProcesses(request: BatchUpdateEpisodePageProcessRequest): Promise<Empty> {
-    const data = BatchUpdateEpisodePageProcessRequest.encode(request).finish();
-    const promise = this.rpc.request(this.service, "BatchUpdateEpisodePageProcesses", data);
-    return promise.then((data) => Empty.decode(_m0.Reader.create(data)));
-  }
 }
 
 interface Rpc {
   request(service: string, method: string, data: Uint8Array): Promise<Uint8Array>;
 }
 
-type Builtin = Date | Function | Uint8Array | string | number | boolean | bigint | undefined;
+type Builtin = Date | Function | Uint8Array | string | number | boolean | undefined;
 
 type DeepPartial<T> = T extends Builtin ? T
   : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>>
@@ -1874,13 +1722,13 @@ type Exact<P, I extends P> = P extends Builtin ? P
   : P & { [K in keyof P]: Exact<P[K], I[K]> } & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
 
 function toTimestamp(date: Date): Timestamp {
-  const seconds = BigInt(Math.trunc(date.getTime() / 1_000));
+  const seconds = Math.trunc(date.getTime() / 1_000);
   const nanos = (date.getTime() % 1_000) * 1_000_000;
   return { seconds, nanos };
 }
 
 function fromTimestamp(t: Timestamp): Date {
-  let millis = (globalThis.Number(t.seconds.toString()) || 0) * 1_000;
+  let millis = (t.seconds || 0) * 1_000;
   millis += (t.nanos || 0) / 1_000_000;
   return new globalThis.Date(millis);
 }
@@ -1895,8 +1743,11 @@ function fromJsonTimestamp(o: any): Date {
   }
 }
 
-function longToBigint(long: Long) {
-  return BigInt(long.toString());
+function longToNumber(long: Long): number {
+  if (long.gt(globalThis.Number.MAX_SAFE_INTEGER)) {
+    throw new globalThis.Error("Value is larger than Number.MAX_SAFE_INTEGER");
+  }
+  return long.toNumber();
 }
 
 if (_m0.util.Long !== Long) {

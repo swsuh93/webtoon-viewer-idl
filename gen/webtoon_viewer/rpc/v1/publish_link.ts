@@ -3,7 +3,7 @@ import * as _m0 from "protobufjs/minimal";
 import Long = require("long");
 
 export interface PublishLink {
-  id: bigint;
+  id: number;
   /** 생성된 공유 링크 ex) https://xxx.xxx/published/{:publish-link-id} */
   link: string;
   /** 만료 되는 일자 */
@@ -12,7 +12,7 @@ export interface PublishLink {
 
 export interface CreatePublishLinkRequest {
   /** 공유 할 회차의 공정 id */
-  episodeProcessId: bigint;
+  episodeProcessId: number;
   /** 공유 할 링크의 비밀번호 */
   password: string;
   /** 공유 링크 대상 */
@@ -29,7 +29,7 @@ export interface CreatePublishLinkResponse {
 
 export interface ListPublishLinkImagesRequest {
   /** 공유 받은 publish link id (파라미터) */
-  publishLinkId: bigint;
+  publishLinkId: number;
 }
 
 export interface ListPublishLinkImagesResponse {
@@ -41,7 +41,7 @@ export interface ListPublishLinkImagesResponse {
 
 export interface LoginPublishLinkRequest {
   /** 공유 받은 publish link id (파라미터) */
-  publishLinkId: bigint;
+  publishLinkId: number;
   /** 공유 링크 비밀번호 */
   password: string;
 }
@@ -52,20 +52,17 @@ export interface LoginPublishLinkResponse {
 
 export interface GetPublishLinkRequest {
   /** 공유 받은 publish link id (파라미터) */
-  publishLinkId: bigint;
+  publishLinkId: number;
 }
 
 function createBasePublishLink(): PublishLink {
-  return { id: BigInt("0"), link: "", expireTime: "" };
+  return { id: 0, link: "", expireTime: "" };
 }
 
 export const PublishLink = {
   encode(message: PublishLink, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.id !== BigInt("0")) {
-      if (BigInt.asIntN(64, message.id) !== message.id) {
-        throw new globalThis.Error("value provided for field message.id of type int64 too large");
-      }
-      writer.uint32(8).int64(message.id.toString());
+    if (message.id !== 0) {
+      writer.uint32(8).int64(message.id);
     }
     if (message.link !== "") {
       writer.uint32(18).string(message.link);
@@ -88,7 +85,7 @@ export const PublishLink = {
             break;
           }
 
-          message.id = longToBigint(reader.int64() as Long);
+          message.id = longToNumber(reader.int64() as Long);
           continue;
         case 2:
           if (tag !== 18) {
@@ -115,7 +112,7 @@ export const PublishLink = {
 
   fromJSON(object: any): PublishLink {
     return {
-      id: isSet(object.id) ? BigInt(object.id) : BigInt("0"),
+      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
       link: isSet(object.link) ? globalThis.String(object.link) : "",
       expireTime: isSet(object.expireTime) ? globalThis.String(object.expireTime) : "",
     };
@@ -123,8 +120,8 @@ export const PublishLink = {
 
   toJSON(message: PublishLink): unknown {
     const obj: any = {};
-    if (message.id !== BigInt("0")) {
-      obj.id = message.id.toString();
+    if (message.id !== 0) {
+      obj.id = Math.round(message.id);
     }
     if (message.link !== "") {
       obj.link = message.link;
@@ -140,7 +137,7 @@ export const PublishLink = {
   },
   fromPartial<I extends Exact<DeepPartial<PublishLink>, I>>(object: I): PublishLink {
     const message = createBasePublishLink();
-    message.id = object.id ?? BigInt("0");
+    message.id = object.id ?? 0;
     message.link = object.link ?? "";
     message.expireTime = object.expireTime ?? "";
     return message;
@@ -148,16 +145,13 @@ export const PublishLink = {
 };
 
 function createBaseCreatePublishLinkRequest(): CreatePublishLinkRequest {
-  return { episodeProcessId: BigInt("0"), password: "", recipient: "" };
+  return { episodeProcessId: 0, password: "", recipient: "" };
 }
 
 export const CreatePublishLinkRequest = {
   encode(message: CreatePublishLinkRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.episodeProcessId !== BigInt("0")) {
-      if (BigInt.asIntN(64, message.episodeProcessId) !== message.episodeProcessId) {
-        throw new globalThis.Error("value provided for field message.episodeProcessId of type int64 too large");
-      }
-      writer.uint32(8).int64(message.episodeProcessId.toString());
+    if (message.episodeProcessId !== 0) {
+      writer.uint32(8).int64(message.episodeProcessId);
     }
     if (message.password !== "") {
       writer.uint32(18).string(message.password);
@@ -180,7 +174,7 @@ export const CreatePublishLinkRequest = {
             break;
           }
 
-          message.episodeProcessId = longToBigint(reader.int64() as Long);
+          message.episodeProcessId = longToNumber(reader.int64() as Long);
           continue;
         case 2:
           if (tag !== 18) {
@@ -207,7 +201,7 @@ export const CreatePublishLinkRequest = {
 
   fromJSON(object: any): CreatePublishLinkRequest {
     return {
-      episodeProcessId: isSet(object.episodeProcessId) ? BigInt(object.episodeProcessId) : BigInt("0"),
+      episodeProcessId: isSet(object.episodeProcessId) ? globalThis.Number(object.episodeProcessId) : 0,
       password: isSet(object.password) ? globalThis.String(object.password) : "",
       recipient: isSet(object.recipient) ? globalThis.String(object.recipient) : "",
     };
@@ -215,8 +209,8 @@ export const CreatePublishLinkRequest = {
 
   toJSON(message: CreatePublishLinkRequest): unknown {
     const obj: any = {};
-    if (message.episodeProcessId !== BigInt("0")) {
-      obj.episodeProcessId = message.episodeProcessId.toString();
+    if (message.episodeProcessId !== 0) {
+      obj.episodeProcessId = Math.round(message.episodeProcessId);
     }
     if (message.password !== "") {
       obj.password = message.password;
@@ -232,7 +226,7 @@ export const CreatePublishLinkRequest = {
   },
   fromPartial<I extends Exact<DeepPartial<CreatePublishLinkRequest>, I>>(object: I): CreatePublishLinkRequest {
     const message = createBaseCreatePublishLinkRequest();
-    message.episodeProcessId = object.episodeProcessId ?? BigInt("0");
+    message.episodeProcessId = object.episodeProcessId ?? 0;
     message.password = object.password ?? "";
     message.recipient = object.recipient ?? "";
     return message;
@@ -316,16 +310,13 @@ export const CreatePublishLinkResponse = {
 };
 
 function createBaseListPublishLinkImagesRequest(): ListPublishLinkImagesRequest {
-  return { publishLinkId: BigInt("0") };
+  return { publishLinkId: 0 };
 }
 
 export const ListPublishLinkImagesRequest = {
   encode(message: ListPublishLinkImagesRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.publishLinkId !== BigInt("0")) {
-      if (BigInt.asIntN(64, message.publishLinkId) !== message.publishLinkId) {
-        throw new globalThis.Error("value provided for field message.publishLinkId of type int64 too large");
-      }
-      writer.uint32(8).int64(message.publishLinkId.toString());
+    if (message.publishLinkId !== 0) {
+      writer.uint32(8).int64(message.publishLinkId);
     }
     return writer;
   },
@@ -342,7 +333,7 @@ export const ListPublishLinkImagesRequest = {
             break;
           }
 
-          message.publishLinkId = longToBigint(reader.int64() as Long);
+          message.publishLinkId = longToNumber(reader.int64() as Long);
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -354,13 +345,13 @@ export const ListPublishLinkImagesRequest = {
   },
 
   fromJSON(object: any): ListPublishLinkImagesRequest {
-    return { publishLinkId: isSet(object.publishLinkId) ? BigInt(object.publishLinkId) : BigInt("0") };
+    return { publishLinkId: isSet(object.publishLinkId) ? globalThis.Number(object.publishLinkId) : 0 };
   },
 
   toJSON(message: ListPublishLinkImagesRequest): unknown {
     const obj: any = {};
-    if (message.publishLinkId !== BigInt("0")) {
-      obj.publishLinkId = message.publishLinkId.toString();
+    if (message.publishLinkId !== 0) {
+      obj.publishLinkId = Math.round(message.publishLinkId);
     }
     return obj;
   },
@@ -370,7 +361,7 @@ export const ListPublishLinkImagesRequest = {
   },
   fromPartial<I extends Exact<DeepPartial<ListPublishLinkImagesRequest>, I>>(object: I): ListPublishLinkImagesRequest {
     const message = createBaseListPublishLinkImagesRequest();
-    message.publishLinkId = object.publishLinkId ?? BigInt("0");
+    message.publishLinkId = object.publishLinkId ?? 0;
     return message;
   },
 };
@@ -454,16 +445,13 @@ export const ListPublishLinkImagesResponse = {
 };
 
 function createBaseLoginPublishLinkRequest(): LoginPublishLinkRequest {
-  return { publishLinkId: BigInt("0"), password: "" };
+  return { publishLinkId: 0, password: "" };
 }
 
 export const LoginPublishLinkRequest = {
   encode(message: LoginPublishLinkRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.publishLinkId !== BigInt("0")) {
-      if (BigInt.asIntN(64, message.publishLinkId) !== message.publishLinkId) {
-        throw new globalThis.Error("value provided for field message.publishLinkId of type int64 too large");
-      }
-      writer.uint32(8).int64(message.publishLinkId.toString());
+    if (message.publishLinkId !== 0) {
+      writer.uint32(8).int64(message.publishLinkId);
     }
     if (message.password !== "") {
       writer.uint32(18).string(message.password);
@@ -483,7 +471,7 @@ export const LoginPublishLinkRequest = {
             break;
           }
 
-          message.publishLinkId = longToBigint(reader.int64() as Long);
+          message.publishLinkId = longToNumber(reader.int64() as Long);
           continue;
         case 2:
           if (tag !== 18) {
@@ -503,15 +491,15 @@ export const LoginPublishLinkRequest = {
 
   fromJSON(object: any): LoginPublishLinkRequest {
     return {
-      publishLinkId: isSet(object.publishLinkId) ? BigInt(object.publishLinkId) : BigInt("0"),
+      publishLinkId: isSet(object.publishLinkId) ? globalThis.Number(object.publishLinkId) : 0,
       password: isSet(object.password) ? globalThis.String(object.password) : "",
     };
   },
 
   toJSON(message: LoginPublishLinkRequest): unknown {
     const obj: any = {};
-    if (message.publishLinkId !== BigInt("0")) {
-      obj.publishLinkId = message.publishLinkId.toString();
+    if (message.publishLinkId !== 0) {
+      obj.publishLinkId = Math.round(message.publishLinkId);
     }
     if (message.password !== "") {
       obj.password = message.password;
@@ -524,7 +512,7 @@ export const LoginPublishLinkRequest = {
   },
   fromPartial<I extends Exact<DeepPartial<LoginPublishLinkRequest>, I>>(object: I): LoginPublishLinkRequest {
     const message = createBaseLoginPublishLinkRequest();
-    message.publishLinkId = object.publishLinkId ?? BigInt("0");
+    message.publishLinkId = object.publishLinkId ?? 0;
     message.password = object.password ?? "";
     return message;
   },
@@ -588,16 +576,13 @@ export const LoginPublishLinkResponse = {
 };
 
 function createBaseGetPublishLinkRequest(): GetPublishLinkRequest {
-  return { publishLinkId: BigInt("0") };
+  return { publishLinkId: 0 };
 }
 
 export const GetPublishLinkRequest = {
   encode(message: GetPublishLinkRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.publishLinkId !== BigInt("0")) {
-      if (BigInt.asIntN(64, message.publishLinkId) !== message.publishLinkId) {
-        throw new globalThis.Error("value provided for field message.publishLinkId of type int64 too large");
-      }
-      writer.uint32(8).int64(message.publishLinkId.toString());
+    if (message.publishLinkId !== 0) {
+      writer.uint32(8).int64(message.publishLinkId);
     }
     return writer;
   },
@@ -614,7 +599,7 @@ export const GetPublishLinkRequest = {
             break;
           }
 
-          message.publishLinkId = longToBigint(reader.int64() as Long);
+          message.publishLinkId = longToNumber(reader.int64() as Long);
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -626,13 +611,13 @@ export const GetPublishLinkRequest = {
   },
 
   fromJSON(object: any): GetPublishLinkRequest {
-    return { publishLinkId: isSet(object.publishLinkId) ? BigInt(object.publishLinkId) : BigInt("0") };
+    return { publishLinkId: isSet(object.publishLinkId) ? globalThis.Number(object.publishLinkId) : 0 };
   },
 
   toJSON(message: GetPublishLinkRequest): unknown {
     const obj: any = {};
-    if (message.publishLinkId !== BigInt("0")) {
-      obj.publishLinkId = message.publishLinkId.toString();
+    if (message.publishLinkId !== 0) {
+      obj.publishLinkId = Math.round(message.publishLinkId);
     }
     return obj;
   },
@@ -642,7 +627,7 @@ export const GetPublishLinkRequest = {
   },
   fromPartial<I extends Exact<DeepPartial<GetPublishLinkRequest>, I>>(object: I): GetPublishLinkRequest {
     const message = createBaseGetPublishLinkRequest();
-    message.publishLinkId = object.publishLinkId ?? BigInt("0");
+    message.publishLinkId = object.publishLinkId ?? 0;
     return message;
   },
 };
@@ -695,7 +680,7 @@ interface Rpc {
   request(service: string, method: string, data: Uint8Array): Promise<Uint8Array>;
 }
 
-type Builtin = Date | Function | Uint8Array | string | number | boolean | bigint | undefined;
+type Builtin = Date | Function | Uint8Array | string | number | boolean | undefined;
 
 type DeepPartial<T> = T extends Builtin ? T
   : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>>
@@ -707,8 +692,11 @@ type KeysOfUnion<T> = T extends T ? keyof T : never;
 type Exact<P, I extends P> = P extends Builtin ? P
   : P & { [K in keyof P]: Exact<P[K], I[K]> } & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
 
-function longToBigint(long: Long) {
-  return BigInt(long.toString());
+function longToNumber(long: Long): number {
+  if (long.gt(globalThis.Number.MAX_SAFE_INTEGER)) {
+    throw new globalThis.Error("Value is larger than Number.MAX_SAFE_INTEGER");
+  }
+  return long.toNumber();
 }
 
 if (_m0.util.Long !== Long) {
