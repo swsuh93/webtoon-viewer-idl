@@ -2,20 +2,44 @@ syntax = "proto3";
 package webtoon_viewer.rpc.v1;
 
 import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
 
 service UserService {
-    rpc Login(LoginRequest) returns (LoginResponse) {
+    rpc CreateUser(CreateUserRequest) returns (User) {
+        option (google.api.http) = {
+            post: "/v1/users"
+            body: "*"
+        };
+    };
+
+    rpc Login(LoginRequest) returns (User) {
         option (google.api.http) = {
             post: "/v1/users/login"
             body: "*"
         };
     };
 
-    rpc GetMe(GetMeRequest) returns (GetMeResponse) {
+    rpc GetMe(google.protobuf.Empty) returns (User) {
         option (google.api.http) = {
             get: "/v1/users/me"
         };
     };
+}
+
+message User {
+    // 로그인 아이디
+    string email = 1;
+    // 회원 닉네임
+    string nickname = 2;
+}
+
+message CreateUserRequest {
+    // 로그인 아이디
+    string email = 1;
+    // 로그인 비밀번호
+    string password = 2;
+    // 회원 닉네임
+    string nickname = 3;
 }
 
 message LoginRequest {
@@ -29,20 +53,5 @@ message LoginResponse {
     // jwt token
     string access_token = 1;
     // 유저 정보
-    GetMeResponse user = 2;
-}
-
-message GetMeRequest {
-    // bearer token
-    string access_token = 1;
-}
-
-
-message GetMeResponse {
-    // 유저 id
-    string id = 1;
-    // 유저 닉네임
-    string nickname = 2;
-    // 유저 이메일
-    string email = 3;
+    User user = 2;
 }

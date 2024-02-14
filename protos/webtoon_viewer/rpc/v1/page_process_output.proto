@@ -1,0 +1,66 @@
+
+syntax = "proto3";
+package webtoon_viewer.rpc.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/empty.proto";
+
+import "webtoon_viewer/rpc/v1/enum.proto";
+import "webtoon_viewer/rpc/v1/output_reaction.proto";
+
+service PageProcessOutputService {
+    // 페이지-공정 아웃풋 생성
+    rpc CreateEpisodePageProcessOutput(CreateEpisodePageProcessOutputRequest) returns (PageProcessOutput) {
+        option (google.api.http) = {
+            post: "/v1/page-process-outputs"
+            body: "*"
+        };
+    };
+    
+    // 페이지-공정 아웃풋 삭제
+    rpc DeleteEpisodePageProcessOutput(DeleteEpisodePageProcessOutputRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            delete: "/v1/page-process-outputs/{page_process_output_id}"
+        };
+    };
+}
+
+message PageProcessOutput {
+    // 페이지-공정-아웃풋 ID
+    int64 id = 1;
+    // 페이지-공정-아웃풋 버전
+    int32 version = 2;
+    // 페이지-공정-아웃풋 이미지 key & url
+    string output_image = 3;
+
+    message Detail {
+        // 페이지-공정-아웃풋 ID
+        int64 id = 1;
+        // 페이지-공정-아웃풋 버전
+        int32 version = 2;
+        // 페이지-공정-아웃풋 이미지 key & url
+        string image = 3;
+        optional OutputReaction my_reaction = 4;
+        // 해당 페이지-공정-아웃풋 리액션 목록
+        repeated OutputReactionStatistic output_reaction_statistics = 5;
+    }
+}
+
+message CreateEpisodePageProcessOutputRequest {
+    // Thumbnail(이미지)의 경우 multi/form-data를 통해 전송
+    // 아래의 형태로 전송 됩니다.
+    /*
+        image: img.png
+    */
+
+    // 페이지-페이지 ID (파라미터)
+    int64 episode_page_id = 1;
+    // 페이지-공정 ID (파라미터)
+    int64 episode_process_id = 2;
+    bytes image = 3;
+}
+
+message DeleteEpisodePageProcessOutputRequest {
+    int64 page_process_output_id = 1;
+}

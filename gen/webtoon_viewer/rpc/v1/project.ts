@@ -1,53 +1,22 @@
 /* eslint-disable */
 import * as _m0 from "protobufjs/minimal";
-import { Status, statusFromJSON, statusToJSON } from "./enum";
+import { Episode } from "./episode";
 import Long = require("long");
 
 export interface Project {
   /** 프로젝트 id */
-  projectId: bigint;
+  id: number;
+  /** 프로젝트 이름 */
+  name: string;
   /** 프로젝트 약어 */
   abbreviation: string;
   /** 프로젝트 썸네일 */
   thumbnail: string;
 }
 
-export interface ProejctProcess {
-  /** 공정 이름 */
-  name: string;
-  /** 완료된 공정 개수 */
-  completeCount: number;
-}
-
-export interface Episode {
-  /** 회차 id */
-  episodeId: bigint;
-  /** 회차 명 */
-  name: string;
-  /** 회차 진행 상황 */
-  status: Status;
-  /** 회차 총 페이지 수 */
-  totalPageCount: number;
-  /** 회차에 등록 된 공정 별 진행 상황(완료 기준) */
-  episodeProcesses: EpisodeProcessStatus[];
-}
-
-export interface EpisodeProcessStatus {
-  episodeProcessId: bigint;
-  /** 공정 이름 */
-  name: string;
-  /** 완료된 공정별 페이지 개수 */
-  completePageCount: number;
-}
-
-export interface GetProjectRequest {
+export interface ProjectDetail {
   /** 프로젝트 ID */
-  projectId: bigint;
-}
-
-export interface GetProjectResponse {
-  /** 프로젝트 ID */
-  projectId: bigint;
+  id: number;
   /** 프로젝트 이름 */
   name: string;
   /** 프로젝트 약어 */
@@ -57,13 +26,25 @@ export interface GetProjectResponse {
   /** 프로젝트에 등록 된 회차 수 */
   totalEpisodeCount: number;
   /** 프로젝트에 등록 된 공정 별 진행 상황(완료) */
-  projectProcesses: ProejctProcess[];
+  projectProcesses: ProjectProcess[];
+}
+
+export interface ProjectProcess {
+  /** 공정 이름 */
+  name: string;
+  /** 완료된 공정 개수 */
+  completeCount: number;
+}
+
+export interface GetProjectRequest {
+  /** 프로젝트 ID (파라미터) */
+  projectId: number;
 }
 
 export interface ListProjectsRequest {
-  /** 프로젝트 리스트 호출시 시작 인덱스 */
+  /** 프로젝트 리스트 호출시 시작 인덱스 (쿼리) */
   skip: number;
-  /** 한번에 요청하는 프로젝트 최대 개수 */
+  /** 한번에 요청하는 프로젝트 최대 개수 (쿼리) */
   limit: number;
 }
 
@@ -91,40 +72,19 @@ export interface CreateProjectRequest {
   abbreviation: string;
 }
 
-export interface CreateProjectResponse {
-  /** 프로젝트 ID */
-  projectId: bigint;
-  /** 프로젝트 이름 */
-  name: string;
-  /** 프로젝트 약어 */
-  abbreviation: string;
-  /** 프로젝트 썸네일 */
-  thumbnail: string;
-}
-
 export interface CreateEpisodeRequest {
+  /** 프로젝트 ID (파라미터) */
+  projectId: number;
   /** 회차 이름 */
   name: string;
-}
-
-export interface CreateEpisodeResponse {
-  /** 회차 ID */
-  episodeId: bigint;
-  /** 회차 이름 */
-  name: string;
-  /** 회차 상태 (default : STATUS_PENDING(0)) */
-  status: Status;
-  /**
-   * 회차 등록자 닉네임
-   * TODO: 등록자 정보를 노출하지 않은 경우 제거
-   */
-  nickname: string;
 }
 
 export interface ListEpisodesRequest {
-  /** 회차 리스트 호출시 시작 인덱스 */
+  /** 프로젝트 ID (파라미터) */
+  projectId: number;
+  /** 회차 리스트 호출시 시작 인덱스 (쿼리) */
   skip: number;
-  /** 한번에 요청하는 에피소디 최대 개수 */
+  /** 한번에 요청하는 에피소디 최대 개수 (쿼리) */
   limit: number;
 }
 
@@ -138,22 +98,22 @@ export interface ListEpisodesResponse {
 }
 
 function createBaseProject(): Project {
-  return { projectId: BigInt("0"), abbreviation: "", thumbnail: "" };
+  return { id: 0, name: "", abbreviation: "", thumbnail: "" };
 }
 
 export const Project = {
   encode(message: Project, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.projectId !== BigInt("0")) {
-      if (BigInt.asIntN(64, message.projectId) !== message.projectId) {
-        throw new globalThis.Error("value provided for field message.projectId of type int64 too large");
-      }
-      writer.uint32(8).int64(message.projectId.toString());
+    if (message.id !== 0) {
+      writer.uint32(8).int64(message.id);
+    }
+    if (message.name !== "") {
+      writer.uint32(18).string(message.name);
     }
     if (message.abbreviation !== "") {
-      writer.uint32(18).string(message.abbreviation);
+      writer.uint32(26).string(message.abbreviation);
     }
     if (message.thumbnail !== "") {
-      writer.uint32(26).string(message.thumbnail);
+      writer.uint32(34).string(message.thumbnail);
     }
     return writer;
   },
@@ -170,17 +130,24 @@ export const Project = {
             break;
           }
 
-          message.projectId = longToBigint(reader.int64() as Long);
+          message.id = longToNumber(reader.int64() as Long);
           continue;
         case 2:
           if (tag !== 18) {
             break;
           }
 
-          message.abbreviation = reader.string();
+          message.name = reader.string();
           continue;
         case 3:
           if (tag !== 26) {
+            break;
+          }
+
+          message.abbreviation = reader.string();
+          continue;
+        case 4:
+          if (tag !== 34) {
             break;
           }
 
@@ -197,7 +164,8 @@ export const Project = {
 
   fromJSON(object: any): Project {
     return {
-      projectId: isSet(object.projectId) ? BigInt(object.projectId) : BigInt("0"),
+      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
       abbreviation: isSet(object.abbreviation) ? globalThis.String(object.abbreviation) : "",
       thumbnail: isSet(object.thumbnail) ? globalThis.String(object.thumbnail) : "",
     };
@@ -205,8 +173,11 @@ export const Project = {
 
   toJSON(message: Project): unknown {
     const obj: any = {};
-    if (message.projectId !== BigInt("0")) {
-      obj.projectId = message.projectId.toString();
+    if (message.id !== 0) {
+      obj.id = Math.round(message.id);
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
     }
     if (message.abbreviation !== "") {
       obj.abbreviation = message.abbreviation;
@@ -222,381 +193,22 @@ export const Project = {
   },
   fromPartial<I extends Exact<DeepPartial<Project>, I>>(object: I): Project {
     const message = createBaseProject();
-    message.projectId = object.projectId ?? BigInt("0");
+    message.id = object.id ?? 0;
+    message.name = object.name ?? "";
     message.abbreviation = object.abbreviation ?? "";
     message.thumbnail = object.thumbnail ?? "";
     return message;
   },
 };
 
-function createBaseProejctProcess(): ProejctProcess {
-  return { name: "", completeCount: 0 };
+function createBaseProjectDetail(): ProjectDetail {
+  return { id: 0, name: "", abbreviation: "", thumbnail: "", totalEpisodeCount: 0, projectProcesses: [] };
 }
 
-export const ProejctProcess = {
-  encode(message: ProejctProcess, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.name !== "") {
-      writer.uint32(10).string(message.name);
-    }
-    if (message.completeCount !== 0) {
-      writer.uint32(16).int32(message.completeCount);
-    }
-    return writer;
-  },
-
-  decode(input: _m0.Reader | Uint8Array, length?: number): ProejctProcess {
-    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseProejctProcess();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1:
-          if (tag !== 10) {
-            break;
-          }
-
-          message.name = reader.string();
-          continue;
-        case 2:
-          if (tag !== 16) {
-            break;
-          }
-
-          message.completeCount = reader.int32();
-          continue;
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skipType(tag & 7);
-    }
-    return message;
-  },
-
-  fromJSON(object: any): ProejctProcess {
-    return {
-      name: isSet(object.name) ? globalThis.String(object.name) : "",
-      completeCount: isSet(object.completeCount) ? globalThis.Number(object.completeCount) : 0,
-    };
-  },
-
-  toJSON(message: ProejctProcess): unknown {
-    const obj: any = {};
-    if (message.name !== "") {
-      obj.name = message.name;
-    }
-    if (message.completeCount !== 0) {
-      obj.completeCount = Math.round(message.completeCount);
-    }
-    return obj;
-  },
-
-  create<I extends Exact<DeepPartial<ProejctProcess>, I>>(base?: I): ProejctProcess {
-    return ProejctProcess.fromPartial(base ?? ({} as any));
-  },
-  fromPartial<I extends Exact<DeepPartial<ProejctProcess>, I>>(object: I): ProejctProcess {
-    const message = createBaseProejctProcess();
-    message.name = object.name ?? "";
-    message.completeCount = object.completeCount ?? 0;
-    return message;
-  },
-};
-
-function createBaseEpisode(): Episode {
-  return { episodeId: BigInt("0"), name: "", status: 0, totalPageCount: 0, episodeProcesses: [] };
-}
-
-export const Episode = {
-  encode(message: Episode, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.episodeId !== BigInt("0")) {
-      if (BigInt.asIntN(64, message.episodeId) !== message.episodeId) {
-        throw new globalThis.Error("value provided for field message.episodeId of type int64 too large");
-      }
-      writer.uint32(8).int64(message.episodeId.toString());
-    }
-    if (message.name !== "") {
-      writer.uint32(18).string(message.name);
-    }
-    if (message.status !== 0) {
-      writer.uint32(24).int32(message.status);
-    }
-    if (message.totalPageCount !== 0) {
-      writer.uint32(32).int32(message.totalPageCount);
-    }
-    for (const v of message.episodeProcesses) {
-      EpisodeProcessStatus.encode(v!, writer.uint32(42).fork()).ldelim();
-    }
-    return writer;
-  },
-
-  decode(input: _m0.Reader | Uint8Array, length?: number): Episode {
-    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseEpisode();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1:
-          if (tag !== 8) {
-            break;
-          }
-
-          message.episodeId = longToBigint(reader.int64() as Long);
-          continue;
-        case 2:
-          if (tag !== 18) {
-            break;
-          }
-
-          message.name = reader.string();
-          continue;
-        case 3:
-          if (tag !== 24) {
-            break;
-          }
-
-          message.status = reader.int32() as any;
-          continue;
-        case 4:
-          if (tag !== 32) {
-            break;
-          }
-
-          message.totalPageCount = reader.int32();
-          continue;
-        case 5:
-          if (tag !== 42) {
-            break;
-          }
-
-          message.episodeProcesses.push(EpisodeProcessStatus.decode(reader, reader.uint32()));
-          continue;
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skipType(tag & 7);
-    }
-    return message;
-  },
-
-  fromJSON(object: any): Episode {
-    return {
-      episodeId: isSet(object.episodeId) ? BigInt(object.episodeId) : BigInt("0"),
-      name: isSet(object.name) ? globalThis.String(object.name) : "",
-      status: isSet(object.status) ? statusFromJSON(object.status) : 0,
-      totalPageCount: isSet(object.totalPageCount) ? globalThis.Number(object.totalPageCount) : 0,
-      episodeProcesses: globalThis.Array.isArray(object?.episodeProcesses)
-        ? object.episodeProcesses.map((e: any) => EpisodeProcessStatus.fromJSON(e))
-        : [],
-    };
-  },
-
-  toJSON(message: Episode): unknown {
-    const obj: any = {};
-    if (message.episodeId !== BigInt("0")) {
-      obj.episodeId = message.episodeId.toString();
-    }
-    if (message.name !== "") {
-      obj.name = message.name;
-    }
-    if (message.status !== 0) {
-      obj.status = statusToJSON(message.status);
-    }
-    if (message.totalPageCount !== 0) {
-      obj.totalPageCount = Math.round(message.totalPageCount);
-    }
-    if (message.episodeProcesses?.length) {
-      obj.episodeProcesses = message.episodeProcesses.map((e) => EpisodeProcessStatus.toJSON(e));
-    }
-    return obj;
-  },
-
-  create<I extends Exact<DeepPartial<Episode>, I>>(base?: I): Episode {
-    return Episode.fromPartial(base ?? ({} as any));
-  },
-  fromPartial<I extends Exact<DeepPartial<Episode>, I>>(object: I): Episode {
-    const message = createBaseEpisode();
-    message.episodeId = object.episodeId ?? BigInt("0");
-    message.name = object.name ?? "";
-    message.status = object.status ?? 0;
-    message.totalPageCount = object.totalPageCount ?? 0;
-    message.episodeProcesses = object.episodeProcesses?.map((e) => EpisodeProcessStatus.fromPartial(e)) || [];
-    return message;
-  },
-};
-
-function createBaseEpisodeProcessStatus(): EpisodeProcessStatus {
-  return { episodeProcessId: BigInt("0"), name: "", completePageCount: 0 };
-}
-
-export const EpisodeProcessStatus = {
-  encode(message: EpisodeProcessStatus, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.episodeProcessId !== BigInt("0")) {
-      if (BigInt.asIntN(64, message.episodeProcessId) !== message.episodeProcessId) {
-        throw new globalThis.Error("value provided for field message.episodeProcessId of type int64 too large");
-      }
-      writer.uint32(8).int64(message.episodeProcessId.toString());
-    }
-    if (message.name !== "") {
-      writer.uint32(18).string(message.name);
-    }
-    if (message.completePageCount !== 0) {
-      writer.uint32(24).int32(message.completePageCount);
-    }
-    return writer;
-  },
-
-  decode(input: _m0.Reader | Uint8Array, length?: number): EpisodeProcessStatus {
-    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseEpisodeProcessStatus();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1:
-          if (tag !== 8) {
-            break;
-          }
-
-          message.episodeProcessId = longToBigint(reader.int64() as Long);
-          continue;
-        case 2:
-          if (tag !== 18) {
-            break;
-          }
-
-          message.name = reader.string();
-          continue;
-        case 3:
-          if (tag !== 24) {
-            break;
-          }
-
-          message.completePageCount = reader.int32();
-          continue;
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skipType(tag & 7);
-    }
-    return message;
-  },
-
-  fromJSON(object: any): EpisodeProcessStatus {
-    return {
-      episodeProcessId: isSet(object.episodeProcessId) ? BigInt(object.episodeProcessId) : BigInt("0"),
-      name: isSet(object.name) ? globalThis.String(object.name) : "",
-      completePageCount: isSet(object.completePageCount) ? globalThis.Number(object.completePageCount) : 0,
-    };
-  },
-
-  toJSON(message: EpisodeProcessStatus): unknown {
-    const obj: any = {};
-    if (message.episodeProcessId !== BigInt("0")) {
-      obj.episodeProcessId = message.episodeProcessId.toString();
-    }
-    if (message.name !== "") {
-      obj.name = message.name;
-    }
-    if (message.completePageCount !== 0) {
-      obj.completePageCount = Math.round(message.completePageCount);
-    }
-    return obj;
-  },
-
-  create<I extends Exact<DeepPartial<EpisodeProcessStatus>, I>>(base?: I): EpisodeProcessStatus {
-    return EpisodeProcessStatus.fromPartial(base ?? ({} as any));
-  },
-  fromPartial<I extends Exact<DeepPartial<EpisodeProcessStatus>, I>>(object: I): EpisodeProcessStatus {
-    const message = createBaseEpisodeProcessStatus();
-    message.episodeProcessId = object.episodeProcessId ?? BigInt("0");
-    message.name = object.name ?? "";
-    message.completePageCount = object.completePageCount ?? 0;
-    return message;
-  },
-};
-
-function createBaseGetProjectRequest(): GetProjectRequest {
-  return { projectId: BigInt("0") };
-}
-
-export const GetProjectRequest = {
-  encode(message: GetProjectRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.projectId !== BigInt("0")) {
-      if (BigInt.asIntN(64, message.projectId) !== message.projectId) {
-        throw new globalThis.Error("value provided for field message.projectId of type int64 too large");
-      }
-      writer.uint32(8).int64(message.projectId.toString());
-    }
-    return writer;
-  },
-
-  decode(input: _m0.Reader | Uint8Array, length?: number): GetProjectRequest {
-    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseGetProjectRequest();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1:
-          if (tag !== 8) {
-            break;
-          }
-
-          message.projectId = longToBigint(reader.int64() as Long);
-          continue;
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skipType(tag & 7);
-    }
-    return message;
-  },
-
-  fromJSON(object: any): GetProjectRequest {
-    return { projectId: isSet(object.projectId) ? BigInt(object.projectId) : BigInt("0") };
-  },
-
-  toJSON(message: GetProjectRequest): unknown {
-    const obj: any = {};
-    if (message.projectId !== BigInt("0")) {
-      obj.projectId = message.projectId.toString();
-    }
-    return obj;
-  },
-
-  create<I extends Exact<DeepPartial<GetProjectRequest>, I>>(base?: I): GetProjectRequest {
-    return GetProjectRequest.fromPartial(base ?? ({} as any));
-  },
-  fromPartial<I extends Exact<DeepPartial<GetProjectRequest>, I>>(object: I): GetProjectRequest {
-    const message = createBaseGetProjectRequest();
-    message.projectId = object.projectId ?? BigInt("0");
-    return message;
-  },
-};
-
-function createBaseGetProjectResponse(): GetProjectResponse {
-  return {
-    projectId: BigInt("0"),
-    name: "",
-    abbreviation: "",
-    thumbnail: "",
-    totalEpisodeCount: 0,
-    projectProcesses: [],
-  };
-}
-
-export const GetProjectResponse = {
-  encode(message: GetProjectResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.projectId !== BigInt("0")) {
-      if (BigInt.asIntN(64, message.projectId) !== message.projectId) {
-        throw new globalThis.Error("value provided for field message.projectId of type int64 too large");
-      }
-      writer.uint32(8).int64(message.projectId.toString());
+export const ProjectDetail = {
+  encode(message: ProjectDetail, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.id !== 0) {
+      writer.uint32(8).int64(message.id);
     }
     if (message.name !== "") {
       writer.uint32(18).string(message.name);
@@ -611,15 +223,15 @@ export const GetProjectResponse = {
       writer.uint32(40).int32(message.totalEpisodeCount);
     }
     for (const v of message.projectProcesses) {
-      ProejctProcess.encode(v!, writer.uint32(50).fork()).ldelim();
+      ProjectProcess.encode(v!, writer.uint32(50).fork()).ldelim();
     }
     return writer;
   },
 
-  decode(input: _m0.Reader | Uint8Array, length?: number): GetProjectResponse {
+  decode(input: _m0.Reader | Uint8Array, length?: number): ProjectDetail {
     const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
     let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseGetProjectResponse();
+    const message = createBaseProjectDetail();
     while (reader.pos < end) {
       const tag = reader.uint32();
       switch (tag >>> 3) {
@@ -628,7 +240,7 @@ export const GetProjectResponse = {
             break;
           }
 
-          message.projectId = longToBigint(reader.int64() as Long);
+          message.id = longToNumber(reader.int64() as Long);
           continue;
         case 2:
           if (tag !== 18) {
@@ -663,7 +275,7 @@ export const GetProjectResponse = {
             break;
           }
 
-          message.projectProcesses.push(ProejctProcess.decode(reader, reader.uint32()));
+          message.projectProcesses.push(ProjectProcess.decode(reader, reader.uint32()));
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -674,23 +286,23 @@ export const GetProjectResponse = {
     return message;
   },
 
-  fromJSON(object: any): GetProjectResponse {
+  fromJSON(object: any): ProjectDetail {
     return {
-      projectId: isSet(object.projectId) ? BigInt(object.projectId) : BigInt("0"),
+      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
       name: isSet(object.name) ? globalThis.String(object.name) : "",
       abbreviation: isSet(object.abbreviation) ? globalThis.String(object.abbreviation) : "",
       thumbnail: isSet(object.thumbnail) ? globalThis.String(object.thumbnail) : "",
       totalEpisodeCount: isSet(object.totalEpisodeCount) ? globalThis.Number(object.totalEpisodeCount) : 0,
       projectProcesses: globalThis.Array.isArray(object?.projectProcesses)
-        ? object.projectProcesses.map((e: any) => ProejctProcess.fromJSON(e))
+        ? object.projectProcesses.map((e: any) => ProjectProcess.fromJSON(e))
         : [],
     };
   },
 
-  toJSON(message: GetProjectResponse): unknown {
+  toJSON(message: ProjectDetail): unknown {
     const obj: any = {};
-    if (message.projectId !== BigInt("0")) {
-      obj.projectId = message.projectId.toString();
+    if (message.id !== 0) {
+      obj.id = Math.round(message.id);
     }
     if (message.name !== "") {
       obj.name = message.name;
@@ -705,22 +317,153 @@ export const GetProjectResponse = {
       obj.totalEpisodeCount = Math.round(message.totalEpisodeCount);
     }
     if (message.projectProcesses?.length) {
-      obj.projectProcesses = message.projectProcesses.map((e) => ProejctProcess.toJSON(e));
+      obj.projectProcesses = message.projectProcesses.map((e) => ProjectProcess.toJSON(e));
     }
     return obj;
   },
 
-  create<I extends Exact<DeepPartial<GetProjectResponse>, I>>(base?: I): GetProjectResponse {
-    return GetProjectResponse.fromPartial(base ?? ({} as any));
+  create<I extends Exact<DeepPartial<ProjectDetail>, I>>(base?: I): ProjectDetail {
+    return ProjectDetail.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<GetProjectResponse>, I>>(object: I): GetProjectResponse {
-    const message = createBaseGetProjectResponse();
-    message.projectId = object.projectId ?? BigInt("0");
+  fromPartial<I extends Exact<DeepPartial<ProjectDetail>, I>>(object: I): ProjectDetail {
+    const message = createBaseProjectDetail();
+    message.id = object.id ?? 0;
     message.name = object.name ?? "";
     message.abbreviation = object.abbreviation ?? "";
     message.thumbnail = object.thumbnail ?? "";
     message.totalEpisodeCount = object.totalEpisodeCount ?? 0;
-    message.projectProcesses = object.projectProcesses?.map((e) => ProejctProcess.fromPartial(e)) || [];
+    message.projectProcesses = object.projectProcesses?.map((e) => ProjectProcess.fromPartial(e)) || [];
+    return message;
+  },
+};
+
+function createBaseProjectProcess(): ProjectProcess {
+  return { name: "", completeCount: 0 };
+}
+
+export const ProjectProcess = {
+  encode(message: ProjectProcess, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.name !== "") {
+      writer.uint32(10).string(message.name);
+    }
+    if (message.completeCount !== 0) {
+      writer.uint32(16).int32(message.completeCount);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): ProjectProcess {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseProjectProcess();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.name = reader.string();
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.completeCount = reader.int32();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ProjectProcess {
+    return {
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      completeCount: isSet(object.completeCount) ? globalThis.Number(object.completeCount) : 0,
+    };
+  },
+
+  toJSON(message: ProjectProcess): unknown {
+    const obj: any = {};
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.completeCount !== 0) {
+      obj.completeCount = Math.round(message.completeCount);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ProjectProcess>, I>>(base?: I): ProjectProcess {
+    return ProjectProcess.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ProjectProcess>, I>>(object: I): ProjectProcess {
+    const message = createBaseProjectProcess();
+    message.name = object.name ?? "";
+    message.completeCount = object.completeCount ?? 0;
+    return message;
+  },
+};
+
+function createBaseGetProjectRequest(): GetProjectRequest {
+  return { projectId: 0 };
+}
+
+export const GetProjectRequest = {
+  encode(message: GetProjectRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.projectId !== 0) {
+      writer.uint32(8).int64(message.projectId);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): GetProjectRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseGetProjectRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.projectId = longToNumber(reader.int64() as Long);
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): GetProjectRequest {
+    return { projectId: isSet(object.projectId) ? globalThis.Number(object.projectId) : 0 };
+  },
+
+  toJSON(message: GetProjectRequest): unknown {
+    const obj: any = {};
+    if (message.projectId !== 0) {
+      obj.projectId = Math.round(message.projectId);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<GetProjectRequest>, I>>(base?: I): GetProjectRequest {
+    return GetProjectRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<GetProjectRequest>, I>>(object: I): GetProjectRequest {
+    const message = createBaseGetProjectRequest();
+    message.projectId = object.projectId ?? 0;
     return message;
   },
 };
@@ -947,121 +690,17 @@ export const CreateProjectRequest = {
   },
 };
 
-function createBaseCreateProjectResponse(): CreateProjectResponse {
-  return { projectId: BigInt("0"), name: "", abbreviation: "", thumbnail: "" };
-}
-
-export const CreateProjectResponse = {
-  encode(message: CreateProjectResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.projectId !== BigInt("0")) {
-      if (BigInt.asIntN(64, message.projectId) !== message.projectId) {
-        throw new globalThis.Error("value provided for field message.projectId of type int64 too large");
-      }
-      writer.uint32(8).int64(message.projectId.toString());
-    }
-    if (message.name !== "") {
-      writer.uint32(18).string(message.name);
-    }
-    if (message.abbreviation !== "") {
-      writer.uint32(26).string(message.abbreviation);
-    }
-    if (message.thumbnail !== "") {
-      writer.uint32(34).string(message.thumbnail);
-    }
-    return writer;
-  },
-
-  decode(input: _m0.Reader | Uint8Array, length?: number): CreateProjectResponse {
-    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseCreateProjectResponse();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1:
-          if (tag !== 8) {
-            break;
-          }
-
-          message.projectId = longToBigint(reader.int64() as Long);
-          continue;
-        case 2:
-          if (tag !== 18) {
-            break;
-          }
-
-          message.name = reader.string();
-          continue;
-        case 3:
-          if (tag !== 26) {
-            break;
-          }
-
-          message.abbreviation = reader.string();
-          continue;
-        case 4:
-          if (tag !== 34) {
-            break;
-          }
-
-          message.thumbnail = reader.string();
-          continue;
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skipType(tag & 7);
-    }
-    return message;
-  },
-
-  fromJSON(object: any): CreateProjectResponse {
-    return {
-      projectId: isSet(object.projectId) ? BigInt(object.projectId) : BigInt("0"),
-      name: isSet(object.name) ? globalThis.String(object.name) : "",
-      abbreviation: isSet(object.abbreviation) ? globalThis.String(object.abbreviation) : "",
-      thumbnail: isSet(object.thumbnail) ? globalThis.String(object.thumbnail) : "",
-    };
-  },
-
-  toJSON(message: CreateProjectResponse): unknown {
-    const obj: any = {};
-    if (message.projectId !== BigInt("0")) {
-      obj.projectId = message.projectId.toString();
-    }
-    if (message.name !== "") {
-      obj.name = message.name;
-    }
-    if (message.abbreviation !== "") {
-      obj.abbreviation = message.abbreviation;
-    }
-    if (message.thumbnail !== "") {
-      obj.thumbnail = message.thumbnail;
-    }
-    return obj;
-  },
-
-  create<I extends Exact<DeepPartial<CreateProjectResponse>, I>>(base?: I): CreateProjectResponse {
-    return CreateProjectResponse.fromPartial(base ?? ({} as any));
-  },
-  fromPartial<I extends Exact<DeepPartial<CreateProjectResponse>, I>>(object: I): CreateProjectResponse {
-    const message = createBaseCreateProjectResponse();
-    message.projectId = object.projectId ?? BigInt("0");
-    message.name = object.name ?? "";
-    message.abbreviation = object.abbreviation ?? "";
-    message.thumbnail = object.thumbnail ?? "";
-    return message;
-  },
-};
-
 function createBaseCreateEpisodeRequest(): CreateEpisodeRequest {
-  return { name: "" };
+  return { projectId: 0, name: "" };
 }
 
 export const CreateEpisodeRequest = {
   encode(message: CreateEpisodeRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.projectId !== 0) {
+      writer.uint32(8).int64(message.projectId);
+    }
     if (message.name !== "") {
-      writer.uint32(10).string(message.name);
+      writer.uint32(18).string(message.name);
     }
     return writer;
   },
@@ -1074,7 +713,14 @@ export const CreateEpisodeRequest = {
       const tag = reader.uint32();
       switch (tag >>> 3) {
         case 1:
-          if (tag !== 10) {
+          if (tag !== 8) {
+            break;
+          }
+
+          message.projectId = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 18) {
             break;
           }
 
@@ -1090,11 +736,17 @@ export const CreateEpisodeRequest = {
   },
 
   fromJSON(object: any): CreateEpisodeRequest {
-    return { name: isSet(object.name) ? globalThis.String(object.name) : "" };
+    return {
+      projectId: isSet(object.projectId) ? globalThis.Number(object.projectId) : 0,
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+    };
   },
 
   toJSON(message: CreateEpisodeRequest): unknown {
     const obj: any = {};
+    if (message.projectId !== 0) {
+      obj.projectId = Math.round(message.projectId);
+    }
     if (message.name !== "") {
       obj.name = message.name;
     }
@@ -1106,129 +758,26 @@ export const CreateEpisodeRequest = {
   },
   fromPartial<I extends Exact<DeepPartial<CreateEpisodeRequest>, I>>(object: I): CreateEpisodeRequest {
     const message = createBaseCreateEpisodeRequest();
+    message.projectId = object.projectId ?? 0;
     message.name = object.name ?? "";
-    return message;
-  },
-};
-
-function createBaseCreateEpisodeResponse(): CreateEpisodeResponse {
-  return { episodeId: BigInt("0"), name: "", status: 0, nickname: "" };
-}
-
-export const CreateEpisodeResponse = {
-  encode(message: CreateEpisodeResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.episodeId !== BigInt("0")) {
-      if (BigInt.asIntN(64, message.episodeId) !== message.episodeId) {
-        throw new globalThis.Error("value provided for field message.episodeId of type int64 too large");
-      }
-      writer.uint32(8).int64(message.episodeId.toString());
-    }
-    if (message.name !== "") {
-      writer.uint32(18).string(message.name);
-    }
-    if (message.status !== 0) {
-      writer.uint32(24).int32(message.status);
-    }
-    if (message.nickname !== "") {
-      writer.uint32(34).string(message.nickname);
-    }
-    return writer;
-  },
-
-  decode(input: _m0.Reader | Uint8Array, length?: number): CreateEpisodeResponse {
-    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseCreateEpisodeResponse();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1:
-          if (tag !== 8) {
-            break;
-          }
-
-          message.episodeId = longToBigint(reader.int64() as Long);
-          continue;
-        case 2:
-          if (tag !== 18) {
-            break;
-          }
-
-          message.name = reader.string();
-          continue;
-        case 3:
-          if (tag !== 24) {
-            break;
-          }
-
-          message.status = reader.int32() as any;
-          continue;
-        case 4:
-          if (tag !== 34) {
-            break;
-          }
-
-          message.nickname = reader.string();
-          continue;
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skipType(tag & 7);
-    }
-    return message;
-  },
-
-  fromJSON(object: any): CreateEpisodeResponse {
-    return {
-      episodeId: isSet(object.episodeId) ? BigInt(object.episodeId) : BigInt("0"),
-      name: isSet(object.name) ? globalThis.String(object.name) : "",
-      status: isSet(object.status) ? statusFromJSON(object.status) : 0,
-      nickname: isSet(object.nickname) ? globalThis.String(object.nickname) : "",
-    };
-  },
-
-  toJSON(message: CreateEpisodeResponse): unknown {
-    const obj: any = {};
-    if (message.episodeId !== BigInt("0")) {
-      obj.episodeId = message.episodeId.toString();
-    }
-    if (message.name !== "") {
-      obj.name = message.name;
-    }
-    if (message.status !== 0) {
-      obj.status = statusToJSON(message.status);
-    }
-    if (message.nickname !== "") {
-      obj.nickname = message.nickname;
-    }
-    return obj;
-  },
-
-  create<I extends Exact<DeepPartial<CreateEpisodeResponse>, I>>(base?: I): CreateEpisodeResponse {
-    return CreateEpisodeResponse.fromPartial(base ?? ({} as any));
-  },
-  fromPartial<I extends Exact<DeepPartial<CreateEpisodeResponse>, I>>(object: I): CreateEpisodeResponse {
-    const message = createBaseCreateEpisodeResponse();
-    message.episodeId = object.episodeId ?? BigInt("0");
-    message.name = object.name ?? "";
-    message.status = object.status ?? 0;
-    message.nickname = object.nickname ?? "";
     return message;
   },
 };
 
 function createBaseListEpisodesRequest(): ListEpisodesRequest {
-  return { skip: 0, limit: 0 };
+  return { projectId: 0, skip: 0, limit: 0 };
 }
 
 export const ListEpisodesRequest = {
   encode(message: ListEpisodesRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.projectId !== 0) {
+      writer.uint32(8).int64(message.projectId);
+    }
     if (message.skip !== 0) {
-      writer.uint32(8).int32(message.skip);
+      writer.uint32(16).int32(message.skip);
     }
     if (message.limit !== 0) {
-      writer.uint32(16).int32(message.limit);
+      writer.uint32(24).int32(message.limit);
     }
     return writer;
   },
@@ -1245,10 +794,17 @@ export const ListEpisodesRequest = {
             break;
           }
 
-          message.skip = reader.int32();
+          message.projectId = longToNumber(reader.int64() as Long);
           continue;
         case 2:
           if (tag !== 16) {
+            break;
+          }
+
+          message.skip = reader.int32();
+          continue;
+        case 3:
+          if (tag !== 24) {
             break;
           }
 
@@ -1265,6 +821,7 @@ export const ListEpisodesRequest = {
 
   fromJSON(object: any): ListEpisodesRequest {
     return {
+      projectId: isSet(object.projectId) ? globalThis.Number(object.projectId) : 0,
       skip: isSet(object.skip) ? globalThis.Number(object.skip) : 0,
       limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
     };
@@ -1272,6 +829,9 @@ export const ListEpisodesRequest = {
 
   toJSON(message: ListEpisodesRequest): unknown {
     const obj: any = {};
+    if (message.projectId !== 0) {
+      obj.projectId = Math.round(message.projectId);
+    }
     if (message.skip !== 0) {
       obj.skip = Math.round(message.skip);
     }
@@ -1286,6 +846,7 @@ export const ListEpisodesRequest = {
   },
   fromPartial<I extends Exact<DeepPartial<ListEpisodesRequest>, I>>(object: I): ListEpisodesRequest {
     const message = createBaseListEpisodesRequest();
+    message.projectId = object.projectId ?? 0;
     message.skip = object.skip ?? 0;
     message.limit = object.limit ?? 0;
     return message;
@@ -1368,13 +929,13 @@ export const ListEpisodesResponse = {
 
 export interface ProjectService {
   /** 프로젝트 상세 정보 조회 */
-  GetProject(request: GetProjectRequest): Promise<GetProjectResponse>;
+  GetProject(request: GetProjectRequest): Promise<ProjectDetail>;
   /** 프로젝트 리스트 조회 */
   ListProjects(request: ListProjectsRequest): Promise<ListProjectsResponse>;
   /** 프로젝트 생성 */
-  CreateProject(request: CreateProjectRequest): Promise<CreateProjectResponse>;
+  CreateProject(request: CreateProjectRequest): Promise<Project>;
   /** 회차 생성 */
-  CreateEpisode(request: CreateEpisodeRequest): Promise<CreateEpisodeResponse>;
+  CreateEpisode(request: CreateEpisodeRequest): Promise<Episode>;
   /** 회차 리스트 조회 */
   ListEpisodes(request: ListEpisodesRequest): Promise<ListEpisodesResponse>;
 }
@@ -1392,10 +953,10 @@ export class ProjectServiceClientImpl implements ProjectService {
     this.CreateEpisode = this.CreateEpisode.bind(this);
     this.ListEpisodes = this.ListEpisodes.bind(this);
   }
-  GetProject(request: GetProjectRequest): Promise<GetProjectResponse> {
+  GetProject(request: GetProjectRequest): Promise<ProjectDetail> {
     const data = GetProjectRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "GetProject", data);
-    return promise.then((data) => GetProjectResponse.decode(_m0.Reader.create(data)));
+    return promise.then((data) => ProjectDetail.decode(_m0.Reader.create(data)));
   }
 
   ListProjects(request: ListProjectsRequest): Promise<ListProjectsResponse> {
@@ -1404,16 +965,16 @@ export class ProjectServiceClientImpl implements ProjectService {
     return promise.then((data) => ListProjectsResponse.decode(_m0.Reader.create(data)));
   }
 
-  CreateProject(request: CreateProjectRequest): Promise<CreateProjectResponse> {
+  CreateProject(request: CreateProjectRequest): Promise<Project> {
     const data = CreateProjectRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "CreateProject", data);
-    return promise.then((data) => CreateProjectResponse.decode(_m0.Reader.create(data)));
+    return promise.then((data) => Project.decode(_m0.Reader.create(data)));
   }
 
-  CreateEpisode(request: CreateEpisodeRequest): Promise<CreateEpisodeResponse> {
+  CreateEpisode(request: CreateEpisodeRequest): Promise<Episode> {
     const data = CreateEpisodeRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "CreateEpisode", data);
-    return promise.then((data) => CreateEpisodeResponse.decode(_m0.Reader.create(data)));
+    return promise.then((data) => Episode.decode(_m0.Reader.create(data)));
   }
 
   ListEpisodes(request: ListEpisodesRequest): Promise<ListEpisodesResponse> {
@@ -1452,7 +1013,7 @@ function base64FromBytes(arr: Uint8Array): string {
   }
 }
 
-type Builtin = Date | Function | Uint8Array | string | number | boolean | bigint | undefined;
+type Builtin = Date | Function | Uint8Array | string | number | boolean | undefined;
 
 type DeepPartial<T> = T extends Builtin ? T
   : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>>
@@ -1464,8 +1025,11 @@ type KeysOfUnion<T> = T extends T ? keyof T : never;
 type Exact<P, I extends P> = P extends Builtin ? P
   : P & { [K in keyof P]: Exact<P[K], I[K]> } & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
 
-function longToBigint(long: Long) {
-  return BigInt(long.toString());
+function longToNumber(long: Long): number {
+  if (long.gt(globalThis.Number.MAX_SAFE_INTEGER)) {
+    throw new globalThis.Error("Value is larger than Number.MAX_SAFE_INTEGER");
+  }
+  return long.toNumber();
 }
 
 if (_m0.util.Long !== Long) {

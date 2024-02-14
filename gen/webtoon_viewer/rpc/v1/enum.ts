@@ -39,46 +39,40 @@ export function statusToJSON(object: Status): string {
   }
 }
 
-export enum Reaction {
-  GOOD = 0,
-  CHECK = 1,
+export enum ReactionType {
+  THINKING = 0,
+  GOOD = 1,
   BAD = 2,
-  THINKING = 3,
   UNRECOGNIZED = -1,
 }
 
-export function reactionFromJSON(object: any): Reaction {
+export function reactionTypeFromJSON(object: any): ReactionType {
   switch (object) {
     case 0:
-    case "GOOD":
-      return Reaction.GOOD;
+    case "THINKING":
+      return ReactionType.THINKING;
     case 1:
-    case "CHECK":
-      return Reaction.CHECK;
+    case "GOOD":
+      return ReactionType.GOOD;
     case 2:
     case "BAD":
-      return Reaction.BAD;
-    case 3:
-    case "THINKING":
-      return Reaction.THINKING;
+      return ReactionType.BAD;
     case -1:
     case "UNRECOGNIZED":
     default:
-      return Reaction.UNRECOGNIZED;
+      return ReactionType.UNRECOGNIZED;
   }
 }
 
-export function reactionToJSON(object: Reaction): string {
+export function reactionTypeToJSON(object: ReactionType): string {
   switch (object) {
-    case Reaction.GOOD:
-      return "GOOD";
-    case Reaction.CHECK:
-      return "CHECK";
-    case Reaction.BAD:
-      return "BAD";
-    case Reaction.THINKING:
+    case ReactionType.THINKING:
       return "THINKING";
-    case Reaction.UNRECOGNIZED:
+    case ReactionType.GOOD:
+      return "GOOD";
+    case ReactionType.BAD:
+      return "BAD";
+    case ReactionType.UNRECOGNIZED:
     default:
       return "UNRECOGNIZED";
   }
