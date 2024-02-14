@@ -18,7 +18,7 @@ service PageProcessService {
     // 회차-공정별 공정-아웃풋이 존재하는 페이지-공정 모두 수정
     rpc BatchUpdateEpisodePageProcesses(BatchUpdateEpisodePageProcessRequest) returns (google.protobuf.Empty) {
         option (google.api.http) = {
-            patch: "/v1/page-processes/batch_update"
+            patch: "/v1/page-processes/batch-update"
             body: "*";
         };
     }
