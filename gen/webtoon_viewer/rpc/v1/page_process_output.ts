@@ -2,6 +2,7 @@
 import Long from "long";
 import _m0 from "protobufjs/minimal";
 import { Empty } from "../../../google/protobuf/empty";
+import { Image } from "./image";
 import { OutputReaction, OutputReactionStatistic } from "./output_reaction";
 
 export interface PageProcessOutput {
@@ -36,7 +37,8 @@ export interface CreateEpisodePageProcessOutputRequest {
   episodePageId: number;
   /** 페이지-공정 ID (파라미터) */
   episodeProcessId: number;
-  image: Uint8Array;
+  image?: Uint8Array | undefined;
+  imageData?: Image | undefined;
 }
 
 export interface DeleteEpisodePageProcessOutputRequest {
@@ -257,7 +259,7 @@ export const PageProcessOutputDetail = {
 };
 
 function createBaseCreateEpisodePageProcessOutputRequest(): CreateEpisodePageProcessOutputRequest {
-  return { episodePageId: 0, episodeProcessId: 0, image: new Uint8Array(0) };
+  return { episodePageId: 0, episodeProcessId: 0, image: undefined, imageData: undefined };
 }
 
 export const CreateEpisodePageProcessOutputRequest = {
@@ -268,8 +270,11 @@ export const CreateEpisodePageProcessOutputRequest = {
     if (message.episodeProcessId !== 0) {
       writer.uint32(16).int64(message.episodeProcessId);
     }
-    if (message.image.length !== 0) {
+    if (message.image !== undefined) {
       writer.uint32(26).bytes(message.image);
+    }
+    if (message.imageData !== undefined) {
+      Image.encode(message.imageData, writer.uint32(34).fork()).ldelim();
     }
     return writer;
   },
@@ -302,6 +307,13 @@ export const CreateEpisodePageProcessOutputRequest = {
 
           message.image = reader.bytes();
           continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.imageData = Image.decode(reader, reader.uint32());
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -315,7 +327,8 @@ export const CreateEpisodePageProcessOutputRequest = {
     return {
       episodePageId: isSet(object.episodePageId) ? globalThis.Number(object.episodePageId) : 0,
       episodeProcessId: isSet(object.episodeProcessId) ? globalThis.Number(object.episodeProcessId) : 0,
-      image: isSet(object.image) ? bytesFromBase64(object.image) : new Uint8Array(0),
+      image: isSet(object.image) ? bytesFromBase64(object.image) : undefined,
+      imageData: isSet(object.imageData) ? Image.fromJSON(object.imageData) : undefined,
     };
   },
 
@@ -327,8 +340,11 @@ export const CreateEpisodePageProcessOutputRequest = {
     if (message.episodeProcessId !== 0) {
       obj.episodeProcessId = Math.round(message.episodeProcessId);
     }
-    if (message.image.length !== 0) {
+    if (message.image !== undefined) {
       obj.image = base64FromBytes(message.image);
+    }
+    if (message.imageData !== undefined) {
+      obj.imageData = Image.toJSON(message.imageData);
     }
     return obj;
   },
@@ -344,7 +360,10 @@ export const CreateEpisodePageProcessOutputRequest = {
     const message = createBaseCreateEpisodePageProcessOutputRequest();
     message.episodePageId = object.episodePageId ?? 0;
     message.episodeProcessId = object.episodeProcessId ?? 0;
-    message.image = object.image ?? new Uint8Array(0);
+    message.image = object.image ?? undefined;
+    message.imageData = (object.imageData !== undefined && object.imageData !== null)
+      ? Image.fromPartial(object.imageData)
+      : undefined;
     return message;
   },
 };

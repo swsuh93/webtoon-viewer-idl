@@ -7,6 +7,7 @@ import "google/protobuf/empty.proto";
 
 import "webtoon_viewer/rpc/v1/enum.proto";
 import "webtoon_viewer/rpc/v1/page_process_output.proto";
+import "webtoon_viewer/rpc/v1/image.proto";
 
 service EpisodeService {
     // 회차 정보 조회

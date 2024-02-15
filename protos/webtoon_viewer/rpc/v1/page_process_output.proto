@@ -8,6 +8,7 @@ import "google/protobuf/empty.proto";
 
 import "webtoon_viewer/rpc/v1/enum.proto";
 import "webtoon_viewer/rpc/v1/output_reaction.proto";
+import "webtoon_viewer/rpc/v1/image.proto";
 
 service PageProcessOutputService {
     // 페이지-공정 아웃풋 생성
@@ -58,7 +59,10 @@ message CreateEpisodePageProcessOutputRequest {
     int64 episode_page_id = 1;
     // 페이지-공정 ID (파라미터)
     int64 episode_process_id = 2;
-    bytes image = 3;
+    oneof imageFile {
+        bytes image = 3;
+        Image imageData = 4;
+    }
 }
 
 message DeleteEpisodePageProcessOutputRequest {
