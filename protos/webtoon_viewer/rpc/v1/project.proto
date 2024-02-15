@@ -106,9 +106,9 @@ message CreateProjectRequest {
             abbreviation: "프로젝트 약어"
         }
     */
-    oneof imageFile {
-        bytes image = 1;
-        Image imageData = 2;
+    oneof image_file {
+        bytes image_raw = 1;
+        Image image = 2;
     }
     // 프로젝트 이름
     string name = 3;

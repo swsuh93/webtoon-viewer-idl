@@ -37,8 +37,8 @@ export interface CreateEpisodePageProcessOutputRequest {
   episodePageId: number;
   /** 페이지-공정 ID (파라미터) */
   episodeProcessId: number;
-  image?: Uint8Array | undefined;
-  imageData?: Image | undefined;
+  imageRaw?: Uint8Array | undefined;
+  image?: Image | undefined;
 }
 
 export interface DeleteEpisodePageProcessOutputRequest {
@@ -259,7 +259,7 @@ export const PageProcessOutputDetail = {
 };
 
 function createBaseCreateEpisodePageProcessOutputRequest(): CreateEpisodePageProcessOutputRequest {
-  return { episodePageId: 0, episodeProcessId: 0, image: undefined, imageData: undefined };
+  return { episodePageId: 0, episodeProcessId: 0, imageRaw: undefined, image: undefined };
 }
 
 export const CreateEpisodePageProcessOutputRequest = {
@@ -270,11 +270,11 @@ export const CreateEpisodePageProcessOutputRequest = {
     if (message.episodeProcessId !== 0) {
       writer.uint32(16).int64(message.episodeProcessId);
     }
-    if (message.image !== undefined) {
-      writer.uint32(26).bytes(message.image);
+    if (message.imageRaw !== undefined) {
+      writer.uint32(26).bytes(message.imageRaw);
     }
-    if (message.imageData !== undefined) {
-      Image.encode(message.imageData, writer.uint32(34).fork()).ldelim();
+    if (message.image !== undefined) {
+      Image.encode(message.image, writer.uint32(34).fork()).ldelim();
     }
     return writer;
   },
@@ -305,14 +305,14 @@ export const CreateEpisodePageProcessOutputRequest = {
             break;
           }
 
-          message.image = reader.bytes();
+          message.imageRaw = reader.bytes();
           continue;
         case 4:
           if (tag !== 34) {
             break;
           }
 
-          message.imageData = Image.decode(reader, reader.uint32());
+          message.image = Image.decode(reader, reader.uint32());
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -327,8 +327,8 @@ export const CreateEpisodePageProcessOutputRequest = {
     return {
       episodePageId: isSet(object.episodePageId) ? globalThis.Number(object.episodePageId) : 0,
       episodeProcessId: isSet(object.episodeProcessId) ? globalThis.Number(object.episodeProcessId) : 0,
-      image: isSet(object.image) ? bytesFromBase64(object.image) : undefined,
-      imageData: isSet(object.imageData) ? Image.fromJSON(object.imageData) : undefined,
+      imageRaw: isSet(object.imageRaw) ? bytesFromBase64(object.imageRaw) : undefined,
+      image: isSet(object.image) ? Image.fromJSON(object.image) : undefined,
     };
   },
 
@@ -340,11 +340,11 @@ export const CreateEpisodePageProcessOutputRequest = {
     if (message.episodeProcessId !== 0) {
       obj.episodeProcessId = Math.round(message.episodeProcessId);
     }
-    if (message.image !== undefined) {
-      obj.image = base64FromBytes(message.image);
+    if (message.imageRaw !== undefined) {
+      obj.imageRaw = base64FromBytes(message.imageRaw);
     }
-    if (message.imageData !== undefined) {
-      obj.imageData = Image.toJSON(message.imageData);
+    if (message.image !== undefined) {
+      obj.image = Image.toJSON(message.image);
     }
     return obj;
   },
@@ -360,10 +360,8 @@ export const CreateEpisodePageProcessOutputRequest = {
     const message = createBaseCreateEpisodePageProcessOutputRequest();
     message.episodePageId = object.episodePageId ?? 0;
     message.episodeProcessId = object.episodeProcessId ?? 0;
-    message.image = object.image ?? undefined;
-    message.imageData = (object.imageData !== undefined && object.imageData !== null)
-      ? Image.fromPartial(object.imageData)
-      : undefined;
+    message.imageRaw = object.imageRaw ?? undefined;
+    message.image = (object.image !== undefined && object.image !== null) ? Image.fromPartial(object.image) : undefined;
     return message;
   },
 };
