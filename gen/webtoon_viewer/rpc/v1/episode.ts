@@ -1,10 +1,9 @@
 /* eslint-disable */
 import Long from "long";
 import _m0 from "protobufjs/minimal";
-import { Empty } from "../../../google/protobuf/empty";
 import { Timestamp } from "../../../google/protobuf/timestamp";
 import { Status, statusFromJSON, statusToJSON } from "./enum";
-import { PageProcessOutputDetail } from "./page_process_output";
+import { EpisodePage, EpisodePageDetail } from "./episode_page";
 
 export interface Episode {
   id: number;
@@ -27,65 +26,32 @@ export interface EpisodeProcessStatus {
   completePageCount: number;
 }
 
-export interface EpisodePage {
-  id: number;
-  /** 회차 페이지 순서 */
-  rating: number;
-  /** 회차 페이지 상태 */
-  status: Status;
-  /** 회차 페이지 컷 수 */
-  cutCount: number;
-}
-
-export interface EpisodePageDetail {
-  /** 회차 페이지 ID */
-  id: number;
-  /** 회차 페이지 순서 */
-  rating: number;
-  /** 회차 페이지 상태 */
-  status: Status;
-  /** 회차 페이지 컷 수 */
-  cutCount: number;
-  /** 작업중인 공정 수 */
-  pendingEpisodeProcessCount: number;
-  /** 완료된 공정 수 */
-  completeEpisodeProcessCount: number;
-  /** 포함된 페이지 공정 */
-  episodePageProcessDetails: EpisodePageProcessDetail[];
-}
-
-export interface EpisodePageProcess {
-  /** 페이지-공정 ID */
-  id: number;
-  /** 페이지-공정 상태 */
-  status: Status;
-  /** 페이지 공정 이름 */
-  name: string;
-}
-
-export interface EpisodePageProcessDetail {
-  /** 페이지-공정 ID */
-  id: number;
-  /** 페이지-공정 상태 */
-  status: Status;
-  /** 페이지 공정 이름 */
-  name: string;
-  /** 최신 버전의 페이지-공정-아웃풋 목록 */
-  pageProcessOutputDetails: PageProcessOutputDetail | undefined;
-}
-
 export interface EpisodeViewHistory {
   /** 뷰 히스토리 ID */
-  id: string;
+  id: number;
   /** 뷰 히스토리에 추가 된 유저 닉네임 */
   nickname: string;
   /** 뷰 히스토리 생성 시간 */
-  createTime: string;
+  createTime: Date | undefined;
 }
 
 export interface GetEpisodeRequest {
   /** 회차 ID (파라미터) */
   episodeId: number;
+}
+
+export interface UpdateEpisodeRequest {
+  /** 회차 ID (파라미터) */
+  episodeId: number;
+  /** 회차 이름 */
+  name: string;
+}
+
+export interface UpdateEpisodeResponse {
+  /** 회차 ID (파라미터) */
+  episodeId: number;
+  /** 회차 이름 */
+  name: string;
 }
 
 export interface GetEpisodeResponse {
@@ -103,25 +69,6 @@ export interface GetEpisodeResponse {
 export interface CreateEpisodePageRequest {
   /** 생성하는 episode_page의 회차 ID (파라미터) */
   episodeId: number;
-}
-
-export interface DeleteEpisodePageRequest {
-  /** 삭제할 회차-페이지 ID (파라미터) */
-  episodePageId: number;
-}
-
-export interface UpdateEpisodePageRatingRequest {
-  /** 업데이트 할 회차-페이지 ID (파라미터) */
-  episodePageId: number;
-  /** 순서 업데이트 */
-  rating: number;
-}
-
-export interface UpdateEpisodePageCutCountRequest {
-  /** 업데이트 할 회차-페이지 ID (파라미터) */
-  episodePageId: number;
-  /** cut_count */
-  cutCount: number;
 }
 
 export interface ListViewHistoriesRequest {
@@ -374,486 +321,20 @@ export const EpisodeProcessStatus = {
   },
 };
 
-function createBaseEpisodePage(): EpisodePage {
-  return { id: 0, rating: 0, status: 0, cutCount: 0 };
-}
-
-export const EpisodePage = {
-  encode(message: EpisodePage, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.id !== 0) {
-      writer.uint32(8).int64(message.id);
-    }
-    if (message.rating !== 0) {
-      writer.uint32(16).int64(message.rating);
-    }
-    if (message.status !== 0) {
-      writer.uint32(24).int32(message.status);
-    }
-    if (message.cutCount !== 0) {
-      writer.uint32(32).int32(message.cutCount);
-    }
-    return writer;
-  },
-
-  decode(input: _m0.Reader | Uint8Array, length?: number): EpisodePage {
-    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseEpisodePage();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1:
-          if (tag !== 8) {
-            break;
-          }
-
-          message.id = longToNumber(reader.int64() as Long);
-          continue;
-        case 2:
-          if (tag !== 16) {
-            break;
-          }
-
-          message.rating = longToNumber(reader.int64() as Long);
-          continue;
-        case 3:
-          if (tag !== 24) {
-            break;
-          }
-
-          message.status = reader.int32() as any;
-          continue;
-        case 4:
-          if (tag !== 32) {
-            break;
-          }
-
-          message.cutCount = reader.int32();
-          continue;
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skipType(tag & 7);
-    }
-    return message;
-  },
-
-  fromJSON(object: any): EpisodePage {
-    return {
-      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
-      rating: isSet(object.rating) ? globalThis.Number(object.rating) : 0,
-      status: isSet(object.status) ? statusFromJSON(object.status) : 0,
-      cutCount: isSet(object.cutCount) ? globalThis.Number(object.cutCount) : 0,
-    };
-  },
-
-  toJSON(message: EpisodePage): unknown {
-    const obj: any = {};
-    if (message.id !== 0) {
-      obj.id = Math.round(message.id);
-    }
-    if (message.rating !== 0) {
-      obj.rating = Math.round(message.rating);
-    }
-    if (message.status !== 0) {
-      obj.status = statusToJSON(message.status);
-    }
-    if (message.cutCount !== 0) {
-      obj.cutCount = Math.round(message.cutCount);
-    }
-    return obj;
-  },
-
-  create<I extends Exact<DeepPartial<EpisodePage>, I>>(base?: I): EpisodePage {
-    return EpisodePage.fromPartial(base ?? ({} as any));
-  },
-  fromPartial<I extends Exact<DeepPartial<EpisodePage>, I>>(object: I): EpisodePage {
-    const message = createBaseEpisodePage();
-    message.id = object.id ?? 0;
-    message.rating = object.rating ?? 0;
-    message.status = object.status ?? 0;
-    message.cutCount = object.cutCount ?? 0;
-    return message;
-  },
-};
-
-function createBaseEpisodePageDetail(): EpisodePageDetail {
-  return {
-    id: 0,
-    rating: 0,
-    status: 0,
-    cutCount: 0,
-    pendingEpisodeProcessCount: 0,
-    completeEpisodeProcessCount: 0,
-    episodePageProcessDetails: [],
-  };
-}
-
-export const EpisodePageDetail = {
-  encode(message: EpisodePageDetail, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.id !== 0) {
-      writer.uint32(8).int64(message.id);
-    }
-    if (message.rating !== 0) {
-      writer.uint32(16).int64(message.rating);
-    }
-    if (message.status !== 0) {
-      writer.uint32(24).int32(message.status);
-    }
-    if (message.cutCount !== 0) {
-      writer.uint32(32).int32(message.cutCount);
-    }
-    if (message.pendingEpisodeProcessCount !== 0) {
-      writer.uint32(40).int32(message.pendingEpisodeProcessCount);
-    }
-    if (message.completeEpisodeProcessCount !== 0) {
-      writer.uint32(48).int32(message.completeEpisodeProcessCount);
-    }
-    for (const v of message.episodePageProcessDetails) {
-      EpisodePageProcessDetail.encode(v!, writer.uint32(58).fork()).ldelim();
-    }
-    return writer;
-  },
-
-  decode(input: _m0.Reader | Uint8Array, length?: number): EpisodePageDetail {
-    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseEpisodePageDetail();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1:
-          if (tag !== 8) {
-            break;
-          }
-
-          message.id = longToNumber(reader.int64() as Long);
-          continue;
-        case 2:
-          if (tag !== 16) {
-            break;
-          }
-
-          message.rating = longToNumber(reader.int64() as Long);
-          continue;
-        case 3:
-          if (tag !== 24) {
-            break;
-          }
-
-          message.status = reader.int32() as any;
-          continue;
-        case 4:
-          if (tag !== 32) {
-            break;
-          }
-
-          message.cutCount = reader.int32();
-          continue;
-        case 5:
-          if (tag !== 40) {
-            break;
-          }
-
-          message.pendingEpisodeProcessCount = reader.int32();
-          continue;
-        case 6:
-          if (tag !== 48) {
-            break;
-          }
-
-          message.completeEpisodeProcessCount = reader.int32();
-          continue;
-        case 7:
-          if (tag !== 58) {
-            break;
-          }
-
-          message.episodePageProcessDetails.push(EpisodePageProcessDetail.decode(reader, reader.uint32()));
-          continue;
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skipType(tag & 7);
-    }
-    return message;
-  },
-
-  fromJSON(object: any): EpisodePageDetail {
-    return {
-      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
-      rating: isSet(object.rating) ? globalThis.Number(object.rating) : 0,
-      status: isSet(object.status) ? statusFromJSON(object.status) : 0,
-      cutCount: isSet(object.cutCount) ? globalThis.Number(object.cutCount) : 0,
-      pendingEpisodeProcessCount: isSet(object.pendingEpisodeProcessCount)
-        ? globalThis.Number(object.pendingEpisodeProcessCount)
-        : 0,
-      completeEpisodeProcessCount: isSet(object.completeEpisodeProcessCount)
-        ? globalThis.Number(object.completeEpisodeProcessCount)
-        : 0,
-      episodePageProcessDetails: globalThis.Array.isArray(object?.episodePageProcessDetails)
-        ? object.episodePageProcessDetails.map((e: any) => EpisodePageProcessDetail.fromJSON(e))
-        : [],
-    };
-  },
-
-  toJSON(message: EpisodePageDetail): unknown {
-    const obj: any = {};
-    if (message.id !== 0) {
-      obj.id = Math.round(message.id);
-    }
-    if (message.rating !== 0) {
-      obj.rating = Math.round(message.rating);
-    }
-    if (message.status !== 0) {
-      obj.status = statusToJSON(message.status);
-    }
-    if (message.cutCount !== 0) {
-      obj.cutCount = Math.round(message.cutCount);
-    }
-    if (message.pendingEpisodeProcessCount !== 0) {
-      obj.pendingEpisodeProcessCount = Math.round(message.pendingEpisodeProcessCount);
-    }
-    if (message.completeEpisodeProcessCount !== 0) {
-      obj.completeEpisodeProcessCount = Math.round(message.completeEpisodeProcessCount);
-    }
-    if (message.episodePageProcessDetails?.length) {
-      obj.episodePageProcessDetails = message.episodePageProcessDetails.map((e) => EpisodePageProcessDetail.toJSON(e));
-    }
-    return obj;
-  },
-
-  create<I extends Exact<DeepPartial<EpisodePageDetail>, I>>(base?: I): EpisodePageDetail {
-    return EpisodePageDetail.fromPartial(base ?? ({} as any));
-  },
-  fromPartial<I extends Exact<DeepPartial<EpisodePageDetail>, I>>(object: I): EpisodePageDetail {
-    const message = createBaseEpisodePageDetail();
-    message.id = object.id ?? 0;
-    message.rating = object.rating ?? 0;
-    message.status = object.status ?? 0;
-    message.cutCount = object.cutCount ?? 0;
-    message.pendingEpisodeProcessCount = object.pendingEpisodeProcessCount ?? 0;
-    message.completeEpisodeProcessCount = object.completeEpisodeProcessCount ?? 0;
-    message.episodePageProcessDetails =
-      object.episodePageProcessDetails?.map((e) => EpisodePageProcessDetail.fromPartial(e)) || [];
-    return message;
-  },
-};
-
-function createBaseEpisodePageProcess(): EpisodePageProcess {
-  return { id: 0, status: 0, name: "" };
-}
-
-export const EpisodePageProcess = {
-  encode(message: EpisodePageProcess, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.id !== 0) {
-      writer.uint32(8).int64(message.id);
-    }
-    if (message.status !== 0) {
-      writer.uint32(16).int32(message.status);
-    }
-    if (message.name !== "") {
-      writer.uint32(26).string(message.name);
-    }
-    return writer;
-  },
-
-  decode(input: _m0.Reader | Uint8Array, length?: number): EpisodePageProcess {
-    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseEpisodePageProcess();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1:
-          if (tag !== 8) {
-            break;
-          }
-
-          message.id = longToNumber(reader.int64() as Long);
-          continue;
-        case 2:
-          if (tag !== 16) {
-            break;
-          }
-
-          message.status = reader.int32() as any;
-          continue;
-        case 3:
-          if (tag !== 26) {
-            break;
-          }
-
-          message.name = reader.string();
-          continue;
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skipType(tag & 7);
-    }
-    return message;
-  },
-
-  fromJSON(object: any): EpisodePageProcess {
-    return {
-      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
-      status: isSet(object.status) ? statusFromJSON(object.status) : 0,
-      name: isSet(object.name) ? globalThis.String(object.name) : "",
-    };
-  },
-
-  toJSON(message: EpisodePageProcess): unknown {
-    const obj: any = {};
-    if (message.id !== 0) {
-      obj.id = Math.round(message.id);
-    }
-    if (message.status !== 0) {
-      obj.status = statusToJSON(message.status);
-    }
-    if (message.name !== "") {
-      obj.name = message.name;
-    }
-    return obj;
-  },
-
-  create<I extends Exact<DeepPartial<EpisodePageProcess>, I>>(base?: I): EpisodePageProcess {
-    return EpisodePageProcess.fromPartial(base ?? ({} as any));
-  },
-  fromPartial<I extends Exact<DeepPartial<EpisodePageProcess>, I>>(object: I): EpisodePageProcess {
-    const message = createBaseEpisodePageProcess();
-    message.id = object.id ?? 0;
-    message.status = object.status ?? 0;
-    message.name = object.name ?? "";
-    return message;
-  },
-};
-
-function createBaseEpisodePageProcessDetail(): EpisodePageProcessDetail {
-  return { id: 0, status: 0, name: "", pageProcessOutputDetails: undefined };
-}
-
-export const EpisodePageProcessDetail = {
-  encode(message: EpisodePageProcessDetail, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.id !== 0) {
-      writer.uint32(8).int64(message.id);
-    }
-    if (message.status !== 0) {
-      writer.uint32(16).int32(message.status);
-    }
-    if (message.name !== "") {
-      writer.uint32(26).string(message.name);
-    }
-    if (message.pageProcessOutputDetails !== undefined) {
-      PageProcessOutputDetail.encode(message.pageProcessOutputDetails, writer.uint32(34).fork()).ldelim();
-    }
-    return writer;
-  },
-
-  decode(input: _m0.Reader | Uint8Array, length?: number): EpisodePageProcessDetail {
-    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseEpisodePageProcessDetail();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1:
-          if (tag !== 8) {
-            break;
-          }
-
-          message.id = longToNumber(reader.int64() as Long);
-          continue;
-        case 2:
-          if (tag !== 16) {
-            break;
-          }
-
-          message.status = reader.int32() as any;
-          continue;
-        case 3:
-          if (tag !== 26) {
-            break;
-          }
-
-          message.name = reader.string();
-          continue;
-        case 4:
-          if (tag !== 34) {
-            break;
-          }
-
-          message.pageProcessOutputDetails = PageProcessOutputDetail.decode(reader, reader.uint32());
-          continue;
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skipType(tag & 7);
-    }
-    return message;
-  },
-
-  fromJSON(object: any): EpisodePageProcessDetail {
-    return {
-      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
-      status: isSet(object.status) ? statusFromJSON(object.status) : 0,
-      name: isSet(object.name) ? globalThis.String(object.name) : "",
-      pageProcessOutputDetails: isSet(object.pageProcessOutputDetails)
-        ? PageProcessOutputDetail.fromJSON(object.pageProcessOutputDetails)
-        : undefined,
-    };
-  },
-
-  toJSON(message: EpisodePageProcessDetail): unknown {
-    const obj: any = {};
-    if (message.id !== 0) {
-      obj.id = Math.round(message.id);
-    }
-    if (message.status !== 0) {
-      obj.status = statusToJSON(message.status);
-    }
-    if (message.name !== "") {
-      obj.name = message.name;
-    }
-    if (message.pageProcessOutputDetails !== undefined) {
-      obj.pageProcessOutputDetails = PageProcessOutputDetail.toJSON(message.pageProcessOutputDetails);
-    }
-    return obj;
-  },
-
-  create<I extends Exact<DeepPartial<EpisodePageProcessDetail>, I>>(base?: I): EpisodePageProcessDetail {
-    return EpisodePageProcessDetail.fromPartial(base ?? ({} as any));
-  },
-  fromPartial<I extends Exact<DeepPartial<EpisodePageProcessDetail>, I>>(object: I): EpisodePageProcessDetail {
-    const message = createBaseEpisodePageProcessDetail();
-    message.id = object.id ?? 0;
-    message.status = object.status ?? 0;
-    message.name = object.name ?? "";
-    message.pageProcessOutputDetails =
-      (object.pageProcessOutputDetails !== undefined && object.pageProcessOutputDetails !== null)
-        ? PageProcessOutputDetail.fromPartial(object.pageProcessOutputDetails)
-        : undefined;
-    return message;
-  },
-};
-
 function createBaseEpisodeViewHistory(): EpisodeViewHistory {
-  return { id: "", nickname: "", createTime: "" };
+  return { id: 0, nickname: "", createTime: undefined };
 }
 
 export const EpisodeViewHistory = {
   encode(message: EpisodeViewHistory, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.id !== "") {
-      writer.uint32(10).string(message.id);
+    if (message.id !== 0) {
+      writer.uint32(8).int64(message.id);
     }
     if (message.nickname !== "") {
       writer.uint32(18).string(message.nickname);
     }
-    if (message.createTime !== "") {
-      writer.uint32(26).string(message.createTime);
+    if (message.createTime !== undefined) {
+      Timestamp.encode(toTimestamp(message.createTime), writer.uint32(26).fork()).ldelim();
     }
     return writer;
   },
@@ -866,11 +347,11 @@ export const EpisodeViewHistory = {
       const tag = reader.uint32();
       switch (tag >>> 3) {
         case 1:
-          if (tag !== 10) {
+          if (tag !== 8) {
             break;
           }
 
-          message.id = reader.string();
+          message.id = longToNumber(reader.int64() as Long);
           continue;
         case 2:
           if (tag !== 18) {
@@ -884,7 +365,7 @@ export const EpisodeViewHistory = {
             break;
           }
 
-          message.createTime = reader.string();
+          message.createTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -897,22 +378,22 @@ export const EpisodeViewHistory = {
 
   fromJSON(object: any): EpisodeViewHistory {
     return {
-      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
       nickname: isSet(object.nickname) ? globalThis.String(object.nickname) : "",
-      createTime: isSet(object.createTime) ? globalThis.String(object.createTime) : "",
+      createTime: isSet(object.createTime) ? fromJsonTimestamp(object.createTime) : undefined,
     };
   },
 
   toJSON(message: EpisodeViewHistory): unknown {
     const obj: any = {};
-    if (message.id !== "") {
-      obj.id = message.id;
+    if (message.id !== 0) {
+      obj.id = Math.round(message.id);
     }
     if (message.nickname !== "") {
       obj.nickname = message.nickname;
     }
-    if (message.createTime !== "") {
-      obj.createTime = message.createTime;
+    if (message.createTime !== undefined) {
+      obj.createTime = message.createTime.toISOString();
     }
     return obj;
   },
@@ -922,9 +403,9 @@ export const EpisodeViewHistory = {
   },
   fromPartial<I extends Exact<DeepPartial<EpisodeViewHistory>, I>>(object: I): EpisodeViewHistory {
     const message = createBaseEpisodeViewHistory();
-    message.id = object.id ?? "";
+    message.id = object.id ?? 0;
     message.nickname = object.nickname ?? "";
-    message.createTime = object.createTime ?? "";
+    message.createTime = object.createTime ?? undefined;
     return message;
   },
 };
@@ -982,6 +463,154 @@ export const GetEpisodeRequest = {
   fromPartial<I extends Exact<DeepPartial<GetEpisodeRequest>, I>>(object: I): GetEpisodeRequest {
     const message = createBaseGetEpisodeRequest();
     message.episodeId = object.episodeId ?? 0;
+    return message;
+  },
+};
+
+function createBaseUpdateEpisodeRequest(): UpdateEpisodeRequest {
+  return { episodeId: 0, name: "" };
+}
+
+export const UpdateEpisodeRequest = {
+  encode(message: UpdateEpisodeRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.episodeId !== 0) {
+      writer.uint32(8).int64(message.episodeId);
+    }
+    if (message.name !== "") {
+      writer.uint32(18).string(message.name);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): UpdateEpisodeRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseUpdateEpisodeRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.episodeId = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.name = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): UpdateEpisodeRequest {
+    return {
+      episodeId: isSet(object.episodeId) ? globalThis.Number(object.episodeId) : 0,
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+    };
+  },
+
+  toJSON(message: UpdateEpisodeRequest): unknown {
+    const obj: any = {};
+    if (message.episodeId !== 0) {
+      obj.episodeId = Math.round(message.episodeId);
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<UpdateEpisodeRequest>, I>>(base?: I): UpdateEpisodeRequest {
+    return UpdateEpisodeRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<UpdateEpisodeRequest>, I>>(object: I): UpdateEpisodeRequest {
+    const message = createBaseUpdateEpisodeRequest();
+    message.episodeId = object.episodeId ?? 0;
+    message.name = object.name ?? "";
+    return message;
+  },
+};
+
+function createBaseUpdateEpisodeResponse(): UpdateEpisodeResponse {
+  return { episodeId: 0, name: "" };
+}
+
+export const UpdateEpisodeResponse = {
+  encode(message: UpdateEpisodeResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.episodeId !== 0) {
+      writer.uint32(8).int64(message.episodeId);
+    }
+    if (message.name !== "") {
+      writer.uint32(18).string(message.name);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): UpdateEpisodeResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseUpdateEpisodeResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.episodeId = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.name = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): UpdateEpisodeResponse {
+    return {
+      episodeId: isSet(object.episodeId) ? globalThis.Number(object.episodeId) : 0,
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+    };
+  },
+
+  toJSON(message: UpdateEpisodeResponse): unknown {
+    const obj: any = {};
+    if (message.episodeId !== 0) {
+      obj.episodeId = Math.round(message.episodeId);
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<UpdateEpisodeResponse>, I>>(base?: I): UpdateEpisodeResponse {
+    return UpdateEpisodeResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<UpdateEpisodeResponse>, I>>(object: I): UpdateEpisodeResponse {
+    const message = createBaseUpdateEpisodeResponse();
+    message.episodeId = object.episodeId ?? 0;
+    message.name = object.name ?? "";
     return message;
   },
 };
@@ -1130,217 +759,6 @@ export const CreateEpisodePageRequest = {
   fromPartial<I extends Exact<DeepPartial<CreateEpisodePageRequest>, I>>(object: I): CreateEpisodePageRequest {
     const message = createBaseCreateEpisodePageRequest();
     message.episodeId = object.episodeId ?? 0;
-    return message;
-  },
-};
-
-function createBaseDeleteEpisodePageRequest(): DeleteEpisodePageRequest {
-  return { episodePageId: 0 };
-}
-
-export const DeleteEpisodePageRequest = {
-  encode(message: DeleteEpisodePageRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.episodePageId !== 0) {
-      writer.uint32(8).int64(message.episodePageId);
-    }
-    return writer;
-  },
-
-  decode(input: _m0.Reader | Uint8Array, length?: number): DeleteEpisodePageRequest {
-    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseDeleteEpisodePageRequest();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1:
-          if (tag !== 8) {
-            break;
-          }
-
-          message.episodePageId = longToNumber(reader.int64() as Long);
-          continue;
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skipType(tag & 7);
-    }
-    return message;
-  },
-
-  fromJSON(object: any): DeleteEpisodePageRequest {
-    return { episodePageId: isSet(object.episodePageId) ? globalThis.Number(object.episodePageId) : 0 };
-  },
-
-  toJSON(message: DeleteEpisodePageRequest): unknown {
-    const obj: any = {};
-    if (message.episodePageId !== 0) {
-      obj.episodePageId = Math.round(message.episodePageId);
-    }
-    return obj;
-  },
-
-  create<I extends Exact<DeepPartial<DeleteEpisodePageRequest>, I>>(base?: I): DeleteEpisodePageRequest {
-    return DeleteEpisodePageRequest.fromPartial(base ?? ({} as any));
-  },
-  fromPartial<I extends Exact<DeepPartial<DeleteEpisodePageRequest>, I>>(object: I): DeleteEpisodePageRequest {
-    const message = createBaseDeleteEpisodePageRequest();
-    message.episodePageId = object.episodePageId ?? 0;
-    return message;
-  },
-};
-
-function createBaseUpdateEpisodePageRatingRequest(): UpdateEpisodePageRatingRequest {
-  return { episodePageId: 0, rating: 0 };
-}
-
-export const UpdateEpisodePageRatingRequest = {
-  encode(message: UpdateEpisodePageRatingRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.episodePageId !== 0) {
-      writer.uint32(8).int64(message.episodePageId);
-    }
-    if (message.rating !== 0) {
-      writer.uint32(16).int32(message.rating);
-    }
-    return writer;
-  },
-
-  decode(input: _m0.Reader | Uint8Array, length?: number): UpdateEpisodePageRatingRequest {
-    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseUpdateEpisodePageRatingRequest();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1:
-          if (tag !== 8) {
-            break;
-          }
-
-          message.episodePageId = longToNumber(reader.int64() as Long);
-          continue;
-        case 2:
-          if (tag !== 16) {
-            break;
-          }
-
-          message.rating = reader.int32();
-          continue;
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skipType(tag & 7);
-    }
-    return message;
-  },
-
-  fromJSON(object: any): UpdateEpisodePageRatingRequest {
-    return {
-      episodePageId: isSet(object.episodePageId) ? globalThis.Number(object.episodePageId) : 0,
-      rating: isSet(object.rating) ? globalThis.Number(object.rating) : 0,
-    };
-  },
-
-  toJSON(message: UpdateEpisodePageRatingRequest): unknown {
-    const obj: any = {};
-    if (message.episodePageId !== 0) {
-      obj.episodePageId = Math.round(message.episodePageId);
-    }
-    if (message.rating !== 0) {
-      obj.rating = Math.round(message.rating);
-    }
-    return obj;
-  },
-
-  create<I extends Exact<DeepPartial<UpdateEpisodePageRatingRequest>, I>>(base?: I): UpdateEpisodePageRatingRequest {
-    return UpdateEpisodePageRatingRequest.fromPartial(base ?? ({} as any));
-  },
-  fromPartial<I extends Exact<DeepPartial<UpdateEpisodePageRatingRequest>, I>>(
-    object: I,
-  ): UpdateEpisodePageRatingRequest {
-    const message = createBaseUpdateEpisodePageRatingRequest();
-    message.episodePageId = object.episodePageId ?? 0;
-    message.rating = object.rating ?? 0;
-    return message;
-  },
-};
-
-function createBaseUpdateEpisodePageCutCountRequest(): UpdateEpisodePageCutCountRequest {
-  return { episodePageId: 0, cutCount: 0 };
-}
-
-export const UpdateEpisodePageCutCountRequest = {
-  encode(message: UpdateEpisodePageCutCountRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.episodePageId !== 0) {
-      writer.uint32(8).int64(message.episodePageId);
-    }
-    if (message.cutCount !== 0) {
-      writer.uint32(16).int32(message.cutCount);
-    }
-    return writer;
-  },
-
-  decode(input: _m0.Reader | Uint8Array, length?: number): UpdateEpisodePageCutCountRequest {
-    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseUpdateEpisodePageCutCountRequest();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1:
-          if (tag !== 8) {
-            break;
-          }
-
-          message.episodePageId = longToNumber(reader.int64() as Long);
-          continue;
-        case 2:
-          if (tag !== 16) {
-            break;
-          }
-
-          message.cutCount = reader.int32();
-          continue;
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skipType(tag & 7);
-    }
-    return message;
-  },
-
-  fromJSON(object: any): UpdateEpisodePageCutCountRequest {
-    return {
-      episodePageId: isSet(object.episodePageId) ? globalThis.Number(object.episodePageId) : 0,
-      cutCount: isSet(object.cutCount) ? globalThis.Number(object.cutCount) : 0,
-    };
-  },
-
-  toJSON(message: UpdateEpisodePageCutCountRequest): unknown {
-    const obj: any = {};
-    if (message.episodePageId !== 0) {
-      obj.episodePageId = Math.round(message.episodePageId);
-    }
-    if (message.cutCount !== 0) {
-      obj.cutCount = Math.round(message.cutCount);
-    }
-    return obj;
-  },
-
-  create<I extends Exact<DeepPartial<UpdateEpisodePageCutCountRequest>, I>>(
-    base?: I,
-  ): UpdateEpisodePageCutCountRequest {
-    return UpdateEpisodePageCutCountRequest.fromPartial(base ?? ({} as any));
-  },
-  fromPartial<I extends Exact<DeepPartial<UpdateEpisodePageCutCountRequest>, I>>(
-    object: I,
-  ): UpdateEpisodePageCutCountRequest {
-    const message = createBaseUpdateEpisodePageCutCountRequest();
-    message.episodePageId = object.episodePageId ?? 0;
-    message.cutCount = object.cutCount ?? 0;
     return message;
   },
 };
@@ -1633,14 +1051,9 @@ export const ListEpisodePagesResponse = {
 export interface EpisodeService {
   /** 회차 정보 조회 */
   GetEpisode(request: GetEpisodeRequest): Promise<GetEpisodeResponse>;
+  UpdateEpisode(request: UpdateEpisodeRequest): Promise<UpdateEpisodeResponse>;
   /** 페이지(컷) 생성 */
   CreateEpisodePage(request: CreateEpisodePageRequest): Promise<EpisodePage>;
-  /** 회차 페이지 삭제 */
-  DeleteEpisodePage(request: DeleteEpisodePageRequest): Promise<Empty>;
-  /** 회차 페이지 순서 수정 */
-  UpdateEpisodePageRating(request: UpdateEpisodePageRatingRequest): Promise<EpisodePage>;
-  /** 회차 페이지 컷 개수 수정 */
-  UpdateEpisodePageCutCount(request: UpdateEpisodePageCutCountRequest): Promise<EpisodePage>;
   /** 회차 전체 네비게이션 용 조회 */
   ListEpisodePages(request: ListEpisodePagesRequest): Promise<ListEpisodePagesResponse>;
   /** 회차 뷰 히스토리 조회 */
@@ -1655,10 +1068,8 @@ export class EpisodeServiceClientImpl implements EpisodeService {
     this.service = opts?.service || EpisodeServiceServiceName;
     this.rpc = rpc;
     this.GetEpisode = this.GetEpisode.bind(this);
+    this.UpdateEpisode = this.UpdateEpisode.bind(this);
     this.CreateEpisodePage = this.CreateEpisodePage.bind(this);
-    this.DeleteEpisodePage = this.DeleteEpisodePage.bind(this);
-    this.UpdateEpisodePageRating = this.UpdateEpisodePageRating.bind(this);
-    this.UpdateEpisodePageCutCount = this.UpdateEpisodePageCutCount.bind(this);
     this.ListEpisodePages = this.ListEpisodePages.bind(this);
     this.ListViewHistories = this.ListViewHistories.bind(this);
   }
@@ -1668,27 +1079,15 @@ export class EpisodeServiceClientImpl implements EpisodeService {
     return promise.then((data) => GetEpisodeResponse.decode(_m0.Reader.create(data)));
   }
 
+  UpdateEpisode(request: UpdateEpisodeRequest): Promise<UpdateEpisodeResponse> {
+    const data = UpdateEpisodeRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "UpdateEpisode", data);
+    return promise.then((data) => UpdateEpisodeResponse.decode(_m0.Reader.create(data)));
+  }
+
   CreateEpisodePage(request: CreateEpisodePageRequest): Promise<EpisodePage> {
     const data = CreateEpisodePageRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "CreateEpisodePage", data);
-    return promise.then((data) => EpisodePage.decode(_m0.Reader.create(data)));
-  }
-
-  DeleteEpisodePage(request: DeleteEpisodePageRequest): Promise<Empty> {
-    const data = DeleteEpisodePageRequest.encode(request).finish();
-    const promise = this.rpc.request(this.service, "DeleteEpisodePage", data);
-    return promise.then((data) => Empty.decode(_m0.Reader.create(data)));
-  }
-
-  UpdateEpisodePageRating(request: UpdateEpisodePageRatingRequest): Promise<EpisodePage> {
-    const data = UpdateEpisodePageRatingRequest.encode(request).finish();
-    const promise = this.rpc.request(this.service, "UpdateEpisodePageRating", data);
-    return promise.then((data) => EpisodePage.decode(_m0.Reader.create(data)));
-  }
-
-  UpdateEpisodePageCutCount(request: UpdateEpisodePageCutCountRequest): Promise<EpisodePage> {
-    const data = UpdateEpisodePageCutCountRequest.encode(request).finish();
-    const promise = this.rpc.request(this.service, "UpdateEpisodePageCutCount", data);
     return promise.then((data) => EpisodePage.decode(_m0.Reader.create(data)));
   }
 

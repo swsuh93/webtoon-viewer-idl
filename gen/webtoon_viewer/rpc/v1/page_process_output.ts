@@ -11,7 +11,7 @@ export interface PageProcessOutput {
   /** 페이지-공정-아웃풋 버전 */
   version: number;
   /** 페이지-공정-아웃풋 이미지 key & url */
-  outputImage: string;
+  image: string;
 }
 
 export interface PageProcessOutputDetail {
@@ -46,7 +46,7 @@ export interface DeleteEpisodePageProcessOutputRequest {
 }
 
 function createBasePageProcessOutput(): PageProcessOutput {
-  return { id: 0, version: 0, outputImage: "" };
+  return { id: 0, version: 0, image: "" };
 }
 
 export const PageProcessOutput = {
@@ -57,8 +57,8 @@ export const PageProcessOutput = {
     if (message.version !== 0) {
       writer.uint32(16).int32(message.version);
     }
-    if (message.outputImage !== "") {
-      writer.uint32(26).string(message.outputImage);
+    if (message.image !== "") {
+      writer.uint32(26).string(message.image);
     }
     return writer;
   },
@@ -89,7 +89,7 @@ export const PageProcessOutput = {
             break;
           }
 
-          message.outputImage = reader.string();
+          message.image = reader.string();
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -104,7 +104,7 @@ export const PageProcessOutput = {
     return {
       id: isSet(object.id) ? globalThis.Number(object.id) : 0,
       version: isSet(object.version) ? globalThis.Number(object.version) : 0,
-      outputImage: isSet(object.outputImage) ? globalThis.String(object.outputImage) : "",
+      image: isSet(object.image) ? globalThis.String(object.image) : "",
     };
   },
 
@@ -116,8 +116,8 @@ export const PageProcessOutput = {
     if (message.version !== 0) {
       obj.version = Math.round(message.version);
     }
-    if (message.outputImage !== "") {
-      obj.outputImage = message.outputImage;
+    if (message.image !== "") {
+      obj.image = message.image;
     }
     return obj;
   },
@@ -129,7 +129,7 @@ export const PageProcessOutput = {
     const message = createBasePageProcessOutput();
     message.id = object.id ?? 0;
     message.version = object.version ?? 0;
-    message.outputImage = object.outputImage ?? "";
+    message.image = object.image ?? "";
     return message;
   },
 };

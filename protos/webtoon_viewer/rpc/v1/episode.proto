@@ -6,8 +6,7 @@ import "google/protobuf/timestamp.proto";
 import "google/protobuf/empty.proto";
 
 import "webtoon_viewer/rpc/v1/enum.proto";
-import "webtoon_viewer/rpc/v1/page_process_output.proto";
-import "webtoon_viewer/rpc/v1/image.proto";
+import "webtoon_viewer/rpc/v1/episode_page.proto";
 
 service EpisodeService {
     // 회차 정보 조회
@@ -17,33 +16,17 @@ service EpisodeService {
         };
     };
 
+    rpc UpdateEpisode(UpdateEpisodeRequest) returns (UpdateEpisodeResponse) {
+        option (google.api.http) = {
+            patch: "/v1/episodes/{episode_id}"
+            body : "*"
+        };
+    };
+
     // 페이지(컷) 생성
     rpc CreateEpisodePage(CreateEpisodePageRequest) returns (EpisodePage) {
         option (google.api.http) = {
             post: "/v1/episodes/{episode_id}/episode-pages"
-            body: "*"
-        };
-    };
-
-    // 회차 페이지 삭제
-    rpc DeleteEpisodePage(DeleteEpisodePageRequest) returns (google.protobuf.Empty) {
-        option (google.api.http) = {
-            delete: "/v1/episode-pages/{episode_page_id}"
-        };
-    };
-    
-    // 회차 페이지 순서 수정
-    rpc UpdateEpisodePageRating(UpdateEpisodePageRatingRequest) returns (EpisodePage) {
-        option (google.api.http) = {
-            patch: "/v1/episode-pages/{episode_page_id}/rating"
-            body: "*"
-        };
-    };
-
-    // 회차 페이지 컷 개수 수정
-    rpc UpdateEpisodePageCutCount(UpdateEpisodePageCutCountRequest) returns (EpisodePage) {
-        option (google.api.http) = {
-            patch: "/v1/episode-pages/{episode_page_id}/cut_count"
             body: "*"
         };
     };
@@ -58,14 +41,17 @@ service EpisodeService {
     // 회차 뷰 히스토리 조회
     rpc ListViewHistories(ListViewHistoriesRequest) returns (ListViewHistoriesResponse) {
         option (google.api.http) = {
-            get: "/v1/episodes/{episode_id}/view_histories"
+            get: "/v1/episodes/{episode_id}/view-histories"
         };
     };
 }
 
 message Episode {
+
     int64 id = 1;
+
     string name = 2;
+
     Status status = 3;
     // 회차 완료 시간(완료 된 경우)
     optional google.protobuf.Timestamp complete_time = 4;
@@ -82,66 +68,32 @@ message EpisodeProcessStatus {
     int32 complete_page_count = 3;
 }
 
-message EpisodePage {
-    int64 id = 1;
-    // 회차 페이지 순서
-    int64 rating = 2;
-    // 회차 페이지 상태 
-    Status status = 3;
-    // 회차 페이지 컷 수
-    int32 cut_count = 4;
-
-    message Detail {
-        // 회차 페이지 ID
-        int64 id = 1;
-        // 회차 페이지 순서
-        int64 rating = 2;
-        // 회차 페이지 상태 
-        Status status = 3;
-        // 회차 페이지 컷 수
-        int32 cut_count = 4;
-        // 작업중인 공정 수 
-        int32 pending_episode_process_count = 5;
-        // 완료된 공정 수 
-        int32 complete_episode_process_count = 6;
-        // 포함된 페이지 공정
-        repeated EpisodePageProcess.Detail episode_page_process_details = 7;
-    }
-}
-
-message EpisodePageProcess {
-    // 페이지-공정 ID
-    int64 id = 1;
-    // 페이지-공정 상태
-    Status status = 2;
-    // 페이지 공정 이름 
-    string name = 3;
-
-    message Detail {
-        // 페이지-공정 ID
-        int64 id = 1;
-        // 페이지-공정 상태
-        Status status = 2;
-        // 페이지 공정 이름 
-        string name = 3;
-
-        // 최신 버전의 페이지-공정-아웃풋 목록
-        PageProcessOutput.Detail page_process_output_details = 4;
-    }
-}
-
 message EpisodeViewHistory {
     // 뷰 히스토리 ID
-    string id = 1;
+    int64 id = 1;
     // 뷰 히스토리에 추가 된 유저 닉네임
     string nickname = 2;
     // 뷰 히스토리 생성 시간
-    string create_time = 3;
+    google.protobuf.Timestamp create_time = 3;
 }
 
 message GetEpisodeRequest {
     // 회차 ID (파라미터)
     int64 episode_id = 1;
+}
+
+message UpdateEpisodeRequest {
+    // 회차 ID (파라미터)
+    int64 episode_id = 1;
+    // 회차 이름
+    string name = 2;
+}
+
+message UpdateEpisodeResponse {
+    // 회차 ID (파라미터)
+    int64 episode_id = 1;
+    // 회차 이름
+    string name = 2;
 }
 
 message GetEpisodeResponse {
@@ -155,25 +107,6 @@ message GetEpisodeResponse {
 message CreateEpisodePageRequest {
     // 생성하는 episode_page의 회차 ID (파라미터)
     int64 episode_id = 1;
-}
-
-message DeleteEpisodePageRequest {
-    // 삭제할 회차-페이지 ID (파라미터)
-    int64 episode_page_id = 1;
-}
-
-message UpdateEpisodePageRatingRequest {
-    // 업데이트 할 회차-페이지 ID (파라미터)
-    int64 episode_page_id = 1;
-    // 순서 업데이트
-    int32 rating = 2;
-}
-
-message UpdateEpisodePageCutCountRequest {
-    // 업데이트 할 회차-페이지 ID (파라미터)
-    int64 episode_page_id = 1;
-    // cut_count
-    int32 cut_count = 2;
 }
 
 message ListViewHistoriesRequest {

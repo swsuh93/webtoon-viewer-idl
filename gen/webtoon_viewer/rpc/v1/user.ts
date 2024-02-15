@@ -345,7 +345,7 @@ export const LoginResponse = {
 
 export interface UserService {
   CreateUser(request: CreateUserRequest): Promise<User>;
-  Login(request: LoginRequest): Promise<User>;
+  Login(request: LoginRequest): Promise<LoginResponse>;
   GetMe(request: Empty): Promise<User>;
 }
 
@@ -366,10 +366,10 @@ export class UserServiceClientImpl implements UserService {
     return promise.then((data) => User.decode(_m0.Reader.create(data)));
   }
 
-  Login(request: LoginRequest): Promise<User> {
+  Login(request: LoginRequest): Promise<LoginResponse> {
     const data = LoginRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "Login", data);
-    return promise.then((data) => User.decode(_m0.Reader.create(data)));
+    return promise.then((data) => LoginResponse.decode(_m0.Reader.create(data)));
   }
 
   GetMe(request: Empty): Promise<User> {

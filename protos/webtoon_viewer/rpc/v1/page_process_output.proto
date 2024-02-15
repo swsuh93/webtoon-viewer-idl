@@ -33,7 +33,7 @@ message PageProcessOutput {
     // 페이지-공정-아웃풋 버전
     int32 version = 2;
     // 페이지-공정-아웃풋 이미지 key & url
-    string output_image = 3;
+    string image = 3;
 
     message Detail {
         // 페이지-공정-아웃풋 ID

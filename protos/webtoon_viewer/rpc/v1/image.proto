@@ -2,10 +2,10 @@ syntax = "proto3";
 package webtoon_viewer.rpc.v1;
 
 message Image {
-    string fieldname = 1;
-    string originalnam = 2;
+    string field_name = 1;
+    string original_name = 2;
     string encoding = 3;
-    string mimetype = 4;
+    string mime_type = 4;
     bytes buffer = 5;
     int32 size = 6;
 }
