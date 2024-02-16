@@ -55,13 +55,12 @@ message CreateEpisodePageProcessOutputRequest {
         image: img.png
     */
 
-    // 페이지-페이지 ID (파라미터)
-    int64 episode_page_id = 1;
     // 페이지-공정 ID (파라미터)
-    int64 episode_process_id = 2;
+    int64 page_process_id = 1;
+
     oneof image_file {
-        bytes image_raw = 3;
-        Image image = 4;
+        bytes image_raw = 2;
+        Image image = 3;
     }
 }
 
