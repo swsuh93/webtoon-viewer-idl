@@ -6,26 +6,26 @@ import "google/api/annotations.proto";
 service PublishLinkService {
     rpc CreatePublishLink(CreatePublishLinkRequest) returns (PublishLink) {
         option (google.api.http) = {
-            post: "/v1/publish_links"
+            post: "/v1/publish-links"
             body: "*"
         };
     };
 
     rpc GetPublishLink(GetPublishLinkRequest) returns (PublishLink) {
         option (google.api.http) = {
-            get: "/v1/publish_links/{publish_link_id}"
+            get: "/v1/publish-links/{publish_link_id}"
         };
     };
 
     rpc ListPublishLinkImages(ListPublishLinkImagesRequest) returns (ListPublishLinkImagesResponse) {
         option (google.api.http) = {
-            get: "/v1/publish_links/{publish_link_id}/images"
+            get: "/v1/publish-links/{publish_link_id}/images"
         };
     };
 
     rpc LoginPublishLink(LoginPublishLinkRequest) returns (LoginPublishLinkResponse) {
         option (google.api.http) = {
-            post: "/v1/publish_links/{publish_link_id}/login"
+            post: "/v1/publish-links/{publish_link_id}/login"
             body: "*"
         };
     };
