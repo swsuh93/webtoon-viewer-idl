@@ -49,7 +49,7 @@ message EpisodePageProcess {
         // 페이지 공정 이름 
         string name = 3;
         // 최신 버전의 페이지-공정-아웃풋 목록
-        PageProcessOutput.Detail page_process_output_details = 4;
+        repeated PageProcessOutput.Detail page_process_output_details = 4;
     }
 }
 

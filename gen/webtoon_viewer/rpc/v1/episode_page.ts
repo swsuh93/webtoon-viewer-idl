@@ -22,7 +22,7 @@ export interface EpisodePageProcessDetail {
   /** 페이지 공정 이름 */
   name: string;
   /** 최신 버전의 페이지-공정-아웃풋 목록 */
-  pageProcessOutputDetails: PageProcessOutputDetail | undefined;
+  pageProcessOutputDetails: PageProcessOutputDetail[];
 }
 
 export interface EpisodePage {
@@ -161,7 +161,7 @@ export const EpisodePageProcess = {
 };
 
 function createBaseEpisodePageProcessDetail(): EpisodePageProcessDetail {
-  return { id: 0, status: 0, name: "", pageProcessOutputDetails: undefined };
+  return { id: 0, status: 0, name: "", pageProcessOutputDetails: [] };
 }
 
 export const EpisodePageProcessDetail = {
@@ -175,8 +175,8 @@ export const EpisodePageProcessDetail = {
     if (message.name !== "") {
       writer.uint32(26).string(message.name);
     }
-    if (message.pageProcessOutputDetails !== undefined) {
-      PageProcessOutputDetail.encode(message.pageProcessOutputDetails, writer.uint32(34).fork()).ldelim();
+    for (const v of message.pageProcessOutputDetails) {
+      PageProcessOutputDetail.encode(v!, writer.uint32(34).fork()).ldelim();
     }
     return writer;
   },
@@ -214,7 +214,7 @@ export const EpisodePageProcessDetail = {
             break;
           }
 
-          message.pageProcessOutputDetails = PageProcessOutputDetail.decode(reader, reader.uint32());
+          message.pageProcessOutputDetails.push(PageProcessOutputDetail.decode(reader, reader.uint32()));
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -230,9 +230,9 @@ export const EpisodePageProcessDetail = {
       id: isSet(object.id) ? globalThis.Number(object.id) : 0,
       status: isSet(object.status) ? statusFromJSON(object.status) : 0,
       name: isSet(object.name) ? globalThis.String(object.name) : "",
-      pageProcessOutputDetails: isSet(object.pageProcessOutputDetails)
-        ? PageProcessOutputDetail.fromJSON(object.pageProcessOutputDetails)
-        : undefined,
+      pageProcessOutputDetails: globalThis.Array.isArray(object?.pageProcessOutputDetails)
+        ? object.pageProcessOutputDetails.map((e: any) => PageProcessOutputDetail.fromJSON(e))
+        : [],
     };
   },
 
@@ -247,8 +247,8 @@ export const EpisodePageProcessDetail = {
     if (message.name !== "") {
       obj.name = message.name;
     }
-    if (message.pageProcessOutputDetails !== undefined) {
-      obj.pageProcessOutputDetails = PageProcessOutputDetail.toJSON(message.pageProcessOutputDetails);
+    if (message.pageProcessOutputDetails?.length) {
+      obj.pageProcessOutputDetails = message.pageProcessOutputDetails.map((e) => PageProcessOutputDetail.toJSON(e));
     }
     return obj;
   },
@@ -262,9 +262,7 @@ export const EpisodePageProcessDetail = {
     message.status = object.status ?? 0;
     message.name = object.name ?? "";
     message.pageProcessOutputDetails =
-      (object.pageProcessOutputDetails !== undefined && object.pageProcessOutputDetails !== null)
-        ? PageProcessOutputDetail.fromPartial(object.pageProcessOutputDetails)
-        : undefined;
+      object.pageProcessOutputDetails?.map((e) => PageProcessOutputDetail.fromPartial(e)) || [];
     return message;
   },
 };
