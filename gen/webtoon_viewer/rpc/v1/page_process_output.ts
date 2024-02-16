@@ -33,10 +33,8 @@ export interface PageProcessOutputDetail {
  * 아래의 형태로 전송 됩니다.
  */
 export interface CreateEpisodePageProcessOutputRequest {
-  /** 페이지-페이지 ID (파라미터) */
-  episodePageId: number;
   /** 페이지-공정 ID (파라미터) */
-  episodeProcessId: number;
+  pageProcessId: number;
   imageRaw?: Uint8Array | undefined;
   image?: Image | undefined;
 }
@@ -259,22 +257,19 @@ export const PageProcessOutputDetail = {
 };
 
 function createBaseCreateEpisodePageProcessOutputRequest(): CreateEpisodePageProcessOutputRequest {
-  return { episodePageId: 0, episodeProcessId: 0, imageRaw: undefined, image: undefined };
+  return { pageProcessId: 0, imageRaw: undefined, image: undefined };
 }
 
 export const CreateEpisodePageProcessOutputRequest = {
   encode(message: CreateEpisodePageProcessOutputRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.episodePageId !== 0) {
-      writer.uint32(8).int64(message.episodePageId);
-    }
-    if (message.episodeProcessId !== 0) {
-      writer.uint32(16).int64(message.episodeProcessId);
+    if (message.pageProcessId !== 0) {
+      writer.uint32(8).int64(message.pageProcessId);
     }
     if (message.imageRaw !== undefined) {
-      writer.uint32(26).bytes(message.imageRaw);
+      writer.uint32(18).bytes(message.imageRaw);
     }
     if (message.image !== undefined) {
-      Image.encode(message.image, writer.uint32(34).fork()).ldelim();
+      Image.encode(message.image, writer.uint32(26).fork()).ldelim();
     }
     return writer;
   },
@@ -291,24 +286,17 @@ export const CreateEpisodePageProcessOutputRequest = {
             break;
           }
 
-          message.episodePageId = longToNumber(reader.int64() as Long);
+          message.pageProcessId = longToNumber(reader.int64() as Long);
           continue;
         case 2:
-          if (tag !== 16) {
-            break;
-          }
-
-          message.episodeProcessId = longToNumber(reader.int64() as Long);
-          continue;
-        case 3:
-          if (tag !== 26) {
+          if (tag !== 18) {
             break;
           }
 
           message.imageRaw = reader.bytes();
           continue;
-        case 4:
-          if (tag !== 34) {
+        case 3:
+          if (tag !== 26) {
             break;
           }
 
@@ -325,8 +313,7 @@ export const CreateEpisodePageProcessOutputRequest = {
 
   fromJSON(object: any): CreateEpisodePageProcessOutputRequest {
     return {
-      episodePageId: isSet(object.episodePageId) ? globalThis.Number(object.episodePageId) : 0,
-      episodeProcessId: isSet(object.episodeProcessId) ? globalThis.Number(object.episodeProcessId) : 0,
+      pageProcessId: isSet(object.pageProcessId) ? globalThis.Number(object.pageProcessId) : 0,
       imageRaw: isSet(object.imageRaw) ? bytesFromBase64(object.imageRaw) : undefined,
       image: isSet(object.image) ? Image.fromJSON(object.image) : undefined,
     };
@@ -334,11 +321,8 @@ export const CreateEpisodePageProcessOutputRequest = {
 
   toJSON(message: CreateEpisodePageProcessOutputRequest): unknown {
     const obj: any = {};
-    if (message.episodePageId !== 0) {
-      obj.episodePageId = Math.round(message.episodePageId);
-    }
-    if (message.episodeProcessId !== 0) {
-      obj.episodeProcessId = Math.round(message.episodeProcessId);
+    if (message.pageProcessId !== 0) {
+      obj.pageProcessId = Math.round(message.pageProcessId);
     }
     if (message.imageRaw !== undefined) {
       obj.imageRaw = base64FromBytes(message.imageRaw);
@@ -358,8 +342,7 @@ export const CreateEpisodePageProcessOutputRequest = {
     object: I,
   ): CreateEpisodePageProcessOutputRequest {
     const message = createBaseCreateEpisodePageProcessOutputRequest();
-    message.episodePageId = object.episodePageId ?? 0;
-    message.episodeProcessId = object.episodeProcessId ?? 0;
+    message.pageProcessId = object.pageProcessId ?? 0;
     message.imageRaw = object.imageRaw ?? undefined;
     message.image = (object.image !== undefined && object.image !== null) ? Image.fromPartial(object.image) : undefined;
     return message;
