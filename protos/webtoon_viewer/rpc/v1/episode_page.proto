@@ -1,0 +1,101 @@
+syntax = "proto3";
+package webtoon_viewer.rpc.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/empty.proto";
+
+import "webtoon_viewer/rpc/v1/enum.proto";
+import "webtoon_viewer/rpc/v1/page_process_output.proto";
+
+service EpisodePageService {
+    // 회차 페이지 삭제
+    rpc DeleteEpisodePage(DeleteEpisodePageRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            delete: "/v1/episode-pages/{episode_page_id}"
+        };
+    };
+    
+    // 회차 페이지 순서 수정
+    rpc UpdateEpisodePageRating(UpdateEpisodePageRatingRequest) returns (EpisodePage) {
+        option (google.api.http) = {
+            patch: "/v1/episode-pages/{episode_page_id}/rating"
+            body: "*"
+        };
+    };
+
+    // 회차 페이지 컷 개수 수정
+    rpc UpdateEpisodePageCutCount(UpdateEpisodePageCutCountRequest) returns (EpisodePage) {
+        option (google.api.http) = {
+            patch: "/v1/episode-pages/{episode_page_id}/cut-count"
+            body: "*"
+        };
+    };
+}
+
+message EpisodePageProcess {
+    // 페이지-공정 ID
+    int64 id = 1;
+    // 페이지-공정 상태
+    Status status = 2;
+    // 페이지 공정 이름 
+    string name = 3;
+
+    message Detail {
+        // 페이지-공정 ID
+        int64 id = 1;
+        // 페이지-공정 상태
+        Status status = 2;
+        // 페이지 공정 이름 
+        string name = 3;
+        // 최신 버전의 페이지-공정-아웃풋 목록
+        repeated PageProcessOutput.Detail page_process_output_details = 4;
+    }
+}
+
+message EpisodePage {
+    int64 id = 1;
+    // 회차 페이지 순서
+    int64 rating = 2;
+    // 회차 페이지 상태 
+    Status status = 3;
+    // 회차 페이지 컷 수
+    int32 cut_count = 4;
+
+    message Detail {
+        // 회차 페이지 ID
+        int64 id = 1;
+        // 회차 페이지 순서
+        int64 rating = 2;
+        // 회차 페이지 상태 
+        Status status = 3;
+        // 회차 페이지 컷 수
+        int32 cut_count = 4;
+        // 작업중인 공정 수 
+        int32 pending_episode_process_count = 5;
+        // 완료된 공정 수 
+        int32 complete_episode_process_count = 6;
+        // 포함된 페이지 공정
+        repeated EpisodePageProcess.Detail episode_page_process_details = 7;
+    }
+}
+
+message DeleteEpisodePageRequest {
+    // 삭제할 회차-페이지 ID (파라미터)
+    int64 episode_page_id = 1;
+}
+
+message UpdateEpisodePageRatingRequest {
+    // 업데이트 할 회차-페이지 ID (파라미터)
+    int64 episode_page_id = 1;
+    // 순서 업데이트
+    int32 rating = 2;
+}
+
+message UpdateEpisodePageCutCountRequest {
+    // 업데이트 할 회차-페이지 ID (파라미터)
+    int64 episode_page_id = 1;
+    // cut_count
+    int32 cut_count = 2;
+}
+

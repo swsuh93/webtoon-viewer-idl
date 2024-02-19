@@ -8,6 +8,7 @@ import "google/protobuf/empty.proto";
 
 import "webtoon_viewer/rpc/v1/enum.proto";
 import "webtoon_viewer/rpc/v1/output_reaction.proto";
+import "webtoon_viewer/rpc/v1/image.proto";
 
 service PageProcessOutputService {
     // 페이지-공정 아웃풋 생성
@@ -32,7 +33,7 @@ message PageProcessOutput {
     // 페이지-공정-아웃풋 버전
     int32 version = 2;
     // 페이지-공정-아웃풋 이미지 key & url
-    string output_image = 3;
+    string image = 3;
 
     message Detail {
         // 페이지-공정-아웃풋 ID
@@ -54,11 +55,13 @@ message CreateEpisodePageProcessOutputRequest {
         image: img.png
     */
 
-    // 페이지-페이지 ID (파라미터)
-    int64 episode_page_id = 1;
     // 페이지-공정 ID (파라미터)
-    int64 episode_process_id = 2;
-    bytes image = 3;
+    int64 page_process_id = 1;
+
+    oneof image_file {
+        bytes image_raw = 2;
+        Image image = 3;
+    }
 }
 
 message DeleteEpisodePageProcessOutputRequest {

@@ -2,6 +2,7 @@
 import Long from "long";
 import _m0 from "protobufjs/minimal";
 import { Episode } from "./episode";
+import { Image } from "./image";
 
 export interface Project {
   /** 프로젝트 id */
@@ -58,14 +59,10 @@ export interface ListProjectsResponse {
  * 아래의 형태로 전송 됩니다.
  */
 export interface CreateProjectRequest {
-  /**
-   * image: img.png,
-   * data: {
-   * name: "프로젝트 이름",
-   * abbreviation: "프로젝트 약어"
-   * }
-   */
-  image: Uint8Array;
+  imageRaw?: Uint8Array | undefined;
+  image?:
+    | Image
+    | undefined;
   /** 프로젝트 이름 */
   name: string;
   /** 프로젝트 약어 */
@@ -602,19 +599,22 @@ export const ListProjectsResponse = {
 };
 
 function createBaseCreateProjectRequest(): CreateProjectRequest {
-  return { image: new Uint8Array(0), name: "", abbreviation: "" };
+  return { imageRaw: undefined, image: undefined, name: "", abbreviation: "" };
 }
 
 export const CreateProjectRequest = {
   encode(message: CreateProjectRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.image.length !== 0) {
-      writer.uint32(10).bytes(message.image);
+    if (message.imageRaw !== undefined) {
+      writer.uint32(10).bytes(message.imageRaw);
+    }
+    if (message.image !== undefined) {
+      Image.encode(message.image, writer.uint32(18).fork()).ldelim();
     }
     if (message.name !== "") {
-      writer.uint32(18).string(message.name);
+      writer.uint32(26).string(message.name);
     }
     if (message.abbreviation !== "") {
-      writer.uint32(26).string(message.abbreviation);
+      writer.uint32(34).string(message.abbreviation);
     }
     return writer;
   },
@@ -631,17 +631,24 @@ export const CreateProjectRequest = {
             break;
           }
 
-          message.image = reader.bytes();
+          message.imageRaw = reader.bytes();
           continue;
         case 2:
           if (tag !== 18) {
             break;
           }
 
-          message.name = reader.string();
+          message.image = Image.decode(reader, reader.uint32());
           continue;
         case 3:
           if (tag !== 26) {
+            break;
+          }
+
+          message.name = reader.string();
+          continue;
+        case 4:
+          if (tag !== 34) {
             break;
           }
 
@@ -658,7 +665,8 @@ export const CreateProjectRequest = {
 
   fromJSON(object: any): CreateProjectRequest {
     return {
-      image: isSet(object.image) ? bytesFromBase64(object.image) : new Uint8Array(0),
+      imageRaw: isSet(object.imageRaw) ? bytesFromBase64(object.imageRaw) : undefined,
+      image: isSet(object.image) ? Image.fromJSON(object.image) : undefined,
       name: isSet(object.name) ? globalThis.String(object.name) : "",
       abbreviation: isSet(object.abbreviation) ? globalThis.String(object.abbreviation) : "",
     };
@@ -666,8 +674,11 @@ export const CreateProjectRequest = {
 
   toJSON(message: CreateProjectRequest): unknown {
     const obj: any = {};
-    if (message.image.length !== 0) {
-      obj.image = base64FromBytes(message.image);
+    if (message.imageRaw !== undefined) {
+      obj.imageRaw = base64FromBytes(message.imageRaw);
+    }
+    if (message.image !== undefined) {
+      obj.image = Image.toJSON(message.image);
     }
     if (message.name !== "") {
       obj.name = message.name;
@@ -683,7 +694,8 @@ export const CreateProjectRequest = {
   },
   fromPartial<I extends Exact<DeepPartial<CreateProjectRequest>, I>>(object: I): CreateProjectRequest {
     const message = createBaseCreateProjectRequest();
-    message.image = object.image ?? new Uint8Array(0);
+    message.imageRaw = object.imageRaw ?? undefined;
+    message.image = (object.image !== undefined && object.image !== null) ? Image.fromPartial(object.image) : undefined;
     message.name = object.name ?? "";
     message.abbreviation = object.abbreviation ?? "";
     return message;

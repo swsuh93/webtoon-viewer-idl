@@ -12,7 +12,7 @@ service UserService {
         };
     };
 
-    rpc Login(LoginRequest) returns (User) {
+    rpc Login(LoginRequest) returns (LoginResponse) {
         option (google.api.http) = {
             post: "/v1/users/login"
             body: "*"

@@ -5,6 +5,7 @@ import "google/api/annotations.proto";
 
 import "webtoon_viewer/rpc/v1/enum.proto";
 import "webtoon_viewer/rpc/v1/episode.proto";
+import "webtoon_viewer/rpc/v1/image.proto";
 
 service ProjectService {
     // 프로젝트 상세 정보 조회
@@ -105,11 +106,14 @@ message CreateProjectRequest {
             abbreviation: "프로젝트 약어"
         }
     */
-    bytes image = 1;
+    oneof image_file {
+        bytes image_raw = 1;
+        Image image = 2;
+    }
     // 프로젝트 이름
-    string name = 2;
+    string name = 3;
     // 프로젝트 약어
-    string abbreviation = 3;
+    string abbreviation = 4;
 }
 
 message CreateEpisodeRequest {
