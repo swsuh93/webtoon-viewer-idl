@@ -73,8 +73,8 @@ message EpisodeViewHistory {
     int64 id = 1;
     // 뷰 히스토리에 추가 된 유저 닉네임
     string nickname = 2;
-    // 뷰 히스토리 생성 시간
-    google.protobuf.Timestamp create_time = 3;
+    // 뷰 히스토리 수정 시간
+    google.protobuf.Timestamp update_time = 3;
 }
 
 message GetEpisodeRequest {
