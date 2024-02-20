@@ -119,7 +119,10 @@ message ListViewHistoriesRequest {
 }
 
 message ListViewHistoriesResponse {
-    repeated EpisodeViewHistory episode_view_histories = 1;
+    // 전체 뷰 히스토리 개수
+    int32 total_count = 1;
+    // 뷰 히스토리 배열 정보
+    repeated EpisodeViewHistory episode_view_histories = 2;
 }
 
 message ListEpisodePagesRequest {

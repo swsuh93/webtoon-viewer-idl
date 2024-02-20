@@ -81,6 +81,9 @@ export interface ListViewHistoriesRequest {
 }
 
 export interface ListViewHistoriesResponse {
+  /** 전체 뷰 히스토리 개수 */
+  totalCount: number;
+  /** 뷰 히스토리 배열 정보 */
   episodeViewHistories: EpisodeViewHistory[];
 }
 
@@ -853,13 +856,16 @@ export const ListViewHistoriesRequest = {
 };
 
 function createBaseListViewHistoriesResponse(): ListViewHistoriesResponse {
-  return { episodeViewHistories: [] };
+  return { totalCount: 0, episodeViewHistories: [] };
 }
 
 export const ListViewHistoriesResponse = {
   encode(message: ListViewHistoriesResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.totalCount !== 0) {
+      writer.uint32(8).int32(message.totalCount);
+    }
     for (const v of message.episodeViewHistories) {
-      EpisodeViewHistory.encode(v!, writer.uint32(10).fork()).ldelim();
+      EpisodeViewHistory.encode(v!, writer.uint32(18).fork()).ldelim();
     }
     return writer;
   },
@@ -872,7 +878,14 @@ export const ListViewHistoriesResponse = {
       const tag = reader.uint32();
       switch (tag >>> 3) {
         case 1:
-          if (tag !== 10) {
+          if (tag !== 8) {
+            break;
+          }
+
+          message.totalCount = reader.int32();
+          continue;
+        case 2:
+          if (tag !== 18) {
             break;
           }
 
@@ -889,6 +902,7 @@ export const ListViewHistoriesResponse = {
 
   fromJSON(object: any): ListViewHistoriesResponse {
     return {
+      totalCount: isSet(object.totalCount) ? globalThis.Number(object.totalCount) : 0,
       episodeViewHistories: globalThis.Array.isArray(object?.episodeViewHistories)
         ? object.episodeViewHistories.map((e: any) => EpisodeViewHistory.fromJSON(e))
         : [],
@@ -897,6 +911,9 @@ export const ListViewHistoriesResponse = {
 
   toJSON(message: ListViewHistoriesResponse): unknown {
     const obj: any = {};
+    if (message.totalCount !== 0) {
+      obj.totalCount = Math.round(message.totalCount);
+    }
     if (message.episodeViewHistories?.length) {
       obj.episodeViewHistories = message.episodeViewHistories.map((e) => EpisodeViewHistory.toJSON(e));
     }
@@ -908,6 +925,7 @@ export const ListViewHistoriesResponse = {
   },
   fromPartial<I extends Exact<DeepPartial<ListViewHistoriesResponse>, I>>(object: I): ListViewHistoriesResponse {
     const message = createBaseListViewHistoriesResponse();
+    message.totalCount = object.totalCount ?? 0;
     message.episodeViewHistories = object.episodeViewHistories?.map((e) => EpisodeViewHistory.fromPartial(e)) || [];
     return message;
   },
