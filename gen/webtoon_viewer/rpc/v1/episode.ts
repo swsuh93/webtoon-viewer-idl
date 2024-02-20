@@ -31,8 +31,8 @@ export interface EpisodeViewHistory {
   id: number;
   /** 뷰 히스토리에 추가 된 유저 닉네임 */
   nickname: string;
-  /** 뷰 히스토리 생성 시간 */
-  createTime: Date | undefined;
+  /** 뷰 히스토리 수정 시간 */
+  updateTime: Date | undefined;
 }
 
 export interface GetEpisodeRequest {
@@ -325,7 +325,7 @@ export const EpisodeProcessStatus = {
 };
 
 function createBaseEpisodeViewHistory(): EpisodeViewHistory {
-  return { id: 0, nickname: "", createTime: undefined };
+  return { id: 0, nickname: "", updateTime: undefined };
 }
 
 export const EpisodeViewHistory = {
@@ -336,8 +336,8 @@ export const EpisodeViewHistory = {
     if (message.nickname !== "") {
       writer.uint32(18).string(message.nickname);
     }
-    if (message.createTime !== undefined) {
-      Timestamp.encode(toTimestamp(message.createTime), writer.uint32(26).fork()).ldelim();
+    if (message.updateTime !== undefined) {
+      Timestamp.encode(toTimestamp(message.updateTime), writer.uint32(26).fork()).ldelim();
     }
     return writer;
   },
@@ -368,7 +368,7 @@ export const EpisodeViewHistory = {
             break;
           }
 
-          message.createTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+          message.updateTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -383,7 +383,7 @@ export const EpisodeViewHistory = {
     return {
       id: isSet(object.id) ? globalThis.Number(object.id) : 0,
       nickname: isSet(object.nickname) ? globalThis.String(object.nickname) : "",
-      createTime: isSet(object.createTime) ? fromJsonTimestamp(object.createTime) : undefined,
+      updateTime: isSet(object.updateTime) ? fromJsonTimestamp(object.updateTime) : undefined,
     };
   },
 
@@ -395,8 +395,8 @@ export const EpisodeViewHistory = {
     if (message.nickname !== "") {
       obj.nickname = message.nickname;
     }
-    if (message.createTime !== undefined) {
-      obj.createTime = message.createTime.toISOString();
+    if (message.updateTime !== undefined) {
+      obj.updateTime = message.updateTime.toISOString();
     }
     return obj;
   },
@@ -408,7 +408,7 @@ export const EpisodeViewHistory = {
     const message = createBaseEpisodeViewHistory();
     message.id = object.id ?? 0;
     message.nickname = object.nickname ?? "";
-    message.createTime = object.createTime ?? undefined;
+    message.updateTime = object.updateTime ?? undefined;
     return message;
   },
 };
