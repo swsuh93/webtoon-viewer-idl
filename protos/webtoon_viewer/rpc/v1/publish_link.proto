@@ -11,12 +11,6 @@ service PublishLinkService {
         };
     };
 
-    rpc GetPublishLink(GetPublishLinkRequest) returns (PublishLink) {
-        option (google.api.http) = {
-            get: "/v1/publish-links/{publish_link_id}"
-        };
-    };
-
     rpc ListPublishLinkImages(ListPublishLinkImagesRequest) returns (ListPublishLinkImagesResponse) {
         option (google.api.http) = {
             get: "/v1/publish-links/{publish_link_id}/images"
@@ -33,10 +27,9 @@ service PublishLinkService {
 
 message PublishLink {
     int64 id = 1;
-    // 생성된 공유 링크 ex) https://xxx.xxx/published/{:publish-link-id}
-    string link = 2;
     // 만료 되는 일자
-    string expire_time = 3;
+    string expire_time = 2;
+    string password = 3;
 }
 
 message CreatePublishLinkRequest {
@@ -46,12 +39,6 @@ message CreatePublishLinkRequest {
     string password = 2;
     // 공유 링크 대상
     string recipient = 3;
-}
-
-message CreatePublishLinkResponse {
-    PublishLink publish_link = 1;
-    // 설정 된 비밀번호(유저 확인용)
-    string password = 2;
 }
 
 message ListPublishLinkImagesRequest {
@@ -75,9 +62,4 @@ message LoginPublishLinkRequest {
 
 message LoginPublishLinkResponse {
     string publish_link_token = 1;
-}
-
-message GetPublishLinkRequest {
-    // 공유 받은 publish link id (파라미터)
-    int64 publish_link_id = 1;
 }
