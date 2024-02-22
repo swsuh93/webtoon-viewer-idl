@@ -15,7 +15,10 @@ export interface Episode {
     | undefined;
   /** 회차에 등록 된 공정 별 진행 상황(완료 기준) */
   episodeProcesses: EpisodeProcessStatus[];
+  /** 회차 페이지 수 합 */
   totalPageCount: number;
+  /** 회차 페이지내 컷 수 합 */
+  totalCutCount: number;
 }
 
 export interface EpisodeProcessStatus {
@@ -100,7 +103,15 @@ export interface ListEpisodePagesResponse {
 }
 
 function createBaseEpisode(): Episode {
-  return { id: 0, name: "", status: 0, completeTime: undefined, episodeProcesses: [], totalPageCount: 0 };
+  return {
+    id: 0,
+    name: "",
+    status: 0,
+    completeTime: undefined,
+    episodeProcesses: [],
+    totalPageCount: 0,
+    totalCutCount: 0,
+  };
 }
 
 export const Episode = {
@@ -122,6 +133,9 @@ export const Episode = {
     }
     if (message.totalPageCount !== 0) {
       writer.uint32(48).int32(message.totalPageCount);
+    }
+    if (message.totalCutCount !== 0) {
+      writer.uint32(56).int32(message.totalCutCount);
     }
     return writer;
   },
@@ -175,6 +189,13 @@ export const Episode = {
 
           message.totalPageCount = reader.int32();
           continue;
+        case 7:
+          if (tag !== 56) {
+            break;
+          }
+
+          message.totalCutCount = reader.int32();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -194,6 +215,7 @@ export const Episode = {
         ? object.episodeProcesses.map((e: any) => EpisodeProcessStatus.fromJSON(e))
         : [],
       totalPageCount: isSet(object.totalPageCount) ? globalThis.Number(object.totalPageCount) : 0,
+      totalCutCount: isSet(object.totalCutCount) ? globalThis.Number(object.totalCutCount) : 0,
     };
   },
 
@@ -217,6 +239,9 @@ export const Episode = {
     if (message.totalPageCount !== 0) {
       obj.totalPageCount = Math.round(message.totalPageCount);
     }
+    if (message.totalCutCount !== 0) {
+      obj.totalCutCount = Math.round(message.totalCutCount);
+    }
     return obj;
   },
 
@@ -231,6 +256,7 @@ export const Episode = {
     message.completeTime = object.completeTime ?? undefined;
     message.episodeProcesses = object.episodeProcesses?.map((e) => EpisodeProcessStatus.fromPartial(e)) || [];
     message.totalPageCount = object.totalPageCount ?? 0;
+    message.totalCutCount = object.totalCutCount ?? 0;
     return message;
   },
 };
