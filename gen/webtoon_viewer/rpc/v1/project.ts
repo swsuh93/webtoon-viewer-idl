@@ -170,16 +170,16 @@ export const Project = {
 
   toJSON(message: Project): unknown {
     const obj: any = {};
-    if (message.id !== 0) {
+    if (message.id !== undefined) {
       obj.id = Math.round(message.id);
     }
-    if (message.name !== "") {
+    if (message.name !== undefined) {
       obj.name = message.name;
     }
-    if (message.abbreviation !== "") {
+    if (message.abbreviation !== undefined) {
       obj.abbreviation = message.abbreviation;
     }
-    if (message.thumbnail !== "") {
+    if (message.thumbnail !== undefined) {
       obj.thumbnail = message.thumbnail;
     }
     return obj;
@@ -298,19 +298,19 @@ export const ProjectDetail = {
 
   toJSON(message: ProjectDetail): unknown {
     const obj: any = {};
-    if (message.id !== 0) {
+    if (message.id !== undefined) {
       obj.id = Math.round(message.id);
     }
-    if (message.name !== "") {
+    if (message.name !== undefined) {
       obj.name = message.name;
     }
-    if (message.abbreviation !== "") {
+    if (message.abbreviation !== undefined) {
       obj.abbreviation = message.abbreviation;
     }
-    if (message.thumbnail !== "") {
+    if (message.thumbnail !== undefined) {
       obj.thumbnail = message.thumbnail;
     }
-    if (message.totalEpisodeCount !== 0) {
+    if (message.totalEpisodeCount !== undefined) {
       obj.totalEpisodeCount = Math.round(message.totalEpisodeCount);
     }
     if (message.projectProcesses?.length) {
@@ -388,10 +388,10 @@ export const ProjectProcess = {
 
   toJSON(message: ProjectProcess): unknown {
     const obj: any = {};
-    if (message.name !== "") {
+    if (message.name !== undefined) {
       obj.name = message.name;
     }
-    if (message.completeCount !== 0) {
+    if (message.completeCount !== undefined) {
       obj.completeCount = Math.round(message.completeCount);
     }
     return obj;
@@ -449,7 +449,7 @@ export const GetProjectRequest = {
 
   toJSON(message: GetProjectRequest): unknown {
     const obj: any = {};
-    if (message.projectId !== 0) {
+    if (message.projectId !== undefined) {
       obj.projectId = Math.round(message.projectId);
     }
     return obj;
@@ -519,10 +519,10 @@ export const ListProjectsRequest = {
 
   toJSON(message: ListProjectsRequest): unknown {
     const obj: any = {};
-    if (message.skip !== 0) {
+    if (message.skip !== undefined) {
       obj.skip = Math.round(message.skip);
     }
-    if (message.limit !== 0) {
+    if (message.limit !== undefined) {
       obj.limit = Math.round(message.limit);
     }
     return obj;
@@ -680,10 +680,10 @@ export const CreateProjectRequest = {
     if (message.image !== undefined) {
       obj.image = Image.toJSON(message.image);
     }
-    if (message.name !== "") {
+    if (message.name !== undefined) {
       obj.name = message.name;
     }
-    if (message.abbreviation !== "") {
+    if (message.abbreviation !== undefined) {
       obj.abbreviation = message.abbreviation;
     }
     return obj;
@@ -756,10 +756,10 @@ export const CreateEpisodeRequest = {
 
   toJSON(message: CreateEpisodeRequest): unknown {
     const obj: any = {};
-    if (message.projectId !== 0) {
+    if (message.projectId !== undefined) {
       obj.projectId = Math.round(message.projectId);
     }
-    if (message.name !== "") {
+    if (message.name !== undefined) {
       obj.name = message.name;
     }
     return obj;
@@ -841,13 +841,13 @@ export const ListEpisodesRequest = {
 
   toJSON(message: ListEpisodesRequest): unknown {
     const obj: any = {};
-    if (message.projectId !== 0) {
+    if (message.projectId !== undefined) {
       obj.projectId = Math.round(message.projectId);
     }
-    if (message.skip !== 0) {
+    if (message.skip !== undefined) {
       obj.skip = Math.round(message.skip);
     }
-    if (message.limit !== 0) {
+    if (message.limit !== undefined) {
       obj.limit = Math.round(message.limit);
     }
     return obj;
@@ -919,7 +919,7 @@ export const ListEpisodesResponse = {
 
   toJSON(message: ListEpisodesResponse): unknown {
     const obj: any = {};
-    if (message.totalCount !== 0) {
+    if (message.totalCount !== undefined) {
       obj.totalCount = Math.round(message.totalCount);
     }
     if (message.episodes?.length) {

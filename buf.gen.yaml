@@ -10,5 +10,6 @@ plugins:
       - useSnakeTypeName=false
       - esModuleInterop=true
       - useNumericEnumForJson=true
+      - emitDefaultValues=json-methods
       # - nestJs=true
       # - addNestjsRestParameter=true

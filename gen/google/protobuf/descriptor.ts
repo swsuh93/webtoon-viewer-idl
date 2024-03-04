@@ -2155,10 +2155,10 @@ export const FileDescriptorProto = {
 
   toJSON(message: FileDescriptorProto): unknown {
     const obj: any = {};
-    if (message.name !== "") {
+    if (message.name !== undefined) {
       obj.name = message.name;
     }
-    if (message.package !== "") {
+    if (message.package !== undefined) {
       obj.package = message.package;
     }
     if (message.dependency?.length) {
@@ -2188,10 +2188,10 @@ export const FileDescriptorProto = {
     if (message.sourceCodeInfo !== undefined) {
       obj.sourceCodeInfo = SourceCodeInfo.toJSON(message.sourceCodeInfo);
     }
-    if (message.syntax !== "") {
+    if (message.syntax !== undefined) {
       obj.syntax = message.syntax;
     }
-    if (message.edition !== 0) {
+    if (message.edition !== undefined) {
       obj.edition = editionToJSON(message.edition);
     }
     return obj;
@@ -2392,7 +2392,7 @@ export const DescriptorProto = {
 
   toJSON(message: DescriptorProto): unknown {
     const obj: any = {};
-    if (message.name !== "") {
+    if (message.name !== undefined) {
       obj.name = message.name;
     }
     if (message.field?.length) {
@@ -2511,10 +2511,10 @@ export const DescriptorProtoExtensionRange = {
 
   toJSON(message: DescriptorProtoExtensionRange): unknown {
     const obj: any = {};
-    if (message.start !== 0) {
+    if (message.start !== undefined) {
       obj.start = Math.round(message.start);
     }
-    if (message.end !== 0) {
+    if (message.end !== undefined) {
       obj.end = Math.round(message.end);
     }
     if (message.options !== undefined) {
@@ -2593,10 +2593,10 @@ export const DescriptorProtoReservedRange = {
 
   toJSON(message: DescriptorProtoReservedRange): unknown {
     const obj: any = {};
-    if (message.start !== 0) {
+    if (message.start !== undefined) {
       obj.start = Math.round(message.start);
     }
-    if (message.end !== 0) {
+    if (message.end !== undefined) {
       obj.end = Math.round(message.end);
     }
     return obj;
@@ -2704,7 +2704,7 @@ export const ExtensionRangeOptions = {
     if (message.features !== undefined) {
       obj.features = FeatureSet.toJSON(message.features);
     }
-    if (message.verification !== 0) {
+    if (message.verification !== undefined) {
       obj.verification = extensionRangeOptionsVerificationStateToJSON(message.verification);
     }
     return obj;
@@ -2812,19 +2812,19 @@ export const ExtensionRangeOptionsDeclaration = {
 
   toJSON(message: ExtensionRangeOptionsDeclaration): unknown {
     const obj: any = {};
-    if (message.number !== 0) {
+    if (message.number !== undefined) {
       obj.number = Math.round(message.number);
     }
-    if (message.fullName !== "") {
+    if (message.fullName !== undefined) {
       obj.fullName = message.fullName;
     }
-    if (message.type !== "") {
+    if (message.type !== undefined) {
       obj.type = message.type;
     }
-    if (message.reserved === true) {
+    if (message.reserved !== undefined) {
       obj.reserved = message.reserved;
     }
-    if (message.repeated === true) {
+    if (message.repeated !== undefined) {
       obj.repeated = message.repeated;
     }
     return obj;
@@ -3013,37 +3013,37 @@ export const FieldDescriptorProto = {
 
   toJSON(message: FieldDescriptorProto): unknown {
     const obj: any = {};
-    if (message.name !== "") {
+    if (message.name !== undefined) {
       obj.name = message.name;
     }
-    if (message.number !== 0) {
+    if (message.number !== undefined) {
       obj.number = Math.round(message.number);
     }
-    if (message.label !== 1) {
+    if (message.label !== undefined) {
       obj.label = fieldDescriptorProtoLabelToJSON(message.label);
     }
-    if (message.type !== 1) {
+    if (message.type !== undefined) {
       obj.type = fieldDescriptorProtoTypeToJSON(message.type);
     }
-    if (message.typeName !== "") {
+    if (message.typeName !== undefined) {
       obj.typeName = message.typeName;
     }
-    if (message.extendee !== "") {
+    if (message.extendee !== undefined) {
       obj.extendee = message.extendee;
     }
-    if (message.defaultValue !== "") {
+    if (message.defaultValue !== undefined) {
       obj.defaultValue = message.defaultValue;
     }
-    if (message.oneofIndex !== 0) {
+    if (message.oneofIndex !== undefined) {
       obj.oneofIndex = Math.round(message.oneofIndex);
     }
-    if (message.jsonName !== "") {
+    if (message.jsonName !== undefined) {
       obj.jsonName = message.jsonName;
     }
     if (message.options !== undefined) {
       obj.options = FieldOptions.toJSON(message.options);
     }
-    if (message.proto3Optional === true) {
+    if (message.proto3Optional !== undefined) {
       obj.proto3Optional = message.proto3Optional;
     }
     return obj;
@@ -3125,7 +3125,7 @@ export const OneofDescriptorProto = {
 
   toJSON(message: OneofDescriptorProto): unknown {
     const obj: any = {};
-    if (message.name !== "") {
+    if (message.name !== undefined) {
       obj.name = message.name;
     }
     if (message.options !== undefined) {
@@ -3240,7 +3240,7 @@ export const EnumDescriptorProto = {
 
   toJSON(message: EnumDescriptorProto): unknown {
     const obj: any = {};
-    if (message.name !== "") {
+    if (message.name !== undefined) {
       obj.name = message.name;
     }
     if (message.value?.length) {
@@ -3328,10 +3328,10 @@ export const EnumDescriptorProtoEnumReservedRange = {
 
   toJSON(message: EnumDescriptorProtoEnumReservedRange): unknown {
     const obj: any = {};
-    if (message.start !== 0) {
+    if (message.start !== undefined) {
       obj.start = Math.round(message.start);
     }
-    if (message.end !== 0) {
+    if (message.end !== undefined) {
       obj.end = Math.round(message.end);
     }
     return obj;
@@ -3417,10 +3417,10 @@ export const EnumValueDescriptorProto = {
 
   toJSON(message: EnumValueDescriptorProto): unknown {
     const obj: any = {};
-    if (message.name !== "") {
+    if (message.name !== undefined) {
       obj.name = message.name;
     }
-    if (message.number !== 0) {
+    if (message.number !== undefined) {
       obj.number = Math.round(message.number);
     }
     if (message.options !== undefined) {
@@ -3510,7 +3510,7 @@ export const ServiceDescriptorProto = {
 
   toJSON(message: ServiceDescriptorProto): unknown {
     const obj: any = {};
-    if (message.name !== "") {
+    if (message.name !== undefined) {
       obj.name = message.name;
     }
     if (message.method?.length) {
@@ -3641,22 +3641,22 @@ export const MethodDescriptorProto = {
 
   toJSON(message: MethodDescriptorProto): unknown {
     const obj: any = {};
-    if (message.name !== "") {
+    if (message.name !== undefined) {
       obj.name = message.name;
     }
-    if (message.inputType !== "") {
+    if (message.inputType !== undefined) {
       obj.inputType = message.inputType;
     }
-    if (message.outputType !== "") {
+    if (message.outputType !== undefined) {
       obj.outputType = message.outputType;
     }
     if (message.options !== undefined) {
       obj.options = MethodOptions.toJSON(message.options);
     }
-    if (message.clientStreaming === true) {
+    if (message.clientStreaming !== undefined) {
       obj.clientStreaming = message.clientStreaming;
     }
-    if (message.serverStreaming === true) {
+    if (message.serverStreaming !== undefined) {
       obj.serverStreaming = message.serverStreaming;
     }
     return obj;
@@ -3980,64 +3980,64 @@ export const FileOptions = {
 
   toJSON(message: FileOptions): unknown {
     const obj: any = {};
-    if (message.javaPackage !== "") {
+    if (message.javaPackage !== undefined) {
       obj.javaPackage = message.javaPackage;
     }
-    if (message.javaOuterClassname !== "") {
+    if (message.javaOuterClassname !== undefined) {
       obj.javaOuterClassname = message.javaOuterClassname;
     }
-    if (message.javaMultipleFiles === true) {
+    if (message.javaMultipleFiles !== undefined) {
       obj.javaMultipleFiles = message.javaMultipleFiles;
     }
-    if (message.javaGenerateEqualsAndHash === true) {
+    if (message.javaGenerateEqualsAndHash !== undefined) {
       obj.javaGenerateEqualsAndHash = message.javaGenerateEqualsAndHash;
     }
-    if (message.javaStringCheckUtf8 === true) {
+    if (message.javaStringCheckUtf8 !== undefined) {
       obj.javaStringCheckUtf8 = message.javaStringCheckUtf8;
     }
-    if (message.optimizeFor !== 1) {
+    if (message.optimizeFor !== undefined) {
       obj.optimizeFor = fileOptionsOptimizeModeToJSON(message.optimizeFor);
     }
-    if (message.goPackage !== "") {
+    if (message.goPackage !== undefined) {
       obj.goPackage = message.goPackage;
     }
-    if (message.ccGenericServices === true) {
+    if (message.ccGenericServices !== undefined) {
       obj.ccGenericServices = message.ccGenericServices;
     }
-    if (message.javaGenericServices === true) {
+    if (message.javaGenericServices !== undefined) {
       obj.javaGenericServices = message.javaGenericServices;
     }
-    if (message.pyGenericServices === true) {
+    if (message.pyGenericServices !== undefined) {
       obj.pyGenericServices = message.pyGenericServices;
     }
-    if (message.phpGenericServices === true) {
+    if (message.phpGenericServices !== undefined) {
       obj.phpGenericServices = message.phpGenericServices;
     }
-    if (message.deprecated === true) {
+    if (message.deprecated !== undefined) {
       obj.deprecated = message.deprecated;
     }
-    if (message.ccEnableArenas === true) {
+    if (message.ccEnableArenas !== undefined) {
       obj.ccEnableArenas = message.ccEnableArenas;
     }
-    if (message.objcClassPrefix !== "") {
+    if (message.objcClassPrefix !== undefined) {
       obj.objcClassPrefix = message.objcClassPrefix;
     }
-    if (message.csharpNamespace !== "") {
+    if (message.csharpNamespace !== undefined) {
       obj.csharpNamespace = message.csharpNamespace;
     }
-    if (message.swiftPrefix !== "") {
+    if (message.swiftPrefix !== undefined) {
       obj.swiftPrefix = message.swiftPrefix;
     }
-    if (message.phpClassPrefix !== "") {
+    if (message.phpClassPrefix !== undefined) {
       obj.phpClassPrefix = message.phpClassPrefix;
     }
-    if (message.phpNamespace !== "") {
+    if (message.phpNamespace !== undefined) {
       obj.phpNamespace = message.phpNamespace;
     }
-    if (message.phpMetadataNamespace !== "") {
+    if (message.phpMetadataNamespace !== undefined) {
       obj.phpMetadataNamespace = message.phpMetadataNamespace;
     }
-    if (message.rubyPackage !== "") {
+    if (message.rubyPackage !== undefined) {
       obj.rubyPackage = message.rubyPackage;
     }
     if (message.features !== undefined) {
@@ -4207,19 +4207,19 @@ export const MessageOptions = {
 
   toJSON(message: MessageOptions): unknown {
     const obj: any = {};
-    if (message.messageSetWireFormat === true) {
+    if (message.messageSetWireFormat !== undefined) {
       obj.messageSetWireFormat = message.messageSetWireFormat;
     }
-    if (message.noStandardDescriptorAccessor === true) {
+    if (message.noStandardDescriptorAccessor !== undefined) {
       obj.noStandardDescriptorAccessor = message.noStandardDescriptorAccessor;
     }
-    if (message.deprecated === true) {
+    if (message.deprecated !== undefined) {
       obj.deprecated = message.deprecated;
     }
-    if (message.mapEntry === true) {
+    if (message.mapEntry !== undefined) {
       obj.mapEntry = message.mapEntry;
     }
-    if (message.deprecatedLegacyJsonFieldConflicts === true) {
+    if (message.deprecatedLegacyJsonFieldConflicts !== undefined) {
       obj.deprecatedLegacyJsonFieldConflicts = message.deprecatedLegacyJsonFieldConflicts;
     }
     if (message.features !== undefined) {
@@ -4456,31 +4456,31 @@ export const FieldOptions = {
 
   toJSON(message: FieldOptions): unknown {
     const obj: any = {};
-    if (message.ctype !== 0) {
+    if (message.ctype !== undefined) {
       obj.ctype = fieldOptionsCTypeToJSON(message.ctype);
     }
-    if (message.packed === true) {
+    if (message.packed !== undefined) {
       obj.packed = message.packed;
     }
-    if (message.jstype !== 0) {
+    if (message.jstype !== undefined) {
       obj.jstype = fieldOptionsJSTypeToJSON(message.jstype);
     }
-    if (message.lazy === true) {
+    if (message.lazy !== undefined) {
       obj.lazy = message.lazy;
     }
-    if (message.unverifiedLazy === true) {
+    if (message.unverifiedLazy !== undefined) {
       obj.unverifiedLazy = message.unverifiedLazy;
     }
-    if (message.deprecated === true) {
+    if (message.deprecated !== undefined) {
       obj.deprecated = message.deprecated;
     }
-    if (message.weak === true) {
+    if (message.weak !== undefined) {
       obj.weak = message.weak;
     }
-    if (message.debugRedact === true) {
+    if (message.debugRedact !== undefined) {
       obj.debugRedact = message.debugRedact;
     }
-    if (message.retention !== 0) {
+    if (message.retention !== undefined) {
       obj.retention = fieldOptionsOptionRetentionToJSON(message.retention);
     }
     if (message.targets?.length) {
@@ -4576,10 +4576,10 @@ export const FieldOptionsEditionDefault = {
 
   toJSON(message: FieldOptionsEditionDefault): unknown {
     const obj: any = {};
-    if (message.edition !== 0) {
+    if (message.edition !== undefined) {
       obj.edition = editionToJSON(message.edition);
     }
-    if (message.value !== "") {
+    if (message.value !== undefined) {
       obj.value = message.value;
     }
     return obj;
@@ -4771,13 +4771,13 @@ export const EnumOptions = {
 
   toJSON(message: EnumOptions): unknown {
     const obj: any = {};
-    if (message.allowAlias === true) {
+    if (message.allowAlias !== undefined) {
       obj.allowAlias = message.allowAlias;
     }
-    if (message.deprecated === true) {
+    if (message.deprecated !== undefined) {
       obj.deprecated = message.deprecated;
     }
-    if (message.deprecatedLegacyJsonFieldConflicts === true) {
+    if (message.deprecatedLegacyJsonFieldConflicts !== undefined) {
       obj.deprecatedLegacyJsonFieldConflicts = message.deprecatedLegacyJsonFieldConflicts;
     }
     if (message.features !== undefined) {
@@ -4883,13 +4883,13 @@ export const EnumValueOptions = {
 
   toJSON(message: EnumValueOptions): unknown {
     const obj: any = {};
-    if (message.deprecated === true) {
+    if (message.deprecated !== undefined) {
       obj.deprecated = message.deprecated;
     }
     if (message.features !== undefined) {
       obj.features = FeatureSet.toJSON(message.features);
     }
-    if (message.debugRedact === true) {
+    if (message.debugRedact !== undefined) {
       obj.debugRedact = message.debugRedact;
     }
     if (message.uninterpretedOption?.length) {
@@ -4983,7 +4983,7 @@ export const ServiceOptions = {
     if (message.features !== undefined) {
       obj.features = FeatureSet.toJSON(message.features);
     }
-    if (message.deprecated === true) {
+    if (message.deprecated !== undefined) {
       obj.deprecated = message.deprecated;
     }
     if (message.uninterpretedOption?.length) {
@@ -5086,10 +5086,10 @@ export const MethodOptions = {
 
   toJSON(message: MethodOptions): unknown {
     const obj: any = {};
-    if (message.deprecated === true) {
+    if (message.deprecated !== undefined) {
       obj.deprecated = message.deprecated;
     }
-    if (message.idempotencyLevel !== 0) {
+    if (message.idempotencyLevel !== undefined) {
       obj.idempotencyLevel = methodOptionsIdempotencyLevelToJSON(message.idempotencyLevel);
     }
     if (message.features !== undefined) {
@@ -5238,22 +5238,22 @@ export const UninterpretedOption = {
     if (message.name?.length) {
       obj.name = message.name.map((e) => UninterpretedOptionNamePart.toJSON(e));
     }
-    if (message.identifierValue !== "") {
+    if (message.identifierValue !== undefined) {
       obj.identifierValue = message.identifierValue;
     }
-    if (message.positiveIntValue !== 0) {
+    if (message.positiveIntValue !== undefined) {
       obj.positiveIntValue = Math.round(message.positiveIntValue);
     }
-    if (message.negativeIntValue !== 0) {
+    if (message.negativeIntValue !== undefined) {
       obj.negativeIntValue = Math.round(message.negativeIntValue);
     }
-    if (message.doubleValue !== 0) {
+    if (message.doubleValue !== undefined) {
       obj.doubleValue = message.doubleValue;
     }
-    if (message.stringValue.length !== 0) {
+    if (message.stringValue !== undefined) {
       obj.stringValue = base64FromBytes(message.stringValue);
     }
-    if (message.aggregateValue !== "") {
+    if (message.aggregateValue !== undefined) {
       obj.aggregateValue = message.aggregateValue;
     }
     return obj;
@@ -5329,10 +5329,10 @@ export const UninterpretedOptionNamePart = {
 
   toJSON(message: UninterpretedOptionNamePart): unknown {
     const obj: any = {};
-    if (message.namePart !== "") {
+    if (message.namePart !== undefined) {
       obj.namePart = message.namePart;
     }
-    if (message.isExtension === true) {
+    if (message.isExtension !== undefined) {
       obj.isExtension = message.isExtension;
     }
     return obj;
@@ -5456,22 +5456,22 @@ export const FeatureSet = {
 
   toJSON(message: FeatureSet): unknown {
     const obj: any = {};
-    if (message.fieldPresence !== 0) {
+    if (message.fieldPresence !== undefined) {
       obj.fieldPresence = featureSetFieldPresenceToJSON(message.fieldPresence);
     }
-    if (message.enumType !== 0) {
+    if (message.enumType !== undefined) {
       obj.enumType = featureSetEnumTypeToJSON(message.enumType);
     }
-    if (message.repeatedFieldEncoding !== 0) {
+    if (message.repeatedFieldEncoding !== undefined) {
       obj.repeatedFieldEncoding = featureSetRepeatedFieldEncodingToJSON(message.repeatedFieldEncoding);
     }
-    if (message.utf8Validation !== 0) {
+    if (message.utf8Validation !== undefined) {
       obj.utf8Validation = featureSetUtf8ValidationToJSON(message.utf8Validation);
     }
-    if (message.messageEncoding !== 0) {
+    if (message.messageEncoding !== undefined) {
       obj.messageEncoding = featureSetMessageEncodingToJSON(message.messageEncoding);
     }
-    if (message.jsonFormat !== 0) {
+    if (message.jsonFormat !== undefined) {
       obj.jsonFormat = featureSetJsonFormatToJSON(message.jsonFormat);
     }
     return obj;
@@ -5562,10 +5562,10 @@ export const FeatureSetDefaults = {
     if (message.defaults?.length) {
       obj.defaults = message.defaults.map((e) => FeatureSetDefaultsFeatureSetEditionDefault.toJSON(e));
     }
-    if (message.minimumEdition !== 0) {
+    if (message.minimumEdition !== undefined) {
       obj.minimumEdition = editionToJSON(message.minimumEdition);
     }
-    if (message.maximumEdition !== 0) {
+    if (message.maximumEdition !== undefined) {
       obj.maximumEdition = editionToJSON(message.maximumEdition);
     }
     return obj;
@@ -5637,7 +5637,7 @@ export const FeatureSetDefaultsFeatureSetEditionDefault = {
 
   toJSON(message: FeatureSetDefaultsFeatureSetEditionDefault): unknown {
     const obj: any = {};
-    if (message.edition !== 0) {
+    if (message.edition !== undefined) {
       obj.edition = editionToJSON(message.edition);
     }
     if (message.features !== undefined) {
@@ -5843,10 +5843,10 @@ export const SourceCodeInfoLocation = {
     if (message.span?.length) {
       obj.span = message.span.map((e) => Math.round(e));
     }
-    if (message.leadingComments !== "") {
+    if (message.leadingComments !== undefined) {
       obj.leadingComments = message.leadingComments;
     }
-    if (message.trailingComments !== "") {
+    if (message.trailingComments !== undefined) {
       obj.trailingComments = message.trailingComments;
     }
     if (message.leadingDetachedComments?.length) {
@@ -6032,16 +6032,16 @@ export const GeneratedCodeInfoAnnotation = {
     if (message.path?.length) {
       obj.path = message.path.map((e) => Math.round(e));
     }
-    if (message.sourceFile !== "") {
+    if (message.sourceFile !== undefined) {
       obj.sourceFile = message.sourceFile;
     }
-    if (message.begin !== 0) {
+    if (message.begin !== undefined) {
       obj.begin = Math.round(message.begin);
     }
-    if (message.end !== 0) {
+    if (message.end !== undefined) {
       obj.end = Math.round(message.end);
     }
-    if (message.semantic !== 0) {
+    if (message.semantic !== undefined) {
       obj.semantic = generatedCodeInfoAnnotationSemanticToJSON(message.semantic);
     }
     return obj;

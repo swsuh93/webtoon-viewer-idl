@@ -79,10 +79,10 @@ export const OutputReaction = {
 
   toJSON(message: OutputReaction): unknown {
     const obj: any = {};
-    if (message.id !== 0) {
+    if (message.id !== undefined) {
       obj.id = Math.round(message.id);
     }
-    if (message.reactionType !== 0) {
+    if (message.reactionType !== undefined) {
       obj.reactionType = reactionTypeToJSON(message.reactionType);
     }
     return obj;
@@ -153,10 +153,10 @@ export const OutputReactionStatistic = {
 
   toJSON(message: OutputReactionStatistic): unknown {
     const obj: any = {};
-    if (message.reactionType !== 0) {
+    if (message.reactionType !== undefined) {
       obj.reactionType = reactionTypeToJSON(message.reactionType);
     }
-    if (message.reactionCount !== 0) {
+    if (message.reactionCount !== undefined) {
       obj.reactionCount = Math.round(message.reactionCount);
     }
     return obj;
@@ -227,10 +227,10 @@ export const CreateOutputReactionRequest = {
 
   toJSON(message: CreateOutputReactionRequest): unknown {
     const obj: any = {};
-    if (message.pageProcessOutputId !== 0) {
+    if (message.pageProcessOutputId !== undefined) {
       obj.pageProcessOutputId = Math.round(message.pageProcessOutputId);
     }
-    if (message.reactionType !== 0) {
+    if (message.reactionType !== undefined) {
       obj.reactionType = reactionTypeToJSON(message.reactionType);
     }
     return obj;
@@ -288,7 +288,7 @@ export const DeleteOutputReactionRequest = {
 
   toJSON(message: DeleteOutputReactionRequest): unknown {
     const obj: any = {};
-    if (message.outputReactionId !== 0) {
+    if (message.outputReactionId !== undefined) {
       obj.outputReactionId = Math.round(message.outputReactionId);
     }
     return obj;

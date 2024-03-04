@@ -106,13 +106,13 @@ export const PublishLink = {
 
   toJSON(message: PublishLink): unknown {
     const obj: any = {};
-    if (message.id !== 0) {
+    if (message.id !== undefined) {
       obj.id = Math.round(message.id);
     }
-    if (message.expireTime !== "") {
+    if (message.expireTime !== undefined) {
       obj.expireTime = message.expireTime;
     }
-    if (message.password !== "") {
+    if (message.password !== undefined) {
       obj.password = message.password;
     }
     return obj;
@@ -195,13 +195,13 @@ export const CreatePublishLinkRequest = {
 
   toJSON(message: CreatePublishLinkRequest): unknown {
     const obj: any = {};
-    if (message.episodeProcessId !== 0) {
+    if (message.episodeProcessId !== undefined) {
       obj.episodeProcessId = Math.round(message.episodeProcessId);
     }
-    if (message.password !== "") {
+    if (message.password !== undefined) {
       obj.password = message.password;
     }
-    if (message.recipient !== "") {
+    if (message.recipient !== undefined) {
       obj.recipient = message.recipient;
     }
     return obj;
@@ -260,7 +260,7 @@ export const ListPublishLinkImagesRequest = {
 
   toJSON(message: ListPublishLinkImagesRequest): unknown {
     const obj: any = {};
-    if (message.publishLinkId !== 0) {
+    if (message.publishLinkId !== undefined) {
       obj.publishLinkId = Math.round(message.publishLinkId);
     }
     return obj;
@@ -332,7 +332,7 @@ export const ListPublishLinkImagesResponse = {
 
   toJSON(message: ListPublishLinkImagesResponse): unknown {
     const obj: any = {};
-    if (message.processName !== "") {
+    if (message.processName !== undefined) {
       obj.processName = message.processName;
     }
     if (message.outputImages?.length) {
@@ -408,10 +408,10 @@ export const LoginPublishLinkRequest = {
 
   toJSON(message: LoginPublishLinkRequest): unknown {
     const obj: any = {};
-    if (message.publishLinkId !== 0) {
+    if (message.publishLinkId !== undefined) {
       obj.publishLinkId = Math.round(message.publishLinkId);
     }
-    if (message.password !== "") {
+    if (message.password !== undefined) {
       obj.password = message.password;
     }
     return obj;
@@ -469,7 +469,7 @@ export const LoginPublishLinkResponse = {
 
   toJSON(message: LoginPublishLinkResponse): unknown {
     const obj: any = {};
-    if (message.publishLinkToken !== "") {
+    if (message.publishLinkToken !== undefined) {
       obj.publishLinkToken = message.publishLinkToken;
     }
     return obj;

@@ -136,13 +136,13 @@ export const EpisodePageProcess = {
 
   toJSON(message: EpisodePageProcess): unknown {
     const obj: any = {};
-    if (message.id !== 0) {
+    if (message.id !== undefined) {
       obj.id = Math.round(message.id);
     }
-    if (message.status !== 0) {
+    if (message.status !== undefined) {
       obj.status = statusToJSON(message.status);
     }
-    if (message.name !== "") {
+    if (message.name !== undefined) {
       obj.name = message.name;
     }
     return obj;
@@ -238,13 +238,13 @@ export const EpisodePageProcessDetail = {
 
   toJSON(message: EpisodePageProcessDetail): unknown {
     const obj: any = {};
-    if (message.id !== 0) {
+    if (message.id !== undefined) {
       obj.id = Math.round(message.id);
     }
-    if (message.status !== 0) {
+    if (message.status !== undefined) {
       obj.status = statusToJSON(message.status);
     }
-    if (message.name !== "") {
+    if (message.name !== undefined) {
       obj.name = message.name;
     }
     if (message.pageProcessOutputDetails?.length) {
@@ -343,16 +343,16 @@ export const EpisodePage = {
 
   toJSON(message: EpisodePage): unknown {
     const obj: any = {};
-    if (message.id !== 0) {
+    if (message.id !== undefined) {
       obj.id = Math.round(message.id);
     }
-    if (message.rating !== 0) {
+    if (message.rating !== undefined) {
       obj.rating = Math.round(message.rating);
     }
-    if (message.status !== 0) {
+    if (message.status !== undefined) {
       obj.status = statusToJSON(message.status);
     }
-    if (message.cutCount !== 0) {
+    if (message.cutCount !== undefined) {
       obj.cutCount = Math.round(message.cutCount);
     }
     return obj;
@@ -494,22 +494,22 @@ export const EpisodePageDetail = {
 
   toJSON(message: EpisodePageDetail): unknown {
     const obj: any = {};
-    if (message.id !== 0) {
+    if (message.id !== undefined) {
       obj.id = Math.round(message.id);
     }
-    if (message.rating !== 0) {
+    if (message.rating !== undefined) {
       obj.rating = Math.round(message.rating);
     }
-    if (message.status !== 0) {
+    if (message.status !== undefined) {
       obj.status = statusToJSON(message.status);
     }
-    if (message.cutCount !== 0) {
+    if (message.cutCount !== undefined) {
       obj.cutCount = Math.round(message.cutCount);
     }
-    if (message.pendingEpisodeProcessCount !== 0) {
+    if (message.pendingEpisodeProcessCount !== undefined) {
       obj.pendingEpisodeProcessCount = Math.round(message.pendingEpisodeProcessCount);
     }
-    if (message.completeEpisodeProcessCount !== 0) {
+    if (message.completeEpisodeProcessCount !== undefined) {
       obj.completeEpisodeProcessCount = Math.round(message.completeEpisodeProcessCount);
     }
     if (message.episodePageProcessDetails?.length) {
@@ -576,7 +576,7 @@ export const DeleteEpisodePageRequest = {
 
   toJSON(message: DeleteEpisodePageRequest): unknown {
     const obj: any = {};
-    if (message.episodePageId !== 0) {
+    if (message.episodePageId !== undefined) {
       obj.episodePageId = Math.round(message.episodePageId);
     }
     return obj;
@@ -646,10 +646,10 @@ export const UpdateEpisodePageRatingRequest = {
 
   toJSON(message: UpdateEpisodePageRatingRequest): unknown {
     const obj: any = {};
-    if (message.episodePageId !== 0) {
+    if (message.episodePageId !== undefined) {
       obj.episodePageId = Math.round(message.episodePageId);
     }
-    if (message.rating !== 0) {
+    if (message.rating !== undefined) {
       obj.rating = Math.round(message.rating);
     }
     return obj;
@@ -722,10 +722,10 @@ export const UpdateEpisodePageCutCountRequest = {
 
   toJSON(message: UpdateEpisodePageCutCountRequest): unknown {
     const obj: any = {};
-    if (message.episodePageId !== 0) {
+    if (message.episodePageId !== undefined) {
       obj.episodePageId = Math.round(message.episodePageId);
     }
-    if (message.cutCount !== 0) {
+    if (message.cutCount !== undefined) {
       obj.cutCount = Math.round(message.cutCount);
     }
     return obj;

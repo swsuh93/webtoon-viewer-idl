@@ -108,13 +108,13 @@ export const PageProcessOutput = {
 
   toJSON(message: PageProcessOutput): unknown {
     const obj: any = {};
-    if (message.id !== 0) {
+    if (message.id !== undefined) {
       obj.id = Math.round(message.id);
     }
-    if (message.version !== 0) {
+    if (message.version !== undefined) {
       obj.version = Math.round(message.version);
     }
-    if (message.image !== "") {
+    if (message.image !== undefined) {
       obj.image = message.image;
     }
     return obj;
@@ -221,13 +221,13 @@ export const PageProcessOutputDetail = {
 
   toJSON(message: PageProcessOutputDetail): unknown {
     const obj: any = {};
-    if (message.id !== 0) {
+    if (message.id !== undefined) {
       obj.id = Math.round(message.id);
     }
-    if (message.version !== 0) {
+    if (message.version !== undefined) {
       obj.version = Math.round(message.version);
     }
-    if (message.image !== "") {
+    if (message.image !== undefined) {
       obj.image = message.image;
     }
     if (message.myReaction !== undefined) {
@@ -321,7 +321,7 @@ export const CreateEpisodePageProcessOutputRequest = {
 
   toJSON(message: CreateEpisodePageProcessOutputRequest): unknown {
     const obj: any = {};
-    if (message.pageProcessId !== 0) {
+    if (message.pageProcessId !== undefined) {
       obj.pageProcessId = Math.round(message.pageProcessId);
     }
     if (message.imageRaw !== undefined) {
@@ -392,7 +392,7 @@ export const DeleteEpisodePageProcessOutputRequest = {
 
   toJSON(message: DeleteEpisodePageProcessOutputRequest): unknown {
     const obj: any = {};
-    if (message.pageProcessOutputId !== 0) {
+    if (message.pageProcessOutputId !== undefined) {
       obj.pageProcessOutputId = Math.round(message.pageProcessOutputId);
     }
     return obj;

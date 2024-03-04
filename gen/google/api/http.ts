@@ -430,7 +430,7 @@ export const Http = {
     if (message.rules?.length) {
       obj.rules = message.rules.map((e) => HttpRule.toJSON(e));
     }
-    if (message.fullyDecodeReservedExpansion === true) {
+    if (message.fullyDecodeReservedExpansion !== undefined) {
       obj.fullyDecodeReservedExpansion = message.fullyDecodeReservedExpansion;
     }
     return obj;
@@ -602,7 +602,7 @@ export const HttpRule = {
 
   toJSON(message: HttpRule): unknown {
     const obj: any = {};
-    if (message.selector !== "") {
+    if (message.selector !== undefined) {
       obj.selector = message.selector;
     }
     if (message.get !== undefined) {
@@ -623,10 +623,10 @@ export const HttpRule = {
     if (message.custom !== undefined) {
       obj.custom = CustomHttpPattern.toJSON(message.custom);
     }
-    if (message.body !== "") {
+    if (message.body !== undefined) {
       obj.body = message.body;
     }
-    if (message.responseBody !== "") {
+    if (message.responseBody !== undefined) {
       obj.responseBody = message.responseBody;
     }
     if (message.additionalBindings?.length) {
@@ -710,10 +710,10 @@ export const CustomHttpPattern = {
 
   toJSON(message: CustomHttpPattern): unknown {
     const obj: any = {};
-    if (message.kind !== "") {
+    if (message.kind !== undefined) {
       obj.kind = message.kind;
     }
-    if (message.path !== "") {
+    if (message.path !== undefined) {
       obj.path = message.path;
     }
     return obj;

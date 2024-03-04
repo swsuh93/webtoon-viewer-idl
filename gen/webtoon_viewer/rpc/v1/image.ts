@@ -108,22 +108,22 @@ export const Image = {
 
   toJSON(message: Image): unknown {
     const obj: any = {};
-    if (message.fieldName !== "") {
+    if (message.fieldName !== undefined) {
       obj.fieldName = message.fieldName;
     }
-    if (message.originalName !== "") {
+    if (message.originalName !== undefined) {
       obj.originalName = message.originalName;
     }
-    if (message.encoding !== "") {
+    if (message.encoding !== undefined) {
       obj.encoding = message.encoding;
     }
-    if (message.mimeType !== "") {
+    if (message.mimeType !== undefined) {
       obj.mimeType = message.mimeType;
     }
-    if (message.buffer.length !== 0) {
+    if (message.buffer !== undefined) {
       obj.buffer = base64FromBytes(message.buffer);
     }
-    if (message.size !== 0) {
+    if (message.size !== undefined) {
       obj.size = Math.round(message.size);
     }
     return obj;

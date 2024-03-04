@@ -221,13 +221,13 @@ export const Episode = {
 
   toJSON(message: Episode): unknown {
     const obj: any = {};
-    if (message.id !== 0) {
+    if (message.id !== undefined) {
       obj.id = Math.round(message.id);
     }
-    if (message.name !== "") {
+    if (message.name !== undefined) {
       obj.name = message.name;
     }
-    if (message.status !== 0) {
+    if (message.status !== undefined) {
       obj.status = statusToJSON(message.status);
     }
     if (message.completeTime !== undefined) {
@@ -236,10 +236,10 @@ export const Episode = {
     if (message.episodeProcesses?.length) {
       obj.episodeProcesses = message.episodeProcesses.map((e) => EpisodeProcessStatus.toJSON(e));
     }
-    if (message.totalPageCount !== 0) {
+    if (message.totalPageCount !== undefined) {
       obj.totalPageCount = Math.round(message.totalPageCount);
     }
-    if (message.totalCutCount !== 0) {
+    if (message.totalCutCount !== undefined) {
       obj.totalCutCount = Math.round(message.totalCutCount);
     }
     return obj;
@@ -326,13 +326,13 @@ export const EpisodeProcessStatus = {
 
   toJSON(message: EpisodeProcessStatus): unknown {
     const obj: any = {};
-    if (message.episodeProcessId !== 0) {
+    if (message.episodeProcessId !== undefined) {
       obj.episodeProcessId = Math.round(message.episodeProcessId);
     }
-    if (message.name !== "") {
+    if (message.name !== undefined) {
       obj.name = message.name;
     }
-    if (message.completePageCount !== 0) {
+    if (message.completePageCount !== undefined) {
       obj.completePageCount = Math.round(message.completePageCount);
     }
     return obj;
@@ -415,10 +415,10 @@ export const EpisodeViewHistory = {
 
   toJSON(message: EpisodeViewHistory): unknown {
     const obj: any = {};
-    if (message.id !== 0) {
+    if (message.id !== undefined) {
       obj.id = Math.round(message.id);
     }
-    if (message.nickname !== "") {
+    if (message.nickname !== undefined) {
       obj.nickname = message.nickname;
     }
     if (message.updateTime !== undefined) {
@@ -480,7 +480,7 @@ export const GetEpisodeRequest = {
 
   toJSON(message: GetEpisodeRequest): unknown {
     const obj: any = {};
-    if (message.episodeId !== 0) {
+    if (message.episodeId !== undefined) {
       obj.episodeId = Math.round(message.episodeId);
     }
     return obj;
@@ -550,10 +550,10 @@ export const UpdateEpisodeRequest = {
 
   toJSON(message: UpdateEpisodeRequest): unknown {
     const obj: any = {};
-    if (message.episodeId !== 0) {
+    if (message.episodeId !== undefined) {
       obj.episodeId = Math.round(message.episodeId);
     }
-    if (message.name !== "") {
+    if (message.name !== undefined) {
       obj.name = message.name;
     }
     return obj;
@@ -624,10 +624,10 @@ export const UpdateEpisodeResponse = {
 
   toJSON(message: UpdateEpisodeResponse): unknown {
     const obj: any = {};
-    if (message.episodeId !== 0) {
+    if (message.episodeId !== undefined) {
       obj.episodeId = Math.round(message.episodeId);
     }
-    if (message.name !== "") {
+    if (message.name !== undefined) {
       obj.name = message.name;
     }
     return obj;
@@ -776,7 +776,7 @@ export const CreateEpisodePageRequest = {
 
   toJSON(message: CreateEpisodePageRequest): unknown {
     const obj: any = {};
-    if (message.episodeId !== 0) {
+    if (message.episodeId !== undefined) {
       obj.episodeId = Math.round(message.episodeId);
     }
     return obj;
@@ -857,13 +857,13 @@ export const ListViewHistoriesRequest = {
 
   toJSON(message: ListViewHistoriesRequest): unknown {
     const obj: any = {};
-    if (message.episodeId !== 0) {
+    if (message.episodeId !== undefined) {
       obj.episodeId = Math.round(message.episodeId);
     }
-    if (message.skip !== 0) {
+    if (message.skip !== undefined) {
       obj.skip = Math.round(message.skip);
     }
-    if (message.limit !== 0) {
+    if (message.limit !== undefined) {
       obj.limit = Math.round(message.limit);
     }
     return obj;
@@ -937,7 +937,7 @@ export const ListViewHistoriesResponse = {
 
   toJSON(message: ListViewHistoriesResponse): unknown {
     const obj: any = {};
-    if (message.totalCount !== 0) {
+    if (message.totalCount !== undefined) {
       obj.totalCount = Math.round(message.totalCount);
     }
     if (message.episodeViewHistories?.length) {
@@ -998,7 +998,7 @@ export const ListEpisodePagesRequest = {
 
   toJSON(message: ListEpisodePagesRequest): unknown {
     const obj: any = {};
-    if (message.episodeId !== 0) {
+    if (message.episodeId !== undefined) {
       obj.episodeId = Math.round(message.episodeId);
     }
     return obj;
@@ -1072,7 +1072,7 @@ export const ListEpisodePagesResponse = {
 
   toJSON(message: ListEpisodePagesResponse): unknown {
     const obj: any = {};
-    if (message.totalEpisodeProcessCount !== 0) {
+    if (message.totalEpisodeProcessCount !== undefined) {
       obj.totalEpisodeProcessCount = Math.round(message.totalEpisodeProcessCount);
     }
     if (message.episodePageDetails?.length) {

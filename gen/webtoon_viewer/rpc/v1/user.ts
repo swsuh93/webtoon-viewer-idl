@@ -86,10 +86,10 @@ export const User = {
 
   toJSON(message: User): unknown {
     const obj: any = {};
-    if (message.email !== "") {
+    if (message.email !== undefined) {
       obj.email = message.email;
     }
-    if (message.nickname !== "") {
+    if (message.nickname !== undefined) {
       obj.nickname = message.nickname;
     }
     return obj;
@@ -171,13 +171,13 @@ export const CreateUserRequest = {
 
   toJSON(message: CreateUserRequest): unknown {
     const obj: any = {};
-    if (message.email !== "") {
+    if (message.email !== undefined) {
       obj.email = message.email;
     }
-    if (message.password !== "") {
+    if (message.password !== undefined) {
       obj.password = message.password;
     }
-    if (message.nickname !== "") {
+    if (message.nickname !== undefined) {
       obj.nickname = message.nickname;
     }
     return obj;
@@ -249,10 +249,10 @@ export const LoginRequest = {
 
   toJSON(message: LoginRequest): unknown {
     const obj: any = {};
-    if (message.email !== "") {
+    if (message.email !== undefined) {
       obj.email = message.email;
     }
-    if (message.password !== "") {
+    if (message.password !== undefined) {
       obj.password = message.password;
     }
     return obj;
@@ -323,7 +323,7 @@ export const LoginResponse = {
 
   toJSON(message: LoginResponse): unknown {
     const obj: any = {};
-    if (message.accessToken !== "") {
+    if (message.accessToken !== undefined) {
       obj.accessToken = message.accessToken;
     }
     if (message.user !== undefined) {

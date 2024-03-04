@@ -72,10 +72,10 @@ export const UpdateEpisodePageProcessRequest = {
 
   toJSON(message: UpdateEpisodePageProcessRequest): unknown {
     const obj: any = {};
-    if (message.pageProcessId !== 0) {
+    if (message.pageProcessId !== undefined) {
       obj.pageProcessId = Math.round(message.pageProcessId);
     }
-    if (message.status !== 0) {
+    if (message.status !== undefined) {
       obj.status = statusToJSON(message.status);
     }
     return obj;
@@ -159,13 +159,13 @@ export const BatchUpdateEpisodePageProcessRequest = {
 
   toJSON(message: BatchUpdateEpisodePageProcessRequest): unknown {
     const obj: any = {};
-    if (message.episodeId !== 0) {
+    if (message.episodeId !== undefined) {
       obj.episodeId = Math.round(message.episodeId);
     }
-    if (message.episodeProcessId !== 0) {
+    if (message.episodeProcessId !== undefined) {
       obj.episodeProcessId = Math.round(message.episodeProcessId);
     }
-    if (message.status !== 0) {
+    if (message.status !== undefined) {
       obj.status = statusToJSON(message.status);
     }
     return obj;
