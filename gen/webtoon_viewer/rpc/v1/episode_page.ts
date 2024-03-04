@@ -19,6 +19,8 @@ export interface EpisodePageProcessDetail {
   id: number;
   /** 페이지-공정 상태 */
   status: Status;
+  /** 에피소드-공정 ID */
+  episodeProcessId: number;
   /** 페이지 공정 이름 */
   name: string;
   /** 최신 버전의 페이지-공정-아웃풋 목록 */
@@ -161,7 +163,7 @@ export const EpisodePageProcess = {
 };
 
 function createBaseEpisodePageProcessDetail(): EpisodePageProcessDetail {
-  return { id: 0, status: 0, name: "", pageProcessOutputDetails: [] };
+  return { id: 0, status: 0, episodeProcessId: 0, name: "", pageProcessOutputDetails: [] };
 }
 
 export const EpisodePageProcessDetail = {
@@ -172,11 +174,14 @@ export const EpisodePageProcessDetail = {
     if (message.status !== 0) {
       writer.uint32(16).int32(message.status);
     }
+    if (message.episodeProcessId !== 0) {
+      writer.uint32(24).int64(message.episodeProcessId);
+    }
     if (message.name !== "") {
-      writer.uint32(26).string(message.name);
+      writer.uint32(34).string(message.name);
     }
     for (const v of message.pageProcessOutputDetails) {
-      PageProcessOutputDetail.encode(v!, writer.uint32(34).fork()).ldelim();
+      PageProcessOutputDetail.encode(v!, writer.uint32(42).fork()).ldelim();
     }
     return writer;
   },
@@ -203,14 +208,21 @@ export const EpisodePageProcessDetail = {
           message.status = reader.int32() as any;
           continue;
         case 3:
-          if (tag !== 26) {
+          if (tag !== 24) {
+            break;
+          }
+
+          message.episodeProcessId = longToNumber(reader.int64() as Long);
+          continue;
+        case 4:
+          if (tag !== 34) {
             break;
           }
 
           message.name = reader.string();
           continue;
-        case 4:
-          if (tag !== 34) {
+        case 5:
+          if (tag !== 42) {
             break;
           }
 
@@ -229,6 +241,7 @@ export const EpisodePageProcessDetail = {
     return {
       id: isSet(object.id) ? globalThis.Number(object.id) : 0,
       status: isSet(object.status) ? statusFromJSON(object.status) : 0,
+      episodeProcessId: isSet(object.episodeProcessId) ? globalThis.Number(object.episodeProcessId) : 0,
       name: isSet(object.name) ? globalThis.String(object.name) : "",
       pageProcessOutputDetails: globalThis.Array.isArray(object?.pageProcessOutputDetails)
         ? object.pageProcessOutputDetails.map((e: any) => PageProcessOutputDetail.fromJSON(e))
@@ -243,6 +256,9 @@ export const EpisodePageProcessDetail = {
     }
     if (message.status !== undefined) {
       obj.status = statusToJSON(message.status);
+    }
+    if (message.episodeProcessId !== undefined) {
+      obj.episodeProcessId = Math.round(message.episodeProcessId);
     }
     if (message.name !== undefined) {
       obj.name = message.name;
@@ -260,6 +276,7 @@ export const EpisodePageProcessDetail = {
     const message = createBaseEpisodePageProcessDetail();
     message.id = object.id ?? 0;
     message.status = object.status ?? 0;
+    message.episodeProcessId = object.episodeProcessId ?? 0;
     message.name = object.name ?? "";
     message.pageProcessOutputDetails =
       object.pageProcessOutputDetails?.map((e) => PageProcessOutputDetail.fromPartial(e)) || [];
