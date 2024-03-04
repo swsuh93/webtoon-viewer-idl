@@ -9,5 +9,6 @@ plugins:
       - forceLong=number
       - useSnakeTypeName=false
       - esModuleInterop=true
+      - useNumericEnumForJson=true
       # - nestJs=true
       # - addNestjsRestParameter=true

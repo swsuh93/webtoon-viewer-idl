@@ -25,17 +25,17 @@ export function statusFromJSON(object: any): Status {
   }
 }
 
-export function statusToJSON(object: Status): string {
+export function statusToJSON(object: Status): number {
   switch (object) {
     case Status.PENDING:
-      return "PENDING";
+      return 0;
     case Status.PROCESS:
-      return "PROCESS";
+      return 1;
     case Status.COMPLETE:
-      return "COMPLETE";
+      return 2;
     case Status.UNRECOGNIZED:
     default:
-      return "UNRECOGNIZED";
+      return -1;
   }
 }
 
@@ -64,16 +64,16 @@ export function reactionTypeFromJSON(object: any): ReactionType {
   }
 }
 
-export function reactionTypeToJSON(object: ReactionType): string {
+export function reactionTypeToJSON(object: ReactionType): number {
   switch (object) {
     case ReactionType.THINKING:
-      return "THINKING";
+      return 0;
     case ReactionType.GOOD:
-      return "GOOD";
+      return 1;
     case ReactionType.BAD:
-      return "BAD";
+      return 2;
     case ReactionType.UNRECOGNIZED:
     default:
-      return "UNRECOGNIZED";
+      return -1;
   }
 }

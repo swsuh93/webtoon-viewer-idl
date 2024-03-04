@@ -68,29 +68,29 @@ export function editionFromJSON(object: any): Edition {
   }
 }
 
-export function editionToJSON(object: Edition): string {
+export function editionToJSON(object: Edition): number {
   switch (object) {
     case Edition.EDITION_UNKNOWN:
-      return "EDITION_UNKNOWN";
+      return 0;
     case Edition.EDITION_PROTO2:
-      return "EDITION_PROTO2";
+      return 998;
     case Edition.EDITION_PROTO3:
-      return "EDITION_PROTO3";
+      return 999;
     case Edition.EDITION_2023:
-      return "EDITION_2023";
+      return 1000;
     case Edition.EDITION_1_TEST_ONLY:
-      return "EDITION_1_TEST_ONLY";
+      return 1;
     case Edition.EDITION_2_TEST_ONLY:
-      return "EDITION_2_TEST_ONLY";
+      return 2;
     case Edition.EDITION_99997_TEST_ONLY:
-      return "EDITION_99997_TEST_ONLY";
+      return 99997;
     case Edition.EDITION_99998_TEST_ONLY:
-      return "EDITION_99998_TEST_ONLY";
+      return 99998;
     case Edition.EDITION_99999_TEST_ONLY:
-      return "EDITION_99999_TEST_ONLY";
+      return 99999;
     case Edition.UNRECOGNIZED:
     default:
-      return "UNRECOGNIZED";
+      return -1;
   }
 }
 
@@ -227,15 +227,15 @@ export function extensionRangeOptionsVerificationStateFromJSON(object: any): Ext
   }
 }
 
-export function extensionRangeOptionsVerificationStateToJSON(object: ExtensionRangeOptionsVerificationState): string {
+export function extensionRangeOptionsVerificationStateToJSON(object: ExtensionRangeOptionsVerificationState): number {
   switch (object) {
     case ExtensionRangeOptionsVerificationState.DECLARATION:
-      return "DECLARATION";
+      return 0;
     case ExtensionRangeOptionsVerificationState.UNVERIFIED:
-      return "UNVERIFIED";
+      return 1;
     case ExtensionRangeOptionsVerificationState.UNRECOGNIZED:
     default:
-      return "UNRECOGNIZED";
+      return -1;
   }
 }
 
@@ -445,47 +445,47 @@ export function fieldDescriptorProtoTypeFromJSON(object: any): FieldDescriptorPr
   }
 }
 
-export function fieldDescriptorProtoTypeToJSON(object: FieldDescriptorProtoType): string {
+export function fieldDescriptorProtoTypeToJSON(object: FieldDescriptorProtoType): number {
   switch (object) {
     case FieldDescriptorProtoType.TYPE_DOUBLE:
-      return "TYPE_DOUBLE";
+      return 1;
     case FieldDescriptorProtoType.TYPE_FLOAT:
-      return "TYPE_FLOAT";
+      return 2;
     case FieldDescriptorProtoType.TYPE_INT64:
-      return "TYPE_INT64";
+      return 3;
     case FieldDescriptorProtoType.TYPE_UINT64:
-      return "TYPE_UINT64";
+      return 4;
     case FieldDescriptorProtoType.TYPE_INT32:
-      return "TYPE_INT32";
+      return 5;
     case FieldDescriptorProtoType.TYPE_FIXED64:
-      return "TYPE_FIXED64";
+      return 6;
     case FieldDescriptorProtoType.TYPE_FIXED32:
-      return "TYPE_FIXED32";
+      return 7;
     case FieldDescriptorProtoType.TYPE_BOOL:
-      return "TYPE_BOOL";
+      return 8;
     case FieldDescriptorProtoType.TYPE_STRING:
-      return "TYPE_STRING";
+      return 9;
     case FieldDescriptorProtoType.TYPE_GROUP:
-      return "TYPE_GROUP";
+      return 10;
     case FieldDescriptorProtoType.TYPE_MESSAGE:
-      return "TYPE_MESSAGE";
+      return 11;
     case FieldDescriptorProtoType.TYPE_BYTES:
-      return "TYPE_BYTES";
+      return 12;
     case FieldDescriptorProtoType.TYPE_UINT32:
-      return "TYPE_UINT32";
+      return 13;
     case FieldDescriptorProtoType.TYPE_ENUM:
-      return "TYPE_ENUM";
+      return 14;
     case FieldDescriptorProtoType.TYPE_SFIXED32:
-      return "TYPE_SFIXED32";
+      return 15;
     case FieldDescriptorProtoType.TYPE_SFIXED64:
-      return "TYPE_SFIXED64";
+      return 16;
     case FieldDescriptorProtoType.TYPE_SINT32:
-      return "TYPE_SINT32";
+      return 17;
     case FieldDescriptorProtoType.TYPE_SINT64:
-      return "TYPE_SINT64";
+      return 18;
     case FieldDescriptorProtoType.UNRECOGNIZED:
     default:
-      return "UNRECOGNIZED";
+      return -1;
   }
 }
 
@@ -520,17 +520,17 @@ export function fieldDescriptorProtoLabelFromJSON(object: any): FieldDescriptorP
   }
 }
 
-export function fieldDescriptorProtoLabelToJSON(object: FieldDescriptorProtoLabel): string {
+export function fieldDescriptorProtoLabelToJSON(object: FieldDescriptorProtoLabel): number {
   switch (object) {
     case FieldDescriptorProtoLabel.LABEL_OPTIONAL:
-      return "LABEL_OPTIONAL";
+      return 1;
     case FieldDescriptorProtoLabel.LABEL_REPEATED:
-      return "LABEL_REPEATED";
+      return 3;
     case FieldDescriptorProtoLabel.LABEL_REQUIRED:
-      return "LABEL_REQUIRED";
+      return 2;
     case FieldDescriptorProtoLabel.UNRECOGNIZED:
     default:
-      return "UNRECOGNIZED";
+      return -1;
   }
 }
 
@@ -761,17 +761,17 @@ export function fileOptionsOptimizeModeFromJSON(object: any): FileOptionsOptimiz
   }
 }
 
-export function fileOptionsOptimizeModeToJSON(object: FileOptionsOptimizeMode): string {
+export function fileOptionsOptimizeModeToJSON(object: FileOptionsOptimizeMode): number {
   switch (object) {
     case FileOptionsOptimizeMode.SPEED:
-      return "SPEED";
+      return 1;
     case FileOptionsOptimizeMode.CODE_SIZE:
-      return "CODE_SIZE";
+      return 2;
     case FileOptionsOptimizeMode.LITE_RUNTIME:
-      return "LITE_RUNTIME";
+      return 3;
     case FileOptionsOptimizeMode.UNRECOGNIZED:
     default:
-      return "UNRECOGNIZED";
+      return -1;
   }
 }
 
@@ -989,17 +989,17 @@ export function fieldOptionsCTypeFromJSON(object: any): FieldOptionsCType {
   }
 }
 
-export function fieldOptionsCTypeToJSON(object: FieldOptionsCType): string {
+export function fieldOptionsCTypeToJSON(object: FieldOptionsCType): number {
   switch (object) {
     case FieldOptionsCType.STRING:
-      return "STRING";
+      return 0;
     case FieldOptionsCType.CORD:
-      return "CORD";
+      return 1;
     case FieldOptionsCType.STRING_PIECE:
-      return "STRING_PIECE";
+      return 2;
     case FieldOptionsCType.UNRECOGNIZED:
     default:
-      return "UNRECOGNIZED";
+      return -1;
   }
 }
 
@@ -1031,17 +1031,17 @@ export function fieldOptionsJSTypeFromJSON(object: any): FieldOptionsJSType {
   }
 }
 
-export function fieldOptionsJSTypeToJSON(object: FieldOptionsJSType): string {
+export function fieldOptionsJSTypeToJSON(object: FieldOptionsJSType): number {
   switch (object) {
     case FieldOptionsJSType.JS_NORMAL:
-      return "JS_NORMAL";
+      return 0;
     case FieldOptionsJSType.JS_STRING:
-      return "JS_STRING";
+      return 1;
     case FieldOptionsJSType.JS_NUMBER:
-      return "JS_NUMBER";
+      return 2;
     case FieldOptionsJSType.UNRECOGNIZED:
     default:
-      return "UNRECOGNIZED";
+      return -1;
   }
 }
 
@@ -1075,17 +1075,17 @@ export function fieldOptionsOptionRetentionFromJSON(object: any): FieldOptionsOp
   }
 }
 
-export function fieldOptionsOptionRetentionToJSON(object: FieldOptionsOptionRetention): string {
+export function fieldOptionsOptionRetentionToJSON(object: FieldOptionsOptionRetention): number {
   switch (object) {
     case FieldOptionsOptionRetention.RETENTION_UNKNOWN:
-      return "RETENTION_UNKNOWN";
+      return 0;
     case FieldOptionsOptionRetention.RETENTION_RUNTIME:
-      return "RETENTION_RUNTIME";
+      return 1;
     case FieldOptionsOptionRetention.RETENTION_SOURCE:
-      return "RETENTION_SOURCE";
+      return 2;
     case FieldOptionsOptionRetention.UNRECOGNIZED:
     default:
-      return "UNRECOGNIZED";
+      return -1;
   }
 }
 
@@ -1148,31 +1148,31 @@ export function fieldOptionsOptionTargetTypeFromJSON(object: any): FieldOptionsO
   }
 }
 
-export function fieldOptionsOptionTargetTypeToJSON(object: FieldOptionsOptionTargetType): string {
+export function fieldOptionsOptionTargetTypeToJSON(object: FieldOptionsOptionTargetType): number {
   switch (object) {
     case FieldOptionsOptionTargetType.TARGET_TYPE_UNKNOWN:
-      return "TARGET_TYPE_UNKNOWN";
+      return 0;
     case FieldOptionsOptionTargetType.TARGET_TYPE_FILE:
-      return "TARGET_TYPE_FILE";
+      return 1;
     case FieldOptionsOptionTargetType.TARGET_TYPE_EXTENSION_RANGE:
-      return "TARGET_TYPE_EXTENSION_RANGE";
+      return 2;
     case FieldOptionsOptionTargetType.TARGET_TYPE_MESSAGE:
-      return "TARGET_TYPE_MESSAGE";
+      return 3;
     case FieldOptionsOptionTargetType.TARGET_TYPE_FIELD:
-      return "TARGET_TYPE_FIELD";
+      return 4;
     case FieldOptionsOptionTargetType.TARGET_TYPE_ONEOF:
-      return "TARGET_TYPE_ONEOF";
+      return 5;
     case FieldOptionsOptionTargetType.TARGET_TYPE_ENUM:
-      return "TARGET_TYPE_ENUM";
+      return 6;
     case FieldOptionsOptionTargetType.TARGET_TYPE_ENUM_ENTRY:
-      return "TARGET_TYPE_ENUM_ENTRY";
+      return 7;
     case FieldOptionsOptionTargetType.TARGET_TYPE_SERVICE:
-      return "TARGET_TYPE_SERVICE";
+      return 8;
     case FieldOptionsOptionTargetType.TARGET_TYPE_METHOD:
-      return "TARGET_TYPE_METHOD";
+      return 9;
     case FieldOptionsOptionTargetType.UNRECOGNIZED:
     default:
-      return "UNRECOGNIZED";
+      return -1;
   }
 }
 
@@ -1310,17 +1310,17 @@ export function methodOptionsIdempotencyLevelFromJSON(object: any): MethodOption
   }
 }
 
-export function methodOptionsIdempotencyLevelToJSON(object: MethodOptionsIdempotencyLevel): string {
+export function methodOptionsIdempotencyLevelToJSON(object: MethodOptionsIdempotencyLevel): number {
   switch (object) {
     case MethodOptionsIdempotencyLevel.IDEMPOTENCY_UNKNOWN:
-      return "IDEMPOTENCY_UNKNOWN";
+      return 0;
     case MethodOptionsIdempotencyLevel.NO_SIDE_EFFECTS:
-      return "NO_SIDE_EFFECTS";
+      return 1;
     case MethodOptionsIdempotencyLevel.IDEMPOTENT:
-      return "IDEMPOTENT";
+      return 2;
     case MethodOptionsIdempotencyLevel.UNRECOGNIZED:
     default:
-      return "UNRECOGNIZED";
+      return -1;
   }
 }
 
@@ -1404,19 +1404,19 @@ export function featureSetFieldPresenceFromJSON(object: any): FeatureSetFieldPre
   }
 }
 
-export function featureSetFieldPresenceToJSON(object: FeatureSetFieldPresence): string {
+export function featureSetFieldPresenceToJSON(object: FeatureSetFieldPresence): number {
   switch (object) {
     case FeatureSetFieldPresence.FIELD_PRESENCE_UNKNOWN:
-      return "FIELD_PRESENCE_UNKNOWN";
+      return 0;
     case FeatureSetFieldPresence.EXPLICIT:
-      return "EXPLICIT";
+      return 1;
     case FeatureSetFieldPresence.IMPLICIT:
-      return "IMPLICIT";
+      return 2;
     case FeatureSetFieldPresence.LEGACY_REQUIRED:
-      return "LEGACY_REQUIRED";
+      return 3;
     case FeatureSetFieldPresence.UNRECOGNIZED:
     default:
-      return "UNRECOGNIZED";
+      return -1;
   }
 }
 
@@ -1445,17 +1445,17 @@ export function featureSetEnumTypeFromJSON(object: any): FeatureSetEnumType {
   }
 }
 
-export function featureSetEnumTypeToJSON(object: FeatureSetEnumType): string {
+export function featureSetEnumTypeToJSON(object: FeatureSetEnumType): number {
   switch (object) {
     case FeatureSetEnumType.ENUM_TYPE_UNKNOWN:
-      return "ENUM_TYPE_UNKNOWN";
+      return 0;
     case FeatureSetEnumType.OPEN:
-      return "OPEN";
+      return 1;
     case FeatureSetEnumType.CLOSED:
-      return "CLOSED";
+      return 2;
     case FeatureSetEnumType.UNRECOGNIZED:
     default:
-      return "UNRECOGNIZED";
+      return -1;
   }
 }
 
@@ -1484,17 +1484,17 @@ export function featureSetRepeatedFieldEncodingFromJSON(object: any): FeatureSet
   }
 }
 
-export function featureSetRepeatedFieldEncodingToJSON(object: FeatureSetRepeatedFieldEncoding): string {
+export function featureSetRepeatedFieldEncodingToJSON(object: FeatureSetRepeatedFieldEncoding): number {
   switch (object) {
     case FeatureSetRepeatedFieldEncoding.REPEATED_FIELD_ENCODING_UNKNOWN:
-      return "REPEATED_FIELD_ENCODING_UNKNOWN";
+      return 0;
     case FeatureSetRepeatedFieldEncoding.PACKED:
-      return "PACKED";
+      return 1;
     case FeatureSetRepeatedFieldEncoding.EXPANDED:
-      return "EXPANDED";
+      return 2;
     case FeatureSetRepeatedFieldEncoding.UNRECOGNIZED:
     default:
-      return "UNRECOGNIZED";
+      return -1;
   }
 }
 
@@ -1523,17 +1523,17 @@ export function featureSetUtf8ValidationFromJSON(object: any): FeatureSetUtf8Val
   }
 }
 
-export function featureSetUtf8ValidationToJSON(object: FeatureSetUtf8Validation): string {
+export function featureSetUtf8ValidationToJSON(object: FeatureSetUtf8Validation): number {
   switch (object) {
     case FeatureSetUtf8Validation.UTF8_VALIDATION_UNKNOWN:
-      return "UTF8_VALIDATION_UNKNOWN";
+      return 0;
     case FeatureSetUtf8Validation.NONE:
-      return "NONE";
+      return 1;
     case FeatureSetUtf8Validation.VERIFY:
-      return "VERIFY";
+      return 2;
     case FeatureSetUtf8Validation.UNRECOGNIZED:
     default:
-      return "UNRECOGNIZED";
+      return -1;
   }
 }
 
@@ -1562,17 +1562,17 @@ export function featureSetMessageEncodingFromJSON(object: any): FeatureSetMessag
   }
 }
 
-export function featureSetMessageEncodingToJSON(object: FeatureSetMessageEncoding): string {
+export function featureSetMessageEncodingToJSON(object: FeatureSetMessageEncoding): number {
   switch (object) {
     case FeatureSetMessageEncoding.MESSAGE_ENCODING_UNKNOWN:
-      return "MESSAGE_ENCODING_UNKNOWN";
+      return 0;
     case FeatureSetMessageEncoding.LENGTH_PREFIXED:
-      return "LENGTH_PREFIXED";
+      return 1;
     case FeatureSetMessageEncoding.DELIMITED:
-      return "DELIMITED";
+      return 2;
     case FeatureSetMessageEncoding.UNRECOGNIZED:
     default:
-      return "UNRECOGNIZED";
+      return -1;
   }
 }
 
@@ -1601,17 +1601,17 @@ export function featureSetJsonFormatFromJSON(object: any): FeatureSetJsonFormat 
   }
 }
 
-export function featureSetJsonFormatToJSON(object: FeatureSetJsonFormat): string {
+export function featureSetJsonFormatToJSON(object: FeatureSetJsonFormat): number {
   switch (object) {
     case FeatureSetJsonFormat.JSON_FORMAT_UNKNOWN:
-      return "JSON_FORMAT_UNKNOWN";
+      return 0;
     case FeatureSetJsonFormat.ALLOW:
-      return "ALLOW";
+      return 1;
     case FeatureSetJsonFormat.LEGACY_BEST_EFFORT:
-      return "LEGACY_BEST_EFFORT";
+      return 2;
     case FeatureSetJsonFormat.UNRECOGNIZED:
     default:
-      return "UNRECOGNIZED";
+      return -1;
   }
 }
 
@@ -1855,17 +1855,17 @@ export function generatedCodeInfoAnnotationSemanticFromJSON(object: any): Genera
   }
 }
 
-export function generatedCodeInfoAnnotationSemanticToJSON(object: GeneratedCodeInfoAnnotationSemantic): string {
+export function generatedCodeInfoAnnotationSemanticToJSON(object: GeneratedCodeInfoAnnotationSemantic): number {
   switch (object) {
     case GeneratedCodeInfoAnnotationSemantic.NONE:
-      return "NONE";
+      return 0;
     case GeneratedCodeInfoAnnotationSemantic.SET:
-      return "SET";
+      return 1;
     case GeneratedCodeInfoAnnotationSemantic.ALIAS:
-      return "ALIAS";
+      return 2;
     case GeneratedCodeInfoAnnotationSemantic.UNRECOGNIZED:
     default:
-      return "UNRECOGNIZED";
+      return -1;
   }
 }
 
