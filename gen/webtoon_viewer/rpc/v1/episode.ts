@@ -66,7 +66,11 @@ export interface GetEpisodeResponse {
     | number
     | undefined;
   /** 다음 회차 ID */
-  nextEpisodeId?: number | undefined;
+  nextEpisodeId?:
+    | number
+    | undefined;
+  /** 프로젝트 ID */
+  projectId: number;
 }
 
 export interface CreateEpisodePageRequest {
@@ -645,7 +649,7 @@ export const UpdateEpisodeResponse = {
 };
 
 function createBaseGetEpisodeResponse(): GetEpisodeResponse {
-  return { episode: undefined, previousEpisodeId: undefined, nextEpisodeId: undefined };
+  return { episode: undefined, previousEpisodeId: undefined, nextEpisodeId: undefined, projectId: 0 };
 }
 
 export const GetEpisodeResponse = {
@@ -658,6 +662,9 @@ export const GetEpisodeResponse = {
     }
     if (message.nextEpisodeId !== undefined) {
       writer.uint32(24).int64(message.nextEpisodeId);
+    }
+    if (message.projectId !== 0) {
+      writer.uint32(32).int64(message.projectId);
     }
     return writer;
   },
@@ -690,6 +697,13 @@ export const GetEpisodeResponse = {
 
           message.nextEpisodeId = longToNumber(reader.int64() as Long);
           continue;
+        case 4:
+          if (tag !== 32) {
+            break;
+          }
+
+          message.projectId = longToNumber(reader.int64() as Long);
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -704,6 +718,7 @@ export const GetEpisodeResponse = {
       episode: isSet(object.episode) ? Episode.fromJSON(object.episode) : undefined,
       previousEpisodeId: isSet(object.previousEpisodeId) ? globalThis.Number(object.previousEpisodeId) : undefined,
       nextEpisodeId: isSet(object.nextEpisodeId) ? globalThis.Number(object.nextEpisodeId) : undefined,
+      projectId: isSet(object.projectId) ? globalThis.Number(object.projectId) : 0,
     };
   },
 
@@ -718,6 +733,9 @@ export const GetEpisodeResponse = {
     if (message.nextEpisodeId !== undefined) {
       obj.nextEpisodeId = Math.round(message.nextEpisodeId);
     }
+    if (message.projectId !== undefined) {
+      obj.projectId = Math.round(message.projectId);
+    }
     return obj;
   },
 
@@ -731,6 +749,7 @@ export const GetEpisodeResponse = {
       : undefined;
     message.previousEpisodeId = object.previousEpisodeId ?? undefined;
     message.nextEpisodeId = object.nextEpisodeId ?? undefined;
+    message.projectId = object.projectId ?? 0;
     return message;
   },
 };
