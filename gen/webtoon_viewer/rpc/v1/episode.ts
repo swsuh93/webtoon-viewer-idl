@@ -21,6 +21,12 @@ export interface Episode {
   totalCutCount: number;
 }
 
+export interface EpisodeProcess {
+  episodeProcessId: number;
+  /** 공정 이름 */
+  name: string;
+}
+
 export interface EpisodeProcessStatus {
   episodeProcessId: number;
   /** 공정 이름 */
@@ -261,6 +267,80 @@ export const Episode = {
     message.episodeProcesses = object.episodeProcesses?.map((e) => EpisodeProcessStatus.fromPartial(e)) || [];
     message.totalPageCount = object.totalPageCount ?? 0;
     message.totalCutCount = object.totalCutCount ?? 0;
+    return message;
+  },
+};
+
+function createBaseEpisodeProcess(): EpisodeProcess {
+  return { episodeProcessId: 0, name: "" };
+}
+
+export const EpisodeProcess = {
+  encode(message: EpisodeProcess, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.episodeProcessId !== 0) {
+      writer.uint32(8).int64(message.episodeProcessId);
+    }
+    if (message.name !== "") {
+      writer.uint32(18).string(message.name);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): EpisodeProcess {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseEpisodeProcess();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.episodeProcessId = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.name = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): EpisodeProcess {
+    return {
+      episodeProcessId: isSet(object.episodeProcessId) ? globalThis.Number(object.episodeProcessId) : 0,
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+    };
+  },
+
+  toJSON(message: EpisodeProcess): unknown {
+    const obj: any = {};
+    if (message.episodeProcessId !== undefined) {
+      obj.episodeProcessId = Math.round(message.episodeProcessId);
+    }
+    if (message.name !== undefined) {
+      obj.name = message.name;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<EpisodeProcess>, I>>(base?: I): EpisodeProcess {
+    return EpisodeProcess.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<EpisodeProcess>, I>>(object: I): EpisodeProcess {
+    const message = createBaseEpisodeProcess();
+    message.episodeProcessId = object.episodeProcessId ?? 0;
+    message.name = object.name ?? "";
     return message;
   },
 };

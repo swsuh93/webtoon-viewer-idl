@@ -1,12 +1,17 @@
 /* eslint-disable */
 import Long from "long";
 import _m0 from "protobufjs/minimal";
-import { Empty } from "../../../google/protobuf/empty";
 import { Status, statusFromJSON, statusToJSON } from "./enum";
+import { EpisodeProcess } from "./episode";
+import { EpisodePageProcess } from "./episode_page";
 
 export interface UpdateEpisodePageProcessRequest {
   pageProcessId: number;
   status: Status;
+}
+
+export interface UpdateEpisodePageProcessResponse {
+  pageProcess: EpisodePageProcess | undefined;
 }
 
 export interface BatchUpdateEpisodePageProcessRequest {
@@ -16,6 +21,10 @@ export interface BatchUpdateEpisodePageProcessRequest {
   episodeProcessId: number;
   /** 상태 */
   status: Status;
+}
+
+export interface BatchUpdateEpisodePageProcessResponse {
+  episodeProcess: EpisodeProcess | undefined;
 }
 
 function createBaseUpdateEpisodePageProcessRequest(): UpdateEpisodePageProcessRequest {
@@ -90,6 +99,69 @@ export const UpdateEpisodePageProcessRequest = {
     const message = createBaseUpdateEpisodePageProcessRequest();
     message.pageProcessId = object.pageProcessId ?? 0;
     message.status = object.status ?? 0;
+    return message;
+  },
+};
+
+function createBaseUpdateEpisodePageProcessResponse(): UpdateEpisodePageProcessResponse {
+  return { pageProcess: undefined };
+}
+
+export const UpdateEpisodePageProcessResponse = {
+  encode(message: UpdateEpisodePageProcessResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.pageProcess !== undefined) {
+      EpisodePageProcess.encode(message.pageProcess, writer.uint32(10).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): UpdateEpisodePageProcessResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseUpdateEpisodePageProcessResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.pageProcess = EpisodePageProcess.decode(reader, reader.uint32());
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): UpdateEpisodePageProcessResponse {
+    return { pageProcess: isSet(object.pageProcess) ? EpisodePageProcess.fromJSON(object.pageProcess) : undefined };
+  },
+
+  toJSON(message: UpdateEpisodePageProcessResponse): unknown {
+    const obj: any = {};
+    if (message.pageProcess !== undefined) {
+      obj.pageProcess = EpisodePageProcess.toJSON(message.pageProcess);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<UpdateEpisodePageProcessResponse>, I>>(
+    base?: I,
+  ): UpdateEpisodePageProcessResponse {
+    return UpdateEpisodePageProcessResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<UpdateEpisodePageProcessResponse>, I>>(
+    object: I,
+  ): UpdateEpisodePageProcessResponse {
+    const message = createBaseUpdateEpisodePageProcessResponse();
+    message.pageProcess = (object.pageProcess !== undefined && object.pageProcess !== null)
+      ? EpisodePageProcess.fromPartial(object.pageProcess)
+      : undefined;
     return message;
   },
 };
@@ -187,10 +259,77 @@ export const BatchUpdateEpisodePageProcessRequest = {
   },
 };
 
+function createBaseBatchUpdateEpisodePageProcessResponse(): BatchUpdateEpisodePageProcessResponse {
+  return { episodeProcess: undefined };
+}
+
+export const BatchUpdateEpisodePageProcessResponse = {
+  encode(message: BatchUpdateEpisodePageProcessResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.episodeProcess !== undefined) {
+      EpisodeProcess.encode(message.episodeProcess, writer.uint32(10).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): BatchUpdateEpisodePageProcessResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseBatchUpdateEpisodePageProcessResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.episodeProcess = EpisodeProcess.decode(reader, reader.uint32());
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): BatchUpdateEpisodePageProcessResponse {
+    return {
+      episodeProcess: isSet(object.episodeProcess) ? EpisodeProcess.fromJSON(object.episodeProcess) : undefined,
+    };
+  },
+
+  toJSON(message: BatchUpdateEpisodePageProcessResponse): unknown {
+    const obj: any = {};
+    if (message.episodeProcess !== undefined) {
+      obj.episodeProcess = EpisodeProcess.toJSON(message.episodeProcess);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<BatchUpdateEpisodePageProcessResponse>, I>>(
+    base?: I,
+  ): BatchUpdateEpisodePageProcessResponse {
+    return BatchUpdateEpisodePageProcessResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<BatchUpdateEpisodePageProcessResponse>, I>>(
+    object: I,
+  ): BatchUpdateEpisodePageProcessResponse {
+    const message = createBaseBatchUpdateEpisodePageProcessResponse();
+    message.episodeProcess = (object.episodeProcess !== undefined && object.episodeProcess !== null)
+      ? EpisodeProcess.fromPartial(object.episodeProcess)
+      : undefined;
+    return message;
+  },
+};
+
 export interface PageProcessService {
-  UpdateEpisodePageProcesses(request: UpdateEpisodePageProcessRequest): Promise<Empty>;
+  UpdateEpisodePageProcesses(request: UpdateEpisodePageProcessRequest): Promise<UpdateEpisodePageProcessResponse>;
   /** 회차-공정별 공정-아웃풋이 존재하는 페이지-공정 모두 수정 */
-  BatchUpdateEpisodePageProcesses(request: BatchUpdateEpisodePageProcessRequest): Promise<Empty>;
+  BatchUpdateEpisodePageProcesses(
+    request: BatchUpdateEpisodePageProcessRequest,
+  ): Promise<BatchUpdateEpisodePageProcessResponse>;
 }
 
 export const PageProcessServiceServiceName = "webtoon_viewer.rpc.v1.PageProcessService";
@@ -203,16 +342,18 @@ export class PageProcessServiceClientImpl implements PageProcessService {
     this.UpdateEpisodePageProcesses = this.UpdateEpisodePageProcesses.bind(this);
     this.BatchUpdateEpisodePageProcesses = this.BatchUpdateEpisodePageProcesses.bind(this);
   }
-  UpdateEpisodePageProcesses(request: UpdateEpisodePageProcessRequest): Promise<Empty> {
+  UpdateEpisodePageProcesses(request: UpdateEpisodePageProcessRequest): Promise<UpdateEpisodePageProcessResponse> {
     const data = UpdateEpisodePageProcessRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "UpdateEpisodePageProcesses", data);
-    return promise.then((data) => Empty.decode(_m0.Reader.create(data)));
+    return promise.then((data) => UpdateEpisodePageProcessResponse.decode(_m0.Reader.create(data)));
   }
 
-  BatchUpdateEpisodePageProcesses(request: BatchUpdateEpisodePageProcessRequest): Promise<Empty> {
+  BatchUpdateEpisodePageProcesses(
+    request: BatchUpdateEpisodePageProcessRequest,
+  ): Promise<BatchUpdateEpisodePageProcessResponse> {
     const data = BatchUpdateEpisodePageProcessRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "BatchUpdateEpisodePageProcesses", data);
-    return promise.then((data) => Empty.decode(_m0.Reader.create(data)));
+    return promise.then((data) => BatchUpdateEpisodePageProcessResponse.decode(_m0.Reader.create(data)));
   }
 }
 
