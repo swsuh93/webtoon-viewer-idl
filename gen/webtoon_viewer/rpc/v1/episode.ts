@@ -18,7 +18,7 @@ export interface Episode {
   /** 회차 페이지 수 합 */
   totalPageCount: number;
   /** 회차 페이지내 컷 수 합 */
-  totalCutCount?: number | undefined;
+  totalCutCount: number;
 }
 
 export interface EpisodeProcess {
@@ -120,7 +120,7 @@ function createBaseEpisode(): Episode {
     completeTime: undefined,
     episodeProcesses: [],
     totalPageCount: 0,
-    totalCutCount: undefined,
+    totalCutCount: 0,
   };
 }
 
@@ -144,7 +144,7 @@ export const Episode = {
     if (message.totalPageCount !== 0) {
       writer.uint32(48).int32(message.totalPageCount);
     }
-    if (message.totalCutCount !== undefined) {
+    if (message.totalCutCount !== 0) {
       writer.uint32(56).int32(message.totalCutCount);
     }
     return writer;
@@ -225,7 +225,7 @@ export const Episode = {
         ? object.episodeProcesses.map((e: any) => EpisodeProcessStatus.fromJSON(e))
         : [],
       totalPageCount: isSet(object.totalPageCount) ? globalThis.Number(object.totalPageCount) : 0,
-      totalCutCount: isSet(object.totalCutCount) ? globalThis.Number(object.totalCutCount) : undefined,
+      totalCutCount: isSet(object.totalCutCount) ? globalThis.Number(object.totalCutCount) : 0,
     };
   },
 
@@ -266,7 +266,7 @@ export const Episode = {
     message.completeTime = object.completeTime ?? undefined;
     message.episodeProcesses = object.episodeProcesses?.map((e) => EpisodeProcessStatus.fromPartial(e)) || [];
     message.totalPageCount = object.totalPageCount ?? 0;
-    message.totalCutCount = object.totalCutCount ?? undefined;
+    message.totalCutCount = object.totalCutCount ?? 0;
     return message;
   },
 };
