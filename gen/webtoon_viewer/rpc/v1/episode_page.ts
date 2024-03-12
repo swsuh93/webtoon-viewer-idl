@@ -34,7 +34,7 @@ export interface EpisodePage {
   /** 회차 페이지 상태 */
   status: Status;
   /** 회차 페이지 컷 수 */
-  cutCount: number;
+  cutCount?: number | undefined;
 }
 
 export interface EpisodePageDetail {
@@ -45,7 +45,9 @@ export interface EpisodePageDetail {
   /** 회차 페이지 상태 */
   status: Status;
   /** 회차 페이지 컷 수 */
-  cutCount: number;
+  cutCount?:
+    | number
+    | undefined;
   /** 작업중인 공정 수 */
   pendingEpisodeProcessCount: number;
   /** 완료된 공정 수 */
@@ -285,7 +287,7 @@ export const EpisodePageProcessDetail = {
 };
 
 function createBaseEpisodePage(): EpisodePage {
-  return { id: 0, rating: 0, status: 0, cutCount: 0 };
+  return { id: 0, rating: 0, status: 0, cutCount: undefined };
 }
 
 export const EpisodePage = {
@@ -299,7 +301,7 @@ export const EpisodePage = {
     if (message.status !== 0) {
       writer.uint32(24).int32(message.status);
     }
-    if (message.cutCount !== 0) {
+    if (message.cutCount !== undefined) {
       writer.uint32(32).int32(message.cutCount);
     }
     return writer;
@@ -354,7 +356,7 @@ export const EpisodePage = {
       id: isSet(object.id) ? globalThis.Number(object.id) : 0,
       rating: isSet(object.rating) ? globalThis.Number(object.rating) : 0,
       status: isSet(object.status) ? statusFromJSON(object.status) : 0,
-      cutCount: isSet(object.cutCount) ? globalThis.Number(object.cutCount) : 0,
+      cutCount: isSet(object.cutCount) ? globalThis.Number(object.cutCount) : undefined,
     };
   },
 
@@ -383,7 +385,7 @@ export const EpisodePage = {
     message.id = object.id ?? 0;
     message.rating = object.rating ?? 0;
     message.status = object.status ?? 0;
-    message.cutCount = object.cutCount ?? 0;
+    message.cutCount = object.cutCount ?? undefined;
     return message;
   },
 };
@@ -393,7 +395,7 @@ function createBaseEpisodePageDetail(): EpisodePageDetail {
     id: 0,
     rating: 0,
     status: 0,
-    cutCount: 0,
+    cutCount: undefined,
     pendingEpisodeProcessCount: 0,
     completeEpisodeProcessCount: 0,
     episodePageProcessDetails: [],
@@ -411,7 +413,7 @@ export const EpisodePageDetail = {
     if (message.status !== 0) {
       writer.uint32(24).int32(message.status);
     }
-    if (message.cutCount !== 0) {
+    if (message.cutCount !== undefined) {
       writer.uint32(32).int32(message.cutCount);
     }
     if (message.pendingEpisodeProcessCount !== 0) {
@@ -496,7 +498,7 @@ export const EpisodePageDetail = {
       id: isSet(object.id) ? globalThis.Number(object.id) : 0,
       rating: isSet(object.rating) ? globalThis.Number(object.rating) : 0,
       status: isSet(object.status) ? statusFromJSON(object.status) : 0,
-      cutCount: isSet(object.cutCount) ? globalThis.Number(object.cutCount) : 0,
+      cutCount: isSet(object.cutCount) ? globalThis.Number(object.cutCount) : undefined,
       pendingEpisodeProcessCount: isSet(object.pendingEpisodeProcessCount)
         ? globalThis.Number(object.pendingEpisodeProcessCount)
         : 0,
@@ -543,7 +545,7 @@ export const EpisodePageDetail = {
     message.id = object.id ?? 0;
     message.rating = object.rating ?? 0;
     message.status = object.status ?? 0;
-    message.cutCount = object.cutCount ?? 0;
+    message.cutCount = object.cutCount ?? undefined;
     message.pendingEpisodeProcessCount = object.pendingEpisodeProcessCount ?? 0;
     message.completeEpisodeProcessCount = object.completeEpisodeProcessCount ?? 0;
     message.episodePageProcessDetails =
