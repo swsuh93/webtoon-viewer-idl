@@ -62,7 +62,7 @@ message EpisodePage {
     // 회차 페이지 상태 
     Status status = 3;
     // 회차 페이지 컷 수
-    int32 cut_count = 4;
+    optional int32 cut_count = 4;
 
     message Detail {
         // 회차 페이지 ID
@@ -72,7 +72,7 @@ message EpisodePage {
         // 회차 페이지 상태 
         Status status = 3;
         // 회차 페이지 컷 수
-        int32 cut_count = 4;
+        optional int32 cut_count = 4;
         // 작업중인 공정 수 
         int32 pending_episode_process_count = 5;
         // 완료된 공정 수 

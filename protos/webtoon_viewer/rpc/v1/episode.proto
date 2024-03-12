@@ -60,7 +60,7 @@ message Episode {
     // 회차 페이지 수 합
     int32 total_page_count = 6;
     // 회차 페이지내 컷 수 합
-    int32 total_cut_count = 7;
+    optional int32 total_cut_count = 7;
 }
 
 message EpisodeProcess {
