@@ -45,6 +45,8 @@ message PageProcessOutput {
         optional OutputReaction my_reaction = 4;
         // 해당 페이지-공정-아웃풋 리액션 목록
         repeated OutputReactionStatistic output_reaction_statistics = 5;
+        // 현재 View 상태
+        optional bool is_view = 6;
     }
 }
 

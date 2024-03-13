@@ -25,6 +25,8 @@ export interface EpisodePageProcessDetail {
   name: string;
   /** 최신 버전의 페이지-공정-아웃풋 목록 */
   pageProcessOutputDetails: PageProcessOutputDetail[];
+  /** 현재 View 상태 */
+  isView?: boolean | undefined;
 }
 
 export interface EpisodePage {
@@ -54,6 +56,8 @@ export interface EpisodePageDetail {
   completeEpisodeProcessCount: number;
   /** 포함된 페이지 공정 */
   episodePageProcessDetails: EpisodePageProcessDetail[];
+  /** 현재 View 상태 */
+  isView?: boolean | undefined;
 }
 
 export interface DeleteEpisodePageRequest {
@@ -165,7 +169,7 @@ export const EpisodePageProcess = {
 };
 
 function createBaseEpisodePageProcessDetail(): EpisodePageProcessDetail {
-  return { id: 0, status: 0, episodeProcessId: 0, name: "", pageProcessOutputDetails: [] };
+  return { id: 0, status: 0, episodeProcessId: 0, name: "", pageProcessOutputDetails: [], isView: undefined };
 }
 
 export const EpisodePageProcessDetail = {
@@ -184,6 +188,9 @@ export const EpisodePageProcessDetail = {
     }
     for (const v of message.pageProcessOutputDetails) {
       PageProcessOutputDetail.encode(v!, writer.uint32(42).fork()).ldelim();
+    }
+    if (message.isView !== undefined) {
+      writer.uint32(48).bool(message.isView);
     }
     return writer;
   },
@@ -230,6 +237,13 @@ export const EpisodePageProcessDetail = {
 
           message.pageProcessOutputDetails.push(PageProcessOutputDetail.decode(reader, reader.uint32()));
           continue;
+        case 6:
+          if (tag !== 48) {
+            break;
+          }
+
+          message.isView = reader.bool();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -248,6 +262,7 @@ export const EpisodePageProcessDetail = {
       pageProcessOutputDetails: globalThis.Array.isArray(object?.pageProcessOutputDetails)
         ? object.pageProcessOutputDetails.map((e: any) => PageProcessOutputDetail.fromJSON(e))
         : [],
+      isView: isSet(object.isView) ? globalThis.Boolean(object.isView) : undefined,
     };
   },
 
@@ -268,6 +283,9 @@ export const EpisodePageProcessDetail = {
     if (message.pageProcessOutputDetails?.length) {
       obj.pageProcessOutputDetails = message.pageProcessOutputDetails.map((e) => PageProcessOutputDetail.toJSON(e));
     }
+    if (message.isView !== undefined) {
+      obj.isView = message.isView;
+    }
     return obj;
   },
 
@@ -282,6 +300,7 @@ export const EpisodePageProcessDetail = {
     message.name = object.name ?? "";
     message.pageProcessOutputDetails =
       object.pageProcessOutputDetails?.map((e) => PageProcessOutputDetail.fromPartial(e)) || [];
+    message.isView = object.isView ?? undefined;
     return message;
   },
 };
@@ -399,6 +418,7 @@ function createBaseEpisodePageDetail(): EpisodePageDetail {
     pendingEpisodeProcessCount: 0,
     completeEpisodeProcessCount: 0,
     episodePageProcessDetails: [],
+    isView: undefined,
   };
 }
 
@@ -424,6 +444,9 @@ export const EpisodePageDetail = {
     }
     for (const v of message.episodePageProcessDetails) {
       EpisodePageProcessDetail.encode(v!, writer.uint32(58).fork()).ldelim();
+    }
+    if (message.isView !== undefined) {
+      writer.uint32(64).bool(message.isView);
     }
     return writer;
   },
@@ -484,6 +507,13 @@ export const EpisodePageDetail = {
 
           message.episodePageProcessDetails.push(EpisodePageProcessDetail.decode(reader, reader.uint32()));
           continue;
+        case 8:
+          if (tag !== 64) {
+            break;
+          }
+
+          message.isView = reader.bool();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -508,6 +538,7 @@ export const EpisodePageDetail = {
       episodePageProcessDetails: globalThis.Array.isArray(object?.episodePageProcessDetails)
         ? object.episodePageProcessDetails.map((e: any) => EpisodePageProcessDetail.fromJSON(e))
         : [],
+      isView: isSet(object.isView) ? globalThis.Boolean(object.isView) : undefined,
     };
   },
 
@@ -534,6 +565,9 @@ export const EpisodePageDetail = {
     if (message.episodePageProcessDetails?.length) {
       obj.episodePageProcessDetails = message.episodePageProcessDetails.map((e) => EpisodePageProcessDetail.toJSON(e));
     }
+    if (message.isView !== undefined) {
+      obj.isView = message.isView;
+    }
     return obj;
   },
 
@@ -550,6 +584,7 @@ export const EpisodePageDetail = {
     message.completeEpisodeProcessCount = object.completeEpisodeProcessCount ?? 0;
     message.episodePageProcessDetails =
       object.episodePageProcessDetails?.map((e) => EpisodePageProcessDetail.fromPartial(e)) || [];
+    message.isView = object.isView ?? undefined;
     return message;
   },
 };

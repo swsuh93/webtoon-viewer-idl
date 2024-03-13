@@ -52,6 +52,8 @@ message EpisodePageProcess {
         string name = 4;
         // 최신 버전의 페이지-공정-아웃풋 목록
         repeated PageProcessOutput.Detail page_process_output_details = 5;
+        // 현재 View 상태
+        optional bool is_view = 6;
     }
 }
 
@@ -79,6 +81,8 @@ message EpisodePage {
         int32 complete_episode_process_count = 6;
         // 포함된 페이지 공정
         repeated EpisodePageProcess.Detail episode_page_process_details = 7;
+        // 현재 View 상태
+        optional bool is_view = 8;
     }
 }
 

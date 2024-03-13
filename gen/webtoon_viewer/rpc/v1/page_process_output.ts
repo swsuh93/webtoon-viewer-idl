@@ -26,6 +26,8 @@ export interface PageProcessOutputDetail {
     | undefined;
   /** 해당 페이지-공정-아웃풋 리액션 목록 */
   outputReactionStatistics: OutputReactionStatistic[];
+  /** 현재 View 상태 */
+  isView?: boolean | undefined;
 }
 
 /**
@@ -133,7 +135,7 @@ export const PageProcessOutput = {
 };
 
 function createBasePageProcessOutputDetail(): PageProcessOutputDetail {
-  return { id: 0, version: 0, image: "", myReaction: undefined, outputReactionStatistics: [] };
+  return { id: 0, version: 0, image: "", myReaction: undefined, outputReactionStatistics: [], isView: undefined };
 }
 
 export const PageProcessOutputDetail = {
@@ -152,6 +154,9 @@ export const PageProcessOutputDetail = {
     }
     for (const v of message.outputReactionStatistics) {
       OutputReactionStatistic.encode(v!, writer.uint32(42).fork()).ldelim();
+    }
+    if (message.isView !== undefined) {
+      writer.uint32(48).bool(message.isView);
     }
     return writer;
   },
@@ -198,6 +203,13 @@ export const PageProcessOutputDetail = {
 
           message.outputReactionStatistics.push(OutputReactionStatistic.decode(reader, reader.uint32()));
           continue;
+        case 6:
+          if (tag !== 48) {
+            break;
+          }
+
+          message.isView = reader.bool();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -216,6 +228,7 @@ export const PageProcessOutputDetail = {
       outputReactionStatistics: globalThis.Array.isArray(object?.outputReactionStatistics)
         ? object.outputReactionStatistics.map((e: any) => OutputReactionStatistic.fromJSON(e))
         : [],
+      isView: isSet(object.isView) ? globalThis.Boolean(object.isView) : undefined,
     };
   },
 
@@ -236,6 +249,9 @@ export const PageProcessOutputDetail = {
     if (message.outputReactionStatistics?.length) {
       obj.outputReactionStatistics = message.outputReactionStatistics.map((e) => OutputReactionStatistic.toJSON(e));
     }
+    if (message.isView !== undefined) {
+      obj.isView = message.isView;
+    }
     return obj;
   },
 
@@ -252,6 +268,7 @@ export const PageProcessOutputDetail = {
       : undefined;
     message.outputReactionStatistics =
       object.outputReactionStatistics?.map((e) => OutputReactionStatistic.fromPartial(e)) || [];
+    message.isView = object.isView ?? undefined;
     return message;
   },
 };
