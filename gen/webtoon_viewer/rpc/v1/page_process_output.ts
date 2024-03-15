@@ -28,7 +28,7 @@ export interface PageProcessOutputDetail {
   outputReactionStatistics: OutputReactionStatistic[];
   /** 현재 View 상태 */
   isView?: boolean | undefined;
-  lastestVersion: boolean;
+  latestVersion: boolean;
 }
 
 /**
@@ -143,7 +143,7 @@ function createBasePageProcessOutputDetail(): PageProcessOutputDetail {
     myReaction: undefined,
     outputReactionStatistics: [],
     isView: undefined,
-    lastestVersion: false,
+    latestVersion: false,
   };
 }
 
@@ -167,8 +167,8 @@ export const PageProcessOutputDetail = {
     if (message.isView !== undefined) {
       writer.uint32(48).bool(message.isView);
     }
-    if (message.lastestVersion === true) {
-      writer.uint32(56).bool(message.lastestVersion);
+    if (message.latestVersion === true) {
+      writer.uint32(56).bool(message.latestVersion);
     }
     return writer;
   },
@@ -227,7 +227,7 @@ export const PageProcessOutputDetail = {
             break;
           }
 
-          message.lastestVersion = reader.bool();
+          message.latestVersion = reader.bool();
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -248,7 +248,7 @@ export const PageProcessOutputDetail = {
         ? object.outputReactionStatistics.map((e: any) => OutputReactionStatistic.fromJSON(e))
         : [],
       isView: isSet(object.isView) ? globalThis.Boolean(object.isView) : undefined,
-      lastestVersion: isSet(object.lastestVersion) ? globalThis.Boolean(object.lastestVersion) : false,
+      latestVersion: isSet(object.latestVersion) ? globalThis.Boolean(object.latestVersion) : false,
     };
   },
 
@@ -272,8 +272,8 @@ export const PageProcessOutputDetail = {
     if (message.isView !== undefined) {
       obj.isView = message.isView;
     }
-    if (message.lastestVersion !== undefined) {
-      obj.lastestVersion = message.lastestVersion;
+    if (message.latestVersion !== undefined) {
+      obj.latestVersion = message.latestVersion;
     }
     return obj;
   },
@@ -292,7 +292,7 @@ export const PageProcessOutputDetail = {
     message.outputReactionStatistics =
       object.outputReactionStatistics?.map((e) => OutputReactionStatistic.fromPartial(e)) || [];
     message.isView = object.isView ?? undefined;
-    message.lastestVersion = object.lastestVersion ?? false;
+    message.latestVersion = object.latestVersion ?? false;
     return message;
   },
 };
