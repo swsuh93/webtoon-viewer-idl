@@ -26,7 +26,11 @@ export interface EpisodePageProcessDetail {
   /** 최신 버전의 페이지-공정-아웃풋 목록 */
   pageProcessOutputDetails: PageProcessOutputDetail[];
   /** 현재 View 상태 */
-  isView?: boolean | undefined;
+  isView?:
+    | boolean
+    | undefined;
+  /** 페이지-공정 순서 */
+  rating: number;
 }
 
 export interface EpisodePage {
@@ -169,7 +173,15 @@ export const EpisodePageProcess = {
 };
 
 function createBaseEpisodePageProcessDetail(): EpisodePageProcessDetail {
-  return { id: 0, status: 0, episodeProcessId: 0, name: "", pageProcessOutputDetails: [], isView: undefined };
+  return {
+    id: 0,
+    status: 0,
+    episodeProcessId: 0,
+    name: "",
+    pageProcessOutputDetails: [],
+    isView: undefined,
+    rating: 0,
+  };
 }
 
 export const EpisodePageProcessDetail = {
@@ -191,6 +203,9 @@ export const EpisodePageProcessDetail = {
     }
     if (message.isView !== undefined) {
       writer.uint32(48).bool(message.isView);
+    }
+    if (message.rating !== 0) {
+      writer.uint32(56).int32(message.rating);
     }
     return writer;
   },
@@ -244,6 +259,13 @@ export const EpisodePageProcessDetail = {
 
           message.isView = reader.bool();
           continue;
+        case 7:
+          if (tag !== 56) {
+            break;
+          }
+
+          message.rating = reader.int32();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -263,6 +285,7 @@ export const EpisodePageProcessDetail = {
         ? object.pageProcessOutputDetails.map((e: any) => PageProcessOutputDetail.fromJSON(e))
         : [],
       isView: isSet(object.isView) ? globalThis.Boolean(object.isView) : undefined,
+      rating: isSet(object.rating) ? globalThis.Number(object.rating) : 0,
     };
   },
 
@@ -286,6 +309,9 @@ export const EpisodePageProcessDetail = {
     if (message.isView !== undefined) {
       obj.isView = message.isView;
     }
+    if (message.rating !== undefined) {
+      obj.rating = Math.round(message.rating);
+    }
     return obj;
   },
 
@@ -301,6 +327,7 @@ export const EpisodePageProcessDetail = {
     message.pageProcessOutputDetails =
       object.pageProcessOutputDetails?.map((e) => PageProcessOutputDetail.fromPartial(e)) || [];
     message.isView = object.isView ?? undefined;
+    message.rating = object.rating ?? 0;
     return message;
   },
 };
