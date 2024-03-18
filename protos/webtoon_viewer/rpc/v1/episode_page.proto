@@ -54,6 +54,8 @@ message EpisodePageProcess {
         repeated PageProcessOutput.Detail page_process_output_details = 5;
         // 현재 View 상태
         optional bool is_view = 6;
+        // 페이지-공정 순서
+        int32 rating = 7;
     }
 }
 
