@@ -34,6 +34,8 @@ message PageProcessOutput {
     int32 version = 2;
     // 페이지-공정-아웃풋 이미지 key & url
     string image = 3;
+    // 파일명
+    string filename =4;
 
     message Detail {
         // 페이지-공정-아웃풋 ID
@@ -42,12 +44,14 @@ message PageProcessOutput {
         int32 version = 2;
         // 페이지-공정-아웃풋 이미지 key & url
         string image = 3;
-        optional OutputReaction my_reaction = 4;
+        // 파일명
+        string filename =4;
+        optional OutputReaction my_reaction = 5;
         // 해당 페이지-공정-아웃풋 리액션 목록
-        repeated OutputReactionStatistic output_reaction_statistics = 5;
+        repeated OutputReactionStatistic output_reaction_statistics = 6;
         // 현재 View 상태
-        optional bool is_view = 6;
-        bool latest_version = 7;
+        optional bool is_view = 7;
+        bool latest_version = 8;
     }
 }
 
