@@ -59,7 +59,6 @@ export interface BatchCreateEpisodePageProcessOutputRequest {
   images: Image[];
 }
 
-/** 필요한가? */
 export interface BatchCreateEpisodePageProcessOutputResponse {
   pageProcessOutput: PageProcessOutput[];
 }
