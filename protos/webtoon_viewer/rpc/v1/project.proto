@@ -106,14 +106,11 @@ message CreateProjectRequest {
             abbreviation: "프로젝트 약어"
         }
     */
-    oneof image_file {
-        bytes image_raw = 1;
-        Image image = 2;
-    }
+    Image image = 1;
     // 프로젝트 이름
-    string name = 3;
+    string name = 2;
     // 프로젝트 약어
-    string abbreviation = 4;
+    string abbreviation = 3;
 }
 
 message CreateEpisodeRequest {

@@ -59,8 +59,14 @@ export interface ListProjectsResponse {
  * 아래의 형태로 전송 됩니다.
  */
 export interface CreateProjectRequest {
-  imageRaw?: Uint8Array | undefined;
-  image?:
+  /**
+   * image: img.png,
+   * data: {
+   * name: "프로젝트 이름",
+   * abbreviation: "프로젝트 약어"
+   * }
+   */
+  image:
     | Image
     | undefined;
   /** 프로젝트 이름 */
@@ -599,22 +605,19 @@ export const ListProjectsResponse = {
 };
 
 function createBaseCreateProjectRequest(): CreateProjectRequest {
-  return { imageRaw: undefined, image: undefined, name: "", abbreviation: "" };
+  return { image: undefined, name: "", abbreviation: "" };
 }
 
 export const CreateProjectRequest = {
   encode(message: CreateProjectRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.imageRaw !== undefined) {
-      writer.uint32(10).bytes(message.imageRaw);
-    }
     if (message.image !== undefined) {
-      Image.encode(message.image, writer.uint32(18).fork()).ldelim();
+      Image.encode(message.image, writer.uint32(10).fork()).ldelim();
     }
     if (message.name !== "") {
-      writer.uint32(26).string(message.name);
+      writer.uint32(18).string(message.name);
     }
     if (message.abbreviation !== "") {
-      writer.uint32(34).string(message.abbreviation);
+      writer.uint32(26).string(message.abbreviation);
     }
     return writer;
   },
@@ -631,24 +634,17 @@ export const CreateProjectRequest = {
             break;
           }
 
-          message.imageRaw = reader.bytes();
+          message.image = Image.decode(reader, reader.uint32());
           continue;
         case 2:
           if (tag !== 18) {
             break;
           }
 
-          message.image = Image.decode(reader, reader.uint32());
+          message.name = reader.string();
           continue;
         case 3:
           if (tag !== 26) {
-            break;
-          }
-
-          message.name = reader.string();
-          continue;
-        case 4:
-          if (tag !== 34) {
             break;
           }
 
@@ -665,7 +661,6 @@ export const CreateProjectRequest = {
 
   fromJSON(object: any): CreateProjectRequest {
     return {
-      imageRaw: isSet(object.imageRaw) ? bytesFromBase64(object.imageRaw) : undefined,
       image: isSet(object.image) ? Image.fromJSON(object.image) : undefined,
       name: isSet(object.name) ? globalThis.String(object.name) : "",
       abbreviation: isSet(object.abbreviation) ? globalThis.String(object.abbreviation) : "",
@@ -674,9 +669,6 @@ export const CreateProjectRequest = {
 
   toJSON(message: CreateProjectRequest): unknown {
     const obj: any = {};
-    if (message.imageRaw !== undefined) {
-      obj.imageRaw = base64FromBytes(message.imageRaw);
-    }
     if (message.image !== undefined) {
       obj.image = Image.toJSON(message.image);
     }
@@ -694,7 +686,6 @@ export const CreateProjectRequest = {
   },
   fromPartial<I extends Exact<DeepPartial<CreateProjectRequest>, I>>(object: I): CreateProjectRequest {
     const message = createBaseCreateProjectRequest();
-    message.imageRaw = object.imageRaw ?? undefined;
     message.image = (object.image !== undefined && object.image !== null) ? Image.fromPartial(object.image) : undefined;
     message.name = object.name ?? "";
     message.abbreviation = object.abbreviation ?? "";
@@ -998,31 +989,6 @@ export class ProjectServiceClientImpl implements ProjectService {
 
 interface Rpc {
   request(service: string, method: string, data: Uint8Array): Promise<Uint8Array>;
-}
-
-function bytesFromBase64(b64: string): Uint8Array {
-  if ((globalThis as any).Buffer) {
-    return Uint8Array.from(globalThis.Buffer.from(b64, "base64"));
-  } else {
-    const bin = globalThis.atob(b64);
-    const arr = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; ++i) {
-      arr[i] = bin.charCodeAt(i);
-    }
-    return arr;
-  }
-}
-
-function base64FromBytes(arr: Uint8Array): string {
-  if ((globalThis as any).Buffer) {
-    return globalThis.Buffer.from(arr).toString("base64");
-  } else {
-    const bin: string[] = [];
-    arr.forEach((byte) => {
-      bin.push(globalThis.String.fromCharCode(byte));
-    });
-    return globalThis.btoa(bin.join(""));
-  }
 }
 
 type Builtin = Date | Function | Uint8Array | string | number | boolean | undefined;

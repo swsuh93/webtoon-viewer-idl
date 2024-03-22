@@ -25,6 +25,14 @@ service PageProcessOutputService {
             delete: "/v1/page-process-outputs/{page_process_output_id}"
         };
     };
+
+    // 페이지-공정 아웃풋 일괄 생성
+    rpc BatchCreateEpisodePageProcessOutput(BatchCreateEpisodePageProcessOutputRequest) returns (BatchCreateEpisodePageProcessOutputResponse) {
+        option (google.api.http) = {
+            post: "/v1/page-process-outputs/batch-create"
+            body: "*"
+        };
+    };
 }
 
 message PageProcessOutput {
@@ -63,14 +71,26 @@ message CreateEpisodePageProcessOutputRequest {
     */
 
     // 페이지-공정 ID (파라미터)
-    int64 page_process_id = 1;
+    int64 page_process_id = 1; 
 
-    oneof image_file {
-        bytes image_raw = 2;
-        Image image = 3;
-    }
+    Image image = 2;
 }
 
 message DeleteEpisodePageProcessOutputRequest {
     int64 page_process_output_id = 1;
+}
+
+message BatchCreateEpisodePageProcessOutputRequest {
+    // Thumbnail(이미지)의 경우 multi/form-data를 통해 전송
+    // 아래의 형태로 전송 됩니다.
+    /*
+        image: img.png
+    */
+    repeated int64 page_process_ids = 1;
+    
+    repeated Image images = 2;
+}
+
+message BatchCreateEpisodePageProcessOutputResponse {
+    repeated PageProcessOutput page_process_output = 1;
 }
