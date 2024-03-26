@@ -89,6 +89,8 @@ export interface ListEpisodesRequest {
   skip: number;
   /** 한번에 요청하는 에피소디 최대 개수 (쿼리) */
   limit: number;
+  /** 이름 순 정렬 방식 (쿼리) */
+  sort?: string | undefined;
 }
 
 export interface ListEpisodesResponse {
@@ -768,7 +770,7 @@ export const CreateEpisodeRequest = {
 };
 
 function createBaseListEpisodesRequest(): ListEpisodesRequest {
-  return { projectId: 0, skip: 0, limit: 0 };
+  return { projectId: 0, skip: 0, limit: 0, sort: undefined };
 }
 
 export const ListEpisodesRequest = {
@@ -781,6 +783,9 @@ export const ListEpisodesRequest = {
     }
     if (message.limit !== 0) {
       writer.uint32(24).int32(message.limit);
+    }
+    if (message.sort !== undefined) {
+      writer.uint32(34).string(message.sort);
     }
     return writer;
   },
@@ -813,6 +818,13 @@ export const ListEpisodesRequest = {
 
           message.limit = reader.int32();
           continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.sort = reader.string();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -827,6 +839,7 @@ export const ListEpisodesRequest = {
       projectId: isSet(object.projectId) ? globalThis.Number(object.projectId) : 0,
       skip: isSet(object.skip) ? globalThis.Number(object.skip) : 0,
       limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
+      sort: isSet(object.sort) ? globalThis.String(object.sort) : undefined,
     };
   },
 
@@ -841,6 +854,9 @@ export const ListEpisodesRequest = {
     if (message.limit !== undefined) {
       obj.limit = Math.round(message.limit);
     }
+    if (message.sort !== undefined) {
+      obj.sort = message.sort;
+    }
     return obj;
   },
 
@@ -852,6 +868,7 @@ export const ListEpisodesRequest = {
     message.projectId = object.projectId ?? 0;
     message.skip = object.skip ?? 0;
     message.limit = object.limit ?? 0;
+    message.sort = object.sort ?? undefined;
     return message;
   },
 };
