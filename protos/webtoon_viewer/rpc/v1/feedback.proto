@@ -1,0 +1,131 @@
+syntax = "proto3";
+package webtoon_viewer.rpc.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/empty.proto";
+
+import "webtoon_viewer/rpc/v1/enum.proto";
+import "webtoon_viewer/rpc/v1/image.proto";
+
+service FeedbackService {
+    // 피드백 생성
+    rpc CreateFeedback(CreateFeedbackRequest) returns (Feedback) {
+        option (google.api.http) = {
+            post: "/v1/feedbacks"
+            body: "*"
+        };
+    };
+
+    // 피드백 삭제
+    rpc DeleteFeedback(DeleteFeedbackRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            delete: "/v1/feedbacks/{feedback_id}"
+        };
+    };
+
+    // 피드백 조회
+    rpc GetFeedback(GetFeedbackRequest) returns (Feedback.Detail) {
+        option (google.api.http) = {
+            get: "/v1/feedbacks/{feedback_id}"
+        };
+    };
+
+    // 피드백 업데이트
+    rpc UpdateFeedback(UpdateFeedbackRequest) returns (Feedback) {
+        option (google.api.http) = {
+            patch: "/v1/feedbacks/{feedback_id}"
+            body : "*"
+        };
+    };
+
+    // 에피소드 피드백 리스트 조회 (// TODO: episode.proto로 이동 예정)
+    rpc ListFeedbacks(ListFeedbacksRequest) returns (ListFeedbacksResponse) {
+        option (google.api.http) = {
+            get: "/v1/episode/{episode_id}/feedbacks"
+        };
+    };
+}
+
+message Feedback {
+    int64 id = 1;
+    string creator = 2;
+    optional string solver = 3;
+    // 피드백 용 Status Enum 
+    FeedbackStatus status = 4;
+    google.protobuf.Timestamp create_time = 5;
+    bool is_creator = 6;
+    string message = 7;
+    bool is_image = 8;
+    int32 file_count = 9;
+    string output_path = 10;
+    // 위치 찾아가는데 필요한 id
+    int64 page_process_output_id = 11;
+
+
+    message Detail {
+        int64 id = 1;
+        string creator = 2;
+        optional string solver = 3;
+        FeedbackStatus status = 4;
+        google.protobuf.Timestamp create_time = 5;
+        bool is_creator = 6;
+        string coordinate = 7;
+        string message = 8;
+        string output_path = 9;
+        optional Image image = 10;
+        repeated FeedbackFiles files = 11;
+    }
+}
+
+message FeedbackFiles {
+    int64 id = 1;
+    Image file = 2;
+    string filename = 3;
+}
+
+message CreateFeedbackRequest {
+    int64 page_process_output_id = 1;
+    // 좌표
+    string coordinate = 2;
+    string message = 3;
+    optional Image image = 4;
+    repeated Image files = 5;
+}
+
+message DeleteFeedbackRequest {
+    // 삭제할 Feedback ID (파라미터)
+    int64 feedback_id = 1;
+}
+
+message GetFeedbackRequest {
+    // 조회할 Feedback ID (파라미터)
+    int64 feedback_id = 1;
+}
+
+message UpdateFeedbackRequest {
+    // 수정할 Feedback ID (파라미터)
+    int64 feedback_id = 1;
+    // Feedback 용 Status 
+    FeedbackStatus status = 2;
+}
+
+message ListFeedbacksRequest {
+    // Feedback이 포함된 에피소드 ID
+    int64 episode_id = 1;
+    // Feedback 조회를 시작 인덱스 (쿼리)
+    int32 skip = 2;
+    // Feedback 조회시 최대 조회 개수 (쿼리)
+    int32 limit = 3;
+    // 공정 ID, 없으면 전체 
+    optional int64 episode_process_id = 4;
+    // Feedback 용 상태, 없으면 전체 / 요청용 분리?
+    optional FeedbackStatus status = 5;
+}
+
+message ListFeedbacksResponse {
+    // 전체 feedback 개수
+    int32 total_count = 1;
+    // feedback 배열 정보
+    repeated Feedback feedbacks = 2;
+}

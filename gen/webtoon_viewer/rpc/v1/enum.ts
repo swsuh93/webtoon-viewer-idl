@@ -77,3 +77,36 @@ export function reactionTypeToJSON(object: ReactionType): number {
       return -1;
   }
 }
+
+export enum FeedbackStatus {
+  TODO = 0,
+  DONE = 1,
+  UNRECOGNIZED = -1,
+}
+
+export function feedbackStatusFromJSON(object: any): FeedbackStatus {
+  switch (object) {
+    case 0:
+    case "TODO":
+      return FeedbackStatus.TODO;
+    case 1:
+    case "DONE":
+      return FeedbackStatus.DONE;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return FeedbackStatus.UNRECOGNIZED;
+  }
+}
+
+export function feedbackStatusToJSON(object: FeedbackStatus): number {
+  switch (object) {
+    case FeedbackStatus.TODO:
+      return 0;
+    case FeedbackStatus.DONE:
+      return 1;
+    case FeedbackStatus.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}

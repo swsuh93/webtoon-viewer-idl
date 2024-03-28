@@ -12,3 +12,8 @@ enum ReactionType {
     GOOD = 1;
     BAD = 2;
 }
+
+enum FeedbackStatus {
+    TODO = 0;
+    DONE = 1;
+}
