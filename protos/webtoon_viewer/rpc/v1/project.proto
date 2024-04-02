@@ -137,5 +137,5 @@ message ListEpisodesResponse {
     // 페이지네이션을 위한 총 회차 개수
     // TODO: 인피니티 스크롤로 진행하는 경우 해당 정보 필요 없음
     int32 total_count = 1;
-    repeated Episode episodes = 2;
+    repeated Episode.Detail episodes = 2;
 }

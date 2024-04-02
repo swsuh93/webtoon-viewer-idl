@@ -1,7 +1,7 @@
 /* eslint-disable */
 import Long from "long";
 import _m0 from "protobufjs/minimal";
-import { Episode } from "./episode";
+import { Episode, EpisodeDetail } from "./episode";
 import { Image } from "./image";
 
 export interface Project {
@@ -99,7 +99,7 @@ export interface ListEpisodesResponse {
    * TODO: 인피니티 스크롤로 진행하는 경우 해당 정보 필요 없음
    */
   totalCount: number;
-  episodes: Episode[];
+  episodes: EpisodeDetail[];
 }
 
 function createBaseProject(): Project {
@@ -883,7 +883,7 @@ export const ListEpisodesResponse = {
       writer.uint32(8).int32(message.totalCount);
     }
     for (const v of message.episodes) {
-      Episode.encode(v!, writer.uint32(18).fork()).ldelim();
+      EpisodeDetail.encode(v!, writer.uint32(18).fork()).ldelim();
     }
     return writer;
   },
@@ -907,7 +907,7 @@ export const ListEpisodesResponse = {
             break;
           }
 
-          message.episodes.push(Episode.decode(reader, reader.uint32()));
+          message.episodes.push(EpisodeDetail.decode(reader, reader.uint32()));
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -921,7 +921,9 @@ export const ListEpisodesResponse = {
   fromJSON(object: any): ListEpisodesResponse {
     return {
       totalCount: isSet(object.totalCount) ? globalThis.Number(object.totalCount) : 0,
-      episodes: globalThis.Array.isArray(object?.episodes) ? object.episodes.map((e: any) => Episode.fromJSON(e)) : [],
+      episodes: globalThis.Array.isArray(object?.episodes)
+        ? object.episodes.map((e: any) => EpisodeDetail.fromJSON(e))
+        : [],
     };
   },
 
@@ -931,7 +933,7 @@ export const ListEpisodesResponse = {
       obj.totalCount = Math.round(message.totalCount);
     }
     if (message.episodes?.length) {
-      obj.episodes = message.episodes.map((e) => Episode.toJSON(e));
+      obj.episodes = message.episodes.map((e) => EpisodeDetail.toJSON(e));
     }
     return obj;
   },
@@ -942,7 +944,7 @@ export const ListEpisodesResponse = {
   fromPartial<I extends Exact<DeepPartial<ListEpisodesResponse>, I>>(object: I): ListEpisodesResponse {
     const message = createBaseListEpisodesResponse();
     message.totalCount = object.totalCount ?? 0;
-    message.episodes = object.episodes?.map((e) => Episode.fromPartial(e)) || [];
+    message.episodes = object.episodes?.map((e) => EpisodeDetail.fromPartial(e)) || [];
     return message;
   },
 };

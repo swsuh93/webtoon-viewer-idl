@@ -49,18 +49,24 @@ service EpisodeService {
 message Episode {
 
     int64 id = 1;
-
     string name = 2;
-
     Status status = 3;
-    // 회차 완료 시간(완료 된 경우)
-    optional google.protobuf.Timestamp complete_time = 4;
-    // 회차에 등록 된 공정 별 진행 상황(완료 기준)
-    repeated EpisodeProcessStatus episode_processes = 5;
-    // 회차 페이지 수 합
-    int32 total_page_count = 6;
     // 회차 페이지내 컷 수 합
-    int32 total_cut_count = 7;
+    int32 total_cut_count = 4;
+
+    message Detail {
+        int64 id = 1;
+        string name = 2;
+        Status status = 3;
+        // 회차 페이지내 컷 수 합
+        int32 total_cut_count = 4;
+        // 회차 완료 시간(완료 된 경우)
+        optional google.protobuf.Timestamp complete_time = 5;
+        // 회차에 등록 된 공정 별 진행 상황(완료 기준)
+        repeated EpisodeProcessStatus episode_processes = 6;
+        // 회차 페이지 수 합
+        int32 total_page_count = 7;
+    }
 }
 
 message EpisodeProcess {
