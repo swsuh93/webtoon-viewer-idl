@@ -27,10 +27,11 @@ service UserService {
 }
 
 message User {
+    int64 id = 1;
     // 로그인 아이디
-    string email = 1;
+    string email = 2;
     // 회원 닉네임
-    string nickname = 2;
+    string nickname = 3;
 }
 
 message CreateUserRequest {
