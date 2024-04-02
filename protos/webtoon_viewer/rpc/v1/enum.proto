@@ -17,3 +17,15 @@ enum FeedbackStatus {
     TODO = 0;
     DONE = 1;
 }
+
+enum FeedbackAreaShape {
+    RECT = 0;
+}
+
+enum FeedbackDrawingType {
+    EXCALIDRAW = 0;
+}
+
+enum FeedbackTargetTable {
+    PAGE_PROCESS_OUTPUT = 0;
+}
