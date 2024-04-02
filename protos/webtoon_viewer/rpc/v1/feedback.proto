@@ -7,6 +7,11 @@ import "google/protobuf/empty.proto";
 
 import "webtoon_viewer/rpc/v1/enum.proto";
 import "webtoon_viewer/rpc/v1/image.proto";
+import "webtoon_viewer/rpc/v1/user.proto";
+import "webtoon_viewer/rpc/v1/project.proto";
+import "webtoon_viewer/rpc/v1/episode.proto";
+import "webtoon_viewer/rpc/v1/episode_page.proto";
+import "webtoon_viewer/rpc/v1/page_process_output.proto";
 
 service FeedbackService {
     // 피드백 생성
@@ -25,7 +30,7 @@ service FeedbackService {
     };
 
     // 피드백 조회
-    rpc GetFeedback(GetFeedbackRequest) returns (Feedback.Detail) {
+    rpc GetFeedback(GetFeedbackRequest) returns (Feedback) {
         option (google.api.http) = {
             get: "/v1/feedbacks/{feedback_id}"
         };
@@ -40,7 +45,7 @@ service FeedbackService {
     };
 
     // 에피소드 피드백 리스트 조회 (// TODO: episode.proto로 이동 예정)
-    rpc ListFeedbacks(ListFeedbacksRequest) returns (ListFeedbacksResponse) {
+    rpc ListEpisodeFeedbacks(ListEpisodeFeedbacksRequest) returns (ListEpisodeFeedbacksResponse) {
         option (google.api.http) = {
             get: "/v1/episode/{episode_id}/feedbacks"
         };
@@ -49,48 +54,57 @@ service FeedbackService {
 
 message Feedback {
     int64 id = 1;
-    string creator = 2;
-    optional string solver = 3;
-    // 피드백 용 Status Enum 
-    FeedbackStatus status = 4;
+    User creator = 2;
+    // Feedback 용 Status Enum 
+    FeedbackStatus status = 3;
+    string message = 4;
     google.protobuf.Timestamp create_time = 5;
-    bool is_creator = 6;
-    string message = 7;
-    bool is_image = 8;
-    int32 file_count = 9;
-    string output_path = 10;
-    // 위치 찾아가는데 필요한 id
-    int64 page_process_output_id = 11;
+    // Feedback 용 좌표 정보
+    FeedbackArea feedback_area = 6;
+    // Feedback 타겟 정보 
+    FeedbackTarget.Detail feedback_target = 7;
+    // Feedback drawing 정보 
+    optional FeedbackDrawing feedback_drawing = 8;
+    optional User solver = 9;
+}
 
+// Feedback 좌표 정보
+message FeedbackArea {
+    FeedbackAreaShape shape = 1;
+    string coords = 2;
+    optional Image area_image = 3;
+}
+
+// Feedback 그림 정보
+message FeedbackDrawing {
+    FeedbackDrawingType type = 1;
+    Image drawing_image = 2;
+    // TODO: Image -> File?
+    optional Image drawing_file = 3;
+    
+}
+
+// Feedback 타겟 정보
+message FeedbackTarget {
+    FeedbackTargetTable target_table = 1;
+    int64 target_id = 2;
 
     message Detail {
-        int64 id = 1;
-        string creator = 2;
-        optional string solver = 3;
-        FeedbackStatus status = 4;
-        google.protobuf.Timestamp create_time = 5;
-        bool is_creator = 6;
-        string coordinate = 7;
-        string message = 8;
-        string output_path = 9;
-        optional Image image = 10;
-        repeated FeedbackFiles files = 11;
+        FeedbackTargetTable target_table = 1;
+        int64 target_id = 2;
+        optional Project project = 3;
+        optional Episode episode = 4;
+        optional EpisodePage episode_page = 5;
+        optional EpisodeProcess episode_process = 6;
+        optional PageProcessOutput page_process_output = 7;
     }
 }
 
-message FeedbackFiles {
-    int64 id = 1;
-    Image file = 2;
-    string filename = 3;
-}
-
 message CreateFeedbackRequest {
-    int64 page_process_output_id = 1;
-    // 좌표
-    string coordinate = 2;
-    string message = 3;
-    optional Image image = 4;
-    repeated Image files = 5;
+    FeedbackTarget target = 1;
+    string message = 2;
+    FeedbackArea feedback_area = 3;
+    optional FeedbackDrawing feedback_drawing = 4;
 }
 
 message DeleteFeedbackRequest {
@@ -110,22 +124,24 @@ message UpdateFeedbackRequest {
     FeedbackStatus status = 2;
 }
 
-message ListFeedbacksRequest {
+message ListEpisodeFeedbacksRequest {
     // Feedback이 포함된 에피소드 ID
     int64 episode_id = 1;
     // Feedback 조회를 시작 인덱스 (쿼리)
     int32 skip = 2;
     // Feedback 조회시 최대 조회 개수 (쿼리)
     int32 limit = 3;
+    // Feedback 타켓 테이블, 없으면 전체 
+    optional FeedbackTargetTable target_table = 4;
     // 공정 ID, 없으면 전체 
-    optional int64 episode_process_id = 4;
-    // Feedback 용 상태, 없으면 전체 / 요청용 분리?
-    optional FeedbackStatus status = 5;
+    optional int64 episode_process_id = 5;
+    // Feedback 용 상태, 없으면 전체 
+    optional FeedbackStatus status = 6;
 }
 
-message ListFeedbacksResponse {
-    // 전체 feedback 개수
+message ListEpisodeFeedbacksResponse {
+    // 전체 Feedback 개수
     int32 total_count = 1;
-    // feedback 배열 정보
+    // Feedback 배열 정보
     repeated Feedback feedbacks = 2;
 }

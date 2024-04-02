@@ -3,54 +3,89 @@ import Long from "long";
 import _m0 from "protobufjs/minimal";
 import { Empty } from "../../../google/protobuf/empty";
 import { Timestamp } from "../../../google/protobuf/timestamp";
-import { FeedbackStatus, feedbackStatusFromJSON, feedbackStatusToJSON } from "./enum";
+import {
+  FeedbackAreaShape,
+  feedbackAreaShapeFromJSON,
+  feedbackAreaShapeToJSON,
+  FeedbackDrawingType,
+  feedbackDrawingTypeFromJSON,
+  feedbackDrawingTypeToJSON,
+  FeedbackStatus,
+  feedbackStatusFromJSON,
+  feedbackStatusToJSON,
+  FeedbackTargetTable,
+  feedbackTargetTableFromJSON,
+  feedbackTargetTableToJSON,
+} from "./enum";
+import { Episode, EpisodeProcess } from "./episode";
+import { EpisodePage } from "./episode_page";
 import { Image } from "./image";
+import { PageProcessOutput } from "./page_process_output";
+import { Project } from "./project";
+import { User } from "./user";
 
 export interface Feedback {
   id: number;
-  creator: string;
-  solver?:
-    | string
+  creator:
+    | User
     | undefined;
-  /** 피드백 용 Status Enum */
+  /** Feedback 용 Status Enum */
   status: FeedbackStatus;
-  createTime: Date | undefined;
-  isCreator: boolean;
   message: string;
-  isImage: boolean;
-  fileCount: number;
-  outputPath: string;
-  /** 위치 찾아가는데 필요한 id */
-  pageProcessOutputId: number;
+  createTime:
+    | Date
+    | undefined;
+  /** Feedback 용 좌표 정보 */
+  feedbackArea:
+    | FeedbackArea
+    | undefined;
+  /** Feedback 타겟 정보 */
+  feedbackTarget:
+    | FeedbackTargetDetail
+    | undefined;
+  /** Feedback drawing 정보 */
+  feedbackDrawing?: FeedbackDrawing | undefined;
+  solver?: User | undefined;
 }
 
-export interface FeedbackDetail {
-  id: number;
-  creator: string;
-  solver?: string | undefined;
-  status: FeedbackStatus;
-  createTime: Date | undefined;
-  isCreator: boolean;
-  coordinate: string;
-  message: string;
-  outputPath: string;
-  image?: Image | undefined;
-  files: FeedbackFiles[];
+/** Feedback 좌표 정보 */
+export interface FeedbackArea {
+  shape: FeedbackAreaShape;
+  coords: string;
+  areaImage?: Image | undefined;
 }
 
-export interface FeedbackFiles {
-  id: number;
-  file: Image | undefined;
-  filename: string;
+/** Feedback 그림 정보 */
+export interface FeedbackDrawing {
+  type: FeedbackDrawingType;
+  drawingImage:
+    | Image
+    | undefined;
+  /** TODO: Image -> File? */
+  drawingFile?: Image | undefined;
+}
+
+/** Feedback 타겟 정보 */
+export interface FeedbackTarget {
+  targetTable: FeedbackTargetTable;
+  targetId: number;
+}
+
+export interface FeedbackTargetDetail {
+  targetTable: FeedbackTargetTable;
+  targetId: number;
+  project?: Project | undefined;
+  episode?: Episode | undefined;
+  episodePage?: EpisodePage | undefined;
+  episodeProcess?: EpisodeProcess | undefined;
+  pageProcessOutput?: PageProcessOutput | undefined;
 }
 
 export interface CreateFeedbackRequest {
-  pageProcessOutputId: number;
-  /** 좌표 */
-  coordinate: string;
+  target: FeedbackTarget | undefined;
   message: string;
-  image?: Image | undefined;
-  files: Image[];
+  feedbackArea: FeedbackArea | undefined;
+  feedbackDrawing?: FeedbackDrawing | undefined;
 }
 
 export interface DeleteFeedbackRequest {
@@ -70,41 +105,43 @@ export interface UpdateFeedbackRequest {
   status: FeedbackStatus;
 }
 
-export interface ListFeedbacksRequest {
+export interface ListEpisodeFeedbacksRequest {
   /** Feedback이 포함된 에피소드 ID */
   episodeId: number;
   /** Feedback 조회를 시작 인덱스 (쿼리) */
   skip: number;
   /** Feedback 조회시 최대 조회 개수 (쿼리) */
   limit: number;
+  /** Feedback 타켓 테이블, 없으면 전체 */
+  targetTable?:
+    | FeedbackTargetTable
+    | undefined;
   /** 공정 ID, 없으면 전체 */
   episodeProcessId?:
     | number
     | undefined;
-  /** Feedback 용 상태, 없으면 전체 / 요청용 분리? */
+  /** Feedback 용 상태, 없으면 전체 */
   status?: FeedbackStatus | undefined;
 }
 
-export interface ListFeedbacksResponse {
-  /** 전체 feedback 개수 */
+export interface ListEpisodeFeedbacksResponse {
+  /** 전체 Feedback 개수 */
   totalCount: number;
-  /** feedback 배열 정보 */
+  /** Feedback 배열 정보 */
   feedbacks: Feedback[];
 }
 
 function createBaseFeedback(): Feedback {
   return {
     id: 0,
-    creator: "",
-    solver: undefined,
+    creator: undefined,
     status: 0,
-    createTime: undefined,
-    isCreator: false,
     message: "",
-    isImage: false,
-    fileCount: 0,
-    outputPath: "",
-    pageProcessOutputId: 0,
+    createTime: undefined,
+    feedbackArea: undefined,
+    feedbackTarget: undefined,
+    feedbackDrawing: undefined,
+    solver: undefined,
   };
 }
 
@@ -113,35 +150,29 @@ export const Feedback = {
     if (message.id !== 0) {
       writer.uint32(8).int64(message.id);
     }
-    if (message.creator !== "") {
-      writer.uint32(18).string(message.creator);
-    }
-    if (message.solver !== undefined) {
-      writer.uint32(26).string(message.solver);
+    if (message.creator !== undefined) {
+      User.encode(message.creator, writer.uint32(18).fork()).ldelim();
     }
     if (message.status !== 0) {
-      writer.uint32(32).int32(message.status);
+      writer.uint32(24).int32(message.status);
+    }
+    if (message.message !== "") {
+      writer.uint32(34).string(message.message);
     }
     if (message.createTime !== undefined) {
       Timestamp.encode(toTimestamp(message.createTime), writer.uint32(42).fork()).ldelim();
     }
-    if (message.isCreator === true) {
-      writer.uint32(48).bool(message.isCreator);
+    if (message.feedbackArea !== undefined) {
+      FeedbackArea.encode(message.feedbackArea, writer.uint32(50).fork()).ldelim();
     }
-    if (message.message !== "") {
-      writer.uint32(58).string(message.message);
+    if (message.feedbackTarget !== undefined) {
+      FeedbackTargetDetail.encode(message.feedbackTarget, writer.uint32(58).fork()).ldelim();
     }
-    if (message.isImage === true) {
-      writer.uint32(64).bool(message.isImage);
+    if (message.feedbackDrawing !== undefined) {
+      FeedbackDrawing.encode(message.feedbackDrawing, writer.uint32(66).fork()).ldelim();
     }
-    if (message.fileCount !== 0) {
-      writer.uint32(72).int32(message.fileCount);
-    }
-    if (message.outputPath !== "") {
-      writer.uint32(82).string(message.outputPath);
-    }
-    if (message.pageProcessOutputId !== 0) {
-      writer.uint32(88).int64(message.pageProcessOutputId);
+    if (message.solver !== undefined) {
+      User.encode(message.solver, writer.uint32(74).fork()).ldelim();
     }
     return writer;
   },
@@ -165,21 +196,21 @@ export const Feedback = {
             break;
           }
 
-          message.creator = reader.string();
+          message.creator = User.decode(reader, reader.uint32());
           continue;
         case 3:
-          if (tag !== 26) {
-            break;
-          }
-
-          message.solver = reader.string();
-          continue;
-        case 4:
-          if (tag !== 32) {
+          if (tag !== 24) {
             break;
           }
 
           message.status = reader.int32() as any;
+          continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.message = reader.string();
           continue;
         case 5:
           if (tag !== 42) {
@@ -189,46 +220,32 @@ export const Feedback = {
           message.createTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
           continue;
         case 6:
-          if (tag !== 48) {
+          if (tag !== 50) {
             break;
           }
 
-          message.isCreator = reader.bool();
+          message.feedbackArea = FeedbackArea.decode(reader, reader.uint32());
           continue;
         case 7:
           if (tag !== 58) {
             break;
           }
 
-          message.message = reader.string();
+          message.feedbackTarget = FeedbackTargetDetail.decode(reader, reader.uint32());
           continue;
         case 8:
-          if (tag !== 64) {
+          if (tag !== 66) {
             break;
           }
 
-          message.isImage = reader.bool();
+          message.feedbackDrawing = FeedbackDrawing.decode(reader, reader.uint32());
           continue;
         case 9:
-          if (tag !== 72) {
+          if (tag !== 74) {
             break;
           }
 
-          message.fileCount = reader.int32();
-          continue;
-        case 10:
-          if (tag !== 82) {
-            break;
-          }
-
-          message.outputPath = reader.string();
-          continue;
-        case 11:
-          if (tag !== 88) {
-            break;
-          }
-
-          message.pageProcessOutputId = longToNumber(reader.int64() as Long);
+          message.solver = User.decode(reader, reader.uint32());
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -242,16 +259,14 @@ export const Feedback = {
   fromJSON(object: any): Feedback {
     return {
       id: isSet(object.id) ? globalThis.Number(object.id) : 0,
-      creator: isSet(object.creator) ? globalThis.String(object.creator) : "",
-      solver: isSet(object.solver) ? globalThis.String(object.solver) : undefined,
+      creator: isSet(object.creator) ? User.fromJSON(object.creator) : undefined,
       status: isSet(object.status) ? feedbackStatusFromJSON(object.status) : 0,
-      createTime: isSet(object.createTime) ? fromJsonTimestamp(object.createTime) : undefined,
-      isCreator: isSet(object.isCreator) ? globalThis.Boolean(object.isCreator) : false,
       message: isSet(object.message) ? globalThis.String(object.message) : "",
-      isImage: isSet(object.isImage) ? globalThis.Boolean(object.isImage) : false,
-      fileCount: isSet(object.fileCount) ? globalThis.Number(object.fileCount) : 0,
-      outputPath: isSet(object.outputPath) ? globalThis.String(object.outputPath) : "",
-      pageProcessOutputId: isSet(object.pageProcessOutputId) ? globalThis.Number(object.pageProcessOutputId) : 0,
+      createTime: isSet(object.createTime) ? fromJsonTimestamp(object.createTime) : undefined,
+      feedbackArea: isSet(object.feedbackArea) ? FeedbackArea.fromJSON(object.feedbackArea) : undefined,
+      feedbackTarget: isSet(object.feedbackTarget) ? FeedbackTargetDetail.fromJSON(object.feedbackTarget) : undefined,
+      feedbackDrawing: isSet(object.feedbackDrawing) ? FeedbackDrawing.fromJSON(object.feedbackDrawing) : undefined,
+      solver: isSet(object.solver) ? User.fromJSON(object.solver) : undefined,
     };
   },
 
@@ -261,34 +276,28 @@ export const Feedback = {
       obj.id = Math.round(message.id);
     }
     if (message.creator !== undefined) {
-      obj.creator = message.creator;
-    }
-    if (message.solver !== undefined) {
-      obj.solver = message.solver;
+      obj.creator = User.toJSON(message.creator);
     }
     if (message.status !== undefined) {
       obj.status = feedbackStatusToJSON(message.status);
     }
-    if (message.createTime !== undefined) {
-      obj.createTime = message.createTime.toISOString();
-    }
-    if (message.isCreator !== undefined) {
-      obj.isCreator = message.isCreator;
-    }
     if (message.message !== undefined) {
       obj.message = message.message;
     }
-    if (message.isImage !== undefined) {
-      obj.isImage = message.isImage;
+    if (message.createTime !== undefined) {
+      obj.createTime = message.createTime.toISOString();
     }
-    if (message.fileCount !== undefined) {
-      obj.fileCount = Math.round(message.fileCount);
+    if (message.feedbackArea !== undefined) {
+      obj.feedbackArea = FeedbackArea.toJSON(message.feedbackArea);
     }
-    if (message.outputPath !== undefined) {
-      obj.outputPath = message.outputPath;
+    if (message.feedbackTarget !== undefined) {
+      obj.feedbackTarget = FeedbackTargetDetail.toJSON(message.feedbackTarget);
     }
-    if (message.pageProcessOutputId !== undefined) {
-      obj.pageProcessOutputId = Math.round(message.pageProcessOutputId);
+    if (message.feedbackDrawing !== undefined) {
+      obj.feedbackDrawing = FeedbackDrawing.toJSON(message.feedbackDrawing);
+    }
+    if (message.solver !== undefined) {
+      obj.solver = User.toJSON(message.solver);
     }
     return obj;
   },
@@ -299,78 +308,50 @@ export const Feedback = {
   fromPartial<I extends Exact<DeepPartial<Feedback>, I>>(object: I): Feedback {
     const message = createBaseFeedback();
     message.id = object.id ?? 0;
-    message.creator = object.creator ?? "";
-    message.solver = object.solver ?? undefined;
+    message.creator = (object.creator !== undefined && object.creator !== null)
+      ? User.fromPartial(object.creator)
+      : undefined;
     message.status = object.status ?? 0;
-    message.createTime = object.createTime ?? undefined;
-    message.isCreator = object.isCreator ?? false;
     message.message = object.message ?? "";
-    message.isImage = object.isImage ?? false;
-    message.fileCount = object.fileCount ?? 0;
-    message.outputPath = object.outputPath ?? "";
-    message.pageProcessOutputId = object.pageProcessOutputId ?? 0;
+    message.createTime = object.createTime ?? undefined;
+    message.feedbackArea = (object.feedbackArea !== undefined && object.feedbackArea !== null)
+      ? FeedbackArea.fromPartial(object.feedbackArea)
+      : undefined;
+    message.feedbackTarget = (object.feedbackTarget !== undefined && object.feedbackTarget !== null)
+      ? FeedbackTargetDetail.fromPartial(object.feedbackTarget)
+      : undefined;
+    message.feedbackDrawing = (object.feedbackDrawing !== undefined && object.feedbackDrawing !== null)
+      ? FeedbackDrawing.fromPartial(object.feedbackDrawing)
+      : undefined;
+    message.solver = (object.solver !== undefined && object.solver !== null)
+      ? User.fromPartial(object.solver)
+      : undefined;
     return message;
   },
 };
 
-function createBaseFeedbackDetail(): FeedbackDetail {
-  return {
-    id: 0,
-    creator: "",
-    solver: undefined,
-    status: 0,
-    createTime: undefined,
-    isCreator: false,
-    coordinate: "",
-    message: "",
-    outputPath: "",
-    image: undefined,
-    files: [],
-  };
+function createBaseFeedbackArea(): FeedbackArea {
+  return { shape: 0, coords: "", areaImage: undefined };
 }
 
-export const FeedbackDetail = {
-  encode(message: FeedbackDetail, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.id !== 0) {
-      writer.uint32(8).int64(message.id);
+export const FeedbackArea = {
+  encode(message: FeedbackArea, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.shape !== 0) {
+      writer.uint32(8).int32(message.shape);
     }
-    if (message.creator !== "") {
-      writer.uint32(18).string(message.creator);
+    if (message.coords !== "") {
+      writer.uint32(18).string(message.coords);
     }
-    if (message.solver !== undefined) {
-      writer.uint32(26).string(message.solver);
-    }
-    if (message.status !== 0) {
-      writer.uint32(32).int32(message.status);
-    }
-    if (message.createTime !== undefined) {
-      Timestamp.encode(toTimestamp(message.createTime), writer.uint32(42).fork()).ldelim();
-    }
-    if (message.isCreator === true) {
-      writer.uint32(48).bool(message.isCreator);
-    }
-    if (message.coordinate !== "") {
-      writer.uint32(58).string(message.coordinate);
-    }
-    if (message.message !== "") {
-      writer.uint32(66).string(message.message);
-    }
-    if (message.outputPath !== "") {
-      writer.uint32(74).string(message.outputPath);
-    }
-    if (message.image !== undefined) {
-      Image.encode(message.image, writer.uint32(82).fork()).ldelim();
-    }
-    for (const v of message.files) {
-      FeedbackFiles.encode(v!, writer.uint32(90).fork()).ldelim();
+    if (message.areaImage !== undefined) {
+      Image.encode(message.areaImage, writer.uint32(26).fork()).ldelim();
     }
     return writer;
   },
 
-  decode(input: _m0.Reader | Uint8Array, length?: number): FeedbackDetail {
+  decode(input: _m0.Reader | Uint8Array, length?: number): FeedbackArea {
     const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
     let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseFeedbackDetail();
+    const message = createBaseFeedbackArea();
     while (reader.pos < end) {
       const tag = reader.uint32();
       switch (tag >>> 3) {
@@ -379,77 +360,327 @@ export const FeedbackDetail = {
             break;
           }
 
-          message.id = longToNumber(reader.int64() as Long);
+          message.shape = reader.int32() as any;
           continue;
         case 2:
           if (tag !== 18) {
             break;
           }
 
-          message.creator = reader.string();
+          message.coords = reader.string();
           continue;
         case 3:
           if (tag !== 26) {
             break;
           }
 
-          message.solver = reader.string();
+          message.areaImage = Image.decode(reader, reader.uint32());
           continue;
-        case 4:
-          if (tag !== 32) {
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): FeedbackArea {
+    return {
+      shape: isSet(object.shape) ? feedbackAreaShapeFromJSON(object.shape) : 0,
+      coords: isSet(object.coords) ? globalThis.String(object.coords) : "",
+      areaImage: isSet(object.areaImage) ? Image.fromJSON(object.areaImage) : undefined,
+    };
+  },
+
+  toJSON(message: FeedbackArea): unknown {
+    const obj: any = {};
+    if (message.shape !== undefined) {
+      obj.shape = feedbackAreaShapeToJSON(message.shape);
+    }
+    if (message.coords !== undefined) {
+      obj.coords = message.coords;
+    }
+    if (message.areaImage !== undefined) {
+      obj.areaImage = Image.toJSON(message.areaImage);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<FeedbackArea>, I>>(base?: I): FeedbackArea {
+    return FeedbackArea.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<FeedbackArea>, I>>(object: I): FeedbackArea {
+    const message = createBaseFeedbackArea();
+    message.shape = object.shape ?? 0;
+    message.coords = object.coords ?? "";
+    message.areaImage = (object.areaImage !== undefined && object.areaImage !== null)
+      ? Image.fromPartial(object.areaImage)
+      : undefined;
+    return message;
+  },
+};
+
+function createBaseFeedbackDrawing(): FeedbackDrawing {
+  return { type: 0, drawingImage: undefined, drawingFile: undefined };
+}
+
+export const FeedbackDrawing = {
+  encode(message: FeedbackDrawing, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.type !== 0) {
+      writer.uint32(8).int32(message.type);
+    }
+    if (message.drawingImage !== undefined) {
+      Image.encode(message.drawingImage, writer.uint32(18).fork()).ldelim();
+    }
+    if (message.drawingFile !== undefined) {
+      Image.encode(message.drawingFile, writer.uint32(26).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): FeedbackDrawing {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseFeedbackDrawing();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
             break;
           }
 
-          message.status = reader.int32() as any;
+          message.type = reader.int32() as any;
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.drawingImage = Image.decode(reader, reader.uint32());
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.drawingFile = Image.decode(reader, reader.uint32());
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): FeedbackDrawing {
+    return {
+      type: isSet(object.type) ? feedbackDrawingTypeFromJSON(object.type) : 0,
+      drawingImage: isSet(object.drawingImage) ? Image.fromJSON(object.drawingImage) : undefined,
+      drawingFile: isSet(object.drawingFile) ? Image.fromJSON(object.drawingFile) : undefined,
+    };
+  },
+
+  toJSON(message: FeedbackDrawing): unknown {
+    const obj: any = {};
+    if (message.type !== undefined) {
+      obj.type = feedbackDrawingTypeToJSON(message.type);
+    }
+    if (message.drawingImage !== undefined) {
+      obj.drawingImage = Image.toJSON(message.drawingImage);
+    }
+    if (message.drawingFile !== undefined) {
+      obj.drawingFile = Image.toJSON(message.drawingFile);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<FeedbackDrawing>, I>>(base?: I): FeedbackDrawing {
+    return FeedbackDrawing.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<FeedbackDrawing>, I>>(object: I): FeedbackDrawing {
+    const message = createBaseFeedbackDrawing();
+    message.type = object.type ?? 0;
+    message.drawingImage = (object.drawingImage !== undefined && object.drawingImage !== null)
+      ? Image.fromPartial(object.drawingImage)
+      : undefined;
+    message.drawingFile = (object.drawingFile !== undefined && object.drawingFile !== null)
+      ? Image.fromPartial(object.drawingFile)
+      : undefined;
+    return message;
+  },
+};
+
+function createBaseFeedbackTarget(): FeedbackTarget {
+  return { targetTable: 0, targetId: 0 };
+}
+
+export const FeedbackTarget = {
+  encode(message: FeedbackTarget, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.targetTable !== 0) {
+      writer.uint32(8).int32(message.targetTable);
+    }
+    if (message.targetId !== 0) {
+      writer.uint32(16).int64(message.targetId);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): FeedbackTarget {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseFeedbackTarget();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.targetTable = reader.int32() as any;
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.targetId = longToNumber(reader.int64() as Long);
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): FeedbackTarget {
+    return {
+      targetTable: isSet(object.targetTable) ? feedbackTargetTableFromJSON(object.targetTable) : 0,
+      targetId: isSet(object.targetId) ? globalThis.Number(object.targetId) : 0,
+    };
+  },
+
+  toJSON(message: FeedbackTarget): unknown {
+    const obj: any = {};
+    if (message.targetTable !== undefined) {
+      obj.targetTable = feedbackTargetTableToJSON(message.targetTable);
+    }
+    if (message.targetId !== undefined) {
+      obj.targetId = Math.round(message.targetId);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<FeedbackTarget>, I>>(base?: I): FeedbackTarget {
+    return FeedbackTarget.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<FeedbackTarget>, I>>(object: I): FeedbackTarget {
+    const message = createBaseFeedbackTarget();
+    message.targetTable = object.targetTable ?? 0;
+    message.targetId = object.targetId ?? 0;
+    return message;
+  },
+};
+
+function createBaseFeedbackTargetDetail(): FeedbackTargetDetail {
+  return {
+    targetTable: 0,
+    targetId: 0,
+    project: undefined,
+    episode: undefined,
+    episodePage: undefined,
+    episodeProcess: undefined,
+    pageProcessOutput: undefined,
+  };
+}
+
+export const FeedbackTargetDetail = {
+  encode(message: FeedbackTargetDetail, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.targetTable !== 0) {
+      writer.uint32(8).int32(message.targetTable);
+    }
+    if (message.targetId !== 0) {
+      writer.uint32(16).int64(message.targetId);
+    }
+    if (message.project !== undefined) {
+      Project.encode(message.project, writer.uint32(26).fork()).ldelim();
+    }
+    if (message.episode !== undefined) {
+      Episode.encode(message.episode, writer.uint32(34).fork()).ldelim();
+    }
+    if (message.episodePage !== undefined) {
+      EpisodePage.encode(message.episodePage, writer.uint32(42).fork()).ldelim();
+    }
+    if (message.episodeProcess !== undefined) {
+      EpisodeProcess.encode(message.episodeProcess, writer.uint32(50).fork()).ldelim();
+    }
+    if (message.pageProcessOutput !== undefined) {
+      PageProcessOutput.encode(message.pageProcessOutput, writer.uint32(58).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): FeedbackTargetDetail {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseFeedbackTargetDetail();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.targetTable = reader.int32() as any;
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.targetId = longToNumber(reader.int64() as Long);
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.project = Project.decode(reader, reader.uint32());
+          continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.episode = Episode.decode(reader, reader.uint32());
           continue;
         case 5:
           if (tag !== 42) {
             break;
           }
 
-          message.createTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+          message.episodePage = EpisodePage.decode(reader, reader.uint32());
           continue;
         case 6:
-          if (tag !== 48) {
+          if (tag !== 50) {
             break;
           }
 
-          message.isCreator = reader.bool();
+          message.episodeProcess = EpisodeProcess.decode(reader, reader.uint32());
           continue;
         case 7:
           if (tag !== 58) {
             break;
           }
 
-          message.coordinate = reader.string();
-          continue;
-        case 8:
-          if (tag !== 66) {
-            break;
-          }
-
-          message.message = reader.string();
-          continue;
-        case 9:
-          if (tag !== 74) {
-            break;
-          }
-
-          message.outputPath = reader.string();
-          continue;
-        case 10:
-          if (tag !== 82) {
-            break;
-          }
-
-          message.image = Image.decode(reader, reader.uint32());
-          continue;
-        case 11:
-          if (tag !== 90) {
-            break;
-          }
-
-          message.files.push(FeedbackFiles.decode(reader, reader.uint32()));
+          message.pageProcessOutput = PageProcessOutput.decode(reader, reader.uint32());
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -460,189 +691,89 @@ export const FeedbackDetail = {
     return message;
   },
 
-  fromJSON(object: any): FeedbackDetail {
+  fromJSON(object: any): FeedbackTargetDetail {
     return {
-      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
-      creator: isSet(object.creator) ? globalThis.String(object.creator) : "",
-      solver: isSet(object.solver) ? globalThis.String(object.solver) : undefined,
-      status: isSet(object.status) ? feedbackStatusFromJSON(object.status) : 0,
-      createTime: isSet(object.createTime) ? fromJsonTimestamp(object.createTime) : undefined,
-      isCreator: isSet(object.isCreator) ? globalThis.Boolean(object.isCreator) : false,
-      coordinate: isSet(object.coordinate) ? globalThis.String(object.coordinate) : "",
-      message: isSet(object.message) ? globalThis.String(object.message) : "",
-      outputPath: isSet(object.outputPath) ? globalThis.String(object.outputPath) : "",
-      image: isSet(object.image) ? Image.fromJSON(object.image) : undefined,
-      files: globalThis.Array.isArray(object?.files) ? object.files.map((e: any) => FeedbackFiles.fromJSON(e)) : [],
+      targetTable: isSet(object.targetTable) ? feedbackTargetTableFromJSON(object.targetTable) : 0,
+      targetId: isSet(object.targetId) ? globalThis.Number(object.targetId) : 0,
+      project: isSet(object.project) ? Project.fromJSON(object.project) : undefined,
+      episode: isSet(object.episode) ? Episode.fromJSON(object.episode) : undefined,
+      episodePage: isSet(object.episodePage) ? EpisodePage.fromJSON(object.episodePage) : undefined,
+      episodeProcess: isSet(object.episodeProcess) ? EpisodeProcess.fromJSON(object.episodeProcess) : undefined,
+      pageProcessOutput: isSet(object.pageProcessOutput)
+        ? PageProcessOutput.fromJSON(object.pageProcessOutput)
+        : undefined,
     };
   },
 
-  toJSON(message: FeedbackDetail): unknown {
+  toJSON(message: FeedbackTargetDetail): unknown {
     const obj: any = {};
-    if (message.id !== undefined) {
-      obj.id = Math.round(message.id);
+    if (message.targetTable !== undefined) {
+      obj.targetTable = feedbackTargetTableToJSON(message.targetTable);
     }
-    if (message.creator !== undefined) {
-      obj.creator = message.creator;
+    if (message.targetId !== undefined) {
+      obj.targetId = Math.round(message.targetId);
     }
-    if (message.solver !== undefined) {
-      obj.solver = message.solver;
+    if (message.project !== undefined) {
+      obj.project = Project.toJSON(message.project);
     }
-    if (message.status !== undefined) {
-      obj.status = feedbackStatusToJSON(message.status);
+    if (message.episode !== undefined) {
+      obj.episode = Episode.toJSON(message.episode);
     }
-    if (message.createTime !== undefined) {
-      obj.createTime = message.createTime.toISOString();
+    if (message.episodePage !== undefined) {
+      obj.episodePage = EpisodePage.toJSON(message.episodePage);
     }
-    if (message.isCreator !== undefined) {
-      obj.isCreator = message.isCreator;
+    if (message.episodeProcess !== undefined) {
+      obj.episodeProcess = EpisodeProcess.toJSON(message.episodeProcess);
     }
-    if (message.coordinate !== undefined) {
-      obj.coordinate = message.coordinate;
-    }
-    if (message.message !== undefined) {
-      obj.message = message.message;
-    }
-    if (message.outputPath !== undefined) {
-      obj.outputPath = message.outputPath;
-    }
-    if (message.image !== undefined) {
-      obj.image = Image.toJSON(message.image);
-    }
-    if (message.files?.length) {
-      obj.files = message.files.map((e) => FeedbackFiles.toJSON(e));
+    if (message.pageProcessOutput !== undefined) {
+      obj.pageProcessOutput = PageProcessOutput.toJSON(message.pageProcessOutput);
     }
     return obj;
   },
 
-  create<I extends Exact<DeepPartial<FeedbackDetail>, I>>(base?: I): FeedbackDetail {
-    return FeedbackDetail.fromPartial(base ?? ({} as any));
+  create<I extends Exact<DeepPartial<FeedbackTargetDetail>, I>>(base?: I): FeedbackTargetDetail {
+    return FeedbackTargetDetail.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<FeedbackDetail>, I>>(object: I): FeedbackDetail {
-    const message = createBaseFeedbackDetail();
-    message.id = object.id ?? 0;
-    message.creator = object.creator ?? "";
-    message.solver = object.solver ?? undefined;
-    message.status = object.status ?? 0;
-    message.createTime = object.createTime ?? undefined;
-    message.isCreator = object.isCreator ?? false;
-    message.coordinate = object.coordinate ?? "";
-    message.message = object.message ?? "";
-    message.outputPath = object.outputPath ?? "";
-    message.image = (object.image !== undefined && object.image !== null) ? Image.fromPartial(object.image) : undefined;
-    message.files = object.files?.map((e) => FeedbackFiles.fromPartial(e)) || [];
-    return message;
-  },
-};
-
-function createBaseFeedbackFiles(): FeedbackFiles {
-  return { id: 0, file: undefined, filename: "" };
-}
-
-export const FeedbackFiles = {
-  encode(message: FeedbackFiles, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.id !== 0) {
-      writer.uint32(8).int64(message.id);
-    }
-    if (message.file !== undefined) {
-      Image.encode(message.file, writer.uint32(18).fork()).ldelim();
-    }
-    if (message.filename !== "") {
-      writer.uint32(26).string(message.filename);
-    }
-    return writer;
-  },
-
-  decode(input: _m0.Reader | Uint8Array, length?: number): FeedbackFiles {
-    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseFeedbackFiles();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1:
-          if (tag !== 8) {
-            break;
-          }
-
-          message.id = longToNumber(reader.int64() as Long);
-          continue;
-        case 2:
-          if (tag !== 18) {
-            break;
-          }
-
-          message.file = Image.decode(reader, reader.uint32());
-          continue;
-        case 3:
-          if (tag !== 26) {
-            break;
-          }
-
-          message.filename = reader.string();
-          continue;
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skipType(tag & 7);
-    }
-    return message;
-  },
-
-  fromJSON(object: any): FeedbackFiles {
-    return {
-      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
-      file: isSet(object.file) ? Image.fromJSON(object.file) : undefined,
-      filename: isSet(object.filename) ? globalThis.String(object.filename) : "",
-    };
-  },
-
-  toJSON(message: FeedbackFiles): unknown {
-    const obj: any = {};
-    if (message.id !== undefined) {
-      obj.id = Math.round(message.id);
-    }
-    if (message.file !== undefined) {
-      obj.file = Image.toJSON(message.file);
-    }
-    if (message.filename !== undefined) {
-      obj.filename = message.filename;
-    }
-    return obj;
-  },
-
-  create<I extends Exact<DeepPartial<FeedbackFiles>, I>>(base?: I): FeedbackFiles {
-    return FeedbackFiles.fromPartial(base ?? ({} as any));
-  },
-  fromPartial<I extends Exact<DeepPartial<FeedbackFiles>, I>>(object: I): FeedbackFiles {
-    const message = createBaseFeedbackFiles();
-    message.id = object.id ?? 0;
-    message.file = (object.file !== undefined && object.file !== null) ? Image.fromPartial(object.file) : undefined;
-    message.filename = object.filename ?? "";
+  fromPartial<I extends Exact<DeepPartial<FeedbackTargetDetail>, I>>(object: I): FeedbackTargetDetail {
+    const message = createBaseFeedbackTargetDetail();
+    message.targetTable = object.targetTable ?? 0;
+    message.targetId = object.targetId ?? 0;
+    message.project = (object.project !== undefined && object.project !== null)
+      ? Project.fromPartial(object.project)
+      : undefined;
+    message.episode = (object.episode !== undefined && object.episode !== null)
+      ? Episode.fromPartial(object.episode)
+      : undefined;
+    message.episodePage = (object.episodePage !== undefined && object.episodePage !== null)
+      ? EpisodePage.fromPartial(object.episodePage)
+      : undefined;
+    message.episodeProcess = (object.episodeProcess !== undefined && object.episodeProcess !== null)
+      ? EpisodeProcess.fromPartial(object.episodeProcess)
+      : undefined;
+    message.pageProcessOutput = (object.pageProcessOutput !== undefined && object.pageProcessOutput !== null)
+      ? PageProcessOutput.fromPartial(object.pageProcessOutput)
+      : undefined;
     return message;
   },
 };
 
 function createBaseCreateFeedbackRequest(): CreateFeedbackRequest {
-  return { pageProcessOutputId: 0, coordinate: "", message: "", image: undefined, files: [] };
+  return { target: undefined, message: "", feedbackArea: undefined, feedbackDrawing: undefined };
 }
 
 export const CreateFeedbackRequest = {
   encode(message: CreateFeedbackRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.pageProcessOutputId !== 0) {
-      writer.uint32(8).int64(message.pageProcessOutputId);
-    }
-    if (message.coordinate !== "") {
-      writer.uint32(18).string(message.coordinate);
+    if (message.target !== undefined) {
+      FeedbackTarget.encode(message.target, writer.uint32(10).fork()).ldelim();
     }
     if (message.message !== "") {
-      writer.uint32(26).string(message.message);
+      writer.uint32(18).string(message.message);
     }
-    if (message.image !== undefined) {
-      Image.encode(message.image, writer.uint32(34).fork()).ldelim();
+    if (message.feedbackArea !== undefined) {
+      FeedbackArea.encode(message.feedbackArea, writer.uint32(26).fork()).ldelim();
     }
-    for (const v of message.files) {
-      Image.encode(v!, writer.uint32(42).fork()).ldelim();
+    if (message.feedbackDrawing !== undefined) {
+      FeedbackDrawing.encode(message.feedbackDrawing, writer.uint32(34).fork()).ldelim();
     }
     return writer;
   },
@@ -655,39 +786,32 @@ export const CreateFeedbackRequest = {
       const tag = reader.uint32();
       switch (tag >>> 3) {
         case 1:
-          if (tag !== 8) {
+          if (tag !== 10) {
             break;
           }
 
-          message.pageProcessOutputId = longToNumber(reader.int64() as Long);
+          message.target = FeedbackTarget.decode(reader, reader.uint32());
           continue;
         case 2:
           if (tag !== 18) {
             break;
           }
 
-          message.coordinate = reader.string();
+          message.message = reader.string();
           continue;
         case 3:
           if (tag !== 26) {
             break;
           }
 
-          message.message = reader.string();
+          message.feedbackArea = FeedbackArea.decode(reader, reader.uint32());
           continue;
         case 4:
           if (tag !== 34) {
             break;
           }
 
-          message.image = Image.decode(reader, reader.uint32());
-          continue;
-        case 5:
-          if (tag !== 42) {
-            break;
-          }
-
-          message.files.push(Image.decode(reader, reader.uint32()));
+          message.feedbackDrawing = FeedbackDrawing.decode(reader, reader.uint32());
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -700,30 +824,26 @@ export const CreateFeedbackRequest = {
 
   fromJSON(object: any): CreateFeedbackRequest {
     return {
-      pageProcessOutputId: isSet(object.pageProcessOutputId) ? globalThis.Number(object.pageProcessOutputId) : 0,
-      coordinate: isSet(object.coordinate) ? globalThis.String(object.coordinate) : "",
+      target: isSet(object.target) ? FeedbackTarget.fromJSON(object.target) : undefined,
       message: isSet(object.message) ? globalThis.String(object.message) : "",
-      image: isSet(object.image) ? Image.fromJSON(object.image) : undefined,
-      files: globalThis.Array.isArray(object?.files) ? object.files.map((e: any) => Image.fromJSON(e)) : [],
+      feedbackArea: isSet(object.feedbackArea) ? FeedbackArea.fromJSON(object.feedbackArea) : undefined,
+      feedbackDrawing: isSet(object.feedbackDrawing) ? FeedbackDrawing.fromJSON(object.feedbackDrawing) : undefined,
     };
   },
 
   toJSON(message: CreateFeedbackRequest): unknown {
     const obj: any = {};
-    if (message.pageProcessOutputId !== undefined) {
-      obj.pageProcessOutputId = Math.round(message.pageProcessOutputId);
-    }
-    if (message.coordinate !== undefined) {
-      obj.coordinate = message.coordinate;
+    if (message.target !== undefined) {
+      obj.target = FeedbackTarget.toJSON(message.target);
     }
     if (message.message !== undefined) {
       obj.message = message.message;
     }
-    if (message.image !== undefined) {
-      obj.image = Image.toJSON(message.image);
+    if (message.feedbackArea !== undefined) {
+      obj.feedbackArea = FeedbackArea.toJSON(message.feedbackArea);
     }
-    if (message.files?.length) {
-      obj.files = message.files.map((e) => Image.toJSON(e));
+    if (message.feedbackDrawing !== undefined) {
+      obj.feedbackDrawing = FeedbackDrawing.toJSON(message.feedbackDrawing);
     }
     return obj;
   },
@@ -733,11 +853,16 @@ export const CreateFeedbackRequest = {
   },
   fromPartial<I extends Exact<DeepPartial<CreateFeedbackRequest>, I>>(object: I): CreateFeedbackRequest {
     const message = createBaseCreateFeedbackRequest();
-    message.pageProcessOutputId = object.pageProcessOutputId ?? 0;
-    message.coordinate = object.coordinate ?? "";
+    message.target = (object.target !== undefined && object.target !== null)
+      ? FeedbackTarget.fromPartial(object.target)
+      : undefined;
     message.message = object.message ?? "";
-    message.image = (object.image !== undefined && object.image !== null) ? Image.fromPartial(object.image) : undefined;
-    message.files = object.files?.map((e) => Image.fromPartial(e)) || [];
+    message.feedbackArea = (object.feedbackArea !== undefined && object.feedbackArea !== null)
+      ? FeedbackArea.fromPartial(object.feedbackArea)
+      : undefined;
+    message.feedbackDrawing = (object.feedbackDrawing !== undefined && object.feedbackDrawing !== null)
+      ? FeedbackDrawing.fromPartial(object.feedbackDrawing)
+      : undefined;
     return message;
   },
 };
@@ -930,12 +1055,12 @@ export const UpdateFeedbackRequest = {
   },
 };
 
-function createBaseListFeedbacksRequest(): ListFeedbacksRequest {
-  return { episodeId: 0, skip: 0, limit: 0, episodeProcessId: undefined, status: undefined };
+function createBaseListEpisodeFeedbacksRequest(): ListEpisodeFeedbacksRequest {
+  return { episodeId: 0, skip: 0, limit: 0, targetTable: undefined, episodeProcessId: undefined, status: undefined };
 }
 
-export const ListFeedbacksRequest = {
-  encode(message: ListFeedbacksRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+export const ListEpisodeFeedbacksRequest = {
+  encode(message: ListEpisodeFeedbacksRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
     if (message.episodeId !== 0) {
       writer.uint32(8).int64(message.episodeId);
     }
@@ -945,19 +1070,22 @@ export const ListFeedbacksRequest = {
     if (message.limit !== 0) {
       writer.uint32(24).int32(message.limit);
     }
+    if (message.targetTable !== undefined) {
+      writer.uint32(32).int32(message.targetTable);
+    }
     if (message.episodeProcessId !== undefined) {
-      writer.uint32(32).int64(message.episodeProcessId);
+      writer.uint32(40).int64(message.episodeProcessId);
     }
     if (message.status !== undefined) {
-      writer.uint32(40).int32(message.status);
+      writer.uint32(48).int32(message.status);
     }
     return writer;
   },
 
-  decode(input: _m0.Reader | Uint8Array, length?: number): ListFeedbacksRequest {
+  decode(input: _m0.Reader | Uint8Array, length?: number): ListEpisodeFeedbacksRequest {
     const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
     let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseListFeedbacksRequest();
+    const message = createBaseListEpisodeFeedbacksRequest();
     while (reader.pos < end) {
       const tag = reader.uint32();
       switch (tag >>> 3) {
@@ -987,10 +1115,17 @@ export const ListFeedbacksRequest = {
             break;
           }
 
-          message.episodeProcessId = longToNumber(reader.int64() as Long);
+          message.targetTable = reader.int32() as any;
           continue;
         case 5:
           if (tag !== 40) {
+            break;
+          }
+
+          message.episodeProcessId = longToNumber(reader.int64() as Long);
+          continue;
+        case 6:
+          if (tag !== 48) {
             break;
           }
 
@@ -1005,17 +1140,18 @@ export const ListFeedbacksRequest = {
     return message;
   },
 
-  fromJSON(object: any): ListFeedbacksRequest {
+  fromJSON(object: any): ListEpisodeFeedbacksRequest {
     return {
       episodeId: isSet(object.episodeId) ? globalThis.Number(object.episodeId) : 0,
       skip: isSet(object.skip) ? globalThis.Number(object.skip) : 0,
       limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
+      targetTable: isSet(object.targetTable) ? feedbackTargetTableFromJSON(object.targetTable) : undefined,
       episodeProcessId: isSet(object.episodeProcessId) ? globalThis.Number(object.episodeProcessId) : undefined,
       status: isSet(object.status) ? feedbackStatusFromJSON(object.status) : undefined,
     };
   },
 
-  toJSON(message: ListFeedbacksRequest): unknown {
+  toJSON(message: ListEpisodeFeedbacksRequest): unknown {
     const obj: any = {};
     if (message.episodeId !== undefined) {
       obj.episodeId = Math.round(message.episodeId);
@@ -1026,6 +1162,9 @@ export const ListFeedbacksRequest = {
     if (message.limit !== undefined) {
       obj.limit = Math.round(message.limit);
     }
+    if (message.targetTable !== undefined) {
+      obj.targetTable = feedbackTargetTableToJSON(message.targetTable);
+    }
     if (message.episodeProcessId !== undefined) {
       obj.episodeProcessId = Math.round(message.episodeProcessId);
     }
@@ -1035,26 +1174,27 @@ export const ListFeedbacksRequest = {
     return obj;
   },
 
-  create<I extends Exact<DeepPartial<ListFeedbacksRequest>, I>>(base?: I): ListFeedbacksRequest {
-    return ListFeedbacksRequest.fromPartial(base ?? ({} as any));
+  create<I extends Exact<DeepPartial<ListEpisodeFeedbacksRequest>, I>>(base?: I): ListEpisodeFeedbacksRequest {
+    return ListEpisodeFeedbacksRequest.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<ListFeedbacksRequest>, I>>(object: I): ListFeedbacksRequest {
-    const message = createBaseListFeedbacksRequest();
+  fromPartial<I extends Exact<DeepPartial<ListEpisodeFeedbacksRequest>, I>>(object: I): ListEpisodeFeedbacksRequest {
+    const message = createBaseListEpisodeFeedbacksRequest();
     message.episodeId = object.episodeId ?? 0;
     message.skip = object.skip ?? 0;
     message.limit = object.limit ?? 0;
+    message.targetTable = object.targetTable ?? undefined;
     message.episodeProcessId = object.episodeProcessId ?? undefined;
     message.status = object.status ?? undefined;
     return message;
   },
 };
 
-function createBaseListFeedbacksResponse(): ListFeedbacksResponse {
+function createBaseListEpisodeFeedbacksResponse(): ListEpisodeFeedbacksResponse {
   return { totalCount: 0, feedbacks: [] };
 }
 
-export const ListFeedbacksResponse = {
-  encode(message: ListFeedbacksResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+export const ListEpisodeFeedbacksResponse = {
+  encode(message: ListEpisodeFeedbacksResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
     if (message.totalCount !== 0) {
       writer.uint32(8).int32(message.totalCount);
     }
@@ -1064,10 +1204,10 @@ export const ListFeedbacksResponse = {
     return writer;
   },
 
-  decode(input: _m0.Reader | Uint8Array, length?: number): ListFeedbacksResponse {
+  decode(input: _m0.Reader | Uint8Array, length?: number): ListEpisodeFeedbacksResponse {
     const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
     let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseListFeedbacksResponse();
+    const message = createBaseListEpisodeFeedbacksResponse();
     while (reader.pos < end) {
       const tag = reader.uint32();
       switch (tag >>> 3) {
@@ -1094,7 +1234,7 @@ export const ListFeedbacksResponse = {
     return message;
   },
 
-  fromJSON(object: any): ListFeedbacksResponse {
+  fromJSON(object: any): ListEpisodeFeedbacksResponse {
     return {
       totalCount: isSet(object.totalCount) ? globalThis.Number(object.totalCount) : 0,
       feedbacks: globalThis.Array.isArray(object?.feedbacks)
@@ -1103,7 +1243,7 @@ export const ListFeedbacksResponse = {
     };
   },
 
-  toJSON(message: ListFeedbacksResponse): unknown {
+  toJSON(message: ListEpisodeFeedbacksResponse): unknown {
     const obj: any = {};
     if (message.totalCount !== undefined) {
       obj.totalCount = Math.round(message.totalCount);
@@ -1114,11 +1254,11 @@ export const ListFeedbacksResponse = {
     return obj;
   },
 
-  create<I extends Exact<DeepPartial<ListFeedbacksResponse>, I>>(base?: I): ListFeedbacksResponse {
-    return ListFeedbacksResponse.fromPartial(base ?? ({} as any));
+  create<I extends Exact<DeepPartial<ListEpisodeFeedbacksResponse>, I>>(base?: I): ListEpisodeFeedbacksResponse {
+    return ListEpisodeFeedbacksResponse.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<ListFeedbacksResponse>, I>>(object: I): ListFeedbacksResponse {
-    const message = createBaseListFeedbacksResponse();
+  fromPartial<I extends Exact<DeepPartial<ListEpisodeFeedbacksResponse>, I>>(object: I): ListEpisodeFeedbacksResponse {
+    const message = createBaseListEpisodeFeedbacksResponse();
     message.totalCount = object.totalCount ?? 0;
     message.feedbacks = object.feedbacks?.map((e) => Feedback.fromPartial(e)) || [];
     return message;
@@ -1131,11 +1271,11 @@ export interface FeedbackService {
   /** 피드백 삭제 */
   DeleteFeedback(request: DeleteFeedbackRequest): Promise<Empty>;
   /** 피드백 조회 */
-  GetFeedback(request: GetFeedbackRequest): Promise<FeedbackDetail>;
+  GetFeedback(request: GetFeedbackRequest): Promise<Feedback>;
   /** 피드백 업데이트 */
   UpdateFeedback(request: UpdateFeedbackRequest): Promise<Feedback>;
   /** 에피소드 피드백 리스트 조회 (// TODO: episode.proto로 이동 예정) */
-  ListFeedbacks(request: ListFeedbacksRequest): Promise<ListFeedbacksResponse>;
+  ListEpisodeFeedbacks(request: ListEpisodeFeedbacksRequest): Promise<ListEpisodeFeedbacksResponse>;
 }
 
 export const FeedbackServiceServiceName = "webtoon_viewer.rpc.v1.FeedbackService";
@@ -1149,7 +1289,7 @@ export class FeedbackServiceClientImpl implements FeedbackService {
     this.DeleteFeedback = this.DeleteFeedback.bind(this);
     this.GetFeedback = this.GetFeedback.bind(this);
     this.UpdateFeedback = this.UpdateFeedback.bind(this);
-    this.ListFeedbacks = this.ListFeedbacks.bind(this);
+    this.ListEpisodeFeedbacks = this.ListEpisodeFeedbacks.bind(this);
   }
   CreateFeedback(request: CreateFeedbackRequest): Promise<Feedback> {
     const data = CreateFeedbackRequest.encode(request).finish();
@@ -1163,10 +1303,10 @@ export class FeedbackServiceClientImpl implements FeedbackService {
     return promise.then((data) => Empty.decode(_m0.Reader.create(data)));
   }
 
-  GetFeedback(request: GetFeedbackRequest): Promise<FeedbackDetail> {
+  GetFeedback(request: GetFeedbackRequest): Promise<Feedback> {
     const data = GetFeedbackRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "GetFeedback", data);
-    return promise.then((data) => FeedbackDetail.decode(_m0.Reader.create(data)));
+    return promise.then((data) => Feedback.decode(_m0.Reader.create(data)));
   }
 
   UpdateFeedback(request: UpdateFeedbackRequest): Promise<Feedback> {
@@ -1175,10 +1315,10 @@ export class FeedbackServiceClientImpl implements FeedbackService {
     return promise.then((data) => Feedback.decode(_m0.Reader.create(data)));
   }
 
-  ListFeedbacks(request: ListFeedbacksRequest): Promise<ListFeedbacksResponse> {
-    const data = ListFeedbacksRequest.encode(request).finish();
-    const promise = this.rpc.request(this.service, "ListFeedbacks", data);
-    return promise.then((data) => ListFeedbacksResponse.decode(_m0.Reader.create(data)));
+  ListEpisodeFeedbacks(request: ListEpisodeFeedbacksRequest): Promise<ListEpisodeFeedbacksResponse> {
+    const data = ListEpisodeFeedbacksRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "ListEpisodeFeedbacks", data);
+    return promise.then((data) => ListEpisodeFeedbacksResponse.decode(_m0.Reader.create(data)));
   }
 }
 
