@@ -9,8 +9,6 @@ export interface Episode {
   id: number;
   name: string;
   status: Status;
-  /** 회차 페이지내 컷 수 합 */
-  totalCutCount: number;
 }
 
 export interface EpisodeDetail {
@@ -73,7 +71,7 @@ export interface UpdateEpisodeResponse {
 
 export interface GetEpisodeResponse {
   episode:
-    | Episode
+    | EpisodeDetail
     | undefined;
   /** 이전 회차 ID */
   previousEpisodeId?:
@@ -121,7 +119,7 @@ export interface ListEpisodePagesResponse {
 }
 
 function createBaseEpisode(): Episode {
-  return { id: 0, name: "", status: 0, totalCutCount: 0 };
+  return { id: 0, name: "", status: 0 };
 }
 
 export const Episode = {
@@ -134,9 +132,6 @@ export const Episode = {
     }
     if (message.status !== 0) {
       writer.uint32(24).int32(message.status);
-    }
-    if (message.totalCutCount !== 0) {
-      writer.uint32(32).int32(message.totalCutCount);
     }
     return writer;
   },
@@ -169,13 +164,6 @@ export const Episode = {
 
           message.status = reader.int32() as any;
           continue;
-        case 4:
-          if (tag !== 32) {
-            break;
-          }
-
-          message.totalCutCount = reader.int32();
-          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -190,7 +178,6 @@ export const Episode = {
       id: isSet(object.id) ? globalThis.Number(object.id) : 0,
       name: isSet(object.name) ? globalThis.String(object.name) : "",
       status: isSet(object.status) ? statusFromJSON(object.status) : 0,
-      totalCutCount: isSet(object.totalCutCount) ? globalThis.Number(object.totalCutCount) : 0,
     };
   },
 
@@ -205,9 +192,6 @@ export const Episode = {
     if (message.status !== undefined) {
       obj.status = statusToJSON(message.status);
     }
-    if (message.totalCutCount !== undefined) {
-      obj.totalCutCount = Math.round(message.totalCutCount);
-    }
     return obj;
   },
 
@@ -219,7 +203,6 @@ export const Episode = {
     message.id = object.id ?? 0;
     message.name = object.name ?? "";
     message.status = object.status ?? 0;
-    message.totalCutCount = object.totalCutCount ?? 0;
     return message;
   },
 };
@@ -847,7 +830,7 @@ function createBaseGetEpisodeResponse(): GetEpisodeResponse {
 export const GetEpisodeResponse = {
   encode(message: GetEpisodeResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
     if (message.episode !== undefined) {
-      Episode.encode(message.episode, writer.uint32(10).fork()).ldelim();
+      EpisodeDetail.encode(message.episode, writer.uint32(10).fork()).ldelim();
     }
     if (message.previousEpisodeId !== undefined) {
       writer.uint32(16).int64(message.previousEpisodeId);
@@ -873,7 +856,7 @@ export const GetEpisodeResponse = {
             break;
           }
 
-          message.episode = Episode.decode(reader, reader.uint32());
+          message.episode = EpisodeDetail.decode(reader, reader.uint32());
           continue;
         case 2:
           if (tag !== 16) {
@@ -907,7 +890,7 @@ export const GetEpisodeResponse = {
 
   fromJSON(object: any): GetEpisodeResponse {
     return {
-      episode: isSet(object.episode) ? Episode.fromJSON(object.episode) : undefined,
+      episode: isSet(object.episode) ? EpisodeDetail.fromJSON(object.episode) : undefined,
       previousEpisodeId: isSet(object.previousEpisodeId) ? globalThis.Number(object.previousEpisodeId) : undefined,
       nextEpisodeId: isSet(object.nextEpisodeId) ? globalThis.Number(object.nextEpisodeId) : undefined,
       projectId: isSet(object.projectId) ? globalThis.Number(object.projectId) : 0,
@@ -917,7 +900,7 @@ export const GetEpisodeResponse = {
   toJSON(message: GetEpisodeResponse): unknown {
     const obj: any = {};
     if (message.episode !== undefined) {
-      obj.episode = Episode.toJSON(message.episode);
+      obj.episode = EpisodeDetail.toJSON(message.episode);
     }
     if (message.previousEpisodeId !== undefined) {
       obj.previousEpisodeId = Math.round(message.previousEpisodeId);
@@ -937,7 +920,7 @@ export const GetEpisodeResponse = {
   fromPartial<I extends Exact<DeepPartial<GetEpisodeResponse>, I>>(object: I): GetEpisodeResponse {
     const message = createBaseGetEpisodeResponse();
     message.episode = (object.episode !== undefined && object.episode !== null)
-      ? Episode.fromPartial(object.episode)
+      ? EpisodeDetail.fromPartial(object.episode)
       : undefined;
     message.previousEpisodeId = object.previousEpisodeId ?? undefined;
     message.nextEpisodeId = object.nextEpisodeId ?? undefined;

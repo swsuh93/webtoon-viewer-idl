@@ -19,7 +19,7 @@ import {
 } from "./enum";
 import { Episode, EpisodeProcess } from "./episode";
 import { EpisodePage } from "./episode_page";
-import { Image } from "./image";
+import { File } from "./file";
 import { PageProcessOutput } from "./page_process_output";
 import { Project } from "./project";
 import { User } from "./user";
@@ -52,17 +52,14 @@ export interface Feedback {
 export interface FeedbackArea {
   shape: FeedbackAreaShape;
   coords: string;
-  areaImage?: Image | undefined;
+  areaImage?: File | undefined;
 }
 
 /** Feedback 그림 정보 */
 export interface FeedbackDrawing {
   type: FeedbackDrawingType;
-  drawingImage:
-    | Image
-    | undefined;
-  /** TODO: Image -> File? */
-  drawingFile?: Image | undefined;
+  drawingImage: File | undefined;
+  drawingFile?: File | undefined;
 }
 
 /** Feedback 타겟 정보 */
@@ -105,17 +102,13 @@ export interface UpdateFeedbackRequest {
   status: FeedbackStatus;
 }
 
-export interface ListEpisodeFeedbacksRequest {
+export interface ListEpisodePageProcessOutputFeedbacksRequest {
   /** Feedback이 포함된 에피소드 ID */
   episodeId: number;
   /** Feedback 조회를 시작 인덱스 (쿼리) */
   skip: number;
   /** Feedback 조회시 최대 조회 개수 (쿼리) */
   limit: number;
-  /** Feedback 타켓 테이블, 없으면 전체 */
-  targetTable?:
-    | FeedbackTargetTable
-    | undefined;
   /** 공정 ID, 없으면 전체 */
   episodeProcessId?:
     | number
@@ -124,7 +117,7 @@ export interface ListEpisodeFeedbacksRequest {
   status?: FeedbackStatus | undefined;
 }
 
-export interface ListEpisodeFeedbacksResponse {
+export interface ListEpisodePageProcessOutputFeedbacksResponse {
   /** 전체 Feedback 개수 */
   totalCount: number;
   /** Feedback 배열 정보 */
@@ -343,7 +336,7 @@ export const FeedbackArea = {
       writer.uint32(18).string(message.coords);
     }
     if (message.areaImage !== undefined) {
-      Image.encode(message.areaImage, writer.uint32(26).fork()).ldelim();
+      File.encode(message.areaImage, writer.uint32(26).fork()).ldelim();
     }
     return writer;
   },
@@ -374,7 +367,7 @@ export const FeedbackArea = {
             break;
           }
 
-          message.areaImage = Image.decode(reader, reader.uint32());
+          message.areaImage = File.decode(reader, reader.uint32());
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -389,7 +382,7 @@ export const FeedbackArea = {
     return {
       shape: isSet(object.shape) ? feedbackAreaShapeFromJSON(object.shape) : 0,
       coords: isSet(object.coords) ? globalThis.String(object.coords) : "",
-      areaImage: isSet(object.areaImage) ? Image.fromJSON(object.areaImage) : undefined,
+      areaImage: isSet(object.areaImage) ? File.fromJSON(object.areaImage) : undefined,
     };
   },
 
@@ -402,7 +395,7 @@ export const FeedbackArea = {
       obj.coords = message.coords;
     }
     if (message.areaImage !== undefined) {
-      obj.areaImage = Image.toJSON(message.areaImage);
+      obj.areaImage = File.toJSON(message.areaImage);
     }
     return obj;
   },
@@ -415,7 +408,7 @@ export const FeedbackArea = {
     message.shape = object.shape ?? 0;
     message.coords = object.coords ?? "";
     message.areaImage = (object.areaImage !== undefined && object.areaImage !== null)
-      ? Image.fromPartial(object.areaImage)
+      ? File.fromPartial(object.areaImage)
       : undefined;
     return message;
   },
@@ -431,10 +424,10 @@ export const FeedbackDrawing = {
       writer.uint32(8).int32(message.type);
     }
     if (message.drawingImage !== undefined) {
-      Image.encode(message.drawingImage, writer.uint32(18).fork()).ldelim();
+      File.encode(message.drawingImage, writer.uint32(18).fork()).ldelim();
     }
     if (message.drawingFile !== undefined) {
-      Image.encode(message.drawingFile, writer.uint32(26).fork()).ldelim();
+      File.encode(message.drawingFile, writer.uint32(26).fork()).ldelim();
     }
     return writer;
   },
@@ -458,14 +451,14 @@ export const FeedbackDrawing = {
             break;
           }
 
-          message.drawingImage = Image.decode(reader, reader.uint32());
+          message.drawingImage = File.decode(reader, reader.uint32());
           continue;
         case 3:
           if (tag !== 26) {
             break;
           }
 
-          message.drawingFile = Image.decode(reader, reader.uint32());
+          message.drawingFile = File.decode(reader, reader.uint32());
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -479,8 +472,8 @@ export const FeedbackDrawing = {
   fromJSON(object: any): FeedbackDrawing {
     return {
       type: isSet(object.type) ? feedbackDrawingTypeFromJSON(object.type) : 0,
-      drawingImage: isSet(object.drawingImage) ? Image.fromJSON(object.drawingImage) : undefined,
-      drawingFile: isSet(object.drawingFile) ? Image.fromJSON(object.drawingFile) : undefined,
+      drawingImage: isSet(object.drawingImage) ? File.fromJSON(object.drawingImage) : undefined,
+      drawingFile: isSet(object.drawingFile) ? File.fromJSON(object.drawingFile) : undefined,
     };
   },
 
@@ -490,10 +483,10 @@ export const FeedbackDrawing = {
       obj.type = feedbackDrawingTypeToJSON(message.type);
     }
     if (message.drawingImage !== undefined) {
-      obj.drawingImage = Image.toJSON(message.drawingImage);
+      obj.drawingImage = File.toJSON(message.drawingImage);
     }
     if (message.drawingFile !== undefined) {
-      obj.drawingFile = Image.toJSON(message.drawingFile);
+      obj.drawingFile = File.toJSON(message.drawingFile);
     }
     return obj;
   },
@@ -505,10 +498,10 @@ export const FeedbackDrawing = {
     const message = createBaseFeedbackDrawing();
     message.type = object.type ?? 0;
     message.drawingImage = (object.drawingImage !== undefined && object.drawingImage !== null)
-      ? Image.fromPartial(object.drawingImage)
+      ? File.fromPartial(object.drawingImage)
       : undefined;
     message.drawingFile = (object.drawingFile !== undefined && object.drawingFile !== null)
-      ? Image.fromPartial(object.drawingFile)
+      ? File.fromPartial(object.drawingFile)
       : undefined;
     return message;
   },
@@ -1055,12 +1048,12 @@ export const UpdateFeedbackRequest = {
   },
 };
 
-function createBaseListEpisodeFeedbacksRequest(): ListEpisodeFeedbacksRequest {
-  return { episodeId: 0, skip: 0, limit: 0, targetTable: undefined, episodeProcessId: undefined, status: undefined };
+function createBaseListEpisodePageProcessOutputFeedbacksRequest(): ListEpisodePageProcessOutputFeedbacksRequest {
+  return { episodeId: 0, skip: 0, limit: 0, episodeProcessId: undefined, status: undefined };
 }
 
-export const ListEpisodeFeedbacksRequest = {
-  encode(message: ListEpisodeFeedbacksRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+export const ListEpisodePageProcessOutputFeedbacksRequest = {
+  encode(message: ListEpisodePageProcessOutputFeedbacksRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
     if (message.episodeId !== 0) {
       writer.uint32(8).int64(message.episodeId);
     }
@@ -1070,22 +1063,19 @@ export const ListEpisodeFeedbacksRequest = {
     if (message.limit !== 0) {
       writer.uint32(24).int32(message.limit);
     }
-    if (message.targetTable !== undefined) {
-      writer.uint32(32).int32(message.targetTable);
-    }
     if (message.episodeProcessId !== undefined) {
-      writer.uint32(40).int64(message.episodeProcessId);
+      writer.uint32(32).int64(message.episodeProcessId);
     }
     if (message.status !== undefined) {
-      writer.uint32(48).int32(message.status);
+      writer.uint32(40).int32(message.status);
     }
     return writer;
   },
 
-  decode(input: _m0.Reader | Uint8Array, length?: number): ListEpisodeFeedbacksRequest {
+  decode(input: _m0.Reader | Uint8Array, length?: number): ListEpisodePageProcessOutputFeedbacksRequest {
     const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
     let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseListEpisodeFeedbacksRequest();
+    const message = createBaseListEpisodePageProcessOutputFeedbacksRequest();
     while (reader.pos < end) {
       const tag = reader.uint32();
       switch (tag >>> 3) {
@@ -1115,17 +1105,10 @@ export const ListEpisodeFeedbacksRequest = {
             break;
           }
 
-          message.targetTable = reader.int32() as any;
+          message.episodeProcessId = longToNumber(reader.int64() as Long);
           continue;
         case 5:
           if (tag !== 40) {
-            break;
-          }
-
-          message.episodeProcessId = longToNumber(reader.int64() as Long);
-          continue;
-        case 6:
-          if (tag !== 48) {
             break;
           }
 
@@ -1140,18 +1123,17 @@ export const ListEpisodeFeedbacksRequest = {
     return message;
   },
 
-  fromJSON(object: any): ListEpisodeFeedbacksRequest {
+  fromJSON(object: any): ListEpisodePageProcessOutputFeedbacksRequest {
     return {
       episodeId: isSet(object.episodeId) ? globalThis.Number(object.episodeId) : 0,
       skip: isSet(object.skip) ? globalThis.Number(object.skip) : 0,
       limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
-      targetTable: isSet(object.targetTable) ? feedbackTargetTableFromJSON(object.targetTable) : undefined,
       episodeProcessId: isSet(object.episodeProcessId) ? globalThis.Number(object.episodeProcessId) : undefined,
       status: isSet(object.status) ? feedbackStatusFromJSON(object.status) : undefined,
     };
   },
 
-  toJSON(message: ListEpisodeFeedbacksRequest): unknown {
+  toJSON(message: ListEpisodePageProcessOutputFeedbacksRequest): unknown {
     const obj: any = {};
     if (message.episodeId !== undefined) {
       obj.episodeId = Math.round(message.episodeId);
@@ -1162,9 +1144,6 @@ export const ListEpisodeFeedbacksRequest = {
     if (message.limit !== undefined) {
       obj.limit = Math.round(message.limit);
     }
-    if (message.targetTable !== undefined) {
-      obj.targetTable = feedbackTargetTableToJSON(message.targetTable);
-    }
     if (message.episodeProcessId !== undefined) {
       obj.episodeProcessId = Math.round(message.episodeProcessId);
     }
@@ -1174,27 +1153,30 @@ export const ListEpisodeFeedbacksRequest = {
     return obj;
   },
 
-  create<I extends Exact<DeepPartial<ListEpisodeFeedbacksRequest>, I>>(base?: I): ListEpisodeFeedbacksRequest {
-    return ListEpisodeFeedbacksRequest.fromPartial(base ?? ({} as any));
+  create<I extends Exact<DeepPartial<ListEpisodePageProcessOutputFeedbacksRequest>, I>>(
+    base?: I,
+  ): ListEpisodePageProcessOutputFeedbacksRequest {
+    return ListEpisodePageProcessOutputFeedbacksRequest.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<ListEpisodeFeedbacksRequest>, I>>(object: I): ListEpisodeFeedbacksRequest {
-    const message = createBaseListEpisodeFeedbacksRequest();
+  fromPartial<I extends Exact<DeepPartial<ListEpisodePageProcessOutputFeedbacksRequest>, I>>(
+    object: I,
+  ): ListEpisodePageProcessOutputFeedbacksRequest {
+    const message = createBaseListEpisodePageProcessOutputFeedbacksRequest();
     message.episodeId = object.episodeId ?? 0;
     message.skip = object.skip ?? 0;
     message.limit = object.limit ?? 0;
-    message.targetTable = object.targetTable ?? undefined;
     message.episodeProcessId = object.episodeProcessId ?? undefined;
     message.status = object.status ?? undefined;
     return message;
   },
 };
 
-function createBaseListEpisodeFeedbacksResponse(): ListEpisodeFeedbacksResponse {
+function createBaseListEpisodePageProcessOutputFeedbacksResponse(): ListEpisodePageProcessOutputFeedbacksResponse {
   return { totalCount: 0, feedbacks: [] };
 }
 
-export const ListEpisodeFeedbacksResponse = {
-  encode(message: ListEpisodeFeedbacksResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+export const ListEpisodePageProcessOutputFeedbacksResponse = {
+  encode(message: ListEpisodePageProcessOutputFeedbacksResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
     if (message.totalCount !== 0) {
       writer.uint32(8).int32(message.totalCount);
     }
@@ -1204,10 +1186,10 @@ export const ListEpisodeFeedbacksResponse = {
     return writer;
   },
 
-  decode(input: _m0.Reader | Uint8Array, length?: number): ListEpisodeFeedbacksResponse {
+  decode(input: _m0.Reader | Uint8Array, length?: number): ListEpisodePageProcessOutputFeedbacksResponse {
     const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
     let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseListEpisodeFeedbacksResponse();
+    const message = createBaseListEpisodePageProcessOutputFeedbacksResponse();
     while (reader.pos < end) {
       const tag = reader.uint32();
       switch (tag >>> 3) {
@@ -1234,7 +1216,7 @@ export const ListEpisodeFeedbacksResponse = {
     return message;
   },
 
-  fromJSON(object: any): ListEpisodeFeedbacksResponse {
+  fromJSON(object: any): ListEpisodePageProcessOutputFeedbacksResponse {
     return {
       totalCount: isSet(object.totalCount) ? globalThis.Number(object.totalCount) : 0,
       feedbacks: globalThis.Array.isArray(object?.feedbacks)
@@ -1243,7 +1225,7 @@ export const ListEpisodeFeedbacksResponse = {
     };
   },
 
-  toJSON(message: ListEpisodeFeedbacksResponse): unknown {
+  toJSON(message: ListEpisodePageProcessOutputFeedbacksResponse): unknown {
     const obj: any = {};
     if (message.totalCount !== undefined) {
       obj.totalCount = Math.round(message.totalCount);
@@ -1254,11 +1236,15 @@ export const ListEpisodeFeedbacksResponse = {
     return obj;
   },
 
-  create<I extends Exact<DeepPartial<ListEpisodeFeedbacksResponse>, I>>(base?: I): ListEpisodeFeedbacksResponse {
-    return ListEpisodeFeedbacksResponse.fromPartial(base ?? ({} as any));
+  create<I extends Exact<DeepPartial<ListEpisodePageProcessOutputFeedbacksResponse>, I>>(
+    base?: I,
+  ): ListEpisodePageProcessOutputFeedbacksResponse {
+    return ListEpisodePageProcessOutputFeedbacksResponse.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<ListEpisodeFeedbacksResponse>, I>>(object: I): ListEpisodeFeedbacksResponse {
-    const message = createBaseListEpisodeFeedbacksResponse();
+  fromPartial<I extends Exact<DeepPartial<ListEpisodePageProcessOutputFeedbacksResponse>, I>>(
+    object: I,
+  ): ListEpisodePageProcessOutputFeedbacksResponse {
+    const message = createBaseListEpisodePageProcessOutputFeedbacksResponse();
     message.totalCount = object.totalCount ?? 0;
     message.feedbacks = object.feedbacks?.map((e) => Feedback.fromPartial(e)) || [];
     return message;
@@ -1275,7 +1261,9 @@ export interface FeedbackService {
   /** 피드백 업데이트 */
   UpdateFeedback(request: UpdateFeedbackRequest): Promise<Feedback>;
   /** 에피소드 피드백 리스트 조회 (// TODO: episode.proto로 이동 예정) */
-  ListEpisodeFeedbacks(request: ListEpisodeFeedbacksRequest): Promise<ListEpisodeFeedbacksResponse>;
+  ListEpisodePageProcessOutputFeedbacks(
+    request: ListEpisodePageProcessOutputFeedbacksRequest,
+  ): Promise<ListEpisodePageProcessOutputFeedbacksResponse>;
 }
 
 export const FeedbackServiceServiceName = "webtoon_viewer.rpc.v1.FeedbackService";
@@ -1289,7 +1277,7 @@ export class FeedbackServiceClientImpl implements FeedbackService {
     this.DeleteFeedback = this.DeleteFeedback.bind(this);
     this.GetFeedback = this.GetFeedback.bind(this);
     this.UpdateFeedback = this.UpdateFeedback.bind(this);
-    this.ListEpisodeFeedbacks = this.ListEpisodeFeedbacks.bind(this);
+    this.ListEpisodePageProcessOutputFeedbacks = this.ListEpisodePageProcessOutputFeedbacks.bind(this);
   }
   CreateFeedback(request: CreateFeedbackRequest): Promise<Feedback> {
     const data = CreateFeedbackRequest.encode(request).finish();
@@ -1315,10 +1303,12 @@ export class FeedbackServiceClientImpl implements FeedbackService {
     return promise.then((data) => Feedback.decode(_m0.Reader.create(data)));
   }
 
-  ListEpisodeFeedbacks(request: ListEpisodeFeedbacksRequest): Promise<ListEpisodeFeedbacksResponse> {
-    const data = ListEpisodeFeedbacksRequest.encode(request).finish();
-    const promise = this.rpc.request(this.service, "ListEpisodeFeedbacks", data);
-    return promise.then((data) => ListEpisodeFeedbacksResponse.decode(_m0.Reader.create(data)));
+  ListEpisodePageProcessOutputFeedbacks(
+    request: ListEpisodePageProcessOutputFeedbacksRequest,
+  ): Promise<ListEpisodePageProcessOutputFeedbacksResponse> {
+    const data = ListEpisodePageProcessOutputFeedbacksRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "ListEpisodePageProcessOutputFeedbacks", data);
+    return promise.then((data) => ListEpisodePageProcessOutputFeedbacksResponse.decode(_m0.Reader.create(data)));
   }
 }
 

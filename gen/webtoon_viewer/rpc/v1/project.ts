@@ -2,7 +2,7 @@
 import Long from "long";
 import _m0 from "protobufjs/minimal";
 import { Episode, EpisodeDetail } from "./episode";
-import { Image } from "./image";
+import { File } from "./file";
 
 export interface Project {
   /** 프로젝트 id */
@@ -67,7 +67,7 @@ export interface CreateProjectRequest {
    * }
    */
   image:
-    | Image
+    | File
     | undefined;
   /** 프로젝트 이름 */
   name: string;
@@ -613,7 +613,7 @@ function createBaseCreateProjectRequest(): CreateProjectRequest {
 export const CreateProjectRequest = {
   encode(message: CreateProjectRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
     if (message.image !== undefined) {
-      Image.encode(message.image, writer.uint32(10).fork()).ldelim();
+      File.encode(message.image, writer.uint32(10).fork()).ldelim();
     }
     if (message.name !== "") {
       writer.uint32(18).string(message.name);
@@ -636,7 +636,7 @@ export const CreateProjectRequest = {
             break;
           }
 
-          message.image = Image.decode(reader, reader.uint32());
+          message.image = File.decode(reader, reader.uint32());
           continue;
         case 2:
           if (tag !== 18) {
@@ -663,7 +663,7 @@ export const CreateProjectRequest = {
 
   fromJSON(object: any): CreateProjectRequest {
     return {
-      image: isSet(object.image) ? Image.fromJSON(object.image) : undefined,
+      image: isSet(object.image) ? File.fromJSON(object.image) : undefined,
       name: isSet(object.name) ? globalThis.String(object.name) : "",
       abbreviation: isSet(object.abbreviation) ? globalThis.String(object.abbreviation) : "",
     };
@@ -672,7 +672,7 @@ export const CreateProjectRequest = {
   toJSON(message: CreateProjectRequest): unknown {
     const obj: any = {};
     if (message.image !== undefined) {
-      obj.image = Image.toJSON(message.image);
+      obj.image = File.toJSON(message.image);
     }
     if (message.name !== undefined) {
       obj.name = message.name;
@@ -688,7 +688,7 @@ export const CreateProjectRequest = {
   },
   fromPartial<I extends Exact<DeepPartial<CreateProjectRequest>, I>>(object: I): CreateProjectRequest {
     const message = createBaseCreateProjectRequest();
-    message.image = (object.image !== undefined && object.image !== null) ? Image.fromPartial(object.image) : undefined;
+    message.image = (object.image !== undefined && object.image !== null) ? File.fromPartial(object.image) : undefined;
     message.name = object.name ?? "";
     message.abbreviation = object.abbreviation ?? "";
     return message;

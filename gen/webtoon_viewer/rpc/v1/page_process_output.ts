@@ -2,7 +2,7 @@
 import Long from "long";
 import _m0 from "protobufjs/minimal";
 import { Empty } from "../../../google/protobuf/empty";
-import { Image } from "./image";
+import { File } from "./file";
 import { OutputReaction, OutputReactionStatistic } from "./output_reaction";
 
 export interface PageProcessOutput {
@@ -42,7 +42,7 @@ export interface PageProcessOutputDetail {
 export interface CreateEpisodePageProcessOutputRequest {
   /** 페이지-공정 ID (파라미터) */
   pageProcessId: number;
-  image: Image | undefined;
+  image: File | undefined;
 }
 
 export interface DeleteEpisodePageProcessOutputRequest {
@@ -56,7 +56,7 @@ export interface DeleteEpisodePageProcessOutputRequest {
 export interface BatchCreateEpisodePageProcessOutputRequest {
   /** image: img.png */
   pageProcessIds: number[];
-  images: Image[];
+  images: File[];
 }
 
 export interface BatchCreateEpisodePageProcessOutputResponse {
@@ -355,7 +355,7 @@ export const CreateEpisodePageProcessOutputRequest = {
       writer.uint32(8).int64(message.pageProcessId);
     }
     if (message.image !== undefined) {
-      Image.encode(message.image, writer.uint32(18).fork()).ldelim();
+      File.encode(message.image, writer.uint32(18).fork()).ldelim();
     }
     return writer;
   },
@@ -379,7 +379,7 @@ export const CreateEpisodePageProcessOutputRequest = {
             break;
           }
 
-          message.image = Image.decode(reader, reader.uint32());
+          message.image = File.decode(reader, reader.uint32());
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -393,7 +393,7 @@ export const CreateEpisodePageProcessOutputRequest = {
   fromJSON(object: any): CreateEpisodePageProcessOutputRequest {
     return {
       pageProcessId: isSet(object.pageProcessId) ? globalThis.Number(object.pageProcessId) : 0,
-      image: isSet(object.image) ? Image.fromJSON(object.image) : undefined,
+      image: isSet(object.image) ? File.fromJSON(object.image) : undefined,
     };
   },
 
@@ -403,7 +403,7 @@ export const CreateEpisodePageProcessOutputRequest = {
       obj.pageProcessId = Math.round(message.pageProcessId);
     }
     if (message.image !== undefined) {
-      obj.image = Image.toJSON(message.image);
+      obj.image = File.toJSON(message.image);
     }
     return obj;
   },
@@ -418,7 +418,7 @@ export const CreateEpisodePageProcessOutputRequest = {
   ): CreateEpisodePageProcessOutputRequest {
     const message = createBaseCreateEpisodePageProcessOutputRequest();
     message.pageProcessId = object.pageProcessId ?? 0;
-    message.image = (object.image !== undefined && object.image !== null) ? Image.fromPartial(object.image) : undefined;
+    message.image = (object.image !== undefined && object.image !== null) ? File.fromPartial(object.image) : undefined;
     return message;
   },
 };
@@ -498,7 +498,7 @@ export const BatchCreateEpisodePageProcessOutputRequest = {
     }
     writer.ldelim();
     for (const v of message.images) {
-      Image.encode(v!, writer.uint32(18).fork()).ldelim();
+      File.encode(v!, writer.uint32(18).fork()).ldelim();
     }
     return writer;
   },
@@ -532,7 +532,7 @@ export const BatchCreateEpisodePageProcessOutputRequest = {
             break;
           }
 
-          message.images.push(Image.decode(reader, reader.uint32()));
+          message.images.push(File.decode(reader, reader.uint32()));
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -548,7 +548,7 @@ export const BatchCreateEpisodePageProcessOutputRequest = {
       pageProcessIds: globalThis.Array.isArray(object?.pageProcessIds)
         ? object.pageProcessIds.map((e: any) => globalThis.Number(e))
         : [],
-      images: globalThis.Array.isArray(object?.images) ? object.images.map((e: any) => Image.fromJSON(e)) : [],
+      images: globalThis.Array.isArray(object?.images) ? object.images.map((e: any) => File.fromJSON(e)) : [],
     };
   },
 
@@ -558,7 +558,7 @@ export const BatchCreateEpisodePageProcessOutputRequest = {
       obj.pageProcessIds = message.pageProcessIds.map((e) => Math.round(e));
     }
     if (message.images?.length) {
-      obj.images = message.images.map((e) => Image.toJSON(e));
+      obj.images = message.images.map((e) => File.toJSON(e));
     }
     return obj;
   },
@@ -573,7 +573,7 @@ export const BatchCreateEpisodePageProcessOutputRequest = {
   ): BatchCreateEpisodePageProcessOutputRequest {
     const message = createBaseBatchCreateEpisodePageProcessOutputRequest();
     message.pageProcessIds = object.pageProcessIds?.map((e) => e) || [];
-    message.images = object.images?.map((e) => Image.fromPartial(e)) || [];
+    message.images = object.images?.map((e) => File.fromPartial(e)) || [];
     return message;
   },
 };
