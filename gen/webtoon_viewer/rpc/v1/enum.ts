@@ -77,3 +77,117 @@ export function reactionTypeToJSON(object: ReactionType): number {
       return -1;
   }
 }
+
+export enum FeedbackStatus {
+  TODO = 0,
+  DONE = 1,
+  UNRECOGNIZED = -1,
+}
+
+export function feedbackStatusFromJSON(object: any): FeedbackStatus {
+  switch (object) {
+    case 0:
+    case "TODO":
+      return FeedbackStatus.TODO;
+    case 1:
+    case "DONE":
+      return FeedbackStatus.DONE;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return FeedbackStatus.UNRECOGNIZED;
+  }
+}
+
+export function feedbackStatusToJSON(object: FeedbackStatus): number {
+  switch (object) {
+    case FeedbackStatus.TODO:
+      return 0;
+    case FeedbackStatus.DONE:
+      return 1;
+    case FeedbackStatus.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}
+
+export enum FeedbackAreaShape {
+  RECT = 0,
+  UNRECOGNIZED = -1,
+}
+
+export function feedbackAreaShapeFromJSON(object: any): FeedbackAreaShape {
+  switch (object) {
+    case 0:
+    case "RECT":
+      return FeedbackAreaShape.RECT;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return FeedbackAreaShape.UNRECOGNIZED;
+  }
+}
+
+export function feedbackAreaShapeToJSON(object: FeedbackAreaShape): number {
+  switch (object) {
+    case FeedbackAreaShape.RECT:
+      return 0;
+    case FeedbackAreaShape.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}
+
+export enum FeedbackDrawingType {
+  EXCALIDRAW = 0,
+  UNRECOGNIZED = -1,
+}
+
+export function feedbackDrawingTypeFromJSON(object: any): FeedbackDrawingType {
+  switch (object) {
+    case 0:
+    case "EXCALIDRAW":
+      return FeedbackDrawingType.EXCALIDRAW;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return FeedbackDrawingType.UNRECOGNIZED;
+  }
+}
+
+export function feedbackDrawingTypeToJSON(object: FeedbackDrawingType): number {
+  switch (object) {
+    case FeedbackDrawingType.EXCALIDRAW:
+      return 0;
+    case FeedbackDrawingType.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}
+
+export enum FeedbackTargetTable {
+  PAGE_PROCESS_OUTPUT = 0,
+  UNRECOGNIZED = -1,
+}
+
+export function feedbackTargetTableFromJSON(object: any): FeedbackTargetTable {
+  switch (object) {
+    case 0:
+    case "PAGE_PROCESS_OUTPUT":
+      return FeedbackTargetTable.PAGE_PROCESS_OUTPUT;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return FeedbackTargetTable.UNRECOGNIZED;
+  }
+}
+
+export function feedbackTargetTableToJSON(object: FeedbackTargetTable): number {
+  switch (object) {
+    case FeedbackTargetTable.PAGE_PROCESS_OUTPUT:
+      return 0;
+    case FeedbackTargetTable.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}

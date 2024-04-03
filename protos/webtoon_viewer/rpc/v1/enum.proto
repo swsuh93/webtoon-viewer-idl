@@ -12,3 +12,20 @@ enum ReactionType {
     GOOD = 1;
     BAD = 2;
 }
+
+enum FeedbackStatus {
+    TODO = 0;
+    DONE = 1;
+}
+
+enum FeedbackAreaShape {
+    RECT = 0;
+}
+
+enum FeedbackDrawingType {
+    EXCALIDRAW = 0;
+}
+
+enum FeedbackTargetTable {
+    PAGE_PROCESS_OUTPUT = 0;
+}

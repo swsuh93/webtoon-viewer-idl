@@ -1,8 +1,8 @@
 /* eslint-disable */
 import Long from "long";
 import _m0 from "protobufjs/minimal";
-import { Episode } from "./episode";
-import { Image } from "./image";
+import { Episode, EpisodeDetail } from "./episode";
+import { File } from "./file";
 
 export interface Project {
   /** 프로젝트 id */
@@ -67,7 +67,7 @@ export interface CreateProjectRequest {
    * }
    */
   image:
-    | Image
+    | File
     | undefined;
   /** 프로젝트 이름 */
   name: string;
@@ -99,7 +99,7 @@ export interface ListEpisodesResponse {
    * TODO: 인피니티 스크롤로 진행하는 경우 해당 정보 필요 없음
    */
   totalCount: number;
-  episodes: Episode[];
+  episodes: EpisodeDetail[];
 }
 
 function createBaseProject(): Project {
@@ -613,7 +613,7 @@ function createBaseCreateProjectRequest(): CreateProjectRequest {
 export const CreateProjectRequest = {
   encode(message: CreateProjectRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
     if (message.image !== undefined) {
-      Image.encode(message.image, writer.uint32(10).fork()).ldelim();
+      File.encode(message.image, writer.uint32(10).fork()).ldelim();
     }
     if (message.name !== "") {
       writer.uint32(18).string(message.name);
@@ -636,7 +636,7 @@ export const CreateProjectRequest = {
             break;
           }
 
-          message.image = Image.decode(reader, reader.uint32());
+          message.image = File.decode(reader, reader.uint32());
           continue;
         case 2:
           if (tag !== 18) {
@@ -663,7 +663,7 @@ export const CreateProjectRequest = {
 
   fromJSON(object: any): CreateProjectRequest {
     return {
-      image: isSet(object.image) ? Image.fromJSON(object.image) : undefined,
+      image: isSet(object.image) ? File.fromJSON(object.image) : undefined,
       name: isSet(object.name) ? globalThis.String(object.name) : "",
       abbreviation: isSet(object.abbreviation) ? globalThis.String(object.abbreviation) : "",
     };
@@ -672,7 +672,7 @@ export const CreateProjectRequest = {
   toJSON(message: CreateProjectRequest): unknown {
     const obj: any = {};
     if (message.image !== undefined) {
-      obj.image = Image.toJSON(message.image);
+      obj.image = File.toJSON(message.image);
     }
     if (message.name !== undefined) {
       obj.name = message.name;
@@ -688,7 +688,7 @@ export const CreateProjectRequest = {
   },
   fromPartial<I extends Exact<DeepPartial<CreateProjectRequest>, I>>(object: I): CreateProjectRequest {
     const message = createBaseCreateProjectRequest();
-    message.image = (object.image !== undefined && object.image !== null) ? Image.fromPartial(object.image) : undefined;
+    message.image = (object.image !== undefined && object.image !== null) ? File.fromPartial(object.image) : undefined;
     message.name = object.name ?? "";
     message.abbreviation = object.abbreviation ?? "";
     return message;
@@ -883,7 +883,7 @@ export const ListEpisodesResponse = {
       writer.uint32(8).int32(message.totalCount);
     }
     for (const v of message.episodes) {
-      Episode.encode(v!, writer.uint32(18).fork()).ldelim();
+      EpisodeDetail.encode(v!, writer.uint32(18).fork()).ldelim();
     }
     return writer;
   },
@@ -907,7 +907,7 @@ export const ListEpisodesResponse = {
             break;
           }
 
-          message.episodes.push(Episode.decode(reader, reader.uint32()));
+          message.episodes.push(EpisodeDetail.decode(reader, reader.uint32()));
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -921,7 +921,9 @@ export const ListEpisodesResponse = {
   fromJSON(object: any): ListEpisodesResponse {
     return {
       totalCount: isSet(object.totalCount) ? globalThis.Number(object.totalCount) : 0,
-      episodes: globalThis.Array.isArray(object?.episodes) ? object.episodes.map((e: any) => Episode.fromJSON(e)) : [],
+      episodes: globalThis.Array.isArray(object?.episodes)
+        ? object.episodes.map((e: any) => EpisodeDetail.fromJSON(e))
+        : [],
     };
   },
 
@@ -931,7 +933,7 @@ export const ListEpisodesResponse = {
       obj.totalCount = Math.round(message.totalCount);
     }
     if (message.episodes?.length) {
-      obj.episodes = message.episodes.map((e) => Episode.toJSON(e));
+      obj.episodes = message.episodes.map((e) => EpisodeDetail.toJSON(e));
     }
     return obj;
   },
@@ -942,7 +944,7 @@ export const ListEpisodesResponse = {
   fromPartial<I extends Exact<DeepPartial<ListEpisodesResponse>, I>>(object: I): ListEpisodesResponse {
     const message = createBaseListEpisodesResponse();
     message.totalCount = object.totalCount ?? 0;
-    message.episodes = object.episodes?.map((e) => Episode.fromPartial(e)) || [];
+    message.episodes = object.episodes?.map((e) => EpisodeDetail.fromPartial(e)) || [];
     return message;
   },
 };
