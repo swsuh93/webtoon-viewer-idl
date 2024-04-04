@@ -4,8 +4,7 @@ package webtoon_viewer.rpc.v1;
 import "google/api/annotations.proto";
 
 import "webtoon_viewer/rpc/v1/enum.proto";
-import "webtoon_viewer/rpc/v1/episode.proto";
-import "webtoon_viewer/rpc/v1/file.proto";
+import "webtoon_viewer/rpc/v1/types.proto";
 
 service ProjectService {
     // 프로젝트 상세 정보 조회
@@ -46,38 +45,7 @@ service ProjectService {
     };
 }
 
-message Project {
-    // 프로젝트 id
-    int64 id = 1;
-    // 프로젝트 이름
-    string name = 2;
-    // 프로젝트 약어
-    string abbreviation = 3;
-    // 프로젝트 썸네일
-    string thumbnail = 4;
 
-    message Detail {
-        // 프로젝트 ID
-        int64 id = 1;
-        // 프로젝트 이름
-        string name = 2;
-        // 프로젝트 약어
-        string abbreviation = 3;
-        // 프로젝트 썸네일
-        string thumbnail = 4;
-        // 프로젝트에 등록 된 회차 수
-        int32 total_episode_count = 5;
-        // 프로젝트에 등록 된 공정 별 진행 상황(완료)
-        repeated ProjectProcess project_processes = 6;
-    }
-}
-
-message ProjectProcess {
-    // 공정 이름
-    string name = 1;
-    // 완료된 공정 개수
-    int32 complete_count = 2;
-}
 
 message GetProjectRequest {
     // 프로젝트 ID (파라미터)

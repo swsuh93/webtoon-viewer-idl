@@ -2,8 +2,7 @@
 import Long from "long";
 import _m0 from "protobufjs/minimal";
 import { Status, statusFromJSON, statusToJSON } from "./enum";
-import { EpisodeProcess } from "./episode";
-import { EpisodePageProcess } from "./episode_page";
+import { EpisodePageProcess, EpisodeProcess } from "./types";
 
 export interface UpdateEpisodePageProcessRequest {
   pageProcessId: number;

@@ -6,7 +6,7 @@ import "google/protobuf/timestamp.proto";
 import "google/protobuf/empty.proto";
 
 import "webtoon_viewer/rpc/v1/enum.proto";
-import "webtoon_viewer/rpc/v1/page_process_output.proto";
+import "webtoon_viewer/rpc/v1/types.proto";
 
 service EpisodePageService {
     // 회차 페이지 삭제
@@ -31,61 +31,6 @@ service EpisodePageService {
             body: "*"
         };
     };
-}
-
-message EpisodePageProcess {
-    // 페이지-공정 ID
-    int64 id = 1;
-    // 페이지-공정 상태
-    Status status = 2;
-    // 페이지 공정 이름 
-    string name = 3;
-
-    message Detail {
-        // 페이지-공정 ID
-        int64 id = 1;
-        // 페이지-공정 상태
-        Status status = 2;
-        // 에피소드-공정 ID
-        int64 episode_process_id = 3;
-        // 페이지 공정 이름 
-        string name = 4;
-        // 최신 버전의 페이지-공정-아웃풋 목록
-        repeated PageProcessOutput.Detail page_process_output_details = 5;
-        // 현재 View 상태
-        optional bool is_view = 6;
-        // 페이지-공정 순서
-        int32 rating = 7;
-    }
-}
-
-message EpisodePage {
-    int64 id = 1;
-    // 회차 페이지 순서
-    int64 rating = 2;
-    // 회차 페이지 상태 
-    Status status = 3;
-    // 회차 페이지 컷 수
-    optional int32 cut_count = 4;
-
-    message Detail {
-        // 회차 페이지 ID
-        int64 id = 1;
-        // 회차 페이지 순서
-        int64 rating = 2;
-        // 회차 페이지 상태 
-        Status status = 3;
-        // 회차 페이지 컷 수
-        optional int32 cut_count = 4;
-        // 작업중인 공정 수 
-        int32 pending_episode_process_count = 5;
-        // 완료된 공정 수 
-        int32 complete_episode_process_count = 6;
-        // 포함된 페이지 공정
-        repeated EpisodePageProcess.Detail episode_page_process_details = 7;
-        // 현재 View 상태
-        optional bool is_view = 8;
-    }
 }
 
 message DeleteEpisodePageRequest {

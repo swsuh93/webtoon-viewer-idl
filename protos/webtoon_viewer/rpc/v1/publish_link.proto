@@ -2,6 +2,7 @@ syntax = "proto3";
 package webtoon_viewer.rpc.v1;
 
 import "google/api/annotations.proto";
+import "webtoon_viewer/rpc/v1/types.proto";
 
 service PublishLinkService {
     rpc CreatePublishLink(CreatePublishLinkRequest) returns (PublishLink) {
@@ -23,13 +24,6 @@ service PublishLinkService {
             body: "*"
         };
     };
-}
-
-message PublishLink {
-    int64 id = 1;
-    // 만료 되는 일자
-    string expire_time = 2;
-    string password = 3;
 }
 
 message CreatePublishLinkRequest {
