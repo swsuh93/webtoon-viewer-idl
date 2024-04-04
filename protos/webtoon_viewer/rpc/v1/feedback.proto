@@ -73,21 +73,21 @@ message FeedbackArea {
     FeedbackAreaShape shape = 1;
     string coords = 2;
     oneof optional_area_image {
-        File area_image_f = 3;
-        string area_image_s = 4;
+        File area_image = 3;
+        string area_image_url = 4;
     } 
 }
 
 // Feedback 그림 정보
 message FeedbackDrawing {
     FeedbackDrawingType type = 1;
-    oneof drawing_image {
-        File drawing_image_f = 2;    
-        string drawing_image_s = 3;
+    oneof oneof_drawing_image {
+        File drawing_image = 2;    
+        string drawing_image_url = 3;
     }
     oneof optional_drawing_file {
-        File drawing_file_f = 4;
-        string drawing_file_s = 5;
+        File drawing_file = 4;
+        string drawing_file_url = 5;
     }
 }
 
