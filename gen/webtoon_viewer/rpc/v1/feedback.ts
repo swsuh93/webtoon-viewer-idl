@@ -52,17 +52,17 @@ export interface Feedback {
 export interface FeedbackArea {
   shape: FeedbackAreaShape;
   coords: string;
-  areaImage?: File | undefined;
-  areaImageString?: string | undefined;
+  areaImageF?: File | undefined;
+  areaImageS?: string | undefined;
 }
 
 /** Feedback 그림 정보 */
 export interface FeedbackDrawing {
   type: FeedbackDrawingType;
-  drawingImageFile?: File | undefined;
-  drawingImageString?: string | undefined;
-  drawingFile?: File | undefined;
-  drawingFileString?: string | undefined;
+  drawingImageF?: File | undefined;
+  drawingImageS?: string | undefined;
+  drawingFileF?: File | undefined;
+  drawingFileS?: string | undefined;
 }
 
 /** Feedback 타겟 정보 */
@@ -98,7 +98,7 @@ export interface GetFeedbackRequest {
   feedbackId: number;
 }
 
-export interface UpdateFeedbackRequest {
+export interface UpdateFeedbackStatusRequest {
   /** 수정할 Feedback ID (파라미터) */
   feedbackId: number;
   /** Feedback 용 Status */
@@ -327,7 +327,7 @@ export const Feedback = {
 };
 
 function createBaseFeedbackArea(): FeedbackArea {
-  return { shape: 0, coords: "", areaImage: undefined, areaImageString: undefined };
+  return { shape: 0, coords: "", areaImageF: undefined, areaImageS: undefined };
 }
 
 export const FeedbackArea = {
@@ -338,11 +338,11 @@ export const FeedbackArea = {
     if (message.coords !== "") {
       writer.uint32(18).string(message.coords);
     }
-    if (message.areaImage !== undefined) {
-      File.encode(message.areaImage, writer.uint32(26).fork()).ldelim();
+    if (message.areaImageF !== undefined) {
+      File.encode(message.areaImageF, writer.uint32(26).fork()).ldelim();
     }
-    if (message.areaImageString !== undefined) {
-      writer.uint32(34).string(message.areaImageString);
+    if (message.areaImageS !== undefined) {
+      writer.uint32(34).string(message.areaImageS);
     }
     return writer;
   },
@@ -373,14 +373,14 @@ export const FeedbackArea = {
             break;
           }
 
-          message.areaImage = File.decode(reader, reader.uint32());
+          message.areaImageF = File.decode(reader, reader.uint32());
           continue;
         case 4:
           if (tag !== 34) {
             break;
           }
 
-          message.areaImageString = reader.string();
+          message.areaImageS = reader.string();
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -395,8 +395,8 @@ export const FeedbackArea = {
     return {
       shape: isSet(object.shape) ? feedbackAreaShapeFromJSON(object.shape) : 0,
       coords: isSet(object.coords) ? globalThis.String(object.coords) : "",
-      areaImage: isSet(object.areaImage) ? File.fromJSON(object.areaImage) : undefined,
-      areaImageString: isSet(object.areaImageString) ? globalThis.String(object.areaImageString) : undefined,
+      areaImageF: isSet(object.areaImageF) ? File.fromJSON(object.areaImageF) : undefined,
+      areaImageS: isSet(object.areaImageS) ? globalThis.String(object.areaImageS) : undefined,
     };
   },
 
@@ -408,11 +408,11 @@ export const FeedbackArea = {
     if (message.coords !== undefined) {
       obj.coords = message.coords;
     }
-    if (message.areaImage !== undefined) {
-      obj.areaImage = File.toJSON(message.areaImage);
+    if (message.areaImageF !== undefined) {
+      obj.areaImageF = File.toJSON(message.areaImageF);
     }
-    if (message.areaImageString !== undefined) {
-      obj.areaImageString = message.areaImageString;
+    if (message.areaImageS !== undefined) {
+      obj.areaImageS = message.areaImageS;
     }
     return obj;
   },
@@ -424,10 +424,10 @@ export const FeedbackArea = {
     const message = createBaseFeedbackArea();
     message.shape = object.shape ?? 0;
     message.coords = object.coords ?? "";
-    message.areaImage = (object.areaImage !== undefined && object.areaImage !== null)
-      ? File.fromPartial(object.areaImage)
+    message.areaImageF = (object.areaImageF !== undefined && object.areaImageF !== null)
+      ? File.fromPartial(object.areaImageF)
       : undefined;
-    message.areaImageString = object.areaImageString ?? undefined;
+    message.areaImageS = object.areaImageS ?? undefined;
     return message;
   },
 };
@@ -435,10 +435,10 @@ export const FeedbackArea = {
 function createBaseFeedbackDrawing(): FeedbackDrawing {
   return {
     type: 0,
-    drawingImageFile: undefined,
-    drawingImageString: undefined,
-    drawingFile: undefined,
-    drawingFileString: undefined,
+    drawingImageF: undefined,
+    drawingImageS: undefined,
+    drawingFileF: undefined,
+    drawingFileS: undefined,
   };
 }
 
@@ -447,17 +447,17 @@ export const FeedbackDrawing = {
     if (message.type !== 0) {
       writer.uint32(8).int32(message.type);
     }
-    if (message.drawingImageFile !== undefined) {
-      File.encode(message.drawingImageFile, writer.uint32(18).fork()).ldelim();
+    if (message.drawingImageF !== undefined) {
+      File.encode(message.drawingImageF, writer.uint32(18).fork()).ldelim();
     }
-    if (message.drawingImageString !== undefined) {
-      writer.uint32(26).string(message.drawingImageString);
+    if (message.drawingImageS !== undefined) {
+      writer.uint32(26).string(message.drawingImageS);
     }
-    if (message.drawingFile !== undefined) {
-      File.encode(message.drawingFile, writer.uint32(34).fork()).ldelim();
+    if (message.drawingFileF !== undefined) {
+      File.encode(message.drawingFileF, writer.uint32(34).fork()).ldelim();
     }
-    if (message.drawingFileString !== undefined) {
-      writer.uint32(42).string(message.drawingFileString);
+    if (message.drawingFileS !== undefined) {
+      writer.uint32(42).string(message.drawingFileS);
     }
     return writer;
   },
@@ -481,28 +481,28 @@ export const FeedbackDrawing = {
             break;
           }
 
-          message.drawingImageFile = File.decode(reader, reader.uint32());
+          message.drawingImageF = File.decode(reader, reader.uint32());
           continue;
         case 3:
           if (tag !== 26) {
             break;
           }
 
-          message.drawingImageString = reader.string();
+          message.drawingImageS = reader.string();
           continue;
         case 4:
           if (tag !== 34) {
             break;
           }
 
-          message.drawingFile = File.decode(reader, reader.uint32());
+          message.drawingFileF = File.decode(reader, reader.uint32());
           continue;
         case 5:
           if (tag !== 42) {
             break;
           }
 
-          message.drawingFileString = reader.string();
+          message.drawingFileS = reader.string();
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -516,10 +516,10 @@ export const FeedbackDrawing = {
   fromJSON(object: any): FeedbackDrawing {
     return {
       type: isSet(object.type) ? feedbackDrawingTypeFromJSON(object.type) : 0,
-      drawingImageFile: isSet(object.drawingImageFile) ? File.fromJSON(object.drawingImageFile) : undefined,
-      drawingImageString: isSet(object.drawingImageString) ? globalThis.String(object.drawingImageString) : undefined,
-      drawingFile: isSet(object.drawingFile) ? File.fromJSON(object.drawingFile) : undefined,
-      drawingFileString: isSet(object.drawingFileString) ? globalThis.String(object.drawingFileString) : undefined,
+      drawingImageF: isSet(object.drawingImageF) ? File.fromJSON(object.drawingImageF) : undefined,
+      drawingImageS: isSet(object.drawingImageS) ? globalThis.String(object.drawingImageS) : undefined,
+      drawingFileF: isSet(object.drawingFileF) ? File.fromJSON(object.drawingFileF) : undefined,
+      drawingFileS: isSet(object.drawingFileS) ? globalThis.String(object.drawingFileS) : undefined,
     };
   },
 
@@ -528,17 +528,17 @@ export const FeedbackDrawing = {
     if (message.type !== undefined) {
       obj.type = feedbackDrawingTypeToJSON(message.type);
     }
-    if (message.drawingImageFile !== undefined) {
-      obj.drawingImageFile = File.toJSON(message.drawingImageFile);
+    if (message.drawingImageF !== undefined) {
+      obj.drawingImageF = File.toJSON(message.drawingImageF);
     }
-    if (message.drawingImageString !== undefined) {
-      obj.drawingImageString = message.drawingImageString;
+    if (message.drawingImageS !== undefined) {
+      obj.drawingImageS = message.drawingImageS;
     }
-    if (message.drawingFile !== undefined) {
-      obj.drawingFile = File.toJSON(message.drawingFile);
+    if (message.drawingFileF !== undefined) {
+      obj.drawingFileF = File.toJSON(message.drawingFileF);
     }
-    if (message.drawingFileString !== undefined) {
-      obj.drawingFileString = message.drawingFileString;
+    if (message.drawingFileS !== undefined) {
+      obj.drawingFileS = message.drawingFileS;
     }
     return obj;
   },
@@ -549,14 +549,14 @@ export const FeedbackDrawing = {
   fromPartial<I extends Exact<DeepPartial<FeedbackDrawing>, I>>(object: I): FeedbackDrawing {
     const message = createBaseFeedbackDrawing();
     message.type = object.type ?? 0;
-    message.drawingImageFile = (object.drawingImageFile !== undefined && object.drawingImageFile !== null)
-      ? File.fromPartial(object.drawingImageFile)
+    message.drawingImageF = (object.drawingImageF !== undefined && object.drawingImageF !== null)
+      ? File.fromPartial(object.drawingImageF)
       : undefined;
-    message.drawingImageString = object.drawingImageString ?? undefined;
-    message.drawingFile = (object.drawingFile !== undefined && object.drawingFile !== null)
-      ? File.fromPartial(object.drawingFile)
+    message.drawingImageS = object.drawingImageS ?? undefined;
+    message.drawingFileF = (object.drawingFileF !== undefined && object.drawingFileF !== null)
+      ? File.fromPartial(object.drawingFileF)
       : undefined;
-    message.drawingFileString = object.drawingFileString ?? undefined;
+    message.drawingFileS = object.drawingFileS ?? undefined;
     return message;
   },
 };
@@ -1028,12 +1028,12 @@ export const GetFeedbackRequest = {
   },
 };
 
-function createBaseUpdateFeedbackRequest(): UpdateFeedbackRequest {
+function createBaseUpdateFeedbackStatusRequest(): UpdateFeedbackStatusRequest {
   return { feedbackId: 0, status: 0 };
 }
 
-export const UpdateFeedbackRequest = {
-  encode(message: UpdateFeedbackRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+export const UpdateFeedbackStatusRequest = {
+  encode(message: UpdateFeedbackStatusRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
     if (message.feedbackId !== 0) {
       writer.uint32(8).int64(message.feedbackId);
     }
@@ -1043,10 +1043,10 @@ export const UpdateFeedbackRequest = {
     return writer;
   },
 
-  decode(input: _m0.Reader | Uint8Array, length?: number): UpdateFeedbackRequest {
+  decode(input: _m0.Reader | Uint8Array, length?: number): UpdateFeedbackStatusRequest {
     const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
     let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseUpdateFeedbackRequest();
+    const message = createBaseUpdateFeedbackStatusRequest();
     while (reader.pos < end) {
       const tag = reader.uint32();
       switch (tag >>> 3) {
@@ -1073,14 +1073,14 @@ export const UpdateFeedbackRequest = {
     return message;
   },
 
-  fromJSON(object: any): UpdateFeedbackRequest {
+  fromJSON(object: any): UpdateFeedbackStatusRequest {
     return {
       feedbackId: isSet(object.feedbackId) ? globalThis.Number(object.feedbackId) : 0,
       status: isSet(object.status) ? feedbackStatusFromJSON(object.status) : 0,
     };
   },
 
-  toJSON(message: UpdateFeedbackRequest): unknown {
+  toJSON(message: UpdateFeedbackStatusRequest): unknown {
     const obj: any = {};
     if (message.feedbackId !== undefined) {
       obj.feedbackId = Math.round(message.feedbackId);
@@ -1091,11 +1091,11 @@ export const UpdateFeedbackRequest = {
     return obj;
   },
 
-  create<I extends Exact<DeepPartial<UpdateFeedbackRequest>, I>>(base?: I): UpdateFeedbackRequest {
-    return UpdateFeedbackRequest.fromPartial(base ?? ({} as any));
+  create<I extends Exact<DeepPartial<UpdateFeedbackStatusRequest>, I>>(base?: I): UpdateFeedbackStatusRequest {
+    return UpdateFeedbackStatusRequest.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<UpdateFeedbackRequest>, I>>(object: I): UpdateFeedbackRequest {
-    const message = createBaseUpdateFeedbackRequest();
+  fromPartial<I extends Exact<DeepPartial<UpdateFeedbackStatusRequest>, I>>(object: I): UpdateFeedbackStatusRequest {
+    const message = createBaseUpdateFeedbackStatusRequest();
     message.feedbackId = object.feedbackId ?? 0;
     message.status = object.status ?? 0;
     return message;
@@ -1313,7 +1313,7 @@ export interface FeedbackService {
   /** 피드백 조회 */
   GetFeedback(request: GetFeedbackRequest): Promise<Feedback>;
   /** 피드백 업데이트 */
-  UpdateFeedback(request: UpdateFeedbackRequest): Promise<Feedback>;
+  UpdateFeedbackStatus(request: UpdateFeedbackStatusRequest): Promise<Feedback>;
   /** 에피소드 피드백 리스트 조회 (// TODO: episode.proto로 이동 예정) */
   ListEpisodePageProcessOutputFeedbacks(
     request: ListEpisodePageProcessOutputFeedbacksRequest,
@@ -1330,7 +1330,7 @@ export class FeedbackServiceClientImpl implements FeedbackService {
     this.CreateFeedback = this.CreateFeedback.bind(this);
     this.DeleteFeedback = this.DeleteFeedback.bind(this);
     this.GetFeedback = this.GetFeedback.bind(this);
-    this.UpdateFeedback = this.UpdateFeedback.bind(this);
+    this.UpdateFeedbackStatus = this.UpdateFeedbackStatus.bind(this);
     this.ListEpisodePageProcessOutputFeedbacks = this.ListEpisodePageProcessOutputFeedbacks.bind(this);
   }
   CreateFeedback(request: CreateFeedbackRequest): Promise<Feedback> {
@@ -1351,9 +1351,9 @@ export class FeedbackServiceClientImpl implements FeedbackService {
     return promise.then((data) => Feedback.decode(_m0.Reader.create(data)));
   }
 
-  UpdateFeedback(request: UpdateFeedbackRequest): Promise<Feedback> {
-    const data = UpdateFeedbackRequest.encode(request).finish();
-    const promise = this.rpc.request(this.service, "UpdateFeedback", data);
+  UpdateFeedbackStatus(request: UpdateFeedbackStatusRequest): Promise<Feedback> {
+    const data = UpdateFeedbackStatusRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "UpdateFeedbackStatus", data);
     return promise.then((data) => Feedback.decode(_m0.Reader.create(data)));
   }
 

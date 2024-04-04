@@ -37,9 +37,9 @@ service FeedbackService {
     };
 
     // 피드백 업데이트
-    rpc UpdateFeedback(UpdateFeedbackRequest) returns (Feedback) {
+    rpc UpdateFeedbackStatus(UpdateFeedbackStatusRequest) returns (Feedback) {
         option (google.api.http) = {
-            patch: "/v1/feedbacks/{feedback_id}"
+            patch: "/v1/feedbacks/{feedback_id}/status"
             body : "*"
         };
     };
@@ -124,7 +124,7 @@ message GetFeedbackRequest {
     int64 feedback_id = 1;
 }
 
-message UpdateFeedbackRequest {
+message UpdateFeedbackStatusRequest {
     // 수정할 Feedback ID (파라미터)
     int64 feedback_id = 1;
     // Feedback 용 Status 
