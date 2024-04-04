@@ -2,7 +2,6 @@ syntax = "proto3";
 package webtoon_viewer.rpc.v1;
 
 import "google/api/annotations.proto";
-import "google/protobuf/timestamp.proto";
 import "google/protobuf/empty.proto";
 
 import "webtoon_viewer/rpc/v1/enum.proto";
