@@ -53,13 +53,16 @@ export interface FeedbackArea {
   shape: FeedbackAreaShape;
   coords: string;
   areaImage?: File | undefined;
+  areaImageString?: string | undefined;
 }
 
 /** Feedback 그림 정보 */
 export interface FeedbackDrawing {
   type: FeedbackDrawingType;
-  drawingImage: File | undefined;
+  drawingImageFile?: File | undefined;
+  drawingImageString?: string | undefined;
   drawingFile?: File | undefined;
+  drawingFileString?: string | undefined;
 }
 
 /** Feedback 타겟 정보 */
@@ -324,7 +327,7 @@ export const Feedback = {
 };
 
 function createBaseFeedbackArea(): FeedbackArea {
-  return { shape: 0, coords: "", areaImage: undefined };
+  return { shape: 0, coords: "", areaImage: undefined, areaImageString: undefined };
 }
 
 export const FeedbackArea = {
@@ -337,6 +340,9 @@ export const FeedbackArea = {
     }
     if (message.areaImage !== undefined) {
       File.encode(message.areaImage, writer.uint32(26).fork()).ldelim();
+    }
+    if (message.areaImageString !== undefined) {
+      writer.uint32(34).string(message.areaImageString);
     }
     return writer;
   },
@@ -369,6 +375,13 @@ export const FeedbackArea = {
 
           message.areaImage = File.decode(reader, reader.uint32());
           continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.areaImageString = reader.string();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -383,6 +396,7 @@ export const FeedbackArea = {
       shape: isSet(object.shape) ? feedbackAreaShapeFromJSON(object.shape) : 0,
       coords: isSet(object.coords) ? globalThis.String(object.coords) : "",
       areaImage: isSet(object.areaImage) ? File.fromJSON(object.areaImage) : undefined,
+      areaImageString: isSet(object.areaImageString) ? globalThis.String(object.areaImageString) : undefined,
     };
   },
 
@@ -397,6 +411,9 @@ export const FeedbackArea = {
     if (message.areaImage !== undefined) {
       obj.areaImage = File.toJSON(message.areaImage);
     }
+    if (message.areaImageString !== undefined) {
+      obj.areaImageString = message.areaImageString;
+    }
     return obj;
   },
 
@@ -410,12 +427,19 @@ export const FeedbackArea = {
     message.areaImage = (object.areaImage !== undefined && object.areaImage !== null)
       ? File.fromPartial(object.areaImage)
       : undefined;
+    message.areaImageString = object.areaImageString ?? undefined;
     return message;
   },
 };
 
 function createBaseFeedbackDrawing(): FeedbackDrawing {
-  return { type: 0, drawingImage: undefined, drawingFile: undefined };
+  return {
+    type: 0,
+    drawingImageFile: undefined,
+    drawingImageString: undefined,
+    drawingFile: undefined,
+    drawingFileString: undefined,
+  };
 }
 
 export const FeedbackDrawing = {
@@ -423,11 +447,17 @@ export const FeedbackDrawing = {
     if (message.type !== 0) {
       writer.uint32(8).int32(message.type);
     }
-    if (message.drawingImage !== undefined) {
-      File.encode(message.drawingImage, writer.uint32(18).fork()).ldelim();
+    if (message.drawingImageFile !== undefined) {
+      File.encode(message.drawingImageFile, writer.uint32(18).fork()).ldelim();
+    }
+    if (message.drawingImageString !== undefined) {
+      writer.uint32(26).string(message.drawingImageString);
     }
     if (message.drawingFile !== undefined) {
-      File.encode(message.drawingFile, writer.uint32(26).fork()).ldelim();
+      File.encode(message.drawingFile, writer.uint32(34).fork()).ldelim();
+    }
+    if (message.drawingFileString !== undefined) {
+      writer.uint32(42).string(message.drawingFileString);
     }
     return writer;
   },
@@ -451,14 +481,28 @@ export const FeedbackDrawing = {
             break;
           }
 
-          message.drawingImage = File.decode(reader, reader.uint32());
+          message.drawingImageFile = File.decode(reader, reader.uint32());
           continue;
         case 3:
           if (tag !== 26) {
             break;
           }
 
+          message.drawingImageString = reader.string();
+          continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
           message.drawingFile = File.decode(reader, reader.uint32());
+          continue;
+        case 5:
+          if (tag !== 42) {
+            break;
+          }
+
+          message.drawingFileString = reader.string();
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -472,8 +516,10 @@ export const FeedbackDrawing = {
   fromJSON(object: any): FeedbackDrawing {
     return {
       type: isSet(object.type) ? feedbackDrawingTypeFromJSON(object.type) : 0,
-      drawingImage: isSet(object.drawingImage) ? File.fromJSON(object.drawingImage) : undefined,
+      drawingImageFile: isSet(object.drawingImageFile) ? File.fromJSON(object.drawingImageFile) : undefined,
+      drawingImageString: isSet(object.drawingImageString) ? globalThis.String(object.drawingImageString) : undefined,
       drawingFile: isSet(object.drawingFile) ? File.fromJSON(object.drawingFile) : undefined,
+      drawingFileString: isSet(object.drawingFileString) ? globalThis.String(object.drawingFileString) : undefined,
     };
   },
 
@@ -482,11 +528,17 @@ export const FeedbackDrawing = {
     if (message.type !== undefined) {
       obj.type = feedbackDrawingTypeToJSON(message.type);
     }
-    if (message.drawingImage !== undefined) {
-      obj.drawingImage = File.toJSON(message.drawingImage);
+    if (message.drawingImageFile !== undefined) {
+      obj.drawingImageFile = File.toJSON(message.drawingImageFile);
+    }
+    if (message.drawingImageString !== undefined) {
+      obj.drawingImageString = message.drawingImageString;
     }
     if (message.drawingFile !== undefined) {
       obj.drawingFile = File.toJSON(message.drawingFile);
+    }
+    if (message.drawingFileString !== undefined) {
+      obj.drawingFileString = message.drawingFileString;
     }
     return obj;
   },
@@ -497,12 +549,14 @@ export const FeedbackDrawing = {
   fromPartial<I extends Exact<DeepPartial<FeedbackDrawing>, I>>(object: I): FeedbackDrawing {
     const message = createBaseFeedbackDrawing();
     message.type = object.type ?? 0;
-    message.drawingImage = (object.drawingImage !== undefined && object.drawingImage !== null)
-      ? File.fromPartial(object.drawingImage)
+    message.drawingImageFile = (object.drawingImageFile !== undefined && object.drawingImageFile !== null)
+      ? File.fromPartial(object.drawingImageFile)
       : undefined;
+    message.drawingImageString = object.drawingImageString ?? undefined;
     message.drawingFile = (object.drawingFile !== undefined && object.drawingFile !== null)
       ? File.fromPartial(object.drawingFile)
       : undefined;
+    message.drawingFileString = object.drawingFileString ?? undefined;
     return message;
   },
 };
