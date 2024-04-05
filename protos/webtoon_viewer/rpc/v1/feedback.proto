@@ -41,14 +41,15 @@ service FeedbackService {
 }
 
 message CreateFeedbackRequest {
-    FeedbackTarget target = 1;
-    string message = 2;
-    FeedbackAreaShape shape = 3;
-    string coords = 4;
-    optional File area_image = 5;
-    optional FeedbackDrawingType type = 6;
-    optional File drawing_image = 7;    
-    optional File drawing_file = 8;
+    FeedbackTargetTable target_table = 1;
+    int64 target_id = 2;
+    string message = 3;
+    FeedbackAreaShape shape = 4;
+    string coords = 5;
+    optional File area_image = 6;
+    optional FeedbackDrawingType type = 7;
+    optional File drawing_image = 8;    
+    optional File drawing_file = 9;
 }
 
 message DeleteFeedbackRequest {

@@ -12,12 +12,16 @@ import {
   FeedbackStatus,
   feedbackStatusFromJSON,
   feedbackStatusToJSON,
+  FeedbackTargetTable,
+  feedbackTargetTableFromJSON,
+  feedbackTargetTableToJSON,
 } from "./enum";
 import { File } from "./file";
-import { Feedback, FeedbackTarget } from "./types";
+import { Feedback } from "./types";
 
 export interface CreateFeedbackRequest {
-  target: FeedbackTarget | undefined;
+  targetTable: FeedbackTargetTable;
+  targetId: number;
   message: string;
   shape: FeedbackAreaShape;
   coords: string;
@@ -46,7 +50,8 @@ export interface UpdateFeedbackStatusRequest {
 
 function createBaseCreateFeedbackRequest(): CreateFeedbackRequest {
   return {
-    target: undefined,
+    targetTable: 0,
+    targetId: 0,
     message: "",
     shape: 0,
     coords: "",
@@ -59,29 +64,32 @@ function createBaseCreateFeedbackRequest(): CreateFeedbackRequest {
 
 export const CreateFeedbackRequest = {
   encode(message: CreateFeedbackRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.target !== undefined) {
-      FeedbackTarget.encode(message.target, writer.uint32(10).fork()).ldelim();
+    if (message.targetTable !== 0) {
+      writer.uint32(8).int32(message.targetTable);
+    }
+    if (message.targetId !== 0) {
+      writer.uint32(16).int64(message.targetId);
     }
     if (message.message !== "") {
-      writer.uint32(18).string(message.message);
+      writer.uint32(26).string(message.message);
     }
     if (message.shape !== 0) {
-      writer.uint32(24).int32(message.shape);
+      writer.uint32(32).int32(message.shape);
     }
     if (message.coords !== "") {
-      writer.uint32(34).string(message.coords);
+      writer.uint32(42).string(message.coords);
     }
     if (message.areaImage !== undefined) {
-      File.encode(message.areaImage, writer.uint32(42).fork()).ldelim();
+      File.encode(message.areaImage, writer.uint32(50).fork()).ldelim();
     }
     if (message.type !== undefined) {
-      writer.uint32(48).int32(message.type);
+      writer.uint32(56).int32(message.type);
     }
     if (message.drawingImage !== undefined) {
-      File.encode(message.drawingImage, writer.uint32(58).fork()).ldelim();
+      File.encode(message.drawingImage, writer.uint32(66).fork()).ldelim();
     }
     if (message.drawingFile !== undefined) {
-      File.encode(message.drawingFile, writer.uint32(66).fork()).ldelim();
+      File.encode(message.drawingFile, writer.uint32(74).fork()).ldelim();
     }
     return writer;
   },
@@ -94,56 +102,63 @@ export const CreateFeedbackRequest = {
       const tag = reader.uint32();
       switch (tag >>> 3) {
         case 1:
-          if (tag !== 10) {
+          if (tag !== 8) {
             break;
           }
 
-          message.target = FeedbackTarget.decode(reader, reader.uint32());
+          message.targetTable = reader.int32() as any;
           continue;
         case 2:
-          if (tag !== 18) {
+          if (tag !== 16) {
+            break;
+          }
+
+          message.targetId = longToNumber(reader.int64() as Long);
+          continue;
+        case 3:
+          if (tag !== 26) {
             break;
           }
 
           message.message = reader.string();
           continue;
-        case 3:
-          if (tag !== 24) {
+        case 4:
+          if (tag !== 32) {
             break;
           }
 
           message.shape = reader.int32() as any;
-          continue;
-        case 4:
-          if (tag !== 34) {
-            break;
-          }
-
-          message.coords = reader.string();
           continue;
         case 5:
           if (tag !== 42) {
             break;
           }
 
-          message.areaImage = File.decode(reader, reader.uint32());
+          message.coords = reader.string();
           continue;
         case 6:
-          if (tag !== 48) {
+          if (tag !== 50) {
+            break;
+          }
+
+          message.areaImage = File.decode(reader, reader.uint32());
+          continue;
+        case 7:
+          if (tag !== 56) {
             break;
           }
 
           message.type = reader.int32() as any;
           continue;
-        case 7:
-          if (tag !== 58) {
+        case 8:
+          if (tag !== 66) {
             break;
           }
 
           message.drawingImage = File.decode(reader, reader.uint32());
           continue;
-        case 8:
-          if (tag !== 66) {
+        case 9:
+          if (tag !== 74) {
             break;
           }
 
@@ -160,7 +175,8 @@ export const CreateFeedbackRequest = {
 
   fromJSON(object: any): CreateFeedbackRequest {
     return {
-      target: isSet(object.target) ? FeedbackTarget.fromJSON(object.target) : undefined,
+      targetTable: isSet(object.targetTable) ? feedbackTargetTableFromJSON(object.targetTable) : 0,
+      targetId: isSet(object.targetId) ? globalThis.Number(object.targetId) : 0,
       message: isSet(object.message) ? globalThis.String(object.message) : "",
       shape: isSet(object.shape) ? feedbackAreaShapeFromJSON(object.shape) : 0,
       coords: isSet(object.coords) ? globalThis.String(object.coords) : "",
@@ -173,8 +189,11 @@ export const CreateFeedbackRequest = {
 
   toJSON(message: CreateFeedbackRequest): unknown {
     const obj: any = {};
-    if (message.target !== undefined) {
-      obj.target = FeedbackTarget.toJSON(message.target);
+    if (message.targetTable !== undefined) {
+      obj.targetTable = feedbackTargetTableToJSON(message.targetTable);
+    }
+    if (message.targetId !== undefined) {
+      obj.targetId = Math.round(message.targetId);
     }
     if (message.message !== undefined) {
       obj.message = message.message;
@@ -205,9 +224,8 @@ export const CreateFeedbackRequest = {
   },
   fromPartial<I extends Exact<DeepPartial<CreateFeedbackRequest>, I>>(object: I): CreateFeedbackRequest {
     const message = createBaseCreateFeedbackRequest();
-    message.target = (object.target !== undefined && object.target !== null)
-      ? FeedbackTarget.fromPartial(object.target)
-      : undefined;
+    message.targetTable = object.targetTable ?? 0;
+    message.targetId = object.targetId ?? 0;
     message.message = object.message ?? "";
     message.shape = object.shape ?? 0;
     message.coords = object.coords ?? "";
