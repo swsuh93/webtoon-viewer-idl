@@ -6,6 +6,7 @@ import "google/api/annotations.proto";
 import "google/protobuf/empty.proto";
 
 import "webtoon_viewer/rpc/v1/types.proto";
+import "webtoon_viewer/rpc/v1/file.proto";
 
 service PageProcessOutputService {
     // 페이지-공정 아웃풋 생성

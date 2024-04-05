@@ -2,7 +2,8 @@
 import Long from "long";
 import _m0 from "protobufjs/minimal";
 import { Empty } from "../../../google/protobuf/empty";
-import { File, PageProcessOutput } from "./types";
+import { File } from "./file";
+import { PageProcessOutput } from "./types";
 
 /**
  * Thumbnail(이미지)의 경우 multi/form-data를 통해 전송

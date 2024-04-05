@@ -1,7 +1,8 @@
 /* eslint-disable */
 import Long from "long";
 import _m0 from "protobufjs/minimal";
-import { Episode, EpisodeDetail, File, Project, ProjectDetail } from "./types";
+import { File } from "./file";
+import { Episode, EpisodeDetail, Project, ProjectDetail } from "./types";
 
 export interface GetProjectRequest {
   /** 프로젝트 ID (파라미터) */

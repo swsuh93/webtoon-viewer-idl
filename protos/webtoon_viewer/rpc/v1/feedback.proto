@@ -6,6 +6,7 @@ import "google/protobuf/empty.proto";
 
 import "webtoon_viewer/rpc/v1/enum.proto";
 import "webtoon_viewer/rpc/v1/types.proto";
+import "webtoon_viewer/rpc/v1/file.proto";
 
 service FeedbackService {
     // 피드백 생성
@@ -42,8 +43,12 @@ service FeedbackService {
 message CreateFeedbackRequest {
     FeedbackTarget target = 1;
     string message = 2;
-    FeedbackArea feedback_area = 3;
-    optional FeedbackDrawing feedback_drawing = 4;
+    FeedbackAreaShape shape = 3;
+    string coords = 4;
+    optional File area_image = 5;
+    optional FeedbackDrawingType type = 6;
+    optional File drawing_image = 7;    
+    optional File drawing_file = 8;
 }
 
 message DeleteFeedbackRequest {

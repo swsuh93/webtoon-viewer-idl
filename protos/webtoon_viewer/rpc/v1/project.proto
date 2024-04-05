@@ -4,6 +4,7 @@ package webtoon_viewer.rpc.v1;
 import "google/api/annotations.proto";
 
 import "webtoon_viewer/rpc/v1/types.proto";
+import "webtoon_viewer/rpc/v1/file.proto";
 
 service ProjectService {
     // 프로젝트 상세 정보 조회

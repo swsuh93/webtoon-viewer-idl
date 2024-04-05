@@ -2,14 +2,29 @@
 import Long from "long";
 import _m0 from "protobufjs/minimal";
 import { Empty } from "../../../google/protobuf/empty";
-import { FeedbackStatus, feedbackStatusFromJSON, feedbackStatusToJSON } from "./enum";
-import { Feedback, FeedbackArea, FeedbackDrawing, FeedbackTarget } from "./types";
+import {
+  FeedbackAreaShape,
+  feedbackAreaShapeFromJSON,
+  feedbackAreaShapeToJSON,
+  FeedbackDrawingType,
+  feedbackDrawingTypeFromJSON,
+  feedbackDrawingTypeToJSON,
+  FeedbackStatus,
+  feedbackStatusFromJSON,
+  feedbackStatusToJSON,
+} from "./enum";
+import { File } from "./file";
+import { Feedback, FeedbackTarget } from "./types";
 
 export interface CreateFeedbackRequest {
   target: FeedbackTarget | undefined;
   message: string;
-  feedbackArea: FeedbackArea | undefined;
-  feedbackDrawing?: FeedbackDrawing | undefined;
+  shape: FeedbackAreaShape;
+  coords: string;
+  areaImage?: File | undefined;
+  type?: FeedbackDrawingType | undefined;
+  drawingImage?: File | undefined;
+  drawingFile?: File | undefined;
 }
 
 export interface DeleteFeedbackRequest {
@@ -30,7 +45,16 @@ export interface UpdateFeedbackStatusRequest {
 }
 
 function createBaseCreateFeedbackRequest(): CreateFeedbackRequest {
-  return { target: undefined, message: "", feedbackArea: undefined, feedbackDrawing: undefined };
+  return {
+    target: undefined,
+    message: "",
+    shape: 0,
+    coords: "",
+    areaImage: undefined,
+    type: undefined,
+    drawingImage: undefined,
+    drawingFile: undefined,
+  };
 }
 
 export const CreateFeedbackRequest = {
@@ -41,11 +65,23 @@ export const CreateFeedbackRequest = {
     if (message.message !== "") {
       writer.uint32(18).string(message.message);
     }
-    if (message.feedbackArea !== undefined) {
-      FeedbackArea.encode(message.feedbackArea, writer.uint32(26).fork()).ldelim();
+    if (message.shape !== 0) {
+      writer.uint32(24).int32(message.shape);
     }
-    if (message.feedbackDrawing !== undefined) {
-      FeedbackDrawing.encode(message.feedbackDrawing, writer.uint32(34).fork()).ldelim();
+    if (message.coords !== "") {
+      writer.uint32(34).string(message.coords);
+    }
+    if (message.areaImage !== undefined) {
+      File.encode(message.areaImage, writer.uint32(42).fork()).ldelim();
+    }
+    if (message.type !== undefined) {
+      writer.uint32(48).int32(message.type);
+    }
+    if (message.drawingImage !== undefined) {
+      File.encode(message.drawingImage, writer.uint32(58).fork()).ldelim();
+    }
+    if (message.drawingFile !== undefined) {
+      File.encode(message.drawingFile, writer.uint32(66).fork()).ldelim();
     }
     return writer;
   },
@@ -72,18 +108,46 @@ export const CreateFeedbackRequest = {
           message.message = reader.string();
           continue;
         case 3:
-          if (tag !== 26) {
+          if (tag !== 24) {
             break;
           }
 
-          message.feedbackArea = FeedbackArea.decode(reader, reader.uint32());
+          message.shape = reader.int32() as any;
           continue;
         case 4:
           if (tag !== 34) {
             break;
           }
 
-          message.feedbackDrawing = FeedbackDrawing.decode(reader, reader.uint32());
+          message.coords = reader.string();
+          continue;
+        case 5:
+          if (tag !== 42) {
+            break;
+          }
+
+          message.areaImage = File.decode(reader, reader.uint32());
+          continue;
+        case 6:
+          if (tag !== 48) {
+            break;
+          }
+
+          message.type = reader.int32() as any;
+          continue;
+        case 7:
+          if (tag !== 58) {
+            break;
+          }
+
+          message.drawingImage = File.decode(reader, reader.uint32());
+          continue;
+        case 8:
+          if (tag !== 66) {
+            break;
+          }
+
+          message.drawingFile = File.decode(reader, reader.uint32());
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -98,8 +162,12 @@ export const CreateFeedbackRequest = {
     return {
       target: isSet(object.target) ? FeedbackTarget.fromJSON(object.target) : undefined,
       message: isSet(object.message) ? globalThis.String(object.message) : "",
-      feedbackArea: isSet(object.feedbackArea) ? FeedbackArea.fromJSON(object.feedbackArea) : undefined,
-      feedbackDrawing: isSet(object.feedbackDrawing) ? FeedbackDrawing.fromJSON(object.feedbackDrawing) : undefined,
+      shape: isSet(object.shape) ? feedbackAreaShapeFromJSON(object.shape) : 0,
+      coords: isSet(object.coords) ? globalThis.String(object.coords) : "",
+      areaImage: isSet(object.areaImage) ? File.fromJSON(object.areaImage) : undefined,
+      type: isSet(object.type) ? feedbackDrawingTypeFromJSON(object.type) : undefined,
+      drawingImage: isSet(object.drawingImage) ? File.fromJSON(object.drawingImage) : undefined,
+      drawingFile: isSet(object.drawingFile) ? File.fromJSON(object.drawingFile) : undefined,
     };
   },
 
@@ -111,11 +179,23 @@ export const CreateFeedbackRequest = {
     if (message.message !== undefined) {
       obj.message = message.message;
     }
-    if (message.feedbackArea !== undefined) {
-      obj.feedbackArea = FeedbackArea.toJSON(message.feedbackArea);
+    if (message.shape !== undefined) {
+      obj.shape = feedbackAreaShapeToJSON(message.shape);
     }
-    if (message.feedbackDrawing !== undefined) {
-      obj.feedbackDrawing = FeedbackDrawing.toJSON(message.feedbackDrawing);
+    if (message.coords !== undefined) {
+      obj.coords = message.coords;
+    }
+    if (message.areaImage !== undefined) {
+      obj.areaImage = File.toJSON(message.areaImage);
+    }
+    if (message.type !== undefined) {
+      obj.type = feedbackDrawingTypeToJSON(message.type);
+    }
+    if (message.drawingImage !== undefined) {
+      obj.drawingImage = File.toJSON(message.drawingImage);
+    }
+    if (message.drawingFile !== undefined) {
+      obj.drawingFile = File.toJSON(message.drawingFile);
     }
     return obj;
   },
@@ -129,11 +209,17 @@ export const CreateFeedbackRequest = {
       ? FeedbackTarget.fromPartial(object.target)
       : undefined;
     message.message = object.message ?? "";
-    message.feedbackArea = (object.feedbackArea !== undefined && object.feedbackArea !== null)
-      ? FeedbackArea.fromPartial(object.feedbackArea)
+    message.shape = object.shape ?? 0;
+    message.coords = object.coords ?? "";
+    message.areaImage = (object.areaImage !== undefined && object.areaImage !== null)
+      ? File.fromPartial(object.areaImage)
       : undefined;
-    message.feedbackDrawing = (object.feedbackDrawing !== undefined && object.feedbackDrawing !== null)
-      ? FeedbackDrawing.fromPartial(object.feedbackDrawing)
+    message.type = object.type ?? undefined;
+    message.drawingImage = (object.drawingImage !== undefined && object.drawingImage !== null)
+      ? File.fromPartial(object.drawingImage)
+      : undefined;
+    message.drawingFile = (object.drawingFile !== undefined && object.drawingFile !== null)
+      ? File.fromPartial(object.drawingFile)
       : undefined;
     return message;
   },

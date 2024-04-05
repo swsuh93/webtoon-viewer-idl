@@ -216,15 +216,6 @@ export interface PublishLink {
   password: string;
 }
 
-export interface File {
-  fieldName: string;
-  originalName: string;
-  encoding: string;
-  mimeType: string;
-  buffer: Uint8Array;
-  size: number;
-}
-
 export interface Feedback {
   id: number;
   creator:
@@ -253,17 +244,14 @@ export interface Feedback {
 export interface FeedbackArea {
   shape: FeedbackAreaShape;
   coords: string;
-  areaImage?: File | undefined;
-  areaImageUrl?: string | undefined;
+  areaImage: string;
 }
 
 /** Feedback 그림 정보 */
 export interface FeedbackDrawing {
   type: FeedbackDrawingType;
-  drawingImage?: File | undefined;
-  drawingImageUrl?: string | undefined;
-  drawingFile?: File | undefined;
-  drawingFileUrl?: string | undefined;
+  drawingImage: string;
+  drawingFile: string;
 }
 
 /** Feedback 타겟 정보 */
@@ -2237,140 +2225,6 @@ export const PublishLink = {
   },
 };
 
-function createBaseFile(): File {
-  return { fieldName: "", originalName: "", encoding: "", mimeType: "", buffer: new Uint8Array(0), size: 0 };
-}
-
-export const File = {
-  encode(message: File, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.fieldName !== "") {
-      writer.uint32(10).string(message.fieldName);
-    }
-    if (message.originalName !== "") {
-      writer.uint32(18).string(message.originalName);
-    }
-    if (message.encoding !== "") {
-      writer.uint32(26).string(message.encoding);
-    }
-    if (message.mimeType !== "") {
-      writer.uint32(34).string(message.mimeType);
-    }
-    if (message.buffer.length !== 0) {
-      writer.uint32(42).bytes(message.buffer);
-    }
-    if (message.size !== 0) {
-      writer.uint32(48).int32(message.size);
-    }
-    return writer;
-  },
-
-  decode(input: _m0.Reader | Uint8Array, length?: number): File {
-    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseFile();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1:
-          if (tag !== 10) {
-            break;
-          }
-
-          message.fieldName = reader.string();
-          continue;
-        case 2:
-          if (tag !== 18) {
-            break;
-          }
-
-          message.originalName = reader.string();
-          continue;
-        case 3:
-          if (tag !== 26) {
-            break;
-          }
-
-          message.encoding = reader.string();
-          continue;
-        case 4:
-          if (tag !== 34) {
-            break;
-          }
-
-          message.mimeType = reader.string();
-          continue;
-        case 5:
-          if (tag !== 42) {
-            break;
-          }
-
-          message.buffer = reader.bytes();
-          continue;
-        case 6:
-          if (tag !== 48) {
-            break;
-          }
-
-          message.size = reader.int32();
-          continue;
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skipType(tag & 7);
-    }
-    return message;
-  },
-
-  fromJSON(object: any): File {
-    return {
-      fieldName: isSet(object.fieldName) ? globalThis.String(object.fieldName) : "",
-      originalName: isSet(object.originalName) ? globalThis.String(object.originalName) : "",
-      encoding: isSet(object.encoding) ? globalThis.String(object.encoding) : "",
-      mimeType: isSet(object.mimeType) ? globalThis.String(object.mimeType) : "",
-      buffer: isSet(object.buffer) ? bytesFromBase64(object.buffer) : new Uint8Array(0),
-      size: isSet(object.size) ? globalThis.Number(object.size) : 0,
-    };
-  },
-
-  toJSON(message: File): unknown {
-    const obj: any = {};
-    if (message.fieldName !== undefined) {
-      obj.fieldName = message.fieldName;
-    }
-    if (message.originalName !== undefined) {
-      obj.originalName = message.originalName;
-    }
-    if (message.encoding !== undefined) {
-      obj.encoding = message.encoding;
-    }
-    if (message.mimeType !== undefined) {
-      obj.mimeType = message.mimeType;
-    }
-    if (message.buffer !== undefined) {
-      obj.buffer = base64FromBytes(message.buffer);
-    }
-    if (message.size !== undefined) {
-      obj.size = Math.round(message.size);
-    }
-    return obj;
-  },
-
-  create<I extends Exact<DeepPartial<File>, I>>(base?: I): File {
-    return File.fromPartial(base ?? ({} as any));
-  },
-  fromPartial<I extends Exact<DeepPartial<File>, I>>(object: I): File {
-    const message = createBaseFile();
-    message.fieldName = object.fieldName ?? "";
-    message.originalName = object.originalName ?? "";
-    message.encoding = object.encoding ?? "";
-    message.mimeType = object.mimeType ?? "";
-    message.buffer = object.buffer ?? new Uint8Array(0);
-    message.size = object.size ?? 0;
-    return message;
-  },
-};
-
 function createBaseFeedback(): Feedback {
   return {
     id: 0,
@@ -2571,7 +2425,7 @@ export const Feedback = {
 };
 
 function createBaseFeedbackArea(): FeedbackArea {
-  return { shape: 0, coords: "", areaImage: undefined, areaImageUrl: undefined };
+  return { shape: 0, coords: "", areaImage: "" };
 }
 
 export const FeedbackArea = {
@@ -2582,11 +2436,8 @@ export const FeedbackArea = {
     if (message.coords !== "") {
       writer.uint32(18).string(message.coords);
     }
-    if (message.areaImage !== undefined) {
-      File.encode(message.areaImage, writer.uint32(26).fork()).ldelim();
-    }
-    if (message.areaImageUrl !== undefined) {
-      writer.uint32(34).string(message.areaImageUrl);
+    if (message.areaImage !== "") {
+      writer.uint32(26).string(message.areaImage);
     }
     return writer;
   },
@@ -2617,14 +2468,7 @@ export const FeedbackArea = {
             break;
           }
 
-          message.areaImage = File.decode(reader, reader.uint32());
-          continue;
-        case 4:
-          if (tag !== 34) {
-            break;
-          }
-
-          message.areaImageUrl = reader.string();
+          message.areaImage = reader.string();
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -2639,8 +2483,7 @@ export const FeedbackArea = {
     return {
       shape: isSet(object.shape) ? feedbackAreaShapeFromJSON(object.shape) : 0,
       coords: isSet(object.coords) ? globalThis.String(object.coords) : "",
-      areaImage: isSet(object.areaImage) ? File.fromJSON(object.areaImage) : undefined,
-      areaImageUrl: isSet(object.areaImageUrl) ? globalThis.String(object.areaImageUrl) : undefined,
+      areaImage: isSet(object.areaImage) ? globalThis.String(object.areaImage) : "",
     };
   },
 
@@ -2653,10 +2496,7 @@ export const FeedbackArea = {
       obj.coords = message.coords;
     }
     if (message.areaImage !== undefined) {
-      obj.areaImage = File.toJSON(message.areaImage);
-    }
-    if (message.areaImageUrl !== undefined) {
-      obj.areaImageUrl = message.areaImageUrl;
+      obj.areaImage = message.areaImage;
     }
     return obj;
   },
@@ -2668,22 +2508,13 @@ export const FeedbackArea = {
     const message = createBaseFeedbackArea();
     message.shape = object.shape ?? 0;
     message.coords = object.coords ?? "";
-    message.areaImage = (object.areaImage !== undefined && object.areaImage !== null)
-      ? File.fromPartial(object.areaImage)
-      : undefined;
-    message.areaImageUrl = object.areaImageUrl ?? undefined;
+    message.areaImage = object.areaImage ?? "";
     return message;
   },
 };
 
 function createBaseFeedbackDrawing(): FeedbackDrawing {
-  return {
-    type: 0,
-    drawingImage: undefined,
-    drawingImageUrl: undefined,
-    drawingFile: undefined,
-    drawingFileUrl: undefined,
-  };
+  return { type: 0, drawingImage: "", drawingFile: "" };
 }
 
 export const FeedbackDrawing = {
@@ -2691,17 +2522,11 @@ export const FeedbackDrawing = {
     if (message.type !== 0) {
       writer.uint32(8).int32(message.type);
     }
-    if (message.drawingImage !== undefined) {
-      File.encode(message.drawingImage, writer.uint32(18).fork()).ldelim();
+    if (message.drawingImage !== "") {
+      writer.uint32(18).string(message.drawingImage);
     }
-    if (message.drawingImageUrl !== undefined) {
-      writer.uint32(26).string(message.drawingImageUrl);
-    }
-    if (message.drawingFile !== undefined) {
-      File.encode(message.drawingFile, writer.uint32(34).fork()).ldelim();
-    }
-    if (message.drawingFileUrl !== undefined) {
-      writer.uint32(42).string(message.drawingFileUrl);
+    if (message.drawingFile !== "") {
+      writer.uint32(26).string(message.drawingFile);
     }
     return writer;
   },
@@ -2725,28 +2550,14 @@ export const FeedbackDrawing = {
             break;
           }
 
-          message.drawingImage = File.decode(reader, reader.uint32());
+          message.drawingImage = reader.string();
           continue;
         case 3:
           if (tag !== 26) {
             break;
           }
 
-          message.drawingImageUrl = reader.string();
-          continue;
-        case 4:
-          if (tag !== 34) {
-            break;
-          }
-
-          message.drawingFile = File.decode(reader, reader.uint32());
-          continue;
-        case 5:
-          if (tag !== 42) {
-            break;
-          }
-
-          message.drawingFileUrl = reader.string();
+          message.drawingFile = reader.string();
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -2760,10 +2571,8 @@ export const FeedbackDrawing = {
   fromJSON(object: any): FeedbackDrawing {
     return {
       type: isSet(object.type) ? feedbackDrawingTypeFromJSON(object.type) : 0,
-      drawingImage: isSet(object.drawingImage) ? File.fromJSON(object.drawingImage) : undefined,
-      drawingImageUrl: isSet(object.drawingImageUrl) ? globalThis.String(object.drawingImageUrl) : undefined,
-      drawingFile: isSet(object.drawingFile) ? File.fromJSON(object.drawingFile) : undefined,
-      drawingFileUrl: isSet(object.drawingFileUrl) ? globalThis.String(object.drawingFileUrl) : undefined,
+      drawingImage: isSet(object.drawingImage) ? globalThis.String(object.drawingImage) : "",
+      drawingFile: isSet(object.drawingFile) ? globalThis.String(object.drawingFile) : "",
     };
   },
 
@@ -2773,16 +2582,10 @@ export const FeedbackDrawing = {
       obj.type = feedbackDrawingTypeToJSON(message.type);
     }
     if (message.drawingImage !== undefined) {
-      obj.drawingImage = File.toJSON(message.drawingImage);
-    }
-    if (message.drawingImageUrl !== undefined) {
-      obj.drawingImageUrl = message.drawingImageUrl;
+      obj.drawingImage = message.drawingImage;
     }
     if (message.drawingFile !== undefined) {
-      obj.drawingFile = File.toJSON(message.drawingFile);
-    }
-    if (message.drawingFileUrl !== undefined) {
-      obj.drawingFileUrl = message.drawingFileUrl;
+      obj.drawingFile = message.drawingFile;
     }
     return obj;
   },
@@ -2793,14 +2596,8 @@ export const FeedbackDrawing = {
   fromPartial<I extends Exact<DeepPartial<FeedbackDrawing>, I>>(object: I): FeedbackDrawing {
     const message = createBaseFeedbackDrawing();
     message.type = object.type ?? 0;
-    message.drawingImage = (object.drawingImage !== undefined && object.drawingImage !== null)
-      ? File.fromPartial(object.drawingImage)
-      : undefined;
-    message.drawingImageUrl = object.drawingImageUrl ?? undefined;
-    message.drawingFile = (object.drawingFile !== undefined && object.drawingFile !== null)
-      ? File.fromPartial(object.drawingFile)
-      : undefined;
-    message.drawingFileUrl = object.drawingFileUrl ?? undefined;
+    message.drawingImage = object.drawingImage ?? "";
+    message.drawingFile = object.drawingFile ?? "";
     return message;
   },
 };
@@ -3047,31 +2844,6 @@ export const FeedbackTargetDetail = {
     return message;
   },
 };
-
-function bytesFromBase64(b64: string): Uint8Array {
-  if ((globalThis as any).Buffer) {
-    return Uint8Array.from(globalThis.Buffer.from(b64, "base64"));
-  } else {
-    const bin = globalThis.atob(b64);
-    const arr = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; ++i) {
-      arr[i] = bin.charCodeAt(i);
-    }
-    return arr;
-  }
-}
-
-function base64FromBytes(arr: Uint8Array): string {
-  if ((globalThis as any).Buffer) {
-    return globalThis.Buffer.from(arr).toString("base64");
-  } else {
-    const bin: string[] = [];
-    arr.forEach((byte) => {
-      bin.push(globalThis.String.fromCharCode(byte));
-    });
-    return globalThis.btoa(bin.join(""));
-  }
-}
 
 type Builtin = Date | Function | Uint8Array | string | number | boolean | undefined;
 
