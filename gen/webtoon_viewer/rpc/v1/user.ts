@@ -1,15 +1,7 @@
 /* eslint-disable */
-import Long from "long";
 import _m0 from "protobufjs/minimal";
 import { Empty } from "../../../google/protobuf/empty";
-
-export interface User {
-  id: number;
-  /** 로그인 아이디 */
-  email: string;
-  /** 회원 닉네임 */
-  nickname: string;
-}
+import { User } from "./types";
 
 export interface CreateUserRequest {
   /** 로그인 아이디 */
@@ -33,95 +25,6 @@ export interface LoginResponse {
   /** 유저 정보 */
   user: User | undefined;
 }
-
-function createBaseUser(): User {
-  return { id: 0, email: "", nickname: "" };
-}
-
-export const User = {
-  encode(message: User, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.id !== 0) {
-      writer.uint32(8).int64(message.id);
-    }
-    if (message.email !== "") {
-      writer.uint32(18).string(message.email);
-    }
-    if (message.nickname !== "") {
-      writer.uint32(26).string(message.nickname);
-    }
-    return writer;
-  },
-
-  decode(input: _m0.Reader | Uint8Array, length?: number): User {
-    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseUser();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1:
-          if (tag !== 8) {
-            break;
-          }
-
-          message.id = longToNumber(reader.int64() as Long);
-          continue;
-        case 2:
-          if (tag !== 18) {
-            break;
-          }
-
-          message.email = reader.string();
-          continue;
-        case 3:
-          if (tag !== 26) {
-            break;
-          }
-
-          message.nickname = reader.string();
-          continue;
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skipType(tag & 7);
-    }
-    return message;
-  },
-
-  fromJSON(object: any): User {
-    return {
-      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
-      email: isSet(object.email) ? globalThis.String(object.email) : "",
-      nickname: isSet(object.nickname) ? globalThis.String(object.nickname) : "",
-    };
-  },
-
-  toJSON(message: User): unknown {
-    const obj: any = {};
-    if (message.id !== undefined) {
-      obj.id = Math.round(message.id);
-    }
-    if (message.email !== undefined) {
-      obj.email = message.email;
-    }
-    if (message.nickname !== undefined) {
-      obj.nickname = message.nickname;
-    }
-    return obj;
-  },
-
-  create<I extends Exact<DeepPartial<User>, I>>(base?: I): User {
-    return User.fromPartial(base ?? ({} as any));
-  },
-  fromPartial<I extends Exact<DeepPartial<User>, I>>(object: I): User {
-    const message = createBaseUser();
-    message.id = object.id ?? 0;
-    message.email = object.email ?? "";
-    message.nickname = object.nickname ?? "";
-    return message;
-  },
-};
 
 function createBaseCreateUserRequest(): CreateUserRequest {
   return { email: "", password: "", nickname: "" };
@@ -411,18 +314,6 @@ type DeepPartial<T> = T extends Builtin ? T
 type KeysOfUnion<T> = T extends T ? keyof T : never;
 type Exact<P, I extends P> = P extends Builtin ? P
   : P & { [K in keyof P]: Exact<P[K], I[K]> } & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
-
-function longToNumber(long: Long): number {
-  if (long.gt(globalThis.Number.MAX_SAFE_INTEGER)) {
-    throw new globalThis.Error("Value is larger than Number.MAX_SAFE_INTEGER");
-  }
-  return long.toNumber();
-}
-
-if (_m0.util.Long !== Long) {
-  _m0.util.Long = Long as any;
-  _m0.configure();
-}
 
 function isSet(value: any): boolean {
   return value !== null && value !== undefined;

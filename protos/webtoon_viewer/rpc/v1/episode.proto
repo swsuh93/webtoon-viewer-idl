@@ -2,11 +2,9 @@ syntax = "proto3";
 package webtoon_viewer.rpc.v1;
 
 import "google/api/annotations.proto";
-import "google/protobuf/timestamp.proto";
-import "google/protobuf/empty.proto";
 
 import "webtoon_viewer/rpc/v1/enum.proto";
-import "webtoon_viewer/rpc/v1/episode_page.proto";
+import "webtoon_viewer/rpc/v1/types.proto";
 
 service EpisodeService {
     // 회차 정보 조회
@@ -44,50 +42,13 @@ service EpisodeService {
             get: "/v1/episodes/{episode_id}/view-histories"
         };
     };
-}
 
-message Episode {
-
-    int64 id = 1;
-    string name = 2;
-    Status status = 3;
-
-    message Detail {
-        int64 id = 1;
-        string name = 2;
-        Status status = 3;
-        // 회차 페이지내 컷 수 합
-        int32 total_cut_count = 4;
-        // 회차 완료 시간(완료 된 경우)
-        optional google.protobuf.Timestamp complete_time = 5;
-        // 회차에 등록 된 공정 별 진행 상황(완료 기준)
-        repeated EpisodeProcessStatus episode_processes = 6;
-        // 회차 페이지 수 합
-        int32 total_page_count = 7;
-    }
-}
-
-message EpisodeProcess {
-    int64 episode_process_id = 1;
-    // 공정 이름
-    string name = 2;
-}
-
-message EpisodeProcessStatus {
-    int64 episode_process_id = 1;
-    // 공정 이름
-    string name = 2;
-    // 완료된 공정별 페이지 개수
-    int32 complete_page_count = 3;
-}
-
-message EpisodeViewHistory {
-    // 뷰 히스토리 ID
-    int64 id = 1;
-    // 뷰 히스토리에 추가 된 유저 닉네임
-    string nickname = 2;
-    // 뷰 히스토리 수정 시간
-    google.protobuf.Timestamp update_time = 3;
+    // 에피소드 피드백 리스트 조회
+    rpc ListEpisodePageProcessOutputFeedbacks(ListEpisodePageProcessOutputFeedbacksRequest) returns (ListEpisodePageProcessOutputFeedbacksResponse) {
+        option (google.api.http) = {
+            get: "/v1/episode/{episode_id}/episode-page-process-output-feedbacks"
+        };
+    };
 }
 
 message GetEpisodeRequest {
@@ -150,4 +111,24 @@ message ListEpisodePagesResponse {
     int32 total_episode_process_count = 1;
     // 에피소드 페이지 정보 
     repeated EpisodePage.Detail episode_page_details = 2;
+}
+
+message ListEpisodePageProcessOutputFeedbacksRequest {
+    // Feedback이 포함된 에피소드 ID
+    int64 episode_id = 1;
+    // Feedback 조회를 시작 인덱스 (쿼리)
+    int32 skip = 2;
+    // Feedback 조회시 최대 조회 개수 (쿼리)
+    int32 limit = 3;
+    // 공정 ID, 없으면 전체 
+    optional int64 episode_process_id = 4;
+    // Feedback 용 상태, 없으면 전체 
+    optional FeedbackStatus status = 5;
+}
+
+message ListEpisodePageProcessOutputFeedbacksResponse {
+    // 전체 Feedback 개수
+    int32 total_count = 1;
+    // Feedback 배열 정보
+    repeated Feedback feedbacks = 2;
 }

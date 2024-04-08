@@ -1,13 +1,7 @@
 /* eslint-disable */
 import Long from "long";
 import _m0 from "protobufjs/minimal";
-
-export interface PublishLink {
-  id: number;
-  /** 만료 되는 일자 */
-  expireTime: string;
-  password: string;
-}
+import { PublishLink } from "./types";
 
 export interface CreatePublishLinkRequest {
   /** 공유 할 회차의 공정 id */
@@ -44,95 +38,6 @@ export interface LoginPublishLinkRequest {
 export interface LoginPublishLinkResponse {
   publishLinkToken: string;
 }
-
-function createBasePublishLink(): PublishLink {
-  return { id: 0, expireTime: "", password: "" };
-}
-
-export const PublishLink = {
-  encode(message: PublishLink, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.id !== 0) {
-      writer.uint32(8).int64(message.id);
-    }
-    if (message.expireTime !== "") {
-      writer.uint32(18).string(message.expireTime);
-    }
-    if (message.password !== "") {
-      writer.uint32(26).string(message.password);
-    }
-    return writer;
-  },
-
-  decode(input: _m0.Reader | Uint8Array, length?: number): PublishLink {
-    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBasePublishLink();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1:
-          if (tag !== 8) {
-            break;
-          }
-
-          message.id = longToNumber(reader.int64() as Long);
-          continue;
-        case 2:
-          if (tag !== 18) {
-            break;
-          }
-
-          message.expireTime = reader.string();
-          continue;
-        case 3:
-          if (tag !== 26) {
-            break;
-          }
-
-          message.password = reader.string();
-          continue;
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skipType(tag & 7);
-    }
-    return message;
-  },
-
-  fromJSON(object: any): PublishLink {
-    return {
-      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
-      expireTime: isSet(object.expireTime) ? globalThis.String(object.expireTime) : "",
-      password: isSet(object.password) ? globalThis.String(object.password) : "",
-    };
-  },
-
-  toJSON(message: PublishLink): unknown {
-    const obj: any = {};
-    if (message.id !== undefined) {
-      obj.id = Math.round(message.id);
-    }
-    if (message.expireTime !== undefined) {
-      obj.expireTime = message.expireTime;
-    }
-    if (message.password !== undefined) {
-      obj.password = message.password;
-    }
-    return obj;
-  },
-
-  create<I extends Exact<DeepPartial<PublishLink>, I>>(base?: I): PublishLink {
-    return PublishLink.fromPartial(base ?? ({} as any));
-  },
-  fromPartial<I extends Exact<DeepPartial<PublishLink>, I>>(object: I): PublishLink {
-    const message = createBasePublishLink();
-    message.id = object.id ?? 0;
-    message.expireTime = object.expireTime ?? "";
-    message.password = object.password ?? "";
-    return message;
-  },
-};
 
 function createBaseCreatePublishLinkRequest(): CreatePublishLinkRequest {
   return { episodeProcessId: 0, password: "", recipient: "" };

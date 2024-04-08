@@ -1,0 +1,239 @@
+syntax = "proto3";
+package webtoon_viewer.rpc.v1;
+
+import "google/protobuf/timestamp.proto";
+
+import "webtoon_viewer/rpc/v1/enum.proto";
+import "webtoon_viewer/rpc/v1/file.proto";
+
+message User {
+    int64 id = 1;
+    // 로그인 아이디
+    string email = 2;
+    // 회원 닉네임
+    string nickname = 3;
+}
+
+message Project {
+    // 프로젝트 id
+    int64 id = 1;
+    // 프로젝트 이름
+    string name = 2;
+    // 프로젝트 약어
+    string abbreviation = 3;
+    // 프로젝트 썸네일
+    string thumbnail = 4;
+
+    message Detail {
+        // 프로젝트 ID
+        int64 id = 1;
+        // 프로젝트 이름
+        string name = 2;
+        // 프로젝트 약어
+        string abbreviation = 3;
+        // 프로젝트 썸네일
+        string thumbnail = 4;
+        // 프로젝트에 등록 된 회차 수
+        int32 total_episode_count = 5;
+        // 프로젝트에 등록 된 공정 별 진행 상황(완료)
+        repeated ProjectProcess project_processes = 6;
+    }
+}
+
+message ProjectProcess {
+    // 공정 이름
+    string name = 1;
+    // 완료된 공정 개수
+    int32 complete_count = 2;
+}
+
+message Episode {
+
+    int64 id = 1;
+    string name = 2;
+    Status status = 3;
+
+    message Detail {
+        int64 id = 1;
+        string name = 2;
+        Status status = 3;
+        // 회차 페이지내 컷 수 합
+        int32 total_cut_count = 4;
+        // 회차 완료 시간(완료 된 경우)
+        optional google.protobuf.Timestamp complete_time = 5;
+        // 회차에 등록 된 공정 별 진행 상황(완료 기준)
+        repeated EpisodeProcessStatus episode_processes = 6;
+        // 회차 페이지 수 합
+        int32 total_page_count = 7;
+    }
+}
+
+message EpisodeProcess {
+    int64 episode_process_id = 1;
+    // 공정 이름
+    string name = 2;
+}
+
+message EpisodeProcessStatus {
+    int64 episode_process_id = 1;
+    // 공정 이름
+    string name = 2;
+    // 완료된 공정별 페이지 개수
+    int32 complete_page_count = 3;
+}
+
+message EpisodeViewHistory {
+    // 뷰 히스토리 ID
+    int64 id = 1;
+    // 뷰 히스토리에 추가 된 유저 닉네임
+    string nickname = 2;
+    // 뷰 히스토리 수정 시간
+    google.protobuf.Timestamp update_time = 3;
+}
+
+message EpisodePageProcess {
+    // 페이지-공정 ID
+    int64 id = 1;
+    // 페이지-공정 상태
+    Status status = 2;
+    // 페이지 공정 이름 
+    string name = 3;
+
+    message Detail {
+        // 페이지-공정 ID
+        int64 id = 1;
+        // 페이지-공정 상태
+        Status status = 2;
+        // 에피소드-공정 ID
+        int64 episode_process_id = 3;
+        // 페이지 공정 이름 
+        string name = 4;
+        // 최신 버전의 페이지-공정-아웃풋 목록
+        repeated PageProcessOutput.Detail page_process_output_details = 5;
+        // 현재 View 상태
+        optional bool is_view = 6;
+        // 페이지-공정 순서
+        int32 rating = 7;
+    }
+}
+
+message EpisodePage {
+    int64 id = 1;
+    // 회차 페이지 순서
+    int64 rating = 2;
+    // 회차 페이지 상태 
+    Status status = 3;
+    // 회차 페이지 컷 수
+    optional int32 cut_count = 4;
+
+    message Detail {
+        // 회차 페이지 ID
+        int64 id = 1;
+        // 회차 페이지 순서
+        int64 rating = 2;
+        // 회차 페이지 상태 
+        Status status = 3;
+        // 회차 페이지 컷 수
+        optional int32 cut_count = 4;
+        // 작업중인 공정 수 
+        int32 pending_episode_process_count = 5;
+        // 완료된 공정 수 
+        int32 complete_episode_process_count = 6;
+        // 포함된 페이지 공정
+        repeated EpisodePageProcess.Detail episode_page_process_details = 7;
+        // 현재 View 상태
+        optional bool is_view = 8;
+    }
+}
+
+message PageProcessOutput {
+    // 페이지-공정-아웃풋 ID
+    int64 id = 1;
+    // 페이지-공정-아웃풋 버전
+    int32 version = 2;
+    // 페이지-공정-아웃풋 이미지 key & url
+    string image = 3;
+    // 파일명
+    string filename =4;
+
+    message Detail {
+        // 페이지-공정-아웃풋 ID
+        int64 id = 1;
+        // 페이지-공정-아웃풋 버전
+        int32 version = 2;
+        // 페이지-공정-아웃풋 이미지 key & url
+        string image = 3;
+        // 파일명
+        string filename =4;
+        optional OutputReaction my_reaction = 5;
+        // 해당 페이지-공정-아웃풋 리액션 목록
+        repeated OutputReactionStatistic output_reaction_statistics = 6;
+        // 현재 View 상태
+        optional bool is_view = 7;
+        bool latest_version = 8;
+    }
+}
+
+message OutputReaction {
+    int64 id = 1;
+    // 리액션 타입
+    ReactionType reaction_type = 2;
+}
+
+message OutputReactionStatistic {
+    ReactionType reaction_type = 1;
+    int32 reaction_count = 2;
+}
+
+message PublishLink {
+    int64 id = 1;
+    // 만료 되는 일자
+    string expire_time = 2;
+    string password = 3;
+}
+
+message Feedback {
+    int64 id = 1;
+    User creator = 2;
+    // Feedback 용 Status Enum 
+    FeedbackStatus status = 3;
+    string message = 4;
+    google.protobuf.Timestamp create_time = 5;
+    // Feedback 용 좌표 정보
+    FeedbackArea feedback_area = 6;
+    // Feedback 타겟 정보 
+    FeedbackTarget.Detail feedback_target = 7;
+    // Feedback drawing 정보 
+    optional FeedbackDrawing feedback_drawing = 8;
+    optional User solver = 9;
+}
+
+// Feedback 좌표 정보
+message FeedbackArea {
+    FeedbackAreaShape shape = 1;
+    string coords = 2;
+    string area_image = 3;
+}
+
+// Feedback 그림 정보
+message FeedbackDrawing {
+    FeedbackDrawingType type = 1;
+    string drawing_image = 2;
+    string drawing_file = 3;
+}
+
+// Feedback 타겟 정보
+message FeedbackTarget {
+    FeedbackTargetTable target_table = 1;
+    int64 target_id = 2;
+
+    message Detail {
+        FeedbackTargetTable target_table = 1;
+        int64 target_id = 2;
+        optional Project project = 3;
+        optional Episode episode = 4;
+        optional EpisodePage episode_page = 5;
+        optional EpisodeProcess episode_process = 6;
+        optional PageProcessOutput page_process_output = 7;
+    }
+}

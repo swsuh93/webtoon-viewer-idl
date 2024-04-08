@@ -2,12 +2,9 @@ syntax = "proto3";
 package webtoon_viewer.rpc.v1;
 
 import "google/api/annotations.proto";
-import "google/protobuf/timestamp.proto";
-import "google/protobuf/empty.proto";
 
 import "webtoon_viewer/rpc/v1/enum.proto";
-import "webtoon_viewer/rpc/v1/episode.proto";
-import "webtoon_viewer/rpc/v1/episode_page.proto";
+import "webtoon_viewer/rpc/v1/types.proto";
 
 service PageProcessService {
     rpc UpdateEpisodePageProcesses(UpdateEpisodePageProcessRequest) returns (UpdateEpisodePageProcessResponse) {
