@@ -4,7 +4,7 @@ import _m0 from "protobufjs/minimal";
 import { Empty } from "../../../google/protobuf/empty";
 import { PostSearchTarget, postSearchTargetFromJSON, postSearchTargetToJSON } from "./enum";
 import { File } from "./file";
-import { Post, PostCategory, PostComment, PostDetail } from "./types";
+import { ParentPostComment, Post, PostCategory, PostComment, PostDetail } from "./types";
 
 export interface UploadImageRequest {
   image: File | undefined;
@@ -102,10 +102,10 @@ export interface ListPostCommentsRequest {
 }
 
 export interface ListPostCommentsResponse {
-  /** 전체 PostComment 개수 */
+  /** 전체 PostComment 개수 (parent 기준) */
   totalCount: number;
-  /** PostComment 배열 정보 */
-  postComments: PostComment[];
+  /** ParentPostComment 배열 정보 */
+  parentPostComments: ParentPostComment[];
 }
 
 export interface ListPostCategoriesRequest {
@@ -1172,7 +1172,7 @@ export const ListPostCommentsRequest = {
 };
 
 function createBaseListPostCommentsResponse(): ListPostCommentsResponse {
-  return { totalCount: 0, postComments: [] };
+  return { totalCount: 0, parentPostComments: [] };
 }
 
 export const ListPostCommentsResponse = {
@@ -1180,8 +1180,8 @@ export const ListPostCommentsResponse = {
     if (message.totalCount !== 0) {
       writer.uint32(8).int32(message.totalCount);
     }
-    for (const v of message.postComments) {
-      PostComment.encode(v!, writer.uint32(18).fork()).ldelim();
+    for (const v of message.parentPostComments) {
+      ParentPostComment.encode(v!, writer.uint32(18).fork()).ldelim();
     }
     return writer;
   },
@@ -1205,7 +1205,7 @@ export const ListPostCommentsResponse = {
             break;
           }
 
-          message.postComments.push(PostComment.decode(reader, reader.uint32()));
+          message.parentPostComments.push(ParentPostComment.decode(reader, reader.uint32()));
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -1219,8 +1219,8 @@ export const ListPostCommentsResponse = {
   fromJSON(object: any): ListPostCommentsResponse {
     return {
       totalCount: isSet(object.totalCount) ? globalThis.Number(object.totalCount) : 0,
-      postComments: globalThis.Array.isArray(object?.postComments)
-        ? object.postComments.map((e: any) => PostComment.fromJSON(e))
+      parentPostComments: globalThis.Array.isArray(object?.parentPostComments)
+        ? object.parentPostComments.map((e: any) => ParentPostComment.fromJSON(e))
         : [],
     };
   },
@@ -1230,8 +1230,8 @@ export const ListPostCommentsResponse = {
     if (message.totalCount !== undefined) {
       obj.totalCount = Math.round(message.totalCount);
     }
-    if (message.postComments?.length) {
-      obj.postComments = message.postComments.map((e) => PostComment.toJSON(e));
+    if (message.parentPostComments?.length) {
+      obj.parentPostComments = message.parentPostComments.map((e) => ParentPostComment.toJSON(e));
     }
     return obj;
   },
@@ -1242,7 +1242,7 @@ export const ListPostCommentsResponse = {
   fromPartial<I extends Exact<DeepPartial<ListPostCommentsResponse>, I>>(object: I): ListPostCommentsResponse {
     const message = createBaseListPostCommentsResponse();
     message.totalCount = object.totalCount ?? 0;
-    message.postComments = object.postComments?.map((e) => PostComment.fromPartial(e)) || [];
+    message.parentPostComments = object.parentPostComments?.map((e) => ParentPostComment.fromPartial(e)) || [];
     return message;
   },
 };

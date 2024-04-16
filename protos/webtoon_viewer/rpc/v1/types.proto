@@ -245,6 +245,7 @@ message Post {
     User writer = 3;
     PostCategory post_category = 4;
     string title = 5;
+    // (parent + child)
     int32 comment_count = 6;
     bool has_file = 7;
     google.protobuf.Timestamp create_time = 8;
@@ -283,4 +284,10 @@ message PostComment {
     int32 level = 4;
     string message = 5;
     google.protobuf.Timestamp create_time = 6;
+}
+
+// 게시글 상위 댓글
+message ParentPostComment {
+    PostComment parent_post_comment = 1;
+    repeated PostComment child_post_comments = 2;
 }
