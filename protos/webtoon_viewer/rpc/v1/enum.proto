@@ -29,3 +29,9 @@ enum FeedbackDrawingType {
 enum FeedbackTargetTable {
     PAGE_PROCESS_OUTPUT = 0;
 }
+
+enum PostSearchTarget {
+    TITLE = 0;
+    CONTENTS = 1;
+    TITLE_CONTENTS = 2;
+}

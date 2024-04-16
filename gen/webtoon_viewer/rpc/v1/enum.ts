@@ -191,3 +191,42 @@ export function feedbackTargetTableToJSON(object: FeedbackTargetTable): number {
       return -1;
   }
 }
+
+export enum PostSearchTarget {
+  TITLE = 0,
+  CONTENTS = 1,
+  TITLE_CONTENTS = 2,
+  UNRECOGNIZED = -1,
+}
+
+export function postSearchTargetFromJSON(object: any): PostSearchTarget {
+  switch (object) {
+    case 0:
+    case "TITLE":
+      return PostSearchTarget.TITLE;
+    case 1:
+    case "CONTENTS":
+      return PostSearchTarget.CONTENTS;
+    case 2:
+    case "TITLE_CONTENTS":
+      return PostSearchTarget.TITLE_CONTENTS;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return PostSearchTarget.UNRECOGNIZED;
+  }
+}
+
+export function postSearchTargetToJSON(object: PostSearchTarget): number {
+  switch (object) {
+    case PostSearchTarget.TITLE:
+      return 0;
+    case PostSearchTarget.CONTENTS:
+      return 1;
+    case PostSearchTarget.TITLE_CONTENTS:
+      return 2;
+    case PostSearchTarget.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}
