@@ -277,6 +277,7 @@ export interface Post {
   writer: User | undefined;
   postCategory: PostCategory | undefined;
   title: string;
+  /** (parent + child) */
   commentCount: number;
   hasFile: boolean;
   createTime: Date | undefined;
@@ -315,6 +316,12 @@ export interface PostComment {
   level: number;
   message: string;
   createTime: Date | undefined;
+}
+
+/** 게시글 상위 댓글 */
+export interface ParentPostComment {
+  parentPostComment: PostComment | undefined;
+  childPostComments: PostComment[];
 }
 
 function createBaseUser(): User {
@@ -3543,6 +3550,84 @@ export const PostComment = {
     message.level = object.level ?? 0;
     message.message = object.message ?? "";
     message.createTime = object.createTime ?? undefined;
+    return message;
+  },
+};
+
+function createBaseParentPostComment(): ParentPostComment {
+  return { parentPostComment: undefined, childPostComments: [] };
+}
+
+export const ParentPostComment = {
+  encode(message: ParentPostComment, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.parentPostComment !== undefined) {
+      PostComment.encode(message.parentPostComment, writer.uint32(10).fork()).ldelim();
+    }
+    for (const v of message.childPostComments) {
+      PostComment.encode(v!, writer.uint32(18).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): ParentPostComment {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseParentPostComment();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.parentPostComment = PostComment.decode(reader, reader.uint32());
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.childPostComments.push(PostComment.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ParentPostComment {
+    return {
+      parentPostComment: isSet(object.parentPostComment) ? PostComment.fromJSON(object.parentPostComment) : undefined,
+      childPostComments: globalThis.Array.isArray(object?.childPostComments)
+        ? object.childPostComments.map((e: any) => PostComment.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: ParentPostComment): unknown {
+    const obj: any = {};
+    if (message.parentPostComment !== undefined) {
+      obj.parentPostComment = PostComment.toJSON(message.parentPostComment);
+    }
+    if (message.childPostComments?.length) {
+      obj.childPostComments = message.childPostComments.map((e) => PostComment.toJSON(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ParentPostComment>, I>>(base?: I): ParentPostComment {
+    return ParentPostComment.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ParentPostComment>, I>>(object: I): ParentPostComment {
+    const message = createBaseParentPostComment();
+    message.parentPostComment = (object.parentPostComment !== undefined && object.parentPostComment !== null)
+      ? PostComment.fromPartial(object.parentPostComment)
+      : undefined;
+    message.childPostComments = object.childPostComments?.map((e) => PostComment.fromPartial(e)) || [];
     return message;
   },
 };

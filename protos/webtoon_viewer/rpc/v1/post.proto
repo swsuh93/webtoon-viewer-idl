@@ -181,10 +181,10 @@ message ListPostCommentsRequest {
 }
 
 message ListPostCommentsResponse {
-    // 전체 PostComment 개수
+    // 전체 PostComment 개수 (parent 기준)
     int32 total_count = 1;
-    // PostComment 배열 정보
-    repeated PostComment post_comments = 2;
+    // ParentPostComment 배열 정보
+    repeated ParentPostComment parent_post_comments = 2;
 }
 
 message ListPostCategoriesRequest {
