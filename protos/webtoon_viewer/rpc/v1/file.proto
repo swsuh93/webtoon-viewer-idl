@@ -1,6 +1,20 @@
 syntax = "proto3";
 package webtoon_viewer.rpc.v1;
 
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+
+
+service FileService {
+    // 이미지 업로드(url 이용을 위하여)
+    rpc UploadImage(UploadImageRequest) returns (UploadImageResponse) {
+        option (google.api.http) = {
+            post: "/v1/files/upload-image"
+            body: "*"
+        };
+    };
+}
+
 message File {
     string field_name = 1;
     string original_name = 2;
@@ -8,4 +22,12 @@ message File {
     string mime_type = 4;
     bytes buffer = 5;
     int32 size = 6;
+}
+
+message UploadImageRequest {
+    File image = 1;
+}
+
+message UploadImageResponse {
+    string image_url = 1;
 }

@@ -3,6 +3,12 @@ import Long from "long";
 import _m0 from "protobufjs/minimal";
 import { Timestamp } from "../../../google/protobuf/timestamp";
 import {
+  CategoryType,
+  categoryTypeFromJSON,
+  categoryTypeToJSON,
+  CommentTarget,
+  commentTargetFromJSON,
+  commentTargetToJSON,
   FeedbackAreaShape,
   feedbackAreaShapeFromJSON,
   feedbackAreaShapeToJSON,
@@ -275,7 +281,7 @@ export interface Post {
   id: number;
   project: Project | undefined;
   writer: User | undefined;
-  postCategory: PostCategory | undefined;
+  category: Category | undefined;
   title: string;
   /** (parent + child) */
   commentCount: number;
@@ -287,7 +293,7 @@ export interface PostDetail {
   id: number;
   project: Project | undefined;
   writer: User | undefined;
-  postCategory: PostCategory | undefined;
+  category: Category | undefined;
   title: string;
   contents: string;
   /** 없는 경우 빈 배열 */
@@ -295,9 +301,10 @@ export interface PostDetail {
   createTime: Date | undefined;
 }
 
-/** 게시글 카테고리 */
-export interface PostCategory {
+/** 카테고리 */
+export interface Category {
   id: number;
+  type: CategoryType;
   name: string;
 }
 
@@ -308,20 +315,15 @@ export interface PostFile {
   url: string;
 }
 
-/** 게시글 댓글 */
-export interface PostComment {
+/** 댓글 */
+export interface Comment {
   id: number;
-  postId: number;
-  postCommentId?: number | undefined;
-  level: number;
+  writer: User | undefined;
+  target: CommentTarget;
+  targetId: number;
+  parentCommentId?: number | undefined;
   message: string;
   createTime: Date | undefined;
-}
-
-/** 게시글 상위 댓글 */
-export interface ParentPostComment {
-  parentPostComment: PostComment | undefined;
-  childPostComments: PostComment[];
 }
 
 function createBaseUser(): User {
@@ -2904,7 +2906,7 @@ function createBasePost(): Post {
     id: 0,
     project: undefined,
     writer: undefined,
-    postCategory: undefined,
+    category: undefined,
     title: "",
     commentCount: 0,
     hasFile: false,
@@ -2923,8 +2925,8 @@ export const Post = {
     if (message.writer !== undefined) {
       User.encode(message.writer, writer.uint32(26).fork()).ldelim();
     }
-    if (message.postCategory !== undefined) {
-      PostCategory.encode(message.postCategory, writer.uint32(34).fork()).ldelim();
+    if (message.category !== undefined) {
+      Category.encode(message.category, writer.uint32(34).fork()).ldelim();
     }
     if (message.title !== "") {
       writer.uint32(42).string(message.title);
@@ -2974,7 +2976,7 @@ export const Post = {
             break;
           }
 
-          message.postCategory = PostCategory.decode(reader, reader.uint32());
+          message.category = Category.decode(reader, reader.uint32());
           continue;
         case 5:
           if (tag !== 42) {
@@ -3018,7 +3020,7 @@ export const Post = {
       id: isSet(object.id) ? globalThis.Number(object.id) : 0,
       project: isSet(object.project) ? Project.fromJSON(object.project) : undefined,
       writer: isSet(object.writer) ? User.fromJSON(object.writer) : undefined,
-      postCategory: isSet(object.postCategory) ? PostCategory.fromJSON(object.postCategory) : undefined,
+      category: isSet(object.category) ? Category.fromJSON(object.category) : undefined,
       title: isSet(object.title) ? globalThis.String(object.title) : "",
       commentCount: isSet(object.commentCount) ? globalThis.Number(object.commentCount) : 0,
       hasFile: isSet(object.hasFile) ? globalThis.Boolean(object.hasFile) : false,
@@ -3037,8 +3039,8 @@ export const Post = {
     if (message.writer !== undefined) {
       obj.writer = User.toJSON(message.writer);
     }
-    if (message.postCategory !== undefined) {
-      obj.postCategory = PostCategory.toJSON(message.postCategory);
+    if (message.category !== undefined) {
+      obj.category = Category.toJSON(message.category);
     }
     if (message.title !== undefined) {
       obj.title = message.title;
@@ -3067,8 +3069,8 @@ export const Post = {
     message.writer = (object.writer !== undefined && object.writer !== null)
       ? User.fromPartial(object.writer)
       : undefined;
-    message.postCategory = (object.postCategory !== undefined && object.postCategory !== null)
-      ? PostCategory.fromPartial(object.postCategory)
+    message.category = (object.category !== undefined && object.category !== null)
+      ? Category.fromPartial(object.category)
       : undefined;
     message.title = object.title ?? "";
     message.commentCount = object.commentCount ?? 0;
@@ -3083,7 +3085,7 @@ function createBasePostDetail(): PostDetail {
     id: 0,
     project: undefined,
     writer: undefined,
-    postCategory: undefined,
+    category: undefined,
     title: "",
     contents: "",
     postFile: [],
@@ -3102,8 +3104,8 @@ export const PostDetail = {
     if (message.writer !== undefined) {
       User.encode(message.writer, writer.uint32(26).fork()).ldelim();
     }
-    if (message.postCategory !== undefined) {
-      PostCategory.encode(message.postCategory, writer.uint32(34).fork()).ldelim();
+    if (message.category !== undefined) {
+      Category.encode(message.category, writer.uint32(34).fork()).ldelim();
     }
     if (message.title !== "") {
       writer.uint32(42).string(message.title);
@@ -3153,7 +3155,7 @@ export const PostDetail = {
             break;
           }
 
-          message.postCategory = PostCategory.decode(reader, reader.uint32());
+          message.category = Category.decode(reader, reader.uint32());
           continue;
         case 5:
           if (tag !== 42) {
@@ -3197,7 +3199,7 @@ export const PostDetail = {
       id: isSet(object.id) ? globalThis.Number(object.id) : 0,
       project: isSet(object.project) ? Project.fromJSON(object.project) : undefined,
       writer: isSet(object.writer) ? User.fromJSON(object.writer) : undefined,
-      postCategory: isSet(object.postCategory) ? PostCategory.fromJSON(object.postCategory) : undefined,
+      category: isSet(object.category) ? Category.fromJSON(object.category) : undefined,
       title: isSet(object.title) ? globalThis.String(object.title) : "",
       contents: isSet(object.contents) ? globalThis.String(object.contents) : "",
       postFile: globalThis.Array.isArray(object?.postFile) ? object.postFile.map((e: any) => PostFile.fromJSON(e)) : [],
@@ -3216,8 +3218,8 @@ export const PostDetail = {
     if (message.writer !== undefined) {
       obj.writer = User.toJSON(message.writer);
     }
-    if (message.postCategory !== undefined) {
-      obj.postCategory = PostCategory.toJSON(message.postCategory);
+    if (message.category !== undefined) {
+      obj.category = Category.toJSON(message.category);
     }
     if (message.title !== undefined) {
       obj.title = message.title;
@@ -3246,8 +3248,8 @@ export const PostDetail = {
     message.writer = (object.writer !== undefined && object.writer !== null)
       ? User.fromPartial(object.writer)
       : undefined;
-    message.postCategory = (object.postCategory !== undefined && object.postCategory !== null)
-      ? PostCategory.fromPartial(object.postCategory)
+    message.category = (object.category !== undefined && object.category !== null)
+      ? Category.fromPartial(object.category)
       : undefined;
     message.title = object.title ?? "";
     message.contents = object.contents ?? "";
@@ -3257,25 +3259,28 @@ export const PostDetail = {
   },
 };
 
-function createBasePostCategory(): PostCategory {
-  return { id: 0, name: "" };
+function createBaseCategory(): Category {
+  return { id: 0, type: 0, name: "" };
 }
 
-export const PostCategory = {
-  encode(message: PostCategory, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+export const Category = {
+  encode(message: Category, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
     if (message.id !== 0) {
       writer.uint32(8).int64(message.id);
     }
+    if (message.type !== 0) {
+      writer.uint32(16).int32(message.type);
+    }
     if (message.name !== "") {
-      writer.uint32(18).string(message.name);
+      writer.uint32(26).string(message.name);
     }
     return writer;
   },
 
-  decode(input: _m0.Reader | Uint8Array, length?: number): PostCategory {
+  decode(input: _m0.Reader | Uint8Array, length?: number): Category {
     const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
     let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBasePostCategory();
+    const message = createBaseCategory();
     while (reader.pos < end) {
       const tag = reader.uint32();
       switch (tag >>> 3) {
@@ -3287,7 +3292,14 @@ export const PostCategory = {
           message.id = longToNumber(reader.int64() as Long);
           continue;
         case 2:
-          if (tag !== 18) {
+          if (tag !== 16) {
+            break;
+          }
+
+          message.type = reader.int32() as any;
+          continue;
+        case 3:
+          if (tag !== 26) {
             break;
           }
 
@@ -3302,17 +3314,21 @@ export const PostCategory = {
     return message;
   },
 
-  fromJSON(object: any): PostCategory {
+  fromJSON(object: any): Category {
     return {
       id: isSet(object.id) ? globalThis.Number(object.id) : 0,
+      type: isSet(object.type) ? categoryTypeFromJSON(object.type) : 0,
       name: isSet(object.name) ? globalThis.String(object.name) : "",
     };
   },
 
-  toJSON(message: PostCategory): unknown {
+  toJSON(message: Category): unknown {
     const obj: any = {};
     if (message.id !== undefined) {
       obj.id = Math.round(message.id);
+    }
+    if (message.type !== undefined) {
+      obj.type = categoryTypeToJSON(message.type);
     }
     if (message.name !== undefined) {
       obj.name = message.name;
@@ -3320,12 +3336,13 @@ export const PostCategory = {
     return obj;
   },
 
-  create<I extends Exact<DeepPartial<PostCategory>, I>>(base?: I): PostCategory {
-    return PostCategory.fromPartial(base ?? ({} as any));
+  create<I extends Exact<DeepPartial<Category>, I>>(base?: I): Category {
+    return Category.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<PostCategory>, I>>(object: I): PostCategory {
-    const message = createBasePostCategory();
+  fromPartial<I extends Exact<DeepPartial<Category>, I>>(object: I): Category {
+    const message = createBaseCategory();
     message.id = object.id ?? 0;
+    message.type = object.type ?? 0;
     message.name = object.name ?? "";
     return message;
   },
@@ -3420,37 +3437,48 @@ export const PostFile = {
   },
 };
 
-function createBasePostComment(): PostComment {
-  return { id: 0, postId: 0, postCommentId: undefined, level: 0, message: "", createTime: undefined };
+function createBaseComment(): Comment {
+  return {
+    id: 0,
+    writer: undefined,
+    target: 0,
+    targetId: 0,
+    parentCommentId: undefined,
+    message: "",
+    createTime: undefined,
+  };
 }
 
-export const PostComment = {
-  encode(message: PostComment, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+export const Comment = {
+  encode(message: Comment, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
     if (message.id !== 0) {
       writer.uint32(8).int64(message.id);
     }
-    if (message.postId !== 0) {
-      writer.uint32(16).int64(message.postId);
+    if (message.writer !== undefined) {
+      User.encode(message.writer, writer.uint32(18).fork()).ldelim();
     }
-    if (message.postCommentId !== undefined) {
-      writer.uint32(24).int64(message.postCommentId);
+    if (message.target !== 0) {
+      writer.uint32(24).int32(message.target);
     }
-    if (message.level !== 0) {
-      writer.uint32(32).int32(message.level);
+    if (message.targetId !== 0) {
+      writer.uint32(32).int64(message.targetId);
+    }
+    if (message.parentCommentId !== undefined) {
+      writer.uint32(40).int64(message.parentCommentId);
     }
     if (message.message !== "") {
-      writer.uint32(42).string(message.message);
+      writer.uint32(50).string(message.message);
     }
     if (message.createTime !== undefined) {
-      Timestamp.encode(toTimestamp(message.createTime), writer.uint32(50).fork()).ldelim();
+      Timestamp.encode(toTimestamp(message.createTime), writer.uint32(58).fork()).ldelim();
     }
     return writer;
   },
 
-  decode(input: _m0.Reader | Uint8Array, length?: number): PostComment {
+  decode(input: _m0.Reader | Uint8Array, length?: number): Comment {
     const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
     let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBasePostComment();
+    const message = createBaseComment();
     while (reader.pos < end) {
       const tag = reader.uint32();
       switch (tag >>> 3) {
@@ -3462,35 +3490,42 @@ export const PostComment = {
           message.id = longToNumber(reader.int64() as Long);
           continue;
         case 2:
-          if (tag !== 16) {
+          if (tag !== 18) {
             break;
           }
 
-          message.postId = longToNumber(reader.int64() as Long);
+          message.writer = User.decode(reader, reader.uint32());
           continue;
         case 3:
           if (tag !== 24) {
             break;
           }
 
-          message.postCommentId = longToNumber(reader.int64() as Long);
+          message.target = reader.int32() as any;
           continue;
         case 4:
           if (tag !== 32) {
             break;
           }
 
-          message.level = reader.int32();
+          message.targetId = longToNumber(reader.int64() as Long);
           continue;
         case 5:
-          if (tag !== 42) {
+          if (tag !== 40) {
+            break;
+          }
+
+          message.parentCommentId = longToNumber(reader.int64() as Long);
+          continue;
+        case 6:
+          if (tag !== 50) {
             break;
           }
 
           message.message = reader.string();
           continue;
-        case 6:
-          if (tag !== 50) {
+        case 7:
+          if (tag !== 58) {
             break;
           }
 
@@ -3505,30 +3540,34 @@ export const PostComment = {
     return message;
   },
 
-  fromJSON(object: any): PostComment {
+  fromJSON(object: any): Comment {
     return {
       id: isSet(object.id) ? globalThis.Number(object.id) : 0,
-      postId: isSet(object.postId) ? globalThis.Number(object.postId) : 0,
-      postCommentId: isSet(object.postCommentId) ? globalThis.Number(object.postCommentId) : undefined,
-      level: isSet(object.level) ? globalThis.Number(object.level) : 0,
+      writer: isSet(object.writer) ? User.fromJSON(object.writer) : undefined,
+      target: isSet(object.target) ? commentTargetFromJSON(object.target) : 0,
+      targetId: isSet(object.targetId) ? globalThis.Number(object.targetId) : 0,
+      parentCommentId: isSet(object.parentCommentId) ? globalThis.Number(object.parentCommentId) : undefined,
       message: isSet(object.message) ? globalThis.String(object.message) : "",
       createTime: isSet(object.createTime) ? fromJsonTimestamp(object.createTime) : undefined,
     };
   },
 
-  toJSON(message: PostComment): unknown {
+  toJSON(message: Comment): unknown {
     const obj: any = {};
     if (message.id !== undefined) {
       obj.id = Math.round(message.id);
     }
-    if (message.postId !== undefined) {
-      obj.postId = Math.round(message.postId);
+    if (message.writer !== undefined) {
+      obj.writer = User.toJSON(message.writer);
     }
-    if (message.postCommentId !== undefined) {
-      obj.postCommentId = Math.round(message.postCommentId);
+    if (message.target !== undefined) {
+      obj.target = commentTargetToJSON(message.target);
     }
-    if (message.level !== undefined) {
-      obj.level = Math.round(message.level);
+    if (message.targetId !== undefined) {
+      obj.targetId = Math.round(message.targetId);
+    }
+    if (message.parentCommentId !== undefined) {
+      obj.parentCommentId = Math.round(message.parentCommentId);
     }
     if (message.message !== undefined) {
       obj.message = message.message;
@@ -3539,95 +3578,20 @@ export const PostComment = {
     return obj;
   },
 
-  create<I extends Exact<DeepPartial<PostComment>, I>>(base?: I): PostComment {
-    return PostComment.fromPartial(base ?? ({} as any));
+  create<I extends Exact<DeepPartial<Comment>, I>>(base?: I): Comment {
+    return Comment.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<PostComment>, I>>(object: I): PostComment {
-    const message = createBasePostComment();
+  fromPartial<I extends Exact<DeepPartial<Comment>, I>>(object: I): Comment {
+    const message = createBaseComment();
     message.id = object.id ?? 0;
-    message.postId = object.postId ?? 0;
-    message.postCommentId = object.postCommentId ?? undefined;
-    message.level = object.level ?? 0;
+    message.writer = (object.writer !== undefined && object.writer !== null)
+      ? User.fromPartial(object.writer)
+      : undefined;
+    message.target = object.target ?? 0;
+    message.targetId = object.targetId ?? 0;
+    message.parentCommentId = object.parentCommentId ?? undefined;
     message.message = object.message ?? "";
     message.createTime = object.createTime ?? undefined;
-    return message;
-  },
-};
-
-function createBaseParentPostComment(): ParentPostComment {
-  return { parentPostComment: undefined, childPostComments: [] };
-}
-
-export const ParentPostComment = {
-  encode(message: ParentPostComment, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.parentPostComment !== undefined) {
-      PostComment.encode(message.parentPostComment, writer.uint32(10).fork()).ldelim();
-    }
-    for (const v of message.childPostComments) {
-      PostComment.encode(v!, writer.uint32(18).fork()).ldelim();
-    }
-    return writer;
-  },
-
-  decode(input: _m0.Reader | Uint8Array, length?: number): ParentPostComment {
-    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseParentPostComment();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1:
-          if (tag !== 10) {
-            break;
-          }
-
-          message.parentPostComment = PostComment.decode(reader, reader.uint32());
-          continue;
-        case 2:
-          if (tag !== 18) {
-            break;
-          }
-
-          message.childPostComments.push(PostComment.decode(reader, reader.uint32()));
-          continue;
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skipType(tag & 7);
-    }
-    return message;
-  },
-
-  fromJSON(object: any): ParentPostComment {
-    return {
-      parentPostComment: isSet(object.parentPostComment) ? PostComment.fromJSON(object.parentPostComment) : undefined,
-      childPostComments: globalThis.Array.isArray(object?.childPostComments)
-        ? object.childPostComments.map((e: any) => PostComment.fromJSON(e))
-        : [],
-    };
-  },
-
-  toJSON(message: ParentPostComment): unknown {
-    const obj: any = {};
-    if (message.parentPostComment !== undefined) {
-      obj.parentPostComment = PostComment.toJSON(message.parentPostComment);
-    }
-    if (message.childPostComments?.length) {
-      obj.childPostComments = message.childPostComments.map((e) => PostComment.toJSON(e));
-    }
-    return obj;
-  },
-
-  create<I extends Exact<DeepPartial<ParentPostComment>, I>>(base?: I): ParentPostComment {
-    return ParentPostComment.fromPartial(base ?? ({} as any));
-  },
-  fromPartial<I extends Exact<DeepPartial<ParentPostComment>, I>>(object: I): ParentPostComment {
-    const message = createBaseParentPostComment();
-    message.parentPostComment = (object.parentPostComment !== undefined && object.parentPostComment !== null)
-      ? PostComment.fromPartial(object.parentPostComment)
-      : undefined;
-    message.childPostComments = object.childPostComments?.map((e) => PostComment.fromPartial(e)) || [];
     return message;
   },
 };

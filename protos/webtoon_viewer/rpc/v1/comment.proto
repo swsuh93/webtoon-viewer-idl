@@ -1,0 +1,77 @@
+syntax = "proto3";
+package webtoon_viewer.rpc.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+
+import "webtoon_viewer/rpc/v1/enum.proto";
+import "webtoon_viewer/rpc/v1/types.proto";
+
+
+service CommentService {
+    // Comment 생성
+    rpc CreateComment(CreateCommentRequest) returns(Comment) {
+        option (google.api.http) = {
+            post: "/v1/comments"
+            body: "*"
+        };
+    }
+
+    // Comment 삭제
+    rpc DeleteComment(DeleteCommentRequest) returns(google.protobuf.Empty) {
+        option (google.api.http) = {
+            delete: "/v1/comments/{comment_id}"
+        };
+    }
+
+    // Comment 수정
+    rpc UpdateComment(UpdateCommentRequest) returns (Comment) {
+        option (google.api.http) = {
+            patch: "/v1/comments/{comment_id}"
+            body : "*"
+        };
+    }
+
+    // Comment 리스트 조회 
+    rpc ListComments(ListCommentsRequest) returns (ListCommentsResponse) {
+        option (google.api.http) = {
+            get: "/v1/comments/list"
+        };
+    }
+}
+
+message CreateCommentRequest {
+    CommentTarget target = 1;
+    int64 target_id = 2;
+    optional int64 parent_comment_id = 3;
+    string message = 4;
+}
+
+message DeleteCommentRequest {
+    int64 comment_id = 1;
+}
+
+message UpdateCommentRequest {
+    int64 comment_id = 1;
+    string message = 2;    
+}
+
+message ListCommentsRequest {
+    // Comment Target으로 조회
+    CommentTarget target = 1;
+    // target id
+    int64 target_id = 2;
+    // 상위 댓글아이디로 조회하는 경우, 없으면 전체
+    optional int64 parent_comment_id = 3;
+    // Category 조회를 시작 인덱스 (쿼리)
+    int32 skip = 4;
+    // Category 조회시 최대 조회 개수 (쿼리)
+    int32 limit = 5;
+}
+
+message ListCommentsResponse {
+    // 전체 Comment 개수
+    int32 total_count = 1;
+    // Comment 배열 정보
+    repeated Comment comments = 2;
+}

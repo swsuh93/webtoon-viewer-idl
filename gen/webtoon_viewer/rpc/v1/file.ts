@@ -10,6 +10,14 @@ export interface File {
   size: number;
 }
 
+export interface UploadImageRequest {
+  image: File | undefined;
+}
+
+export interface UploadImageResponse {
+  imageUrl: string;
+}
+
 function createBaseFile(): File {
   return { fieldName: "", originalName: "", encoding: "", mimeType: "", buffer: new Uint8Array(0), size: 0 };
 }
@@ -143,6 +151,145 @@ export const File = {
     return message;
   },
 };
+
+function createBaseUploadImageRequest(): UploadImageRequest {
+  return { image: undefined };
+}
+
+export const UploadImageRequest = {
+  encode(message: UploadImageRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.image !== undefined) {
+      File.encode(message.image, writer.uint32(10).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): UploadImageRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseUploadImageRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.image = File.decode(reader, reader.uint32());
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): UploadImageRequest {
+    return { image: isSet(object.image) ? File.fromJSON(object.image) : undefined };
+  },
+
+  toJSON(message: UploadImageRequest): unknown {
+    const obj: any = {};
+    if (message.image !== undefined) {
+      obj.image = File.toJSON(message.image);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<UploadImageRequest>, I>>(base?: I): UploadImageRequest {
+    return UploadImageRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<UploadImageRequest>, I>>(object: I): UploadImageRequest {
+    const message = createBaseUploadImageRequest();
+    message.image = (object.image !== undefined && object.image !== null) ? File.fromPartial(object.image) : undefined;
+    return message;
+  },
+};
+
+function createBaseUploadImageResponse(): UploadImageResponse {
+  return { imageUrl: "" };
+}
+
+export const UploadImageResponse = {
+  encode(message: UploadImageResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.imageUrl !== "") {
+      writer.uint32(10).string(message.imageUrl);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): UploadImageResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseUploadImageResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.imageUrl = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): UploadImageResponse {
+    return { imageUrl: isSet(object.imageUrl) ? globalThis.String(object.imageUrl) : "" };
+  },
+
+  toJSON(message: UploadImageResponse): unknown {
+    const obj: any = {};
+    if (message.imageUrl !== undefined) {
+      obj.imageUrl = message.imageUrl;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<UploadImageResponse>, I>>(base?: I): UploadImageResponse {
+    return UploadImageResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<UploadImageResponse>, I>>(object: I): UploadImageResponse {
+    const message = createBaseUploadImageResponse();
+    message.imageUrl = object.imageUrl ?? "";
+    return message;
+  },
+};
+
+export interface FileService {
+  /** 이미지 업로드(url 이용을 위하여) */
+  UploadImage(request: UploadImageRequest): Promise<UploadImageResponse>;
+}
+
+export const FileServiceServiceName = "webtoon_viewer.rpc.v1.FileService";
+export class FileServiceClientImpl implements FileService {
+  private readonly rpc: Rpc;
+  private readonly service: string;
+  constructor(rpc: Rpc, opts?: { service?: string }) {
+    this.service = opts?.service || FileServiceServiceName;
+    this.rpc = rpc;
+    this.UploadImage = this.UploadImage.bind(this);
+  }
+  UploadImage(request: UploadImageRequest): Promise<UploadImageResponse> {
+    const data = UploadImageRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "UploadImage", data);
+    return promise.then((data) => UploadImageResponse.decode(_m0.Reader.create(data)));
+  }
+}
+
+interface Rpc {
+  request(service: string, method: string, data: Uint8Array): Promise<Uint8Array>;
+}
 
 function bytesFromBase64(b64: string): Uint8Array {
   if ((globalThis as any).Buffer) {

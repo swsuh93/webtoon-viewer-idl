@@ -230,3 +230,57 @@ export function postSearchTargetToJSON(object: PostSearchTarget): number {
       return -1;
   }
 }
+
+export enum CategoryType {
+  CATEGORY_TYPE_POST = 0,
+  UNRECOGNIZED = -1,
+}
+
+export function categoryTypeFromJSON(object: any): CategoryType {
+  switch (object) {
+    case 0:
+    case "CATEGORY_TYPE_POST":
+      return CategoryType.CATEGORY_TYPE_POST;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return CategoryType.UNRECOGNIZED;
+  }
+}
+
+export function categoryTypeToJSON(object: CategoryType): number {
+  switch (object) {
+    case CategoryType.CATEGORY_TYPE_POST:
+      return 0;
+    case CategoryType.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}
+
+export enum CommentTarget {
+  COMMENT_TARGET_POST = 0,
+  UNRECOGNIZED = -1,
+}
+
+export function commentTargetFromJSON(object: any): CommentTarget {
+  switch (object) {
+    case 0:
+    case "COMMENT_TARGET_POST":
+      return CommentTarget.COMMENT_TARGET_POST;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return CommentTarget.UNRECOGNIZED;
+  }
+}
+
+export function commentTargetToJSON(object: CommentTarget): number {
+  switch (object) {
+    case CommentTarget.COMMENT_TARGET_POST:
+      return 0;
+    case CommentTarget.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}

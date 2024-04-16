@@ -243,7 +243,7 @@ message Post {
     int64 id = 1;
     Project project = 2;
     User writer = 3;
-    PostCategory post_category = 4;
+    Category category = 4;
     string title = 5;
     // (parent + child)
     int32 comment_count = 6;
@@ -254,7 +254,7 @@ message Post {
         int64 id = 1;
         Project project = 2;
         User writer = 3;
-        PostCategory post_category = 4;
+        Category category = 4;
         string title = 5;
         string contents = 6;
         // 없는 경우 빈 배열
@@ -263,10 +263,11 @@ message Post {
     }
 }
 
-// 게시글 카테고리
-message PostCategory {
+// 카테고리
+message Category {
     int64 id = 1;
-    string name = 2;
+    CategoryType type = 2;
+    string name = 3;
 }
 
 // 게시글 첨부파일
@@ -276,18 +277,14 @@ message PostFile {
     string url = 3;
 }
 
-// 게시글 댓글
-message PostComment {
+// 댓글
+message Comment {
     int64 id = 1;
-    int64 post_id = 2;
-    optional int64 post_comment_id = 3;
-    int32 level = 4;
-    string message = 5;
-    google.protobuf.Timestamp create_time = 6;
+    User writer = 2;
+    CommentTarget target = 3;
+    int64 target_id = 4;
+    optional int64 parent_comment_id = 5;
+    string message = 6;
+    google.protobuf.Timestamp create_time = 7;
 }
 
-// 게시글 상위 댓글
-message ParentPostComment {
-    PostComment parent_post_comment = 1;
-    repeated PostComment child_post_comments = 2;
-}
