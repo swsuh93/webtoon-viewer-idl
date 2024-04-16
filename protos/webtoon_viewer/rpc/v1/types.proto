@@ -237,3 +237,50 @@ message FeedbackTarget {
         optional PageProcessOutput page_process_output = 7;
     }
 }
+
+// 게시글
+message Post {
+    int64 id = 1;
+    Project project = 2;
+    User writer = 3;
+    PostCategory post_category = 4;
+    string title = 5;
+    int32 comment_count = 6;
+    bool has_file = 7;
+    google.protobuf.Timestamp create_time = 8;
+
+    message Detail {
+        int64 id = 1;
+        Project project = 2;
+        User writer = 3;
+        PostCategory post_category = 4;
+        string title = 5;
+        string contents = 6;
+        // 없는 경우 빈 배열
+        repeated PostFile post_file = 7;
+        google.protobuf.Timestamp create_time = 8;
+    }
+}
+
+// 게시글 카테고리
+message PostCategory {
+    int64 id = 1;
+    string name = 2;
+}
+
+// 게시글 첨부파일
+message PostFile {
+    int64 id = 1;
+    string name = 2;
+    string url = 3;
+}
+
+// 게시글 댓글
+message PostComment {
+    int64 id = 1;
+    int64 post_id = 2;
+    optional int64 post_comment_id = 3;
+    int32 level = 4;
+    string message = 5;
+    google.protobuf.Timestamp create_time = 6;
+}

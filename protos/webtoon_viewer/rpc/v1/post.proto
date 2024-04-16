@@ -1,0 +1,204 @@
+syntax = "proto3";
+package webtoon_viewer.rpc.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+
+import "webtoon_viewer/rpc/v1/enum.proto";
+import "webtoon_viewer/rpc/v1/types.proto";
+import "webtoon_viewer/rpc/v1/file.proto";
+
+service PostService {
+    // 이미지 업로드(url 이용을 위하여) common.proto로 이동?
+    rpc UploadImage(UploadImageRequest) returns (UploadImageResponse) {
+        option (google.api.http) = {
+            post: "/v1/posts/upload-image"
+            body: "*"
+        };
+    };
+
+    // 게시글 생성
+    rpc CreatePost(CreatePostRequest) returns (Post.Detail) {
+        option (google.api.http) = {
+            post: "/v1/posts"
+            body: "*"
+        };
+    };
+
+    // 게시글 삭제
+    rpc DeletePost(DeletePostRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            delete: "/v1/posts/{post_id}"
+        };
+    };
+
+    // 게시글 조회
+    rpc GetPost(GetPostRequest) returns (Post.Detail) {
+        option (google.api.http) = {
+            get: "/v1/posts/{post_id}"
+        };
+    };
+
+    // 게시글 업데이트
+    rpc UpdatePost(UpdatePostRequest) returns (Post.Detail) {
+        option (google.api.http) = {
+            patch: "/v1/posts/{post_id}"
+            body : "*"
+        };
+    };
+
+    // 게시글 리스트 조회
+    rpc ListPosts(ListPostRequest) returns (ListPostResponse) {
+        option (google.api.http) = {
+            get: "/v1/posts/list"
+        };
+    }
+    
+    // 게시글 댓글 생성
+    rpc CreatePostComment(CreatePostCommentRequest) returns(PostComment) {
+        option (google.api.http) = {
+            post: "/v1/posts/comment"
+            body: "*"
+        };
+    }
+
+    // 게시글 댓글 삭제
+    rpc DeletePostComment(DeletePostCommentRequest) returns(google.protobuf.Empty) {
+        option (google.api.http) = {
+            delete: "/v1/posts/comment/{post_comment_id}"
+        };
+    }
+
+    // 게시글 댓글 수정
+    rpc UpdatePostComment(UpdatePostCommentRequest) returns (PostComment) {
+        option (google.api.http) = {
+            patch: "/v1/posts/comment/{post_comment_id}"
+            body : "*"
+        };
+    }
+
+    // 게시글 댓글 리스트 조회 
+    rpc ListPostComments(ListPostCommentsRequest) returns (ListPostCommentsResponse) {
+        option (google.api.http) = {
+            get: "/v1/posts/comment/list"
+        };
+    }
+
+    // 게시글 카테고리 리스트 조회
+    rpc ListPostCategories(ListPostCategoriesRequest) returns (ListPostCategoriesResponse) {
+        option (google.api.http) = {
+            get: "/v1/posts/category/list"
+        };
+    }
+
+}
+
+message UploadImageRequest {
+    File image = 1;
+}
+
+message UploadImageResponse {
+    string image_url = 1;
+}
+
+message CreatePostRequest {
+    string title = 1;
+    string contents = 2;
+    optional int64 post_category_id = 3;
+    optional string post_category_name = 4;
+    repeated File files = 5;
+}
+
+message DeletePostRequest {
+    // 삭제할 Post ID (파라미터)
+    int64 post_id = 1;
+}
+
+message GetPostRequest {
+    // 조회할 Post ID (파라미터)
+    int64 post_id = 1;
+}
+
+message UpdatePostRequest {
+    // 수정할 Post ID (파라미터)
+    int64 post_id = 1;
+    optional string title = 2;
+    optional string contents = 3;
+    optional int64 post_category_id = 4;
+    optional string post_category_name = 5;
+    // 삭제 파일 IDs (없으면 빈 배열)
+    repeated string delete_file_ids = 6;
+    // 추가 파일 정보 (없으면 빈 배열)
+    repeated File add_files = 7;
+}
+
+message ListPostRequest {
+    // Post가 포함된 Project ID
+    int64 project_id = 1;
+    // Post 조회를 시작 인덱스 (쿼리)
+    int32 skip = 2;
+    // Post 조회시 최대 조회 개수 (쿼리)
+    int32 limit = 3;
+    // Post Category ID, 없으면 전체 
+    optional int64 post_category_id = 4;
+    // keyword 검색 target, 없으면 전체 
+    optional PostSearchTarget post_search_target = 5;
+    // Post 검색 keyword, 없으면 전체 
+    optional string keyword = 6;
+}
+
+message ListPostResponse {
+    // 전체 Post 개수
+    int32 total_count = 1;
+    // Post 배열 정보
+    repeated Post posts = 2;
+}
+
+message CreatePostCommentRequest {
+    int64 post_id = 1;
+    optional int64 post_comment_id = 2;
+    // 백엔드에서 관리?
+    int32 level = 3;
+    string message = 4;
+}
+
+message DeletePostCommentRequest {
+    int64 post_comment_id = 1;
+}
+
+message UpdatePostCommentRequest {
+    int64 post_comment_id = 1;
+    string message = 2;    
+}
+
+message ListPostCommentsRequest {
+    // PostComment가 포함된 Post Id
+    int64 post_id = 1;
+    // PostComment 조회를 시작 인덱스 (쿼리)
+    int32 skip = 2;
+    // PostComment 조회시 최대 조회 개수 (쿼리)
+    int32 limit = 3;
+}
+
+message ListPostCommentsResponse {
+    // 전체 PostComment 개수
+    int32 total_count = 1;
+    // PostComment 배열 정보
+    repeated PostComment post_comments = 2;
+}
+
+message ListPostCategoriesRequest {
+    // Project에 포함되는 PostCategory만을 조회하고 싶은 경우, 없으면 전체
+    optional int64 project_id = 1;
+    // PostCategory만을 조회를 시작 인덱스 (쿼리)
+    int32 skip = 2;
+    // PostCategory만을 조회시 최대 조회 개수 (쿼리)
+    int32 limit = 3;
+}
+
+message ListPostCategoriesResponse {
+    // 전체 PostCategory만을 개수
+    int32 total_count = 1;
+    // PostCategory만을 배열 정보
+    repeated PostCategory post_categories = 2;
+}
