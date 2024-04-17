@@ -52,8 +52,7 @@ service PostService {
 message CreatePostRequest {
     string title = 1;
     string contents = 2;
-    optional int64 post_category_id = 3;
-    optional string post_category_name = 4;
+    int64 category_id = 3;
     repeated File files = 5;
 }
 
@@ -72,7 +71,7 @@ message UpdatePostRequest {
     int64 post_id = 1;
     string title = 2;
     string contents = 3;
-    int64 post_category_id = 4;
+    int64 category_id = 4;
     // 삭제 파일 IDs (없으면 빈 배열)
     repeated string delete_file_ids = 5;
     // 추가 파일 정보 (없으면 빈 배열)
