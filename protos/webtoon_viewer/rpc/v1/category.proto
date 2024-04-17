@@ -41,7 +41,7 @@ service CategoryService {
     // Category 리스트 조회
     rpc ListCategories(ListCategoriesRequest) returns (ListCategoriesResponse) {
         option (google.api.http) = {
-            get: "/v1/categories/list"
+            get: "/v1/categories"
         };
     }
 
