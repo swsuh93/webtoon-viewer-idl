@@ -245,7 +245,6 @@ message Post {
     User writer = 3;
     Category category = 4;
     string title = 5;
-    // (parent + child)
     int32 comment_count = 6;
     bool has_file = 7;
     google.protobuf.Timestamp create_time = 8;
@@ -258,7 +257,7 @@ message Post {
         string title = 5;
         string contents = 6;
         // 없는 경우 빈 배열
-        repeated PostFile post_file = 7;
+        repeated PostFile post_files = 7;
         google.protobuf.Timestamp create_time = 8;
     }
 }

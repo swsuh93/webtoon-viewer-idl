@@ -283,7 +283,6 @@ export interface Post {
   writer: User | undefined;
   category: Category | undefined;
   title: string;
-  /** (parent + child) */
   commentCount: number;
   hasFile: boolean;
   createTime: Date | undefined;
@@ -297,7 +296,7 @@ export interface PostDetail {
   title: string;
   contents: string;
   /** 없는 경우 빈 배열 */
-  postFile: PostFile[];
+  postFiles: PostFile[];
   createTime: Date | undefined;
 }
 
@@ -3088,7 +3087,7 @@ function createBasePostDetail(): PostDetail {
     category: undefined,
     title: "",
     contents: "",
-    postFile: [],
+    postFiles: [],
     createTime: undefined,
   };
 }
@@ -3113,7 +3112,7 @@ export const PostDetail = {
     if (message.contents !== "") {
       writer.uint32(50).string(message.contents);
     }
-    for (const v of message.postFile) {
+    for (const v of message.postFiles) {
       PostFile.encode(v!, writer.uint32(58).fork()).ldelim();
     }
     if (message.createTime !== undefined) {
@@ -3176,7 +3175,7 @@ export const PostDetail = {
             break;
           }
 
-          message.postFile.push(PostFile.decode(reader, reader.uint32()));
+          message.postFiles.push(PostFile.decode(reader, reader.uint32()));
           continue;
         case 8:
           if (tag !== 66) {
@@ -3202,7 +3201,9 @@ export const PostDetail = {
       category: isSet(object.category) ? Category.fromJSON(object.category) : undefined,
       title: isSet(object.title) ? globalThis.String(object.title) : "",
       contents: isSet(object.contents) ? globalThis.String(object.contents) : "",
-      postFile: globalThis.Array.isArray(object?.postFile) ? object.postFile.map((e: any) => PostFile.fromJSON(e)) : [],
+      postFiles: globalThis.Array.isArray(object?.postFiles)
+        ? object.postFiles.map((e: any) => PostFile.fromJSON(e))
+        : [],
       createTime: isSet(object.createTime) ? fromJsonTimestamp(object.createTime) : undefined,
     };
   },
@@ -3227,8 +3228,8 @@ export const PostDetail = {
     if (message.contents !== undefined) {
       obj.contents = message.contents;
     }
-    if (message.postFile?.length) {
-      obj.postFile = message.postFile.map((e) => PostFile.toJSON(e));
+    if (message.postFiles?.length) {
+      obj.postFiles = message.postFiles.map((e) => PostFile.toJSON(e));
     }
     if (message.createTime !== undefined) {
       obj.createTime = message.createTime.toISOString();
@@ -3253,7 +3254,7 @@ export const PostDetail = {
       : undefined;
     message.title = object.title ?? "";
     message.contents = object.contents ?? "";
-    message.postFile = object.postFile?.map((e) => PostFile.fromPartial(e)) || [];
+    message.postFiles = object.postFiles?.map((e) => PostFile.fromPartial(e)) || [];
     message.createTime = object.createTime ?? undefined;
     return message;
   },
