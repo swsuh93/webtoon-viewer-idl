@@ -35,7 +35,7 @@ service CommentService {
     // Comment 리스트 조회 
     rpc ListComments(ListCommentsRequest) returns (ListCommentsResponse) {
         option (google.api.http) = {
-            get: "/v1/comments/list"
+            get: "/v1/comments"
         };
     }
 }
