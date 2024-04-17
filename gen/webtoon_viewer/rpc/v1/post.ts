@@ -9,8 +9,7 @@ import { Post, PostDetail } from "./types";
 export interface CreatePostRequest {
   title: string;
   contents: string;
-  postCategoryId?: number | undefined;
-  postCategoryName?: string | undefined;
+  categoryId: number;
   files: File[];
 }
 
@@ -29,7 +28,7 @@ export interface UpdatePostRequest {
   postId: number;
   title: string;
   contents: string;
-  postCategoryId: number;
+  categoryId: number;
   /** 삭제 파일 IDs (없으면 빈 배열) */
   deleteFileIds: string[];
   /** 추가 파일 정보 (없으면 빈 배열) */
@@ -63,7 +62,7 @@ export interface ListPostResponse {
 }
 
 function createBaseCreatePostRequest(): CreatePostRequest {
-  return { title: "", contents: "", postCategoryId: undefined, postCategoryName: undefined, files: [] };
+  return { title: "", contents: "", categoryId: 0, files: [] };
 }
 
 export const CreatePostRequest = {
@@ -74,11 +73,8 @@ export const CreatePostRequest = {
     if (message.contents !== "") {
       writer.uint32(18).string(message.contents);
     }
-    if (message.postCategoryId !== undefined) {
-      writer.uint32(24).int64(message.postCategoryId);
-    }
-    if (message.postCategoryName !== undefined) {
-      writer.uint32(34).string(message.postCategoryName);
+    if (message.categoryId !== 0) {
+      writer.uint32(24).int64(message.categoryId);
     }
     for (const v of message.files) {
       File.encode(v!, writer.uint32(42).fork()).ldelim();
@@ -112,14 +108,7 @@ export const CreatePostRequest = {
             break;
           }
 
-          message.postCategoryId = longToNumber(reader.int64() as Long);
-          continue;
-        case 4:
-          if (tag !== 34) {
-            break;
-          }
-
-          message.postCategoryName = reader.string();
+          message.categoryId = longToNumber(reader.int64() as Long);
           continue;
         case 5:
           if (tag !== 42) {
@@ -141,8 +130,7 @@ export const CreatePostRequest = {
     return {
       title: isSet(object.title) ? globalThis.String(object.title) : "",
       contents: isSet(object.contents) ? globalThis.String(object.contents) : "",
-      postCategoryId: isSet(object.postCategoryId) ? globalThis.Number(object.postCategoryId) : undefined,
-      postCategoryName: isSet(object.postCategoryName) ? globalThis.String(object.postCategoryName) : undefined,
+      categoryId: isSet(object.categoryId) ? globalThis.Number(object.categoryId) : 0,
       files: globalThis.Array.isArray(object?.files) ? object.files.map((e: any) => File.fromJSON(e)) : [],
     };
   },
@@ -155,11 +143,8 @@ export const CreatePostRequest = {
     if (message.contents !== undefined) {
       obj.contents = message.contents;
     }
-    if (message.postCategoryId !== undefined) {
-      obj.postCategoryId = Math.round(message.postCategoryId);
-    }
-    if (message.postCategoryName !== undefined) {
-      obj.postCategoryName = message.postCategoryName;
+    if (message.categoryId !== undefined) {
+      obj.categoryId = Math.round(message.categoryId);
     }
     if (message.files?.length) {
       obj.files = message.files.map((e) => File.toJSON(e));
@@ -174,8 +159,7 @@ export const CreatePostRequest = {
     const message = createBaseCreatePostRequest();
     message.title = object.title ?? "";
     message.contents = object.contents ?? "";
-    message.postCategoryId = object.postCategoryId ?? undefined;
-    message.postCategoryName = object.postCategoryName ?? undefined;
+    message.categoryId = object.categoryId ?? 0;
     message.files = object.files?.map((e) => File.fromPartial(e)) || [];
     return message;
   },
@@ -296,7 +280,7 @@ export const GetPostRequest = {
 };
 
 function createBaseUpdatePostRequest(): UpdatePostRequest {
-  return { postId: 0, title: "", contents: "", postCategoryId: 0, deleteFileIds: [], addFiles: [] };
+  return { postId: 0, title: "", contents: "", categoryId: 0, deleteFileIds: [], addFiles: [] };
 }
 
 export const UpdatePostRequest = {
@@ -310,8 +294,8 @@ export const UpdatePostRequest = {
     if (message.contents !== "") {
       writer.uint32(26).string(message.contents);
     }
-    if (message.postCategoryId !== 0) {
-      writer.uint32(32).int64(message.postCategoryId);
+    if (message.categoryId !== 0) {
+      writer.uint32(32).int64(message.categoryId);
     }
     for (const v of message.deleteFileIds) {
       writer.uint32(42).string(v!);
@@ -355,7 +339,7 @@ export const UpdatePostRequest = {
             break;
           }
 
-          message.postCategoryId = longToNumber(reader.int64() as Long);
+          message.categoryId = longToNumber(reader.int64() as Long);
           continue;
         case 5:
           if (tag !== 42) {
@@ -385,7 +369,7 @@ export const UpdatePostRequest = {
       postId: isSet(object.postId) ? globalThis.Number(object.postId) : 0,
       title: isSet(object.title) ? globalThis.String(object.title) : "",
       contents: isSet(object.contents) ? globalThis.String(object.contents) : "",
-      postCategoryId: isSet(object.postCategoryId) ? globalThis.Number(object.postCategoryId) : 0,
+      categoryId: isSet(object.categoryId) ? globalThis.Number(object.categoryId) : 0,
       deleteFileIds: globalThis.Array.isArray(object?.deleteFileIds)
         ? object.deleteFileIds.map((e: any) => globalThis.String(e))
         : [],
@@ -404,8 +388,8 @@ export const UpdatePostRequest = {
     if (message.contents !== undefined) {
       obj.contents = message.contents;
     }
-    if (message.postCategoryId !== undefined) {
-      obj.postCategoryId = Math.round(message.postCategoryId);
+    if (message.categoryId !== undefined) {
+      obj.categoryId = Math.round(message.categoryId);
     }
     if (message.deleteFileIds?.length) {
       obj.deleteFileIds = message.deleteFileIds;
@@ -424,7 +408,7 @@ export const UpdatePostRequest = {
     message.postId = object.postId ?? 0;
     message.title = object.title ?? "";
     message.contents = object.contents ?? "";
-    message.postCategoryId = object.postCategoryId ?? 0;
+    message.categoryId = object.categoryId ?? 0;
     message.deleteFileIds = object.deleteFileIds?.map((e) => e) || [];
     message.addFiles = object.addFiles?.map((e) => File.fromPartial(e)) || [];
     return message;
