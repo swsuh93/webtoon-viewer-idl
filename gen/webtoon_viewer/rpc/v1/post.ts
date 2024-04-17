@@ -7,6 +7,7 @@ import { File } from "./file";
 import { Post, PostDetail } from "./types";
 
 export interface CreatePostRequest {
+  projectId: number;
   title: string;
   contents: string;
   categoryId: number;
@@ -62,19 +63,22 @@ export interface ListPostResponse {
 }
 
 function createBaseCreatePostRequest(): CreatePostRequest {
-  return { title: "", contents: "", categoryId: 0, files: [] };
+  return { projectId: 0, title: "", contents: "", categoryId: 0, files: [] };
 }
 
 export const CreatePostRequest = {
   encode(message: CreatePostRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.projectId !== 0) {
+      writer.uint32(8).int64(message.projectId);
+    }
     if (message.title !== "") {
-      writer.uint32(10).string(message.title);
+      writer.uint32(18).string(message.title);
     }
     if (message.contents !== "") {
-      writer.uint32(18).string(message.contents);
+      writer.uint32(26).string(message.contents);
     }
     if (message.categoryId !== 0) {
-      writer.uint32(24).int64(message.categoryId);
+      writer.uint32(32).int64(message.categoryId);
     }
     for (const v of message.files) {
       File.encode(v!, writer.uint32(42).fork()).ldelim();
@@ -90,21 +94,28 @@ export const CreatePostRequest = {
       const tag = reader.uint32();
       switch (tag >>> 3) {
         case 1:
-          if (tag !== 10) {
+          if (tag !== 8) {
             break;
           }
 
-          message.title = reader.string();
+          message.projectId = longToNumber(reader.int64() as Long);
           continue;
         case 2:
           if (tag !== 18) {
             break;
           }
 
-          message.contents = reader.string();
+          message.title = reader.string();
           continue;
         case 3:
-          if (tag !== 24) {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.contents = reader.string();
+          continue;
+        case 4:
+          if (tag !== 32) {
             break;
           }
 
@@ -128,6 +139,7 @@ export const CreatePostRequest = {
 
   fromJSON(object: any): CreatePostRequest {
     return {
+      projectId: isSet(object.projectId) ? globalThis.Number(object.projectId) : 0,
       title: isSet(object.title) ? globalThis.String(object.title) : "",
       contents: isSet(object.contents) ? globalThis.String(object.contents) : "",
       categoryId: isSet(object.categoryId) ? globalThis.Number(object.categoryId) : 0,
@@ -137,6 +149,9 @@ export const CreatePostRequest = {
 
   toJSON(message: CreatePostRequest): unknown {
     const obj: any = {};
+    if (message.projectId !== undefined) {
+      obj.projectId = Math.round(message.projectId);
+    }
     if (message.title !== undefined) {
       obj.title = message.title;
     }
@@ -157,6 +172,7 @@ export const CreatePostRequest = {
   },
   fromPartial<I extends Exact<DeepPartial<CreatePostRequest>, I>>(object: I): CreatePostRequest {
     const message = createBaseCreatePostRequest();
+    message.projectId = object.projectId ?? 0;
     message.title = object.title ?? "";
     message.contents = object.contents ?? "";
     message.categoryId = object.categoryId ?? 0;
