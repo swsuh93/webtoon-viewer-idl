@@ -1,4 +1,5 @@
 /* eslint-disable */
+import Long from "long";
 import _m0 from "protobufjs/minimal";
 
 export interface File {
@@ -13,6 +14,7 @@ export interface File {
 }
 
 export interface UploadImageRequest {
+  projectId: number;
   image: File | undefined;
 }
 
@@ -194,13 +196,16 @@ export const File = {
 };
 
 function createBaseUploadImageRequest(): UploadImageRequest {
-  return { image: undefined };
+  return { projectId: 0, image: undefined };
 }
 
 export const UploadImageRequest = {
   encode(message: UploadImageRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.projectId !== 0) {
+      writer.uint32(8).int64(message.projectId);
+    }
     if (message.image !== undefined) {
-      File.encode(message.image, writer.uint32(10).fork()).ldelim();
+      File.encode(message.image, writer.uint32(18).fork()).ldelim();
     }
     return writer;
   },
@@ -213,7 +218,14 @@ export const UploadImageRequest = {
       const tag = reader.uint32();
       switch (tag >>> 3) {
         case 1:
-          if (tag !== 10) {
+          if (tag !== 8) {
+            break;
+          }
+
+          message.projectId = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 18) {
             break;
           }
 
@@ -229,11 +241,17 @@ export const UploadImageRequest = {
   },
 
   fromJSON(object: any): UploadImageRequest {
-    return { image: isSet(object.image) ? File.fromJSON(object.image) : undefined };
+    return {
+      projectId: isSet(object.projectId) ? globalThis.Number(object.projectId) : 0,
+      image: isSet(object.image) ? File.fromJSON(object.image) : undefined,
+    };
   },
 
   toJSON(message: UploadImageRequest): unknown {
     const obj: any = {};
+    if (message.projectId !== undefined) {
+      obj.projectId = Math.round(message.projectId);
+    }
     if (message.image !== undefined) {
       obj.image = File.toJSON(message.image);
     }
@@ -245,6 +263,7 @@ export const UploadImageRequest = {
   },
   fromPartial<I extends Exact<DeepPartial<UploadImageRequest>, I>>(object: I): UploadImageRequest {
     const message = createBaseUploadImageRequest();
+    message.projectId = object.projectId ?? 0;
     message.image = (object.image !== undefined && object.image !== null) ? File.fromPartial(object.image) : undefined;
     return message;
   },
@@ -368,6 +387,18 @@ type DeepPartial<T> = T extends Builtin ? T
 type KeysOfUnion<T> = T extends T ? keyof T : never;
 type Exact<P, I extends P> = P extends Builtin ? P
   : P & { [K in keyof P]: Exact<P[K], I[K]> } & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
+
+function longToNumber(long: Long): number {
+  if (long.gt(globalThis.Number.MAX_SAFE_INTEGER)) {
+    throw new globalThis.Error("Value is larger than Number.MAX_SAFE_INTEGER");
+  }
+  return long.toNumber();
+}
+
+if (_m0.util.Long !== Long) {
+  _m0.util.Long = Long as any;
+  _m0.configure();
+}
 
 function isSet(value: any): boolean {
   return value !== null && value !== undefined;
