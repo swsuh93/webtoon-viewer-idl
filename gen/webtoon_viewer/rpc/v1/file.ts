@@ -8,6 +8,8 @@ export interface File {
   mimeType: string;
   buffer: Uint8Array;
   size: number;
+  height?: number | undefined;
+  width?: number | undefined;
 }
 
 export interface UploadImageRequest {
@@ -19,7 +21,16 @@ export interface UploadImageResponse {
 }
 
 function createBaseFile(): File {
-  return { fieldName: "", originalName: "", encoding: "", mimeType: "", buffer: new Uint8Array(0), size: 0 };
+  return {
+    fieldName: "",
+    originalName: "",
+    encoding: "",
+    mimeType: "",
+    buffer: new Uint8Array(0),
+    size: 0,
+    height: undefined,
+    width: undefined,
+  };
 }
 
 export const File = {
@@ -41,6 +52,12 @@ export const File = {
     }
     if (message.size !== 0) {
       writer.uint32(48).int32(message.size);
+    }
+    if (message.height !== undefined) {
+      writer.uint32(56).int32(message.height);
+    }
+    if (message.width !== undefined) {
+      writer.uint32(64).int32(message.width);
     }
     return writer;
   },
@@ -94,6 +111,20 @@ export const File = {
 
           message.size = reader.int32();
           continue;
+        case 7:
+          if (tag !== 56) {
+            break;
+          }
+
+          message.height = reader.int32();
+          continue;
+        case 8:
+          if (tag !== 64) {
+            break;
+          }
+
+          message.width = reader.int32();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -111,6 +142,8 @@ export const File = {
       mimeType: isSet(object.mimeType) ? globalThis.String(object.mimeType) : "",
       buffer: isSet(object.buffer) ? bytesFromBase64(object.buffer) : new Uint8Array(0),
       size: isSet(object.size) ? globalThis.Number(object.size) : 0,
+      height: isSet(object.height) ? globalThis.Number(object.height) : undefined,
+      width: isSet(object.width) ? globalThis.Number(object.width) : undefined,
     };
   },
 
@@ -134,6 +167,12 @@ export const File = {
     if (message.size !== undefined) {
       obj.size = Math.round(message.size);
     }
+    if (message.height !== undefined) {
+      obj.height = Math.round(message.height);
+    }
+    if (message.width !== undefined) {
+      obj.width = Math.round(message.width);
+    }
     return obj;
   },
 
@@ -148,6 +187,8 @@ export const File = {
     message.mimeType = object.mimeType ?? "";
     message.buffer = object.buffer ?? new Uint8Array(0);
     message.size = object.size ?? 0;
+    message.height = object.height ?? undefined;
+    message.width = object.width ?? undefined;
     return message;
   },
 };

@@ -22,6 +22,8 @@ message File {
     string mime_type = 4;
     bytes buffer = 5;
     int32 size = 6;
+    optional int32 height = 7;
+    optional int32 width = 8;
 }
 
 message UploadImageRequest {
