@@ -31,7 +31,7 @@ export interface UpdatePostRequest {
   contents: string;
   categoryId: number;
   /** 삭제 파일 IDs (없으면 빈 배열) */
-  deleteFileIds: string[];
+  deleteFileIds: number[];
   /** 추가 파일 정보 (없으면 빈 배열) */
   addFiles: File[];
 }
@@ -313,9 +313,11 @@ export const UpdatePostRequest = {
     if (message.categoryId !== 0) {
       writer.uint32(32).int64(message.categoryId);
     }
+    writer.uint32(42).fork();
     for (const v of message.deleteFileIds) {
-      writer.uint32(42).string(v!);
+      writer.int64(v);
     }
+    writer.ldelim();
     for (const v of message.addFiles) {
       File.encode(v!, writer.uint32(50).fork()).ldelim();
     }
@@ -358,12 +360,22 @@ export const UpdatePostRequest = {
           message.categoryId = longToNumber(reader.int64() as Long);
           continue;
         case 5:
-          if (tag !== 42) {
-            break;
+          if (tag === 40) {
+            message.deleteFileIds.push(longToNumber(reader.int64() as Long));
+
+            continue;
           }
 
-          message.deleteFileIds.push(reader.string());
-          continue;
+          if (tag === 42) {
+            const end2 = reader.uint32() + reader.pos;
+            while (reader.pos < end2) {
+              message.deleteFileIds.push(longToNumber(reader.int64() as Long));
+            }
+
+            continue;
+          }
+
+          break;
         case 6:
           if (tag !== 50) {
             break;
@@ -387,7 +399,7 @@ export const UpdatePostRequest = {
       contents: isSet(object.contents) ? globalThis.String(object.contents) : "",
       categoryId: isSet(object.categoryId) ? globalThis.Number(object.categoryId) : 0,
       deleteFileIds: globalThis.Array.isArray(object?.deleteFileIds)
-        ? object.deleteFileIds.map((e: any) => globalThis.String(e))
+        ? object.deleteFileIds.map((e: any) => globalThis.Number(e))
         : [],
       addFiles: globalThis.Array.isArray(object?.addFiles) ? object.addFiles.map((e: any) => File.fromJSON(e)) : [],
     };
@@ -408,7 +420,7 @@ export const UpdatePostRequest = {
       obj.categoryId = Math.round(message.categoryId);
     }
     if (message.deleteFileIds?.length) {
-      obj.deleteFileIds = message.deleteFileIds;
+      obj.deleteFileIds = message.deleteFileIds.map((e) => Math.round(e));
     }
     if (message.addFiles?.length) {
       obj.addFiles = message.addFiles.map((e) => File.toJSON(e));

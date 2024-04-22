@@ -74,7 +74,7 @@ message UpdatePostRequest {
     string contents = 3;
     int64 category_id = 4;
     // 삭제 파일 IDs (없으면 빈 배열)
-    repeated string delete_file_ids = 5;
+    repeated int64 delete_file_ids = 5;
     // 추가 파일 정보 (없으면 빈 배열)
     repeated File add_files = 6;
 }
