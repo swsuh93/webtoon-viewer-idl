@@ -36,7 +36,7 @@ export interface UpdatePostRequest {
   addFiles: File[];
 }
 
-export interface ListPostRequest {
+export interface ListPostsRequest {
   /** Post가 포함된 Project ID */
   projectId: number;
   /** Post 조회를 시작 인덱스 (쿼리) */
@@ -55,7 +55,7 @@ export interface ListPostRequest {
   keyword?: string | undefined;
 }
 
-export interface ListPostResponse {
+export interface ListPostsResponse {
   /** 전체 Post 개수 */
   totalCount: number;
   /** Post 배열 정보 */
@@ -431,12 +431,12 @@ export const UpdatePostRequest = {
   },
 };
 
-function createBaseListPostRequest(): ListPostRequest {
+function createBaseListPostsRequest(): ListPostsRequest {
   return { projectId: 0, skip: 0, limit: 0, categoryId: undefined, postSearchTarget: undefined, keyword: undefined };
 }
 
-export const ListPostRequest = {
-  encode(message: ListPostRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+export const ListPostsRequest = {
+  encode(message: ListPostsRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
     if (message.projectId !== 0) {
       writer.uint32(8).int64(message.projectId);
     }
@@ -458,10 +458,10 @@ export const ListPostRequest = {
     return writer;
   },
 
-  decode(input: _m0.Reader | Uint8Array, length?: number): ListPostRequest {
+  decode(input: _m0.Reader | Uint8Array, length?: number): ListPostsRequest {
     const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
     let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseListPostRequest();
+    const message = createBaseListPostsRequest();
     while (reader.pos < end) {
       const tag = reader.uint32();
       switch (tag >>> 3) {
@@ -516,7 +516,7 @@ export const ListPostRequest = {
     return message;
   },
 
-  fromJSON(object: any): ListPostRequest {
+  fromJSON(object: any): ListPostsRequest {
     return {
       projectId: isSet(object.projectId) ? globalThis.Number(object.projectId) : 0,
       skip: isSet(object.skip) ? globalThis.Number(object.skip) : 0,
@@ -527,7 +527,7 @@ export const ListPostRequest = {
     };
   },
 
-  toJSON(message: ListPostRequest): unknown {
+  toJSON(message: ListPostsRequest): unknown {
     const obj: any = {};
     if (message.projectId !== undefined) {
       obj.projectId = Math.round(message.projectId);
@@ -550,11 +550,11 @@ export const ListPostRequest = {
     return obj;
   },
 
-  create<I extends Exact<DeepPartial<ListPostRequest>, I>>(base?: I): ListPostRequest {
-    return ListPostRequest.fromPartial(base ?? ({} as any));
+  create<I extends Exact<DeepPartial<ListPostsRequest>, I>>(base?: I): ListPostsRequest {
+    return ListPostsRequest.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<ListPostRequest>, I>>(object: I): ListPostRequest {
-    const message = createBaseListPostRequest();
+  fromPartial<I extends Exact<DeepPartial<ListPostsRequest>, I>>(object: I): ListPostsRequest {
+    const message = createBaseListPostsRequest();
     message.projectId = object.projectId ?? 0;
     message.skip = object.skip ?? 0;
     message.limit = object.limit ?? 0;
@@ -565,12 +565,12 @@ export const ListPostRequest = {
   },
 };
 
-function createBaseListPostResponse(): ListPostResponse {
+function createBaseListPostsResponse(): ListPostsResponse {
   return { totalCount: 0, posts: [] };
 }
 
-export const ListPostResponse = {
-  encode(message: ListPostResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+export const ListPostsResponse = {
+  encode(message: ListPostsResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
     if (message.totalCount !== 0) {
       writer.uint32(8).int32(message.totalCount);
     }
@@ -580,10 +580,10 @@ export const ListPostResponse = {
     return writer;
   },
 
-  decode(input: _m0.Reader | Uint8Array, length?: number): ListPostResponse {
+  decode(input: _m0.Reader | Uint8Array, length?: number): ListPostsResponse {
     const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
     let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseListPostResponse();
+    const message = createBaseListPostsResponse();
     while (reader.pos < end) {
       const tag = reader.uint32();
       switch (tag >>> 3) {
@@ -610,14 +610,14 @@ export const ListPostResponse = {
     return message;
   },
 
-  fromJSON(object: any): ListPostResponse {
+  fromJSON(object: any): ListPostsResponse {
     return {
       totalCount: isSet(object.totalCount) ? globalThis.Number(object.totalCount) : 0,
       posts: globalThis.Array.isArray(object?.posts) ? object.posts.map((e: any) => Post.fromJSON(e)) : [],
     };
   },
 
-  toJSON(message: ListPostResponse): unknown {
+  toJSON(message: ListPostsResponse): unknown {
     const obj: any = {};
     if (message.totalCount !== undefined) {
       obj.totalCount = Math.round(message.totalCount);
@@ -628,11 +628,11 @@ export const ListPostResponse = {
     return obj;
   },
 
-  create<I extends Exact<DeepPartial<ListPostResponse>, I>>(base?: I): ListPostResponse {
-    return ListPostResponse.fromPartial(base ?? ({} as any));
+  create<I extends Exact<DeepPartial<ListPostsResponse>, I>>(base?: I): ListPostsResponse {
+    return ListPostsResponse.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<ListPostResponse>, I>>(object: I): ListPostResponse {
-    const message = createBaseListPostResponse();
+  fromPartial<I extends Exact<DeepPartial<ListPostsResponse>, I>>(object: I): ListPostsResponse {
+    const message = createBaseListPostsResponse();
     message.totalCount = object.totalCount ?? 0;
     message.posts = object.posts?.map((e) => Post.fromPartial(e)) || [];
     return message;
@@ -649,7 +649,7 @@ export interface PostService {
   /** 게시글 업데이트 */
   UpdatePost(request: UpdatePostRequest): Promise<PostDetail>;
   /** 게시글 리스트 조회 */
-  ListPosts(request: ListPostRequest): Promise<ListPostResponse>;
+  ListPosts(request: ListPostsRequest): Promise<ListPostsResponse>;
 }
 
 export const PostServiceServiceName = "webtoon_viewer.rpc.v1.PostService";
@@ -689,10 +689,10 @@ export class PostServiceClientImpl implements PostService {
     return promise.then((data) => PostDetail.decode(_m0.Reader.create(data)));
   }
 
-  ListPosts(request: ListPostRequest): Promise<ListPostResponse> {
-    const data = ListPostRequest.encode(request).finish();
+  ListPosts(request: ListPostsRequest): Promise<ListPostsResponse> {
+    const data = ListPostsRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "ListPosts", data);
-    return promise.then((data) => ListPostResponse.decode(_m0.Reader.create(data)));
+    return promise.then((data) => ListPostsResponse.decode(_m0.Reader.create(data)));
   }
 }
 
