@@ -40,7 +40,7 @@ service PostService {
     };
 
     // 게시글 리스트 조회
-    rpc ListPosts(ListPostRequest) returns (ListPostResponse) {
+    rpc ListPosts(ListPostsRequest) returns (ListPostsResponse) {
         option (google.api.http) = {
             get: "/v1/posts"
         };
@@ -79,7 +79,7 @@ message UpdatePostRequest {
     repeated File add_files = 6;
 }
 
-message ListPostRequest {
+message ListPostsRequest {
     // Post가 포함된 Project ID
     int64 project_id = 1;
     // Post 조회를 시작 인덱스 (쿼리)
@@ -94,7 +94,7 @@ message ListPostRequest {
     optional string keyword = 6;
 }
 
-message ListPostResponse {
+message ListPostsResponse {
     // 전체 Post 개수
     int32 total_count = 1;
     // Post 배열 정보
