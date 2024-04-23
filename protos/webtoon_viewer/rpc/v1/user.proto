@@ -3,6 +3,7 @@ package webtoon_viewer.rpc.v1;
 
 import "google/api/annotations.proto";
 import "google/protobuf/empty.proto";
+import "webtoon_viewer/rpc/v1/types.proto";
 
 service UserService {
     rpc CreateUser(CreateUserRequest) returns (User) {
@@ -24,14 +25,6 @@ service UserService {
             get: "/v1/users/me"
         };
     };
-}
-
-message User {
-    int64 id = 1;
-    // 로그인 아이디
-    string email = 2;
-    // 회원 닉네임
-    string nickname = 3;
 }
 
 message CreateUserRequest {

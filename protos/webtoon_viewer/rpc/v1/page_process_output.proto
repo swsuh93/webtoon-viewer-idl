@@ -3,11 +3,9 @@ syntax = "proto3";
 package webtoon_viewer.rpc.v1;
 
 import "google/api/annotations.proto";
-import "google/protobuf/timestamp.proto";
 import "google/protobuf/empty.proto";
 
-import "webtoon_viewer/rpc/v1/enum.proto";
-import "webtoon_viewer/rpc/v1/output_reaction.proto";
+import "webtoon_viewer/rpc/v1/types.proto";
 import "webtoon_viewer/rpc/v1/file.proto";
 
 service PageProcessOutputService {
@@ -33,34 +31,6 @@ service PageProcessOutputService {
             body: "*"
         };
     };
-}
-
-message PageProcessOutput {
-    // 페이지-공정-아웃풋 ID
-    int64 id = 1;
-    // 페이지-공정-아웃풋 버전
-    int32 version = 2;
-    // 페이지-공정-아웃풋 이미지 key & url
-    string image = 3;
-    // 파일명
-    string filename =4;
-
-    message Detail {
-        // 페이지-공정-아웃풋 ID
-        int64 id = 1;
-        // 페이지-공정-아웃풋 버전
-        int32 version = 2;
-        // 페이지-공정-아웃풋 이미지 key & url
-        string image = 3;
-        // 파일명
-        string filename =4;
-        optional OutputReaction my_reaction = 5;
-        // 해당 페이지-공정-아웃풋 리액션 목록
-        repeated OutputReactionStatistic output_reaction_statistics = 6;
-        // 현재 View 상태
-        optional bool is_view = 7;
-        bool latest_version = 8;
-    }
 }
 
 message CreateEpisodePageProcessOutputRequest {

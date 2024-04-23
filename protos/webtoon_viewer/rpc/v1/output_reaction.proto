@@ -2,10 +2,10 @@ syntax = "proto3";
 package webtoon_viewer.rpc.v1;
 
 import "google/api/annotations.proto";
-import "google/protobuf/timestamp.proto";
 import "google/protobuf/empty.proto";
 
 import "webtoon_viewer/rpc/v1/enum.proto";
+import "webtoon_viewer/rpc/v1/types.proto";
 
 service OutputReactionService {
     rpc CreateOutputReaction(CreateOutputReactionRequest) returns (OutputReaction) {
@@ -20,17 +20,6 @@ service OutputReactionService {
             delete: "/v1/output-reactions/{output_reaction_id}"
         };
     };
-}
-
-message OutputReaction {
-    int64 id = 1;
-    // 리액션 타입
-    ReactionType reaction_type = 2;
-}
-
-message OutputReactionStatistic {
-    ReactionType reaction_type = 1;
-    int32 reaction_count = 2;
 }
 
 message CreateOutputReactionRequest {
