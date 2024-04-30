@@ -58,7 +58,7 @@ message BatchCreateEpisodePageProcessOutputRequest {
     */
     
     repeated int64 page_process_ids = 1;
-    optional int64 pre_process_id = 2;
+    int64 episode_process_id = 2;
     
     repeated File images = 3;
 }

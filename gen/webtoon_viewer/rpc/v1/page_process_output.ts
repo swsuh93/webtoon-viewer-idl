@@ -25,7 +25,7 @@ export interface DeleteEpisodePageProcessOutputRequest {
  */
 export interface BatchCreateEpisodePageProcessOutputRequest {
   pageProcessIds: number[];
-  preProcessId?: number | undefined;
+  episodeProcessId: number;
   images: File[];
 }
 
@@ -175,7 +175,7 @@ export const DeleteEpisodePageProcessOutputRequest = {
 };
 
 function createBaseBatchCreateEpisodePageProcessOutputRequest(): BatchCreateEpisodePageProcessOutputRequest {
-  return { pageProcessIds: [], preProcessId: undefined, images: [] };
+  return { pageProcessIds: [], episodeProcessId: 0, images: [] };
 }
 
 export const BatchCreateEpisodePageProcessOutputRequest = {
@@ -185,8 +185,8 @@ export const BatchCreateEpisodePageProcessOutputRequest = {
       writer.int64(v);
     }
     writer.ldelim();
-    if (message.preProcessId !== undefined) {
-      writer.uint32(16).int64(message.preProcessId);
+    if (message.episodeProcessId !== 0) {
+      writer.uint32(16).int64(message.episodeProcessId);
     }
     for (const v of message.images) {
       File.encode(v!, writer.uint32(26).fork()).ldelim();
@@ -223,7 +223,7 @@ export const BatchCreateEpisodePageProcessOutputRequest = {
             break;
           }
 
-          message.preProcessId = longToNumber(reader.int64() as Long);
+          message.episodeProcessId = longToNumber(reader.int64() as Long);
           continue;
         case 3:
           if (tag !== 26) {
@@ -246,7 +246,7 @@ export const BatchCreateEpisodePageProcessOutputRequest = {
       pageProcessIds: globalThis.Array.isArray(object?.pageProcessIds)
         ? object.pageProcessIds.map((e: any) => globalThis.Number(e))
         : [],
-      preProcessId: isSet(object.preProcessId) ? globalThis.Number(object.preProcessId) : undefined,
+      episodeProcessId: isSet(object.episodeProcessId) ? globalThis.Number(object.episodeProcessId) : 0,
       images: globalThis.Array.isArray(object?.images) ? object.images.map((e: any) => File.fromJSON(e)) : [],
     };
   },
@@ -256,8 +256,8 @@ export const BatchCreateEpisodePageProcessOutputRequest = {
     if (message.pageProcessIds?.length) {
       obj.pageProcessIds = message.pageProcessIds.map((e) => Math.round(e));
     }
-    if (message.preProcessId !== undefined) {
-      obj.preProcessId = Math.round(message.preProcessId);
+    if (message.episodeProcessId !== undefined) {
+      obj.episodeProcessId = Math.round(message.episodeProcessId);
     }
     if (message.images?.length) {
       obj.images = message.images.map((e) => File.toJSON(e));
@@ -275,7 +275,7 @@ export const BatchCreateEpisodePageProcessOutputRequest = {
   ): BatchCreateEpisodePageProcessOutputRequest {
     const message = createBaseBatchCreateEpisodePageProcessOutputRequest();
     message.pageProcessIds = object.pageProcessIds?.map((e) => e) || [];
-    message.preProcessId = object.preProcessId ?? undefined;
+    message.episodeProcessId = object.episodeProcessId ?? 0;
     message.images = object.images?.map((e) => File.fromPartial(e)) || [];
     return message;
   },
