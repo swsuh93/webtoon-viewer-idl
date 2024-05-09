@@ -47,6 +47,14 @@ export interface CreateEpisodeRequest {
   projectId: number;
   /** 회차 이름 */
   name: string;
+  /** 회차 컷 수 사용 여부 */
+  useEpisodeCutCount: boolean;
+  /** 회차 컷 수 */
+  cutCount?:
+    | number
+    | undefined;
+  /** 트리트먼트 */
+  treatment?: string | undefined;
 }
 
 export interface ListEpisodesRequest {
@@ -349,7 +357,7 @@ export const CreateProjectRequest = {
 };
 
 function createBaseCreateEpisodeRequest(): CreateEpisodeRequest {
-  return { projectId: 0, name: "" };
+  return { projectId: 0, name: "", useEpisodeCutCount: false, cutCount: undefined, treatment: undefined };
 }
 
 export const CreateEpisodeRequest = {
@@ -359,6 +367,15 @@ export const CreateEpisodeRequest = {
     }
     if (message.name !== "") {
       writer.uint32(18).string(message.name);
+    }
+    if (message.useEpisodeCutCount === true) {
+      writer.uint32(24).bool(message.useEpisodeCutCount);
+    }
+    if (message.cutCount !== undefined) {
+      writer.uint32(32).int32(message.cutCount);
+    }
+    if (message.treatment !== undefined) {
+      writer.uint32(42).string(message.treatment);
     }
     return writer;
   },
@@ -384,6 +401,27 @@ export const CreateEpisodeRequest = {
 
           message.name = reader.string();
           continue;
+        case 3:
+          if (tag !== 24) {
+            break;
+          }
+
+          message.useEpisodeCutCount = reader.bool();
+          continue;
+        case 4:
+          if (tag !== 32) {
+            break;
+          }
+
+          message.cutCount = reader.int32();
+          continue;
+        case 5:
+          if (tag !== 42) {
+            break;
+          }
+
+          message.treatment = reader.string();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -397,6 +435,9 @@ export const CreateEpisodeRequest = {
     return {
       projectId: isSet(object.projectId) ? globalThis.Number(object.projectId) : 0,
       name: isSet(object.name) ? globalThis.String(object.name) : "",
+      useEpisodeCutCount: isSet(object.useEpisodeCutCount) ? globalThis.Boolean(object.useEpisodeCutCount) : false,
+      cutCount: isSet(object.cutCount) ? globalThis.Number(object.cutCount) : undefined,
+      treatment: isSet(object.treatment) ? globalThis.String(object.treatment) : undefined,
     };
   },
 
@@ -408,6 +449,15 @@ export const CreateEpisodeRequest = {
     if (message.name !== undefined) {
       obj.name = message.name;
     }
+    if (message.useEpisodeCutCount !== undefined) {
+      obj.useEpisodeCutCount = message.useEpisodeCutCount;
+    }
+    if (message.cutCount !== undefined) {
+      obj.cutCount = Math.round(message.cutCount);
+    }
+    if (message.treatment !== undefined) {
+      obj.treatment = message.treatment;
+    }
     return obj;
   },
 
@@ -418,6 +468,9 @@ export const CreateEpisodeRequest = {
     const message = createBaseCreateEpisodeRequest();
     message.projectId = object.projectId ?? 0;
     message.name = object.name ?? "";
+    message.useEpisodeCutCount = object.useEpisodeCutCount ?? false;
+    message.cutCount = object.cutCount ?? undefined;
+    message.treatment = object.treatment ?? undefined;
     return message;
   },
 };

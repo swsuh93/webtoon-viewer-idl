@@ -61,6 +61,12 @@ message UpdateEpisodeRequest {
     int64 episode_id = 1;
     // 회차 이름
     string name = 2;
+    // 회차 컷 수 사용 여부
+    bool use_episode_cut_count = 3;
+    // 회차 컷 수 
+    optional int32 cut_count = 4;
+    // 트리트먼트
+    optional string treatment = 5;
 }
 
 message UpdateEpisodeResponse {
@@ -68,6 +74,12 @@ message UpdateEpisodeResponse {
     int64 episode_id = 1;
     // 회차 이름
     string name = 2;
+    // 회차 컷 수 사용 여부
+    bool use_episode_cut_count = 3;
+    // 회차 컷 수 
+    optional int32 cut_count = 4;
+    // 트리트먼트
+    optional string treatment = 5;
 }
 
 message GetEpisodeResponse {

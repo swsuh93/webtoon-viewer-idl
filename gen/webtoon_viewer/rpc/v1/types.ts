@@ -68,12 +68,30 @@ export interface Episode {
   id: number;
   name: string;
   status: Status;
+  /** 회차 컷 수 사용 여부 */
+  useEpisodeCutCount: boolean;
+  /** 회차 컷 수 */
+  cutCount?:
+    | number
+    | undefined;
+  /** 트리트먼트 */
+  treatment?: string | undefined;
 }
 
 export interface EpisodeDetail {
   id: number;
   name: string;
   status: Status;
+  /** 회차 컷 수 사용 여부 */
+  useEpisodeCutCount: boolean;
+  /** 회차 컷 수 */
+  cutCount?:
+    | number
+    | undefined;
+  /** 트리트먼트 */
+  treatment?:
+    | string
+    | undefined;
   /** 회차 페이지내 컷 수 합 */
   totalCutCount: number;
   /** 회차 완료 시간(완료 된 경우) */
@@ -674,7 +692,7 @@ export const ProjectProcess = {
 };
 
 function createBaseEpisode(): Episode {
-  return { id: 0, name: "", status: 0 };
+  return { id: 0, name: "", status: 0, useEpisodeCutCount: false, cutCount: undefined, treatment: undefined };
 }
 
 export const Episode = {
@@ -687,6 +705,15 @@ export const Episode = {
     }
     if (message.status !== 0) {
       writer.uint32(24).int32(message.status);
+    }
+    if (message.useEpisodeCutCount === true) {
+      writer.uint32(32).bool(message.useEpisodeCutCount);
+    }
+    if (message.cutCount !== undefined) {
+      writer.uint32(40).int32(message.cutCount);
+    }
+    if (message.treatment !== undefined) {
+      writer.uint32(50).string(message.treatment);
     }
     return writer;
   },
@@ -719,6 +746,27 @@ export const Episode = {
 
           message.status = reader.int32() as any;
           continue;
+        case 4:
+          if (tag !== 32) {
+            break;
+          }
+
+          message.useEpisodeCutCount = reader.bool();
+          continue;
+        case 5:
+          if (tag !== 40) {
+            break;
+          }
+
+          message.cutCount = reader.int32();
+          continue;
+        case 6:
+          if (tag !== 50) {
+            break;
+          }
+
+          message.treatment = reader.string();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -733,6 +781,9 @@ export const Episode = {
       id: isSet(object.id) ? globalThis.Number(object.id) : 0,
       name: isSet(object.name) ? globalThis.String(object.name) : "",
       status: isSet(object.status) ? statusFromJSON(object.status) : 0,
+      useEpisodeCutCount: isSet(object.useEpisodeCutCount) ? globalThis.Boolean(object.useEpisodeCutCount) : false,
+      cutCount: isSet(object.cutCount) ? globalThis.Number(object.cutCount) : undefined,
+      treatment: isSet(object.treatment) ? globalThis.String(object.treatment) : undefined,
     };
   },
 
@@ -747,6 +798,15 @@ export const Episode = {
     if (message.status !== undefined) {
       obj.status = statusToJSON(message.status);
     }
+    if (message.useEpisodeCutCount !== undefined) {
+      obj.useEpisodeCutCount = message.useEpisodeCutCount;
+    }
+    if (message.cutCount !== undefined) {
+      obj.cutCount = Math.round(message.cutCount);
+    }
+    if (message.treatment !== undefined) {
+      obj.treatment = message.treatment;
+    }
     return obj;
   },
 
@@ -758,6 +818,9 @@ export const Episode = {
     message.id = object.id ?? 0;
     message.name = object.name ?? "";
     message.status = object.status ?? 0;
+    message.useEpisodeCutCount = object.useEpisodeCutCount ?? false;
+    message.cutCount = object.cutCount ?? undefined;
+    message.treatment = object.treatment ?? undefined;
     return message;
   },
 };
@@ -767,6 +830,9 @@ function createBaseEpisodeDetail(): EpisodeDetail {
     id: 0,
     name: "",
     status: 0,
+    useEpisodeCutCount: false,
+    cutCount: undefined,
+    treatment: undefined,
     totalCutCount: 0,
     completeTime: undefined,
     episodeProcesses: [],
@@ -785,17 +851,26 @@ export const EpisodeDetail = {
     if (message.status !== 0) {
       writer.uint32(24).int32(message.status);
     }
+    if (message.useEpisodeCutCount === true) {
+      writer.uint32(32).bool(message.useEpisodeCutCount);
+    }
+    if (message.cutCount !== undefined) {
+      writer.uint32(40).int32(message.cutCount);
+    }
+    if (message.treatment !== undefined) {
+      writer.uint32(50).string(message.treatment);
+    }
     if (message.totalCutCount !== 0) {
-      writer.uint32(32).int32(message.totalCutCount);
+      writer.uint32(56).int32(message.totalCutCount);
     }
     if (message.completeTime !== undefined) {
-      Timestamp.encode(toTimestamp(message.completeTime), writer.uint32(42).fork()).ldelim();
+      Timestamp.encode(toTimestamp(message.completeTime), writer.uint32(66).fork()).ldelim();
     }
     for (const v of message.episodeProcesses) {
-      EpisodeProcessStatus.encode(v!, writer.uint32(50).fork()).ldelim();
+      EpisodeProcessStatus.encode(v!, writer.uint32(74).fork()).ldelim();
     }
     if (message.totalPageCount !== 0) {
-      writer.uint32(56).int32(message.totalPageCount);
+      writer.uint32(80).int32(message.totalPageCount);
     }
     return writer;
   },
@@ -833,24 +908,45 @@ export const EpisodeDetail = {
             break;
           }
 
-          message.totalCutCount = reader.int32();
+          message.useEpisodeCutCount = reader.bool();
           continue;
         case 5:
-          if (tag !== 42) {
+          if (tag !== 40) {
             break;
           }
 
-          message.completeTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+          message.cutCount = reader.int32();
           continue;
         case 6:
           if (tag !== 50) {
             break;
           }
 
-          message.episodeProcesses.push(EpisodeProcessStatus.decode(reader, reader.uint32()));
+          message.treatment = reader.string();
           continue;
         case 7:
           if (tag !== 56) {
+            break;
+          }
+
+          message.totalCutCount = reader.int32();
+          continue;
+        case 8:
+          if (tag !== 66) {
+            break;
+          }
+
+          message.completeTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+          continue;
+        case 9:
+          if (tag !== 74) {
+            break;
+          }
+
+          message.episodeProcesses.push(EpisodeProcessStatus.decode(reader, reader.uint32()));
+          continue;
+        case 10:
+          if (tag !== 80) {
             break;
           }
 
@@ -870,6 +966,9 @@ export const EpisodeDetail = {
       id: isSet(object.id) ? globalThis.Number(object.id) : 0,
       name: isSet(object.name) ? globalThis.String(object.name) : "",
       status: isSet(object.status) ? statusFromJSON(object.status) : 0,
+      useEpisodeCutCount: isSet(object.useEpisodeCutCount) ? globalThis.Boolean(object.useEpisodeCutCount) : false,
+      cutCount: isSet(object.cutCount) ? globalThis.Number(object.cutCount) : undefined,
+      treatment: isSet(object.treatment) ? globalThis.String(object.treatment) : undefined,
       totalCutCount: isSet(object.totalCutCount) ? globalThis.Number(object.totalCutCount) : 0,
       completeTime: isSet(object.completeTime) ? fromJsonTimestamp(object.completeTime) : undefined,
       episodeProcesses: globalThis.Array.isArray(object?.episodeProcesses)
@@ -889,6 +988,15 @@ export const EpisodeDetail = {
     }
     if (message.status !== undefined) {
       obj.status = statusToJSON(message.status);
+    }
+    if (message.useEpisodeCutCount !== undefined) {
+      obj.useEpisodeCutCount = message.useEpisodeCutCount;
+    }
+    if (message.cutCount !== undefined) {
+      obj.cutCount = Math.round(message.cutCount);
+    }
+    if (message.treatment !== undefined) {
+      obj.treatment = message.treatment;
     }
     if (message.totalCutCount !== undefined) {
       obj.totalCutCount = Math.round(message.totalCutCount);
@@ -913,6 +1021,9 @@ export const EpisodeDetail = {
     message.id = object.id ?? 0;
     message.name = object.name ?? "";
     message.status = object.status ?? 0;
+    message.useEpisodeCutCount = object.useEpisodeCutCount ?? false;
+    message.cutCount = object.cutCount ?? undefined;
+    message.treatment = object.treatment ?? undefined;
     message.totalCutCount = object.totalCutCount ?? 0;
     message.completeTime = object.completeTime ?? undefined;
     message.episodeProcesses = object.episodeProcesses?.map((e) => EpisodeProcessStatus.fromPartial(e)) || [];
