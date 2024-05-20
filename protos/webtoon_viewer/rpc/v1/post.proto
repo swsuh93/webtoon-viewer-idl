@@ -1,0 +1,102 @@
+syntax = "proto3";
+package webtoon_viewer.rpc.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+
+import "webtoon_viewer/rpc/v1/enum.proto";
+import "webtoon_viewer/rpc/v1/types.proto";
+import "webtoon_viewer/rpc/v1/file.proto";
+
+service PostService {
+    // 게시글 생성
+    rpc CreatePost(CreatePostRequest) returns (Post.Detail) {
+        option (google.api.http) = {
+            post: "/v1/posts"
+            body: "*"
+        };
+    };
+
+    // 게시글 삭제
+    rpc DeletePost(DeletePostRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            delete: "/v1/posts/{post_id}"
+        };
+    };
+
+    // 게시글 조회
+    rpc GetPost(GetPostRequest) returns (Post.Detail) {
+        option (google.api.http) = {
+            get: "/v1/posts/{post_id}"
+        };
+    };
+
+    // 게시글 업데이트
+    rpc UpdatePost(UpdatePostRequest) returns (Post.Detail) {
+        option (google.api.http) = {
+            patch: "/v1/posts/{post_id}"
+            body : "*"
+        };
+    };
+
+    // 게시글 리스트 조회
+    rpc ListPosts(ListPostsRequest) returns (ListPostsResponse) {
+        option (google.api.http) = {
+            get: "/v1/posts"
+        };
+    }
+    
+}
+
+
+message CreatePostRequest {
+    int64 project_id = 1;
+    string title = 2;
+    string contents = 3;
+    int64 category_id = 4;
+    repeated File files = 5;
+}
+
+message DeletePostRequest {
+    // 삭제할 Post ID (파라미터)
+    int64 post_id = 1;
+}
+
+message GetPostRequest {
+    // 조회할 Post ID (파라미터)
+    int64 post_id = 1;
+}
+
+message UpdatePostRequest {
+    // 수정할 Post ID (파라미터)
+    int64 post_id = 1;
+    string title = 2;
+    string contents = 3;
+    int64 category_id = 4;
+    // 삭제 파일 IDs (없으면 빈 배열)
+    repeated int64 delete_file_ids = 5;
+    // 추가 파일 정보 (없으면 빈 배열)
+    repeated File add_files = 6;
+}
+
+message ListPostsRequest {
+    // Post가 포함된 Project ID
+    int64 project_id = 1;
+    // Post 조회를 시작 인덱스 (쿼리)
+    int32 skip = 2;
+    // Post 조회시 최대 조회 개수 (쿼리)
+    int32 limit = 3;
+    // Category ID, 없으면 전체 
+    optional int64 category_id = 4;
+    // keyword 검색 target, 없으면 전체 
+    optional PostSearchTarget post_search_target = 5;
+    // Post 검색 keyword, 없으면 전체 
+    optional string keyword = 6;
+}
+
+message ListPostsResponse {
+    // 전체 Post 개수
+    int32 total_count = 1;
+    // Post 배열 정보
+    repeated Post posts = 2;
+}
