@@ -767,7 +767,7 @@ export const Episode = {
     if (message.status !== 0) {
       writer.uint32(24).int32(message.status);
     }
-    if (message.useEpisodeCutCount === true) {
+    if (message.useEpisodeCutCount !== false) {
       writer.uint32(32).bool(message.useEpisodeCutCount);
     }
     if (message.cutCount !== undefined) {
@@ -912,7 +912,7 @@ export const EpisodeDetail = {
     if (message.status !== 0) {
       writer.uint32(24).int32(message.status);
     }
-    if (message.useEpisodeCutCount === true) {
+    if (message.useEpisodeCutCount !== false) {
       writer.uint32(32).bool(message.useEpisodeCutCount);
     }
     if (message.cutCount !== undefined) {

@@ -374,7 +374,7 @@ export const CreateEpisodeRequest = {
     if (message.name !== "") {
       writer.uint32(18).string(message.name);
     }
-    if (message.useEpisodeCutCount === true) {
+    if (message.useEpisodeCutCount !== false) {
       writer.uint32(24).bool(message.useEpisodeCutCount);
     }
     if (message.cutCount !== undefined) {
