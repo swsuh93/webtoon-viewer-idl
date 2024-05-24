@@ -29,6 +29,10 @@ export interface UpdateEpisodePageCutCountRequest {
   cutCount: number;
 }
 
+export interface BatchUpdateEpisodePageCutCountRequest {
+  pages: UpdateEpisodePageCutCountRequest[];
+}
+
 function createBaseDeleteEpisodePageRequest(): DeleteEpisodePageRequest {
   return { episodePageId: 0 };
 }
@@ -240,6 +244,71 @@ export const UpdateEpisodePageCutCountRequest = {
   },
 };
 
+function createBaseBatchUpdateEpisodePageCutCountRequest(): BatchUpdateEpisodePageCutCountRequest {
+  return { pages: [] };
+}
+
+export const BatchUpdateEpisodePageCutCountRequest = {
+  encode(message: BatchUpdateEpisodePageCutCountRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    for (const v of message.pages) {
+      UpdateEpisodePageCutCountRequest.encode(v!, writer.uint32(10).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): BatchUpdateEpisodePageCutCountRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseBatchUpdateEpisodePageCutCountRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.pages.push(UpdateEpisodePageCutCountRequest.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): BatchUpdateEpisodePageCutCountRequest {
+    return {
+      pages: globalThis.Array.isArray(object?.pages)
+        ? object.pages.map((e: any) => UpdateEpisodePageCutCountRequest.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: BatchUpdateEpisodePageCutCountRequest): unknown {
+    const obj: any = {};
+    if (message.pages?.length) {
+      obj.pages = message.pages.map((e) => UpdateEpisodePageCutCountRequest.toJSON(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<BatchUpdateEpisodePageCutCountRequest>, I>>(
+    base?: I,
+  ): BatchUpdateEpisodePageCutCountRequest {
+    return BatchUpdateEpisodePageCutCountRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<BatchUpdateEpisodePageCutCountRequest>, I>>(
+    object: I,
+  ): BatchUpdateEpisodePageCutCountRequest {
+    const message = createBaseBatchUpdateEpisodePageCutCountRequest();
+    message.pages = object.pages?.map((e) => UpdateEpisodePageCutCountRequest.fromPartial(e)) || [];
+    return message;
+  },
+};
+
 export interface EpisodePageService {
   /** 회차 페이지 삭제 */
   DeleteEpisodePage(request: DeleteEpisodePageRequest): Promise<Empty>;
@@ -247,6 +316,7 @@ export interface EpisodePageService {
   UpdateEpisodePageRating(request: UpdateEpisodePageRatingRequest): Promise<EpisodePage>;
   /** 회차 페이지 컷 개수 수정 */
   UpdateEpisodePageCutCount(request: UpdateEpisodePageCutCountRequest): Promise<EpisodePage>;
+  BatchUpdateEpisodePageCutCount(request: BatchUpdateEpisodePageCutCountRequest): Promise<EpisodePage>;
 }
 
 export const EpisodePageServiceServiceName = "webtoon_viewer.rpc.v1.EpisodePageService";
@@ -259,6 +329,7 @@ export class EpisodePageServiceClientImpl implements EpisodePageService {
     this.DeleteEpisodePage = this.DeleteEpisodePage.bind(this);
     this.UpdateEpisodePageRating = this.UpdateEpisodePageRating.bind(this);
     this.UpdateEpisodePageCutCount = this.UpdateEpisodePageCutCount.bind(this);
+    this.BatchUpdateEpisodePageCutCount = this.BatchUpdateEpisodePageCutCount.bind(this);
   }
   DeleteEpisodePage(request: DeleteEpisodePageRequest): Promise<Empty> {
     const data = DeleteEpisodePageRequest.encode(request).finish();
@@ -275,6 +346,12 @@ export class EpisodePageServiceClientImpl implements EpisodePageService {
   UpdateEpisodePageCutCount(request: UpdateEpisodePageCutCountRequest): Promise<EpisodePage> {
     const data = UpdateEpisodePageCutCountRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "UpdateEpisodePageCutCount", data);
+    return promise.then((data) => EpisodePage.decode(_m0.Reader.create(data)));
+  }
+
+  BatchUpdateEpisodePageCutCount(request: BatchUpdateEpisodePageCutCountRequest): Promise<EpisodePage> {
+    const data = BatchUpdateEpisodePageCutCountRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "BatchUpdateEpisodePageCutCount", data);
     return promise.then((data) => EpisodePage.decode(_m0.Reader.create(data)));
   }
 }
