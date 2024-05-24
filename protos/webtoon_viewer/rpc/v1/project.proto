@@ -43,6 +43,12 @@ service ProjectService {
             get: "/v1/projects/{project_id}/episodes"
         };
     };
+
+    rpc ListProjectHistories(ListProjectHistoriesRequest) returns (ListProjectHistoriesResponse) {
+        option (google.api.http) = {
+            get: "/v1/projects/{project_id}/histories"
+        };
+    }
 }
 
 
@@ -112,4 +118,18 @@ message ListEpisodesResponse {
     // TODO: 인피니티 스크롤로 진행하는 경우 해당 정보 필요 없음
     int32 total_count = 1;
     repeated Episode.Detail episodes = 2;
+}
+
+message ListProjectHistoriesRequest {
+    // 프로젝트 ID (파라미터)
+	int64 project_id = 1;
+	// 히스토리 조회를 시작 인덱스 (쿼리)
+    int32 skip = 2;
+    // 히스토리 조회시 최대 조회 개수 (쿼리)
+    int32 limit = 3;
+}
+
+message ListProjectHistoriesResponse {
+	int32 total_count = 1;
+	repeated ProjectHistory project_histories = 2;
 }

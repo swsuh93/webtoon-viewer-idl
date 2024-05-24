@@ -37,6 +37,12 @@ message Project {
         int32 total_episode_count = 5;
         // 프로젝트에 등록 된 공정 별 진행 상황(완료)
         repeated ProjectProcess project_processes = 6;
+        // 프로젝트에 등록된 페이지 수
+        int32 total_episode_page_count = 7;
+        // 프로젝트에 등록된 결과물 수 
+        int32 total_page_process_output_count = 8;
+        // 프로젝트에 등록된 피드백 수 
+        int32 total_feedback_count = 9;
     }
 }
 
@@ -77,6 +83,10 @@ message Episode {
         repeated EpisodeProcessStatus episode_processes = 9;
         // 회차 페이지 수 합
         int32 total_page_count = 10;
+        // 회차에 등록된 결과물 수 
+        int32 total_page_process_output_count = 11;
+        // 회차에 등록된 피드백 수 
+        int32 total_feedback_count = 12;
     }
 }
 
@@ -91,7 +101,9 @@ message EpisodeProcessStatus {
     // 공정 이름
     string name = 2;
     // 완료된 공정별 페이지 개수
-    int32 complete_page_count = 3;
+    // int32 complete_page_count = 3;
+    // 진행 상태
+    Status status =3;
 }
 
 message EpisodeViewHistory {
@@ -299,3 +311,13 @@ message Comment {
     google.protobuf.Timestamp create_time = 7;
 }
 
+// 프로젝트 활동 
+message ProjectHistory {
+    int64 id = 1;
+    google.protobuf.Timestamp create_time = 2;
+    User user = 3; 
+    ProjectHistoryTarget project_history_target = 4;
+    int64 target_id = 5;
+    string message = 6;
+    string sub_message = 7;
+}
