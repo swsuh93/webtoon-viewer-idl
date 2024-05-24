@@ -57,6 +57,8 @@ export interface UpdateFeedbackStatusRequest {
 export interface ListFeedbacksByTargetRequest {
   targetTable: FeedbackTargetTable;
   targetId: number;
+  creatorId?: number | undefined;
+  status?: FeedbackStatus | undefined;
 }
 
 export interface ListFeedbacksResponse {
@@ -447,7 +449,7 @@ export const UpdateFeedbackStatusRequest = {
 };
 
 function createBaseListFeedbacksByTargetRequest(): ListFeedbacksByTargetRequest {
-  return { targetTable: 0, targetId: 0 };
+  return { targetTable: 0, targetId: 0, creatorId: undefined, status: undefined };
 }
 
 export const ListFeedbacksByTargetRequest = {
@@ -457,6 +459,12 @@ export const ListFeedbacksByTargetRequest = {
     }
     if (message.targetId !== 0) {
       writer.uint32(16).int64(message.targetId);
+    }
+    if (message.creatorId !== undefined) {
+      writer.uint32(24).int64(message.creatorId);
+    }
+    if (message.status !== undefined) {
+      writer.uint32(32).int32(message.status);
     }
     return writer;
   },
@@ -482,6 +490,20 @@ export const ListFeedbacksByTargetRequest = {
 
           message.targetId = longToNumber(reader.int64() as Long);
           continue;
+        case 3:
+          if (tag !== 24) {
+            break;
+          }
+
+          message.creatorId = longToNumber(reader.int64() as Long);
+          continue;
+        case 4:
+          if (tag !== 32) {
+            break;
+          }
+
+          message.status = reader.int32() as any;
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -495,6 +517,8 @@ export const ListFeedbacksByTargetRequest = {
     return {
       targetTable: isSet(object.targetTable) ? feedbackTargetTableFromJSON(object.targetTable) : 0,
       targetId: isSet(object.targetId) ? globalThis.Number(object.targetId) : 0,
+      creatorId: isSet(object.creatorId) ? globalThis.Number(object.creatorId) : undefined,
+      status: isSet(object.status) ? feedbackStatusFromJSON(object.status) : undefined,
     };
   },
 
@@ -506,6 +530,12 @@ export const ListFeedbacksByTargetRequest = {
     if (message.targetId !== undefined) {
       obj.targetId = Math.round(message.targetId);
     }
+    if (message.creatorId !== undefined) {
+      obj.creatorId = Math.round(message.creatorId);
+    }
+    if (message.status !== undefined) {
+      obj.status = feedbackStatusToJSON(message.status);
+    }
     return obj;
   },
 
@@ -516,6 +546,8 @@ export const ListFeedbacksByTargetRequest = {
     const message = createBaseListFeedbacksByTargetRequest();
     message.targetTable = object.targetTable ?? 0;
     message.targetId = object.targetId ?? 0;
+    message.creatorId = object.creatorId ?? undefined;
+    message.status = object.status ?? undefined;
     return message;
   },
 };
