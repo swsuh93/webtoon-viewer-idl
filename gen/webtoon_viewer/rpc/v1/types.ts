@@ -374,7 +374,7 @@ export interface ProjectHistory {
   projectHistoryTarget: ProjectHistoryTarget;
   targetId: number;
   message: string;
-  subMessage: string;
+  subMessage?: string | undefined;
 }
 
 function createBaseUser(): User {
@@ -3841,7 +3841,7 @@ function createBaseProjectHistory(): ProjectHistory {
     projectHistoryTarget: 0,
     targetId: 0,
     message: "",
-    subMessage: "",
+    subMessage: undefined,
   };
 }
 
@@ -3865,7 +3865,7 @@ export const ProjectHistory = {
     if (message.message !== "") {
       writer.uint32(50).string(message.message);
     }
-    if (message.subMessage !== "") {
+    if (message.subMessage !== undefined) {
       writer.uint32(58).string(message.subMessage);
     }
     return writer;
@@ -3946,7 +3946,7 @@ export const ProjectHistory = {
         : 0,
       targetId: isSet(object.targetId) ? globalThis.Number(object.targetId) : 0,
       message: isSet(object.message) ? globalThis.String(object.message) : "",
-      subMessage: isSet(object.subMessage) ? globalThis.String(object.subMessage) : "",
+      subMessage: isSet(object.subMessage) ? globalThis.String(object.subMessage) : undefined,
     };
   },
 
@@ -3987,7 +3987,7 @@ export const ProjectHistory = {
     message.projectHistoryTarget = object.projectHistoryTarget ?? 0;
     message.targetId = object.targetId ?? 0;
     message.message = object.message ?? "";
-    message.subMessage = object.subMessage ?? "";
+    message.subMessage = object.subMessage ?? undefined;
     return message;
   },
 };

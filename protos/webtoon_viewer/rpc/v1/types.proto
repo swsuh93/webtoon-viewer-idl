@@ -319,5 +319,5 @@ message ProjectHistory {
     ProjectHistoryTarget project_history_target = 4;
     int64 target_id = 5;
     string message = 6;
-    string sub_message = 7;
+    optional string sub_message = 7;
 }
