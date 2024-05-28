@@ -1,0 +1,95 @@
+syntax = "proto3";
+package webtoon_viewer.rpc.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+
+import "webtoon_viewer/rpc/v1/enum.proto";
+import "webtoon_viewer/rpc/v1/types.proto";
+
+
+service CategoryService {
+    // Category 생성
+    rpc CreateCategory(CreateCategoryRequest) returns (Category) {
+        option (google.api.http) = {
+            post: "/v1/categories"
+            body: "*"
+        };
+    };
+
+    // Category 업데이트
+    rpc UpdateCategory(UpdateCategoryRequest) returns (Category) {
+        option (google.api.http) = {
+            patch: "/v1/categories/{category_id}"
+        };
+    };
+
+    // Category 조회
+    rpc GetCategory(GetCategoryRequest) returns (Category) {
+        option (google.api.http) = {
+            get: "/v1/categories/{category_id}"
+        };
+    };
+
+    // Category 삭제
+    rpc DeleteCategory(DeleteCategoryRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            delete: "/v1/categories/{category_id}"
+        };
+    };
+
+    // Category 리스트 조회
+    rpc ListCategories(ListCategoriesRequest) returns (ListCategoriesResponse) {
+        option (google.api.http) = {
+            get: "/v1/categories"
+        };
+    }
+
+}
+
+message CreateCategoryRequest {
+    // Category 타입 
+    CategoryType type = 1;
+    // Category 명
+    string name = 2;
+}
+
+message GetCategoryRequest {
+    // 조회할 Category ID (파라미터)
+    int64 category_id = 1;
+}
+
+// Category Obejct?
+message UpdateCategoryRequest {
+    // Category category = 1;
+
+    // 수정할 Category ID (파라미터)
+    int64 category_id = 1;
+    // Category 타입 
+    CategoryType type = 2;
+    // Category 명
+    string name = 3;
+}
+
+message DeleteCategoryRequest {
+    // 삭제할 Category ID (파라미터)
+    int64 category_id = 1;
+}
+
+message ListCategoriesRequest {
+    // Category Type으로 조회, 없으면 전체
+    optional CategoryType type = 1;
+    // project_id의 type에 포함하는 카테고리 만 조회, 없으면 전체 
+    optional int64 project_id = 2;
+    // Category 조회를 시작 인덱스 (쿼리)
+    int32 skip = 3;
+    // Category 조회시 최대 조회 개수 (쿼리)
+    int32 limit = 4;
+}
+
+message ListCategoriesResponse {
+    // 전체 Category 개수
+    int32 total_count = 1;
+    // Category만을 배열 정보
+    repeated Category categories = 2;
+}

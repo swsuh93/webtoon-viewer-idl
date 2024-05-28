@@ -52,19 +52,31 @@ message Episode {
     int64 id = 1;
     string name = 2;
     Status status = 3;
+    // 회차 컷 수 사용 여부
+    bool use_episode_cut_count = 4;
+    // 회차 컷 수 
+    optional int32 cut_count = 5;
+    // 트리트먼트
+    optional string treatment = 6;
 
     message Detail {
         int64 id = 1;
         string name = 2;
         Status status = 3;
+        // 회차 컷 수 사용 여부
+        bool use_episode_cut_count = 4;
+        // 회차 컷 수 
+        optional int32 cut_count = 5;
+        // 트리트먼트
+        optional string treatment = 6;
         // 회차 페이지내 컷 수 합
-        int32 total_cut_count = 4;
+        int32 total_cut_count = 7;
         // 회차 완료 시간(완료 된 경우)
-        optional google.protobuf.Timestamp complete_time = 5;
+        optional google.protobuf.Timestamp complete_time = 8;
         // 회차에 등록 된 공정 별 진행 상황(완료 기준)
-        repeated EpisodeProcessStatus episode_processes = 6;
+        repeated EpisodeProcessStatus episode_processes = 9;
         // 회차 페이지 수 합
-        int32 total_page_count = 7;
+        int32 total_page_count = 10;
     }
 }
 
@@ -237,3 +249,53 @@ message FeedbackTarget {
         optional PageProcessOutput page_process_output = 7;
     }
 }
+
+// 게시글
+message Post {
+    int64 id = 1;
+    Project project = 2;
+    User writer = 3;
+    Category category = 4;
+    string title = 5;
+    int32 comment_count = 6;
+    bool has_file = 7;
+    google.protobuf.Timestamp create_time = 8;
+
+    message Detail {
+        int64 id = 1;
+        Project project = 2;
+        User writer = 3;
+        Category category = 4;
+        string title = 5;
+        string contents = 6;
+        // 없는 경우 빈 배열
+        repeated PostFile post_files = 7;
+        google.protobuf.Timestamp create_time = 8;
+    }
+}
+
+// 카테고리
+message Category {
+    int64 id = 1;
+    CategoryType type = 2;
+    string name = 3;
+}
+
+// 게시글 첨부파일
+message PostFile {
+    int64 id = 1;
+    string name = 2;
+    string url = 3;
+}
+
+// 댓글
+message Comment {
+    int64 id = 1;
+    User writer = 2;
+    CommentTarget target = 3;
+    int64 target_id = 4;
+    optional int64 parent_comment_id = 5;
+    string message = 6;
+    google.protobuf.Timestamp create_time = 7;
+}
+
