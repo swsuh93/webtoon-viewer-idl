@@ -38,6 +38,13 @@ service FeedbackService {
             body : "*"
         };
     };
+
+    // 피드백 리스트 by target
+    rpc ListFeedbacksByTarget(ListFeedbacksByTargetRequest) returns (ListFeedbacksResponse) {
+        option (google.api.http) = {
+            get: "/v1/feedbacks"
+        };
+    }
 }
 
 message CreateFeedbackRequest {
@@ -67,4 +74,15 @@ message UpdateFeedbackStatusRequest {
     int64 feedback_id = 1;
     // Feedback 용 Status 
     FeedbackStatus status = 2;
+}
+
+message ListFeedbacksByTargetRequest {
+    FeedbackTargetTable target_table = 1;
+    int64 target_id = 2;
+    optional int64 creator_id = 3;
+    optional FeedbackStatus status = 4;
+}
+
+message ListFeedbacksResponse {
+    repeated Feedback feedbacks = 1;
 }

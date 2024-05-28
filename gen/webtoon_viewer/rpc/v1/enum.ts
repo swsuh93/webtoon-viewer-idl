@@ -290,3 +290,72 @@ export function commentTargetToJSON(object: CommentTarget): number {
       return -1;
   }
 }
+
+export enum ProjectHistoryTarget {
+  PROJECT_HISTORY_TARGET_UNSPECIFIED = 0,
+  PROJECT_HISTORY_TARGET_PROJECT = 1,
+  PROJECT_HISTORY_TARGET_EPISODE = 2,
+  PROJECT_HISTORY_TARGET_EPISODE_PAGE = 3,
+  PROJECT_HISTORY_TARGET_EPISODE_PROCESS = 4,
+  PROJECT_HISTORY_TARGET_PAGE_PROCESS = 5,
+  PROJECT_HISTORY_TARGET_PAGE_PROCESS_OUTPUT = 6,
+  PROJECT_HISTORY_TARGET_FEEDBACK = 7,
+  UNRECOGNIZED = -1,
+}
+
+export function projectHistoryTargetFromJSON(object: any): ProjectHistoryTarget {
+  switch (object) {
+    case 0:
+    case "PROJECT_HISTORY_TARGET_UNSPECIFIED":
+      return ProjectHistoryTarget.PROJECT_HISTORY_TARGET_UNSPECIFIED;
+    case 1:
+    case "PROJECT_HISTORY_TARGET_PROJECT":
+      return ProjectHistoryTarget.PROJECT_HISTORY_TARGET_PROJECT;
+    case 2:
+    case "PROJECT_HISTORY_TARGET_EPISODE":
+      return ProjectHistoryTarget.PROJECT_HISTORY_TARGET_EPISODE;
+    case 3:
+    case "PROJECT_HISTORY_TARGET_EPISODE_PAGE":
+      return ProjectHistoryTarget.PROJECT_HISTORY_TARGET_EPISODE_PAGE;
+    case 4:
+    case "PROJECT_HISTORY_TARGET_EPISODE_PROCESS":
+      return ProjectHistoryTarget.PROJECT_HISTORY_TARGET_EPISODE_PROCESS;
+    case 5:
+    case "PROJECT_HISTORY_TARGET_PAGE_PROCESS":
+      return ProjectHistoryTarget.PROJECT_HISTORY_TARGET_PAGE_PROCESS;
+    case 6:
+    case "PROJECT_HISTORY_TARGET_PAGE_PROCESS_OUTPUT":
+      return ProjectHistoryTarget.PROJECT_HISTORY_TARGET_PAGE_PROCESS_OUTPUT;
+    case 7:
+    case "PROJECT_HISTORY_TARGET_FEEDBACK":
+      return ProjectHistoryTarget.PROJECT_HISTORY_TARGET_FEEDBACK;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return ProjectHistoryTarget.UNRECOGNIZED;
+  }
+}
+
+export function projectHistoryTargetToJSON(object: ProjectHistoryTarget): number {
+  switch (object) {
+    case ProjectHistoryTarget.PROJECT_HISTORY_TARGET_UNSPECIFIED:
+      return 0;
+    case ProjectHistoryTarget.PROJECT_HISTORY_TARGET_PROJECT:
+      return 1;
+    case ProjectHistoryTarget.PROJECT_HISTORY_TARGET_EPISODE:
+      return 2;
+    case ProjectHistoryTarget.PROJECT_HISTORY_TARGET_EPISODE_PAGE:
+      return 3;
+    case ProjectHistoryTarget.PROJECT_HISTORY_TARGET_EPISODE_PROCESS:
+      return 4;
+    case ProjectHistoryTarget.PROJECT_HISTORY_TARGET_PAGE_PROCESS:
+      return 5;
+    case ProjectHistoryTarget.PROJECT_HISTORY_TARGET_PAGE_PROCESS_OUTPUT:
+      return 6;
+    case ProjectHistoryTarget.PROJECT_HISTORY_TARGET_FEEDBACK:
+      return 7;
+    case ProjectHistoryTarget.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}
