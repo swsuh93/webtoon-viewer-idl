@@ -54,6 +54,17 @@ export interface UpdateFeedbackStatusRequest {
   status: FeedbackStatus;
 }
 
+export interface ListFeedbacksByTargetRequest {
+  targetTable: FeedbackTargetTable;
+  targetId: number;
+  creatorId?: number | undefined;
+  status?: FeedbackStatus | undefined;
+}
+
+export interface ListFeedbacksResponse {
+  feedbacks: Feedback[];
+}
+
 function createBaseCreateFeedbackRequest(): CreateFeedbackRequest {
   return {
     targetTable: 0,
@@ -437,6 +448,171 @@ export const UpdateFeedbackStatusRequest = {
   },
 };
 
+function createBaseListFeedbacksByTargetRequest(): ListFeedbacksByTargetRequest {
+  return { targetTable: 0, targetId: 0, creatorId: undefined, status: undefined };
+}
+
+export const ListFeedbacksByTargetRequest = {
+  encode(message: ListFeedbacksByTargetRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.targetTable !== 0) {
+      writer.uint32(8).int32(message.targetTable);
+    }
+    if (message.targetId !== 0) {
+      writer.uint32(16).int64(message.targetId);
+    }
+    if (message.creatorId !== undefined) {
+      writer.uint32(24).int64(message.creatorId);
+    }
+    if (message.status !== undefined) {
+      writer.uint32(32).int32(message.status);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): ListFeedbacksByTargetRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseListFeedbacksByTargetRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.targetTable = reader.int32() as any;
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.targetId = longToNumber(reader.int64() as Long);
+          continue;
+        case 3:
+          if (tag !== 24) {
+            break;
+          }
+
+          message.creatorId = longToNumber(reader.int64() as Long);
+          continue;
+        case 4:
+          if (tag !== 32) {
+            break;
+          }
+
+          message.status = reader.int32() as any;
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ListFeedbacksByTargetRequest {
+    return {
+      targetTable: isSet(object.targetTable) ? feedbackTargetTableFromJSON(object.targetTable) : 0,
+      targetId: isSet(object.targetId) ? globalThis.Number(object.targetId) : 0,
+      creatorId: isSet(object.creatorId) ? globalThis.Number(object.creatorId) : undefined,
+      status: isSet(object.status) ? feedbackStatusFromJSON(object.status) : undefined,
+    };
+  },
+
+  toJSON(message: ListFeedbacksByTargetRequest): unknown {
+    const obj: any = {};
+    if (message.targetTable !== undefined) {
+      obj.targetTable = feedbackTargetTableToJSON(message.targetTable);
+    }
+    if (message.targetId !== undefined) {
+      obj.targetId = Math.round(message.targetId);
+    }
+    if (message.creatorId !== undefined) {
+      obj.creatorId = Math.round(message.creatorId);
+    }
+    if (message.status !== undefined) {
+      obj.status = feedbackStatusToJSON(message.status);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ListFeedbacksByTargetRequest>, I>>(base?: I): ListFeedbacksByTargetRequest {
+    return ListFeedbacksByTargetRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ListFeedbacksByTargetRequest>, I>>(object: I): ListFeedbacksByTargetRequest {
+    const message = createBaseListFeedbacksByTargetRequest();
+    message.targetTable = object.targetTable ?? 0;
+    message.targetId = object.targetId ?? 0;
+    message.creatorId = object.creatorId ?? undefined;
+    message.status = object.status ?? undefined;
+    return message;
+  },
+};
+
+function createBaseListFeedbacksResponse(): ListFeedbacksResponse {
+  return { feedbacks: [] };
+}
+
+export const ListFeedbacksResponse = {
+  encode(message: ListFeedbacksResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    for (const v of message.feedbacks) {
+      Feedback.encode(v!, writer.uint32(10).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): ListFeedbacksResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseListFeedbacksResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.feedbacks.push(Feedback.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ListFeedbacksResponse {
+    return {
+      feedbacks: globalThis.Array.isArray(object?.feedbacks)
+        ? object.feedbacks.map((e: any) => Feedback.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: ListFeedbacksResponse): unknown {
+    const obj: any = {};
+    if (message.feedbacks?.length) {
+      obj.feedbacks = message.feedbacks.map((e) => Feedback.toJSON(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ListFeedbacksResponse>, I>>(base?: I): ListFeedbacksResponse {
+    return ListFeedbacksResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ListFeedbacksResponse>, I>>(object: I): ListFeedbacksResponse {
+    const message = createBaseListFeedbacksResponse();
+    message.feedbacks = object.feedbacks?.map((e) => Feedback.fromPartial(e)) || [];
+    return message;
+  },
+};
+
 export interface FeedbackService {
   /** 피드백 생성 */
   CreateFeedback(request: CreateFeedbackRequest): Promise<Feedback>;
@@ -446,6 +622,8 @@ export interface FeedbackService {
   GetFeedback(request: GetFeedbackRequest): Promise<Feedback>;
   /** 피드백 업데이트 */
   UpdateFeedbackStatus(request: UpdateFeedbackStatusRequest): Promise<Feedback>;
+  /** 피드백 리스트 by target */
+  ListFeedbacksByTarget(request: ListFeedbacksByTargetRequest): Promise<ListFeedbacksResponse>;
 }
 
 export const FeedbackServiceServiceName = "webtoon_viewer.rpc.v1.FeedbackService";
@@ -459,6 +637,7 @@ export class FeedbackServiceClientImpl implements FeedbackService {
     this.DeleteFeedback = this.DeleteFeedback.bind(this);
     this.GetFeedback = this.GetFeedback.bind(this);
     this.UpdateFeedbackStatus = this.UpdateFeedbackStatus.bind(this);
+    this.ListFeedbacksByTarget = this.ListFeedbacksByTarget.bind(this);
   }
   CreateFeedback(request: CreateFeedbackRequest): Promise<Feedback> {
     const data = CreateFeedbackRequest.encode(request).finish();
@@ -482,6 +661,12 @@ export class FeedbackServiceClientImpl implements FeedbackService {
     const data = UpdateFeedbackStatusRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "UpdateFeedbackStatus", data);
     return promise.then((data) => Feedback.decode(_m0.Reader.create(data)));
+  }
+
+  ListFeedbacksByTarget(request: ListFeedbacksByTargetRequest): Promise<ListFeedbacksResponse> {
+    const data = ListFeedbacksByTargetRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "ListFeedbacksByTarget", data);
+    return promise.then((data) => ListFeedbacksResponse.decode(_m0.Reader.create(data)));
   }
 }
 
