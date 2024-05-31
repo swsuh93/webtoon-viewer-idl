@@ -65,6 +65,21 @@ export interface ListFeedbacksResponse {
   feedbacks: Feedback[];
 }
 
+export interface UpdateFeedbackRequest {
+  /** 수정할 Feedback ID (파라미터) */
+  feedbackId: number;
+  message: string;
+  type?:
+    | FeedbackDrawingType
+    | undefined;
+  /** 없는 경우 Drawing 삭제 */
+  drawingImage?:
+    | File
+    | undefined;
+  /** 없는 경우 Drawing 삭제 */
+  drawingFile?: File | undefined;
+}
+
 function createBaseCreateFeedbackRequest(): CreateFeedbackRequest {
   return {
     targetTable: 0,
@@ -613,6 +628,129 @@ export const ListFeedbacksResponse = {
   },
 };
 
+function createBaseUpdateFeedbackRequest(): UpdateFeedbackRequest {
+  return { feedbackId: 0, message: "", type: undefined, drawingImage: undefined, drawingFile: undefined };
+}
+
+export const UpdateFeedbackRequest = {
+  encode(message: UpdateFeedbackRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.feedbackId !== 0) {
+      writer.uint32(8).int64(message.feedbackId);
+    }
+    if (message.message !== "") {
+      writer.uint32(26).string(message.message);
+    }
+    if (message.type !== undefined) {
+      writer.uint32(56).int32(message.type);
+    }
+    if (message.drawingImage !== undefined) {
+      File.encode(message.drawingImage, writer.uint32(66).fork()).ldelim();
+    }
+    if (message.drawingFile !== undefined) {
+      File.encode(message.drawingFile, writer.uint32(74).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): UpdateFeedbackRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseUpdateFeedbackRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.feedbackId = longToNumber(reader.int64() as Long);
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.message = reader.string();
+          continue;
+        case 7:
+          if (tag !== 56) {
+            break;
+          }
+
+          message.type = reader.int32() as any;
+          continue;
+        case 8:
+          if (tag !== 66) {
+            break;
+          }
+
+          message.drawingImage = File.decode(reader, reader.uint32());
+          continue;
+        case 9:
+          if (tag !== 74) {
+            break;
+          }
+
+          message.drawingFile = File.decode(reader, reader.uint32());
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): UpdateFeedbackRequest {
+    return {
+      feedbackId: isSet(object.feedbackId) ? globalThis.Number(object.feedbackId) : 0,
+      message: isSet(object.message) ? globalThis.String(object.message) : "",
+      type: isSet(object.type) ? feedbackDrawingTypeFromJSON(object.type) : undefined,
+      drawingImage: isSet(object.drawingImage) ? File.fromJSON(object.drawingImage) : undefined,
+      drawingFile: isSet(object.drawingFile) ? File.fromJSON(object.drawingFile) : undefined,
+    };
+  },
+
+  toJSON(message: UpdateFeedbackRequest): unknown {
+    const obj: any = {};
+    if (message.feedbackId !== undefined) {
+      obj.feedbackId = Math.round(message.feedbackId);
+    }
+    if (message.message !== undefined) {
+      obj.message = message.message;
+    }
+    if (message.type !== undefined) {
+      obj.type = feedbackDrawingTypeToJSON(message.type);
+    }
+    if (message.drawingImage !== undefined) {
+      obj.drawingImage = File.toJSON(message.drawingImage);
+    }
+    if (message.drawingFile !== undefined) {
+      obj.drawingFile = File.toJSON(message.drawingFile);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<UpdateFeedbackRequest>, I>>(base?: I): UpdateFeedbackRequest {
+    return UpdateFeedbackRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<UpdateFeedbackRequest>, I>>(object: I): UpdateFeedbackRequest {
+    const message = createBaseUpdateFeedbackRequest();
+    message.feedbackId = object.feedbackId ?? 0;
+    message.message = object.message ?? "";
+    message.type = object.type ?? undefined;
+    message.drawingImage = (object.drawingImage !== undefined && object.drawingImage !== null)
+      ? File.fromPartial(object.drawingImage)
+      : undefined;
+    message.drawingFile = (object.drawingFile !== undefined && object.drawingFile !== null)
+      ? File.fromPartial(object.drawingFile)
+      : undefined;
+    return message;
+  },
+};
+
 export interface FeedbackService {
   /** 피드백 생성 */
   CreateFeedback(request: CreateFeedbackRequest): Promise<Feedback>;
@@ -624,6 +762,7 @@ export interface FeedbackService {
   UpdateFeedbackStatus(request: UpdateFeedbackStatusRequest): Promise<Feedback>;
   /** 피드백 리스트 by target */
   ListFeedbacksByTarget(request: ListFeedbacksByTargetRequest): Promise<ListFeedbacksResponse>;
+  UpdateFeedback(request: UpdateFeedbackRequest): Promise<Feedback>;
 }
 
 export const FeedbackServiceServiceName = "webtoon_viewer.rpc.v1.FeedbackService";
@@ -638,6 +777,7 @@ export class FeedbackServiceClientImpl implements FeedbackService {
     this.GetFeedback = this.GetFeedback.bind(this);
     this.UpdateFeedbackStatus = this.UpdateFeedbackStatus.bind(this);
     this.ListFeedbacksByTarget = this.ListFeedbacksByTarget.bind(this);
+    this.UpdateFeedback = this.UpdateFeedback.bind(this);
   }
   CreateFeedback(request: CreateFeedbackRequest): Promise<Feedback> {
     const data = CreateFeedbackRequest.encode(request).finish();
@@ -667,6 +807,12 @@ export class FeedbackServiceClientImpl implements FeedbackService {
     const data = ListFeedbacksByTargetRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "ListFeedbacksByTarget", data);
     return promise.then((data) => ListFeedbacksResponse.decode(_m0.Reader.create(data)));
+  }
+
+  UpdateFeedback(request: UpdateFeedbackRequest): Promise<Feedback> {
+    const data = UpdateFeedbackRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "UpdateFeedback", data);
+    return promise.then((data) => Feedback.decode(_m0.Reader.create(data)));
   }
 }
 
