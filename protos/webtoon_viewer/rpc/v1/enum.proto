@@ -57,6 +57,7 @@ enum ProjectHistoryTarget {
 
 enum FeedbackSortType {
     CREATE_TIME = 0;
+    RATING = 1;
 }
 
 enum SortDirection {

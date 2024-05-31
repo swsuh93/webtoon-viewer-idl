@@ -362,6 +362,7 @@ export function projectHistoryTargetToJSON(object: ProjectHistoryTarget): number
 
 export enum FeedbackSortType {
   CREATE_TIME = 0,
+  RATING = 1,
   UNRECOGNIZED = -1,
 }
 
@@ -370,6 +371,9 @@ export function feedbackSortTypeFromJSON(object: any): FeedbackSortType {
     case 0:
     case "CREATE_TIME":
       return FeedbackSortType.CREATE_TIME;
+    case 1:
+    case "RATING":
+      return FeedbackSortType.RATING;
     case -1:
     case "UNRECOGNIZED":
     default:
@@ -381,6 +385,8 @@ export function feedbackSortTypeToJSON(object: FeedbackSortType): number {
   switch (object) {
     case FeedbackSortType.CREATE_TIME:
       return 0;
+    case FeedbackSortType.RATING:
+      return 1;
     case FeedbackSortType.UNRECOGNIZED:
     default:
       return -1;
