@@ -7,7 +7,17 @@
 /* eslint-disable */
 import Long from "long";
 import _m0 from "protobufjs/minimal";
-import { FeedbackStatus, feedbackStatusFromJSON, feedbackStatusToJSON } from "./enum";
+import {
+  FeedbackSortType,
+  feedbackSortTypeFromJSON,
+  feedbackSortTypeToJSON,
+  FeedbackStatus,
+  feedbackStatusFromJSON,
+  feedbackStatusToJSON,
+  SortDirection,
+  sortDirectionFromJSON,
+  sortDirectionToJSON,
+} from "./enum";
 import { EpisodeDetail, EpisodePage, EpisodePageDetail, EpisodeViewHistory, Feedback } from "./types";
 
 export interface GetEpisodeRequest {
@@ -106,7 +116,13 @@ export interface ListEpisodePageProcessOutputFeedbacksRequest {
     | number
     | undefined;
   /** Feedback 용 상태, 없으면 전체 */
-  status?: FeedbackStatus | undefined;
+  status?:
+    | FeedbackStatus
+    | undefined;
+  /** Feedback 정렬 타입 */
+  sortType: FeedbackSortType;
+  /** Feedback 정렬 순서 sort_type과 같이 사용되어야함 */
+  sortDirection: SortDirection;
 }
 
 export interface ListEpisodePageProcessOutputFeedbacksResponse {
@@ -875,7 +891,15 @@ export const ListEpisodePagesResponse = {
 };
 
 function createBaseListEpisodePageProcessOutputFeedbacksRequest(): ListEpisodePageProcessOutputFeedbacksRequest {
-  return { episodeId: 0, skip: 0, limit: 0, episodeProcessId: undefined, status: undefined };
+  return {
+    episodeId: 0,
+    skip: 0,
+    limit: 0,
+    episodeProcessId: undefined,
+    status: undefined,
+    sortType: 0,
+    sortDirection: 0,
+  };
 }
 
 export const ListEpisodePageProcessOutputFeedbacksRequest = {
@@ -894,6 +918,12 @@ export const ListEpisodePageProcessOutputFeedbacksRequest = {
     }
     if (message.status !== undefined) {
       writer.uint32(40).int32(message.status);
+    }
+    if (message.sortType !== 0) {
+      writer.uint32(48).int32(message.sortType);
+    }
+    if (message.sortDirection !== 0) {
+      writer.uint32(56).int32(message.sortDirection);
     }
     return writer;
   },
@@ -940,6 +970,20 @@ export const ListEpisodePageProcessOutputFeedbacksRequest = {
 
           message.status = reader.int32() as any;
           continue;
+        case 6:
+          if (tag !== 48) {
+            break;
+          }
+
+          message.sortType = reader.int32() as any;
+          continue;
+        case 7:
+          if (tag !== 56) {
+            break;
+          }
+
+          message.sortDirection = reader.int32() as any;
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -956,6 +1000,8 @@ export const ListEpisodePageProcessOutputFeedbacksRequest = {
       limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
       episodeProcessId: isSet(object.episodeProcessId) ? globalThis.Number(object.episodeProcessId) : undefined,
       status: isSet(object.status) ? feedbackStatusFromJSON(object.status) : undefined,
+      sortType: isSet(object.sortType) ? feedbackSortTypeFromJSON(object.sortType) : 0,
+      sortDirection: isSet(object.sortDirection) ? sortDirectionFromJSON(object.sortDirection) : 0,
     };
   },
 
@@ -976,6 +1022,12 @@ export const ListEpisodePageProcessOutputFeedbacksRequest = {
     if (message.status !== undefined) {
       obj.status = feedbackStatusToJSON(message.status);
     }
+    if (message.sortType !== undefined) {
+      obj.sortType = feedbackSortTypeToJSON(message.sortType);
+    }
+    if (message.sortDirection !== undefined) {
+      obj.sortDirection = sortDirectionToJSON(message.sortDirection);
+    }
     return obj;
   },
 
@@ -993,6 +1045,8 @@ export const ListEpisodePageProcessOutputFeedbacksRequest = {
     message.limit = object.limit ?? 0;
     message.episodeProcessId = object.episodeProcessId ?? undefined;
     message.status = object.status ?? undefined;
+    message.sortType = object.sortType ?? 0;
+    message.sortDirection = object.sortDirection ?? 0;
     return message;
   },
 };

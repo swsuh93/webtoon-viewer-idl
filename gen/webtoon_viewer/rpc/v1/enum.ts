@@ -359,3 +359,63 @@ export function projectHistoryTargetToJSON(object: ProjectHistoryTarget): number
       return -1;
   }
 }
+
+export enum FeedbackSortType {
+  CREATE_TIME = 0,
+  UNRECOGNIZED = -1,
+}
+
+export function feedbackSortTypeFromJSON(object: any): FeedbackSortType {
+  switch (object) {
+    case 0:
+    case "CREATE_TIME":
+      return FeedbackSortType.CREATE_TIME;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return FeedbackSortType.UNRECOGNIZED;
+  }
+}
+
+export function feedbackSortTypeToJSON(object: FeedbackSortType): number {
+  switch (object) {
+    case FeedbackSortType.CREATE_TIME:
+      return 0;
+    case FeedbackSortType.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}
+
+export enum SortDirection {
+  ASC = 0,
+  DESC = 1,
+  UNRECOGNIZED = -1,
+}
+
+export function sortDirectionFromJSON(object: any): SortDirection {
+  switch (object) {
+    case 0:
+    case "ASC":
+      return SortDirection.ASC;
+    case 1:
+    case "DESC":
+      return SortDirection.DESC;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return SortDirection.UNRECOGNIZED;
+  }
+}
+
+export function sortDirectionToJSON(object: SortDirection): number {
+  switch (object) {
+    case SortDirection.ASC:
+      return 0;
+    case SortDirection.DESC:
+      return 1;
+    case SortDirection.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}
