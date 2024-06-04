@@ -638,16 +638,16 @@ export const UpdateFeedbackRequest = {
       writer.uint32(8).int64(message.feedbackId);
     }
     if (message.message !== "") {
-      writer.uint32(26).string(message.message);
+      writer.uint32(18).string(message.message);
     }
     if (message.type !== undefined) {
-      writer.uint32(56).int32(message.type);
+      writer.uint32(24).int32(message.type);
     }
     if (message.drawingImage !== undefined) {
-      File.encode(message.drawingImage, writer.uint32(66).fork()).ldelim();
+      File.encode(message.drawingImage, writer.uint32(34).fork()).ldelim();
     }
     if (message.drawingFile !== undefined) {
-      File.encode(message.drawingFile, writer.uint32(74).fork()).ldelim();
+      File.encode(message.drawingFile, writer.uint32(42).fork()).ldelim();
     }
     return writer;
   },
@@ -666,29 +666,29 @@ export const UpdateFeedbackRequest = {
 
           message.feedbackId = longToNumber(reader.int64() as Long);
           continue;
-        case 3:
-          if (tag !== 26) {
+        case 2:
+          if (tag !== 18) {
             break;
           }
 
           message.message = reader.string();
           continue;
-        case 7:
-          if (tag !== 56) {
+        case 3:
+          if (tag !== 24) {
             break;
           }
 
           message.type = reader.int32() as any;
           continue;
-        case 8:
-          if (tag !== 66) {
+        case 4:
+          if (tag !== 34) {
             break;
           }
 
           message.drawingImage = File.decode(reader, reader.uint32());
           continue;
-        case 9:
-          if (tag !== 74) {
+        case 5:
+          if (tag !== 42) {
             break;
           }
 
