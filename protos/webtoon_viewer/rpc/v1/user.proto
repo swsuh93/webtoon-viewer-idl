@@ -26,9 +26,10 @@ service UserService {
         };
     };
 
-    rpc GetAccessToken(GetAccessTokenRequest) returns (GetAccessTokenResponse) {
+    rpc RefreshAccessToken(RefreshAccessTokenRequest) returns (RefreshAccessTokenResponse) {
 		option (google.api.http) = {
-			get: "/v1/users/access-token"
+			post: "/v1/users/access-token"
+            body: "*"
 		};
 	};
 }
@@ -58,11 +59,11 @@ message LoginResponse {
     User user = 3;    
 }
 
-message GetAccessTokenRequest {
+message RefreshAccessTokenRequest {
 	string refresh_token = 1;
 }
 
-message GetAccessTokenResponse {
+message RefreshAccessTokenResponse {
 	string access_token = 1;
 	string refresh_token = 2;
 }
