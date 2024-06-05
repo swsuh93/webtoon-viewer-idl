@@ -28,8 +28,19 @@ export interface LoginRequest {
 export interface LoginResponse {
   /** jwt token */
   accessToken: string;
+  /** refresh token */
+  refreshToken: string;
   /** 유저 정보 */
   user: User | undefined;
+}
+
+export interface GetAccessTokenRequest {
+  refreshToken: string;
+}
+
+export interface GetAccessTokenResponse {
+  accessToken: string;
+  refreshToken: string;
 }
 
 function createBaseCreateUserRequest(): CreateUserRequest {
@@ -196,7 +207,7 @@ export const LoginRequest = {
 };
 
 function createBaseLoginResponse(): LoginResponse {
-  return { accessToken: "", user: undefined };
+  return { accessToken: "", refreshToken: "", user: undefined };
 }
 
 export const LoginResponse = {
@@ -204,8 +215,11 @@ export const LoginResponse = {
     if (message.accessToken !== "") {
       writer.uint32(10).string(message.accessToken);
     }
+    if (message.refreshToken !== "") {
+      writer.uint32(18).string(message.refreshToken);
+    }
     if (message.user !== undefined) {
-      User.encode(message.user, writer.uint32(18).fork()).ldelim();
+      User.encode(message.user, writer.uint32(26).fork()).ldelim();
     }
     return writer;
   },
@@ -229,6 +243,13 @@ export const LoginResponse = {
             break;
           }
 
+          message.refreshToken = reader.string();
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
           message.user = User.decode(reader, reader.uint32());
           continue;
       }
@@ -243,6 +264,7 @@ export const LoginResponse = {
   fromJSON(object: any): LoginResponse {
     return {
       accessToken: isSet(object.accessToken) ? globalThis.String(object.accessToken) : "",
+      refreshToken: isSet(object.refreshToken) ? globalThis.String(object.refreshToken) : "",
       user: isSet(object.user) ? User.fromJSON(object.user) : undefined,
     };
   },
@@ -251,6 +273,9 @@ export const LoginResponse = {
     const obj: any = {};
     if (message.accessToken !== undefined) {
       obj.accessToken = message.accessToken;
+    }
+    if (message.refreshToken !== undefined) {
+      obj.refreshToken = message.refreshToken;
     }
     if (message.user !== undefined) {
       obj.user = User.toJSON(message.user);
@@ -264,7 +289,139 @@ export const LoginResponse = {
   fromPartial<I extends Exact<DeepPartial<LoginResponse>, I>>(object: I): LoginResponse {
     const message = createBaseLoginResponse();
     message.accessToken = object.accessToken ?? "";
+    message.refreshToken = object.refreshToken ?? "";
     message.user = (object.user !== undefined && object.user !== null) ? User.fromPartial(object.user) : undefined;
+    return message;
+  },
+};
+
+function createBaseGetAccessTokenRequest(): GetAccessTokenRequest {
+  return { refreshToken: "" };
+}
+
+export const GetAccessTokenRequest = {
+  encode(message: GetAccessTokenRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.refreshToken !== "") {
+      writer.uint32(10).string(message.refreshToken);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): GetAccessTokenRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseGetAccessTokenRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.refreshToken = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): GetAccessTokenRequest {
+    return { refreshToken: isSet(object.refreshToken) ? globalThis.String(object.refreshToken) : "" };
+  },
+
+  toJSON(message: GetAccessTokenRequest): unknown {
+    const obj: any = {};
+    if (message.refreshToken !== undefined) {
+      obj.refreshToken = message.refreshToken;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<GetAccessTokenRequest>, I>>(base?: I): GetAccessTokenRequest {
+    return GetAccessTokenRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<GetAccessTokenRequest>, I>>(object: I): GetAccessTokenRequest {
+    const message = createBaseGetAccessTokenRequest();
+    message.refreshToken = object.refreshToken ?? "";
+    return message;
+  },
+};
+
+function createBaseGetAccessTokenResponse(): GetAccessTokenResponse {
+  return { accessToken: "", refreshToken: "" };
+}
+
+export const GetAccessTokenResponse = {
+  encode(message: GetAccessTokenResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.accessToken !== "") {
+      writer.uint32(10).string(message.accessToken);
+    }
+    if (message.refreshToken !== "") {
+      writer.uint32(18).string(message.refreshToken);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): GetAccessTokenResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseGetAccessTokenResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.accessToken = reader.string();
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.refreshToken = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): GetAccessTokenResponse {
+    return {
+      accessToken: isSet(object.accessToken) ? globalThis.String(object.accessToken) : "",
+      refreshToken: isSet(object.refreshToken) ? globalThis.String(object.refreshToken) : "",
+    };
+  },
+
+  toJSON(message: GetAccessTokenResponse): unknown {
+    const obj: any = {};
+    if (message.accessToken !== undefined) {
+      obj.accessToken = message.accessToken;
+    }
+    if (message.refreshToken !== undefined) {
+      obj.refreshToken = message.refreshToken;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<GetAccessTokenResponse>, I>>(base?: I): GetAccessTokenResponse {
+    return GetAccessTokenResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<GetAccessTokenResponse>, I>>(object: I): GetAccessTokenResponse {
+    const message = createBaseGetAccessTokenResponse();
+    message.accessToken = object.accessToken ?? "";
+    message.refreshToken = object.refreshToken ?? "";
     return message;
   },
 };
@@ -273,6 +430,7 @@ export interface UserService {
   CreateUser(request: CreateUserRequest): Promise<User>;
   Login(request: LoginRequest): Promise<LoginResponse>;
   GetMe(request: Empty): Promise<User>;
+  GetAccessToken(request: GetAccessTokenRequest): Promise<GetAccessTokenResponse>;
 }
 
 export const UserServiceServiceName = "webtoon_viewer.rpc.v1.UserService";
@@ -285,6 +443,7 @@ export class UserServiceClientImpl implements UserService {
     this.CreateUser = this.CreateUser.bind(this);
     this.Login = this.Login.bind(this);
     this.GetMe = this.GetMe.bind(this);
+    this.GetAccessToken = this.GetAccessToken.bind(this);
   }
   CreateUser(request: CreateUserRequest): Promise<User> {
     const data = CreateUserRequest.encode(request).finish();
@@ -302,6 +461,12 @@ export class UserServiceClientImpl implements UserService {
     const data = Empty.encode(request).finish();
     const promise = this.rpc.request(this.service, "GetMe", data);
     return promise.then((data) => User.decode(_m0.Reader.create(data)));
+  }
+
+  GetAccessToken(request: GetAccessTokenRequest): Promise<GetAccessTokenResponse> {
+    const data = GetAccessTokenRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "GetAccessToken", data);
+    return promise.then((data) => GetAccessTokenResponse.decode(_m0.Reader.create(data)));
   }
 }
 
