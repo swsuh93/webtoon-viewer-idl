@@ -28,7 +28,7 @@ service UserService {
 
     rpc RefreshAccessToken(RefreshAccessTokenRequest) returns (RefreshAccessTokenResponse) {
 		option (google.api.http) = {
-			post: "/v1/users/access-token"
+			post: "/v1/users/refresh-token"
             body: "*"
 		};
 	};
