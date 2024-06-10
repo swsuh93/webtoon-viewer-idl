@@ -25,6 +25,13 @@ service UserService {
             get: "/v1/users/me"
         };
     };
+
+    rpc RefreshAccessToken(RefreshAccessTokenRequest) returns (RefreshAccessTokenResponse) {
+		option (google.api.http) = {
+			post: "/v1/users/refresh-token"
+            body: "*"
+		};
+	};
 }
 
 message CreateUserRequest {
@@ -46,6 +53,17 @@ message LoginRequest {
 message LoginResponse {
     // jwt token
     string access_token = 1;
+    // refresh token
+    string refresh_token = 2;
     // 유저 정보
-    User user = 2;
+    User user = 3;    
+}
+
+message RefreshAccessTokenRequest {
+	string refresh_token = 1;
+}
+
+message RefreshAccessTokenResponse {
+	string access_token = 1;
+	string refresh_token = 2;
 }
