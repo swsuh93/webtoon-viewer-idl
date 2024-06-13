@@ -136,6 +136,10 @@ message ListEpisodePageProcessOutputFeedbacksRequest {
     optional int64 episode_process_id = 4;
     // Feedback 용 상태, 없으면 전체 
     optional FeedbackStatus status = 5;
+    // Feedback 정렬 타입
+    FeedbackSortType sort_type = 6;
+    // Feedback 정렬 순서 sort_type과 같이 사용되어야함
+    SortDirection sort_direction = 7;
 }
 
 message ListEpisodePageProcessOutputFeedbacksResponse {

@@ -54,3 +54,13 @@ enum ProjectHistoryTarget {
 	PROJECT_HISTORY_TARGET_PAGE_PROCESS_OUTPUT = 6;
 	PROJECT_HISTORY_TARGET_FEEDBACK = 7;
 }
+
+enum FeedbackSortType {
+    CREATE_TIME = 0;
+    RATING = 1;
+}
+
+enum SortDirection {
+    ASC = 0;
+    DESC = 1;
+}

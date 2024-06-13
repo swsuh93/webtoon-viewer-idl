@@ -17,7 +17,7 @@
   "type": "module",
   "author": "Oh seung Kwon <os.kwon935@gmail.com>",
   "dependencies": {
-    "@bufbuild/buf": "^1.28.1"
+    "@bufbuild/buf": "^1.32.2"
   },
   "devDependencies": {
     "typescript": "^5.3.3"
