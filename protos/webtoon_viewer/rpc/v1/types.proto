@@ -188,13 +188,14 @@ message PageProcessOutput {
         // 페이지-공정-아웃풋 이미지 key & url
         string image = 3;
         // 파일명
-        string filename =4;
+        string filename = 4;
         optional OutputReaction my_reaction = 5;
         // 해당 페이지-공정-아웃풋 리액션 목록
         repeated OutputReactionStatistic output_reaction_statistics = 6;
         // 현재 View 상태
         optional bool is_view = 7;
         bool latest_version = 8;
+        UploadFile upload_file = 9;
     }
 }
 
@@ -320,4 +321,17 @@ message ProjectHistory {
     int64 target_id = 5;
     string message = 6;
     optional string sub_message = 7;
+}
+
+// 파일 정보
+message UploadFile {
+    int64 id = 1;
+    string filename = 3;
+    string mime = 4;
+    string hash = 5;
+    string extension = 6;
+    int32 size = 7;
+    string s3_key = 8;
+    optional int32 height = 20;
+    optional int32 width = 21;
 }
