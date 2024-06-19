@@ -346,8 +346,8 @@ message SplittedPageProcessOutput {
 	int64 id = 1;
 	// 순서
 	int32 rating = 2;
-	// 분할 페이지-공정-아웃풋
-	UploadFile splitted_output = 3;
+	// 파일 정보
+	UploadFile upload_file = 3;
 }
 
 // 공유 링크 이미지

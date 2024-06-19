@@ -405,8 +405,8 @@ export interface SplittedPageProcessOutput {
   id: number;
   /** 순서 */
   rating: number;
-  /** 분할 페이지-공정-아웃풋 */
-  splittedOutput: UploadFile | undefined;
+  /** 파일 정보 */
+  uploadFile: UploadFile | undefined;
 }
 
 /** 공유 링크 이미지 */
@@ -4277,7 +4277,7 @@ export const UploadFile = {
 };
 
 function createBaseSplittedPageProcessOutput(): SplittedPageProcessOutput {
-  return { id: 0, rating: 0, splittedOutput: undefined };
+  return { id: 0, rating: 0, uploadFile: undefined };
 }
 
 export const SplittedPageProcessOutput = {
@@ -4288,8 +4288,8 @@ export const SplittedPageProcessOutput = {
     if (message.rating !== 0) {
       writer.uint32(16).int32(message.rating);
     }
-    if (message.splittedOutput !== undefined) {
-      UploadFile.encode(message.splittedOutput, writer.uint32(26).fork()).ldelim();
+    if (message.uploadFile !== undefined) {
+      UploadFile.encode(message.uploadFile, writer.uint32(26).fork()).ldelim();
     }
     return writer;
   },
@@ -4320,7 +4320,7 @@ export const SplittedPageProcessOutput = {
             break;
           }
 
-          message.splittedOutput = UploadFile.decode(reader, reader.uint32());
+          message.uploadFile = UploadFile.decode(reader, reader.uint32());
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -4335,7 +4335,7 @@ export const SplittedPageProcessOutput = {
     return {
       id: isSet(object.id) ? globalThis.Number(object.id) : 0,
       rating: isSet(object.rating) ? globalThis.Number(object.rating) : 0,
-      splittedOutput: isSet(object.splittedOutput) ? UploadFile.fromJSON(object.splittedOutput) : undefined,
+      uploadFile: isSet(object.uploadFile) ? UploadFile.fromJSON(object.uploadFile) : undefined,
     };
   },
 
@@ -4347,8 +4347,8 @@ export const SplittedPageProcessOutput = {
     if (message.rating !== undefined) {
       obj.rating = Math.round(message.rating);
     }
-    if (message.splittedOutput !== undefined) {
-      obj.splittedOutput = UploadFile.toJSON(message.splittedOutput);
+    if (message.uploadFile !== undefined) {
+      obj.uploadFile = UploadFile.toJSON(message.uploadFile);
     }
     return obj;
   },
@@ -4360,8 +4360,8 @@ export const SplittedPageProcessOutput = {
     const message = createBaseSplittedPageProcessOutput();
     message.id = object.id ?? 0;
     message.rating = object.rating ?? 0;
-    message.splittedOutput = (object.splittedOutput !== undefined && object.splittedOutput !== null)
-      ? UploadFile.fromPartial(object.splittedOutput)
+    message.uploadFile = (object.uploadFile !== undefined && object.uploadFile !== null)
+      ? UploadFile.fromPartial(object.uploadFile)
       : undefined;
     return message;
   },
