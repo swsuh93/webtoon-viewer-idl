@@ -196,8 +196,7 @@ message PageProcessOutput {
         optional bool is_view = 7;
         bool latest_version = 8;
         UploadFile upload_file = 9;
-        // lazy_loading image
-        UploadFile lazy_loading_file = 10;
+        UploadFile downscaled_upload_file = 10;
         // 분할 페이지-공정-아웃풋
 		repeated SplittedPageProcessOutput splitted_page_process_outputs = 11;
     }
@@ -352,6 +351,6 @@ message SplittedPageProcessOutput {
 
 // 공유 링크 이미지
 message PublishLinkImage {
-    UploadFile lazy_loading_file = 1;
+    UploadFile downscaled_upload_file = 1;
     repeated SplittedPageProcessOutput splitted_page_process_outputs = 2;
 }

@@ -243,11 +243,8 @@ export interface PageProcessOutputDetail {
   /** 현재 View 상태 */
   isView?: boolean | undefined;
   latestVersion: boolean;
-  uploadFile:
-    | UploadFile
-    | undefined;
-  /** lazy_loading image */
-  lazyLoadingFile:
+  uploadFile: UploadFile | undefined;
+  downscaledUploadFile:
     | UploadFile
     | undefined;
   /** 분할 페이지-공정-아웃풋 */
@@ -411,7 +408,7 @@ export interface SplittedPageProcessOutput {
 
 /** 공유 링크 이미지 */
 export interface PublishLinkImage {
-  lazyLoadingFile: UploadFile | undefined;
+  downscaledUploadFile: UploadFile | undefined;
   splittedPageProcessOutputs: SplittedPageProcessOutput[];
 }
 
@@ -2150,7 +2147,7 @@ function createBasePageProcessOutputDetail(): PageProcessOutputDetail {
     isView: undefined,
     latestVersion: false,
     uploadFile: undefined,
-    lazyLoadingFile: undefined,
+    downscaledUploadFile: undefined,
     splittedPageProcessOutputs: [],
   };
 }
@@ -2184,8 +2181,8 @@ export const PageProcessOutputDetail = {
     if (message.uploadFile !== undefined) {
       UploadFile.encode(message.uploadFile, writer.uint32(74).fork()).ldelim();
     }
-    if (message.lazyLoadingFile !== undefined) {
-      UploadFile.encode(message.lazyLoadingFile, writer.uint32(82).fork()).ldelim();
+    if (message.downscaledUploadFile !== undefined) {
+      UploadFile.encode(message.downscaledUploadFile, writer.uint32(82).fork()).ldelim();
     }
     for (const v of message.splittedPageProcessOutputs) {
       SplittedPageProcessOutput.encode(v!, writer.uint32(90).fork()).ldelim();
@@ -2268,7 +2265,7 @@ export const PageProcessOutputDetail = {
             break;
           }
 
-          message.lazyLoadingFile = UploadFile.decode(reader, reader.uint32());
+          message.downscaledUploadFile = UploadFile.decode(reader, reader.uint32());
           continue;
         case 11:
           if (tag !== 90) {
@@ -2299,7 +2296,9 @@ export const PageProcessOutputDetail = {
       isView: isSet(object.isView) ? globalThis.Boolean(object.isView) : undefined,
       latestVersion: isSet(object.latestVersion) ? globalThis.Boolean(object.latestVersion) : false,
       uploadFile: isSet(object.uploadFile) ? UploadFile.fromJSON(object.uploadFile) : undefined,
-      lazyLoadingFile: isSet(object.lazyLoadingFile) ? UploadFile.fromJSON(object.lazyLoadingFile) : undefined,
+      downscaledUploadFile: isSet(object.downscaledUploadFile)
+        ? UploadFile.fromJSON(object.downscaledUploadFile)
+        : undefined,
       splittedPageProcessOutputs: globalThis.Array.isArray(object?.splittedPageProcessOutputs)
         ? object.splittedPageProcessOutputs.map((e: any) => SplittedPageProcessOutput.fromJSON(e))
         : [],
@@ -2335,8 +2334,8 @@ export const PageProcessOutputDetail = {
     if (message.uploadFile !== undefined) {
       obj.uploadFile = UploadFile.toJSON(message.uploadFile);
     }
-    if (message.lazyLoadingFile !== undefined) {
-      obj.lazyLoadingFile = UploadFile.toJSON(message.lazyLoadingFile);
+    if (message.downscaledUploadFile !== undefined) {
+      obj.downscaledUploadFile = UploadFile.toJSON(message.downscaledUploadFile);
     }
     if (message.splittedPageProcessOutputs?.length) {
       obj.splittedPageProcessOutputs = message.splittedPageProcessOutputs.map((e) =>
@@ -2365,8 +2364,8 @@ export const PageProcessOutputDetail = {
     message.uploadFile = (object.uploadFile !== undefined && object.uploadFile !== null)
       ? UploadFile.fromPartial(object.uploadFile)
       : undefined;
-    message.lazyLoadingFile = (object.lazyLoadingFile !== undefined && object.lazyLoadingFile !== null)
-      ? UploadFile.fromPartial(object.lazyLoadingFile)
+    message.downscaledUploadFile = (object.downscaledUploadFile !== undefined && object.downscaledUploadFile !== null)
+      ? UploadFile.fromPartial(object.downscaledUploadFile)
       : undefined;
     message.splittedPageProcessOutputs =
       object.splittedPageProcessOutputs?.map((e) => SplittedPageProcessOutput.fromPartial(e)) || [];
@@ -4368,13 +4367,13 @@ export const SplittedPageProcessOutput = {
 };
 
 function createBasePublishLinkImage(): PublishLinkImage {
-  return { lazyLoadingFile: undefined, splittedPageProcessOutputs: [] };
+  return { downscaledUploadFile: undefined, splittedPageProcessOutputs: [] };
 }
 
 export const PublishLinkImage = {
   encode(message: PublishLinkImage, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.lazyLoadingFile !== undefined) {
-      UploadFile.encode(message.lazyLoadingFile, writer.uint32(10).fork()).ldelim();
+    if (message.downscaledUploadFile !== undefined) {
+      UploadFile.encode(message.downscaledUploadFile, writer.uint32(10).fork()).ldelim();
     }
     for (const v of message.splittedPageProcessOutputs) {
       SplittedPageProcessOutput.encode(v!, writer.uint32(18).fork()).ldelim();
@@ -4394,7 +4393,7 @@ export const PublishLinkImage = {
             break;
           }
 
-          message.lazyLoadingFile = UploadFile.decode(reader, reader.uint32());
+          message.downscaledUploadFile = UploadFile.decode(reader, reader.uint32());
           continue;
         case 2:
           if (tag !== 18) {
@@ -4414,7 +4413,9 @@ export const PublishLinkImage = {
 
   fromJSON(object: any): PublishLinkImage {
     return {
-      lazyLoadingFile: isSet(object.lazyLoadingFile) ? UploadFile.fromJSON(object.lazyLoadingFile) : undefined,
+      downscaledUploadFile: isSet(object.downscaledUploadFile)
+        ? UploadFile.fromJSON(object.downscaledUploadFile)
+        : undefined,
       splittedPageProcessOutputs: globalThis.Array.isArray(object?.splittedPageProcessOutputs)
         ? object.splittedPageProcessOutputs.map((e: any) => SplittedPageProcessOutput.fromJSON(e))
         : [],
@@ -4423,8 +4424,8 @@ export const PublishLinkImage = {
 
   toJSON(message: PublishLinkImage): unknown {
     const obj: any = {};
-    if (message.lazyLoadingFile !== undefined) {
-      obj.lazyLoadingFile = UploadFile.toJSON(message.lazyLoadingFile);
+    if (message.downscaledUploadFile !== undefined) {
+      obj.downscaledUploadFile = UploadFile.toJSON(message.downscaledUploadFile);
     }
     if (message.splittedPageProcessOutputs?.length) {
       obj.splittedPageProcessOutputs = message.splittedPageProcessOutputs.map((e) =>
@@ -4439,8 +4440,8 @@ export const PublishLinkImage = {
   },
   fromPartial<I extends Exact<DeepPartial<PublishLinkImage>, I>>(object: I): PublishLinkImage {
     const message = createBasePublishLinkImage();
-    message.lazyLoadingFile = (object.lazyLoadingFile !== undefined && object.lazyLoadingFile !== null)
-      ? UploadFile.fromPartial(object.lazyLoadingFile)
+    message.downscaledUploadFile = (object.downscaledUploadFile !== undefined && object.downscaledUploadFile !== null)
+      ? UploadFile.fromPartial(object.downscaledUploadFile)
       : undefined;
     message.splittedPageProcessOutputs =
       object.splittedPageProcessOutputs?.map((e) => SplittedPageProcessOutput.fromPartial(e)) || [];
