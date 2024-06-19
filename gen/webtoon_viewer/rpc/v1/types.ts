@@ -243,7 +243,15 @@ export interface PageProcessOutputDetail {
   /** 현재 View 상태 */
   isView?: boolean | undefined;
   latestVersion: boolean;
-  uploadFile: UploadFile | undefined;
+  uploadFile:
+    | UploadFile
+    | undefined;
+  /** lazy_loading image */
+  lazyLoadingFile:
+    | UploadFile
+    | undefined;
+  /** 분할 페이지-공정-아웃풋 */
+  splittedPageProcessOutputs: SplittedPageProcessOutput[];
 }
 
 export interface OutputReaction {
@@ -389,6 +397,22 @@ export interface UploadFile {
   s3Key: string;
   height?: number | undefined;
   width?: number | undefined;
+}
+
+/** 분할 페이지 공정 아웃풋 */
+export interface SplittedPageProcessOutput {
+  /** 분할 페이지-공정-아웃풋 ID */
+  id: number;
+  /** 순서 */
+  rating: number;
+  /** 분할 페이지-공정-아웃풋 */
+  splittedOutput: UploadFile | undefined;
+}
+
+/** 공유 링크 이미지 */
+export interface PublishLinkImage {
+  lazyLoadingFile: UploadFile | undefined;
+  splittedPageProcessOutputs: SplittedPageProcessOutput[];
 }
 
 function createBaseUser(): User {
@@ -2126,6 +2150,8 @@ function createBasePageProcessOutputDetail(): PageProcessOutputDetail {
     isView: undefined,
     latestVersion: false,
     uploadFile: undefined,
+    lazyLoadingFile: undefined,
+    splittedPageProcessOutputs: [],
   };
 }
 
@@ -2157,6 +2183,12 @@ export const PageProcessOutputDetail = {
     }
     if (message.uploadFile !== undefined) {
       UploadFile.encode(message.uploadFile, writer.uint32(74).fork()).ldelim();
+    }
+    if (message.lazyLoadingFile !== undefined) {
+      UploadFile.encode(message.lazyLoadingFile, writer.uint32(82).fork()).ldelim();
+    }
+    for (const v of message.splittedPageProcessOutputs) {
+      SplittedPageProcessOutput.encode(v!, writer.uint32(90).fork()).ldelim();
     }
     return writer;
   },
@@ -2231,6 +2263,20 @@ export const PageProcessOutputDetail = {
 
           message.uploadFile = UploadFile.decode(reader, reader.uint32());
           continue;
+        case 10:
+          if (tag !== 82) {
+            break;
+          }
+
+          message.lazyLoadingFile = UploadFile.decode(reader, reader.uint32());
+          continue;
+        case 11:
+          if (tag !== 90) {
+            break;
+          }
+
+          message.splittedPageProcessOutputs.push(SplittedPageProcessOutput.decode(reader, reader.uint32()));
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -2253,6 +2299,10 @@ export const PageProcessOutputDetail = {
       isView: isSet(object.isView) ? globalThis.Boolean(object.isView) : undefined,
       latestVersion: isSet(object.latestVersion) ? globalThis.Boolean(object.latestVersion) : false,
       uploadFile: isSet(object.uploadFile) ? UploadFile.fromJSON(object.uploadFile) : undefined,
+      lazyLoadingFile: isSet(object.lazyLoadingFile) ? UploadFile.fromJSON(object.lazyLoadingFile) : undefined,
+      splittedPageProcessOutputs: globalThis.Array.isArray(object?.splittedPageProcessOutputs)
+        ? object.splittedPageProcessOutputs.map((e: any) => SplittedPageProcessOutput.fromJSON(e))
+        : [],
     };
   },
 
@@ -2285,6 +2335,14 @@ export const PageProcessOutputDetail = {
     if (message.uploadFile !== undefined) {
       obj.uploadFile = UploadFile.toJSON(message.uploadFile);
     }
+    if (message.lazyLoadingFile !== undefined) {
+      obj.lazyLoadingFile = UploadFile.toJSON(message.lazyLoadingFile);
+    }
+    if (message.splittedPageProcessOutputs?.length) {
+      obj.splittedPageProcessOutputs = message.splittedPageProcessOutputs.map((e) =>
+        SplittedPageProcessOutput.toJSON(e)
+      );
+    }
     return obj;
   },
 
@@ -2307,6 +2365,11 @@ export const PageProcessOutputDetail = {
     message.uploadFile = (object.uploadFile !== undefined && object.uploadFile !== null)
       ? UploadFile.fromPartial(object.uploadFile)
       : undefined;
+    message.lazyLoadingFile = (object.lazyLoadingFile !== undefined && object.lazyLoadingFile !== null)
+      ? UploadFile.fromPartial(object.lazyLoadingFile)
+      : undefined;
+    message.splittedPageProcessOutputs =
+      object.splittedPageProcessOutputs?.map((e) => SplittedPageProcessOutput.fromPartial(e)) || [];
     return message;
   },
 };
@@ -4209,6 +4272,178 @@ export const UploadFile = {
     message.s3Key = object.s3Key ?? "";
     message.height = object.height ?? undefined;
     message.width = object.width ?? undefined;
+    return message;
+  },
+};
+
+function createBaseSplittedPageProcessOutput(): SplittedPageProcessOutput {
+  return { id: 0, rating: 0, splittedOutput: undefined };
+}
+
+export const SplittedPageProcessOutput = {
+  encode(message: SplittedPageProcessOutput, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.id !== 0) {
+      writer.uint32(8).int64(message.id);
+    }
+    if (message.rating !== 0) {
+      writer.uint32(16).int32(message.rating);
+    }
+    if (message.splittedOutput !== undefined) {
+      UploadFile.encode(message.splittedOutput, writer.uint32(26).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): SplittedPageProcessOutput {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseSplittedPageProcessOutput();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.id = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.rating = reader.int32();
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.splittedOutput = UploadFile.decode(reader, reader.uint32());
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): SplittedPageProcessOutput {
+    return {
+      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
+      rating: isSet(object.rating) ? globalThis.Number(object.rating) : 0,
+      splittedOutput: isSet(object.splittedOutput) ? UploadFile.fromJSON(object.splittedOutput) : undefined,
+    };
+  },
+
+  toJSON(message: SplittedPageProcessOutput): unknown {
+    const obj: any = {};
+    if (message.id !== undefined) {
+      obj.id = Math.round(message.id);
+    }
+    if (message.rating !== undefined) {
+      obj.rating = Math.round(message.rating);
+    }
+    if (message.splittedOutput !== undefined) {
+      obj.splittedOutput = UploadFile.toJSON(message.splittedOutput);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<SplittedPageProcessOutput>, I>>(base?: I): SplittedPageProcessOutput {
+    return SplittedPageProcessOutput.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<SplittedPageProcessOutput>, I>>(object: I): SplittedPageProcessOutput {
+    const message = createBaseSplittedPageProcessOutput();
+    message.id = object.id ?? 0;
+    message.rating = object.rating ?? 0;
+    message.splittedOutput = (object.splittedOutput !== undefined && object.splittedOutput !== null)
+      ? UploadFile.fromPartial(object.splittedOutput)
+      : undefined;
+    return message;
+  },
+};
+
+function createBasePublishLinkImage(): PublishLinkImage {
+  return { lazyLoadingFile: undefined, splittedPageProcessOutputs: [] };
+}
+
+export const PublishLinkImage = {
+  encode(message: PublishLinkImage, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.lazyLoadingFile !== undefined) {
+      UploadFile.encode(message.lazyLoadingFile, writer.uint32(10).fork()).ldelim();
+    }
+    for (const v of message.splittedPageProcessOutputs) {
+      SplittedPageProcessOutput.encode(v!, writer.uint32(18).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): PublishLinkImage {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBasePublishLinkImage();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.lazyLoadingFile = UploadFile.decode(reader, reader.uint32());
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.splittedPageProcessOutputs.push(SplittedPageProcessOutput.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): PublishLinkImage {
+    return {
+      lazyLoadingFile: isSet(object.lazyLoadingFile) ? UploadFile.fromJSON(object.lazyLoadingFile) : undefined,
+      splittedPageProcessOutputs: globalThis.Array.isArray(object?.splittedPageProcessOutputs)
+        ? object.splittedPageProcessOutputs.map((e: any) => SplittedPageProcessOutput.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: PublishLinkImage): unknown {
+    const obj: any = {};
+    if (message.lazyLoadingFile !== undefined) {
+      obj.lazyLoadingFile = UploadFile.toJSON(message.lazyLoadingFile);
+    }
+    if (message.splittedPageProcessOutputs?.length) {
+      obj.splittedPageProcessOutputs = message.splittedPageProcessOutputs.map((e) =>
+        SplittedPageProcessOutput.toJSON(e)
+      );
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<PublishLinkImage>, I>>(base?: I): PublishLinkImage {
+    return PublishLinkImage.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<PublishLinkImage>, I>>(object: I): PublishLinkImage {
+    const message = createBasePublishLinkImage();
+    message.lazyLoadingFile = (object.lazyLoadingFile !== undefined && object.lazyLoadingFile !== null)
+      ? UploadFile.fromPartial(object.lazyLoadingFile)
+      : undefined;
+    message.splittedPageProcessOutputs =
+      object.splittedPageProcessOutputs?.map((e) => SplittedPageProcessOutput.fromPartial(e)) || [];
     return message;
   },
 };

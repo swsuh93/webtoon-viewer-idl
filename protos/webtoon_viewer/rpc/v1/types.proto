@@ -196,6 +196,10 @@ message PageProcessOutput {
         optional bool is_view = 7;
         bool latest_version = 8;
         UploadFile upload_file = 9;
+        // lazy_loading image
+        UploadFile lazy_loading_file = 10;
+        // 분할 페이지-공정-아웃풋
+		repeated SplittedPageProcessOutput splitted_page_process_outputs = 11;
     }
 }
 
@@ -334,4 +338,20 @@ message UploadFile {
     string s3_key = 8;
     optional int32 height = 20;
     optional int32 width = 21;
+}
+
+// 분할 페이지 공정 아웃풋
+message SplittedPageProcessOutput {
+	// 분할 페이지-공정-아웃풋 ID
+	int64 id = 1;
+	// 순서
+	int32 rating = 2;
+	// 분할 페이지-공정-아웃풋
+	UploadFile splitted_output = 3;
+}
+
+// 공유 링크 이미지
+message PublishLinkImage {
+    UploadFile lazy_loading_file = 1;
+    repeated SplittedPageProcessOutput splitted_page_process_outputs = 2;
 }

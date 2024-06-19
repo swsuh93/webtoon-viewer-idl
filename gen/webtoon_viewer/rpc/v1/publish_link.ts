@@ -7,7 +7,7 @@
 /* eslint-disable */
 import Long from "long";
 import _m0 from "protobufjs/minimal";
-import { PublishLink } from "./types";
+import { PublishLink, PublishLinkImage } from "./types";
 
 export interface CreatePublishLinkRequest {
   /** 공유 할 회차의 공정 id */
@@ -31,7 +31,7 @@ export interface ListPublishLinkImagesResponse {
   /** 컷 수 */
   cutCount: number;
   /** 공유 된 공정 이미지 리스트 */
-  outputImages: string[];
+  publishLinkImages: PublishLinkImage[];
 }
 
 export interface LoginPublishLinkRequest {
@@ -192,7 +192,7 @@ export const ListPublishLinkImagesRequest = {
 };
 
 function createBaseListPublishLinkImagesResponse(): ListPublishLinkImagesResponse {
-  return { episodeName: "", processName: "", cutCount: 0, outputImages: [] };
+  return { episodeName: "", processName: "", cutCount: 0, publishLinkImages: [] };
 }
 
 export const ListPublishLinkImagesResponse = {
@@ -206,8 +206,8 @@ export const ListPublishLinkImagesResponse = {
     if (message.cutCount !== 0) {
       writer.uint32(24).int32(message.cutCount);
     }
-    for (const v of message.outputImages) {
-      writer.uint32(34).string(v!);
+    for (const v of message.publishLinkImages) {
+      PublishLinkImage.encode(v!, writer.uint32(34).fork()).ldelim();
     }
     return writer;
   },
@@ -245,7 +245,7 @@ export const ListPublishLinkImagesResponse = {
             break;
           }
 
-          message.outputImages.push(reader.string());
+          message.publishLinkImages.push(PublishLinkImage.decode(reader, reader.uint32()));
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -261,8 +261,8 @@ export const ListPublishLinkImagesResponse = {
       episodeName: isSet(object.episodeName) ? globalThis.String(object.episodeName) : "",
       processName: isSet(object.processName) ? globalThis.String(object.processName) : "",
       cutCount: isSet(object.cutCount) ? globalThis.Number(object.cutCount) : 0,
-      outputImages: globalThis.Array.isArray(object?.outputImages)
-        ? object.outputImages.map((e: any) => globalThis.String(e))
+      publishLinkImages: globalThis.Array.isArray(object?.publishLinkImages)
+        ? object.publishLinkImages.map((e: any) => PublishLinkImage.fromJSON(e))
         : [],
     };
   },
@@ -278,8 +278,8 @@ export const ListPublishLinkImagesResponse = {
     if (message.cutCount !== undefined) {
       obj.cutCount = Math.round(message.cutCount);
     }
-    if (message.outputImages?.length) {
-      obj.outputImages = message.outputImages;
+    if (message.publishLinkImages?.length) {
+      obj.publishLinkImages = message.publishLinkImages.map((e) => PublishLinkImage.toJSON(e));
     }
     return obj;
   },
@@ -294,7 +294,7 @@ export const ListPublishLinkImagesResponse = {
     message.episodeName = object.episodeName ?? "";
     message.processName = object.processName ?? "";
     message.cutCount = object.cutCount ?? 0;
-    message.outputImages = object.outputImages?.map((e) => e) || [];
+    message.publishLinkImages = object.publishLinkImages?.map((e) => PublishLinkImage.fromPartial(e)) || [];
     return message;
   },
 };
