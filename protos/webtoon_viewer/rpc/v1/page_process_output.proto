@@ -7,7 +7,6 @@ import "google/protobuf/empty.proto";
 
 import "webtoon_viewer/rpc/v1/types.proto";
 import "webtoon_viewer/rpc/v1/file.proto";
-import "webtoon_viewer/rpc/v1/enum.proto";
 
 service PageProcessOutputService {
     // 페이지-공정 아웃풋 생성
@@ -58,11 +57,10 @@ message BatchCreateEpisodePageProcessOutputRequest {
         image: img.png
     */
     int64 episode_process_id = 1;
-    repeated PageProcessIdWithType page_process_id_with_type = 2;
+    repeated PageProcessIdWithType page_process_id_with_types = 2;
     repeated File images = 3;
 }
 
 message BatchCreateEpisodePageProcessOutputResponse {
     repeated PageProcessOutput page_process_output = 1;
-    PageProcessOutputCreateType create_type = 2;
 }

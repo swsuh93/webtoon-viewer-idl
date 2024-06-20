@@ -8,11 +8,6 @@
 import Long from "long";
 import _m0 from "protobufjs/minimal";
 import { Empty } from "../../../google/protobuf/empty";
-import {
-  PageProcessOutputCreateType,
-  pageProcessOutputCreateTypeFromJSON,
-  pageProcessOutputCreateTypeToJSON,
-} from "./enum";
 import { File } from "./file";
 import { PageProcessIdWithType, PageProcessOutput } from "./types";
 
@@ -37,13 +32,12 @@ export interface DeleteEpisodePageProcessOutputRequest {
 export interface BatchCreateEpisodePageProcessOutputRequest {
   /** image: img.png */
   episodeProcessId: number;
-  pageProcessIdWithType: PageProcessIdWithType[];
+  pageProcessIdWithTypes: PageProcessIdWithType[];
   images: File[];
 }
 
 export interface BatchCreateEpisodePageProcessOutputResponse {
   pageProcessOutput: PageProcessOutput[];
-  createType: PageProcessOutputCreateType;
 }
 
 function createBaseCreateEpisodePageProcessOutputRequest(): CreateEpisodePageProcessOutputRequest {
@@ -188,7 +182,7 @@ export const DeleteEpisodePageProcessOutputRequest = {
 };
 
 function createBaseBatchCreateEpisodePageProcessOutputRequest(): BatchCreateEpisodePageProcessOutputRequest {
-  return { episodeProcessId: 0, pageProcessIdWithType: [], images: [] };
+  return { episodeProcessId: 0, pageProcessIdWithTypes: [], images: [] };
 }
 
 export const BatchCreateEpisodePageProcessOutputRequest = {
@@ -196,7 +190,7 @@ export const BatchCreateEpisodePageProcessOutputRequest = {
     if (message.episodeProcessId !== 0) {
       writer.uint32(8).int64(message.episodeProcessId);
     }
-    for (const v of message.pageProcessIdWithType) {
+    for (const v of message.pageProcessIdWithTypes) {
       PageProcessIdWithType.encode(v!, writer.uint32(18).fork()).ldelim();
     }
     for (const v of message.images) {
@@ -224,7 +218,7 @@ export const BatchCreateEpisodePageProcessOutputRequest = {
             break;
           }
 
-          message.pageProcessIdWithType.push(PageProcessIdWithType.decode(reader, reader.uint32()));
+          message.pageProcessIdWithTypes.push(PageProcessIdWithType.decode(reader, reader.uint32()));
           continue;
         case 3:
           if (tag !== 26) {
@@ -245,8 +239,8 @@ export const BatchCreateEpisodePageProcessOutputRequest = {
   fromJSON(object: any): BatchCreateEpisodePageProcessOutputRequest {
     return {
       episodeProcessId: isSet(object.episodeProcessId) ? globalThis.Number(object.episodeProcessId) : 0,
-      pageProcessIdWithType: globalThis.Array.isArray(object?.pageProcessIdWithType)
-        ? object.pageProcessIdWithType.map((e: any) => PageProcessIdWithType.fromJSON(e))
+      pageProcessIdWithTypes: globalThis.Array.isArray(object?.pageProcessIdWithTypes)
+        ? object.pageProcessIdWithTypes.map((e: any) => PageProcessIdWithType.fromJSON(e))
         : [],
       images: globalThis.Array.isArray(object?.images) ? object.images.map((e: any) => File.fromJSON(e)) : [],
     };
@@ -257,8 +251,8 @@ export const BatchCreateEpisodePageProcessOutputRequest = {
     if (message.episodeProcessId !== undefined) {
       obj.episodeProcessId = Math.round(message.episodeProcessId);
     }
-    if (message.pageProcessIdWithType?.length) {
-      obj.pageProcessIdWithType = message.pageProcessIdWithType.map((e) => PageProcessIdWithType.toJSON(e));
+    if (message.pageProcessIdWithTypes?.length) {
+      obj.pageProcessIdWithTypes = message.pageProcessIdWithTypes.map((e) => PageProcessIdWithType.toJSON(e));
     }
     if (message.images?.length) {
       obj.images = message.images.map((e) => File.toJSON(e));
@@ -276,7 +270,7 @@ export const BatchCreateEpisodePageProcessOutputRequest = {
   ): BatchCreateEpisodePageProcessOutputRequest {
     const message = createBaseBatchCreateEpisodePageProcessOutputRequest();
     message.episodeProcessId = object.episodeProcessId ?? 0;
-    message.pageProcessIdWithType = object.pageProcessIdWithType?.map((e) => PageProcessIdWithType.fromPartial(e)) ||
+    message.pageProcessIdWithTypes = object.pageProcessIdWithTypes?.map((e) => PageProcessIdWithType.fromPartial(e)) ||
       [];
     message.images = object.images?.map((e) => File.fromPartial(e)) || [];
     return message;
@@ -284,16 +278,13 @@ export const BatchCreateEpisodePageProcessOutputRequest = {
 };
 
 function createBaseBatchCreateEpisodePageProcessOutputResponse(): BatchCreateEpisodePageProcessOutputResponse {
-  return { pageProcessOutput: [], createType: 0 };
+  return { pageProcessOutput: [] };
 }
 
 export const BatchCreateEpisodePageProcessOutputResponse = {
   encode(message: BatchCreateEpisodePageProcessOutputResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
     for (const v of message.pageProcessOutput) {
       PageProcessOutput.encode(v!, writer.uint32(10).fork()).ldelim();
-    }
-    if (message.createType !== 0) {
-      writer.uint32(16).int32(message.createType);
     }
     return writer;
   },
@@ -312,13 +303,6 @@ export const BatchCreateEpisodePageProcessOutputResponse = {
 
           message.pageProcessOutput.push(PageProcessOutput.decode(reader, reader.uint32()));
           continue;
-        case 2:
-          if (tag !== 16) {
-            break;
-          }
-
-          message.createType = reader.int32() as any;
-          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -333,7 +317,6 @@ export const BatchCreateEpisodePageProcessOutputResponse = {
       pageProcessOutput: globalThis.Array.isArray(object?.pageProcessOutput)
         ? object.pageProcessOutput.map((e: any) => PageProcessOutput.fromJSON(e))
         : [],
-      createType: isSet(object.createType) ? pageProcessOutputCreateTypeFromJSON(object.createType) : 0,
     };
   },
 
@@ -341,9 +324,6 @@ export const BatchCreateEpisodePageProcessOutputResponse = {
     const obj: any = {};
     if (message.pageProcessOutput?.length) {
       obj.pageProcessOutput = message.pageProcessOutput.map((e) => PageProcessOutput.toJSON(e));
-    }
-    if (message.createType !== undefined) {
-      obj.createType = pageProcessOutputCreateTypeToJSON(message.createType);
     }
     return obj;
   },
@@ -358,7 +338,6 @@ export const BatchCreateEpisodePageProcessOutputResponse = {
   ): BatchCreateEpisodePageProcessOutputResponse {
     const message = createBaseBatchCreateEpisodePageProcessOutputResponse();
     message.pageProcessOutput = object.pageProcessOutput?.map((e) => PageProcessOutput.fromPartial(e)) || [];
-    message.createType = object.createType ?? 0;
     return message;
   },
 };
