@@ -425,3 +425,42 @@ export function sortDirectionToJSON(object: SortDirection): number {
       return -1;
   }
 }
+
+export enum PageProcessOutputCreateType {
+  ADD = 0,
+  NEW_PAGE = 10,
+  IGNORE = 99,
+  UNRECOGNIZED = -1,
+}
+
+export function pageProcessOutputCreateTypeFromJSON(object: any): PageProcessOutputCreateType {
+  switch (object) {
+    case 0:
+    case "ADD":
+      return PageProcessOutputCreateType.ADD;
+    case 10:
+    case "NEW_PAGE":
+      return PageProcessOutputCreateType.NEW_PAGE;
+    case 99:
+    case "IGNORE":
+      return PageProcessOutputCreateType.IGNORE;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return PageProcessOutputCreateType.UNRECOGNIZED;
+  }
+}
+
+export function pageProcessOutputCreateTypeToJSON(object: PageProcessOutputCreateType): number {
+  switch (object) {
+    case PageProcessOutputCreateType.ADD:
+      return 0;
+    case PageProcessOutputCreateType.NEW_PAGE:
+      return 10;
+    case PageProcessOutputCreateType.IGNORE:
+      return 99;
+    case PageProcessOutputCreateType.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}

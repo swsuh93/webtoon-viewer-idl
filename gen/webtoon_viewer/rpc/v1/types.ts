@@ -8,6 +8,7 @@
 import Long from "long";
 import _m0 from "protobufjs/minimal";
 import { Timestamp } from "../../../google/protobuf/timestamp";
+import { UInt64Value } from "../../../google/protobuf/wrappers";
 import {
   CategoryType,
   categoryTypeFromJSON,
@@ -27,6 +28,9 @@ import {
   FeedbackTargetTable,
   feedbackTargetTableFromJSON,
   feedbackTargetTableToJSON,
+  PageProcessOutputCreateType,
+  pageProcessOutputCreateTypeFromJSON,
+  pageProcessOutputCreateTypeToJSON,
   ProjectHistoryTarget,
   projectHistoryTargetFromJSON,
   projectHistoryTargetToJSON,
@@ -410,6 +414,12 @@ export interface SplittedPageProcessOutput {
 export interface PublishLinkImage {
   downscaledUploadFile: UploadFile | undefined;
   splittedPageProcessOutputs: SplittedPageProcessOutput[];
+}
+
+/** create_type 을 가지고 있는 page_process_id */
+export interface PageProcessIdWithType {
+  pageProcessId: number | undefined;
+  createType: PageProcessOutputCreateType;
 }
 
 function createBaseUser(): User {
@@ -4445,6 +4455,80 @@ export const PublishLinkImage = {
       : undefined;
     message.splittedPageProcessOutputs =
       object.splittedPageProcessOutputs?.map((e) => SplittedPageProcessOutput.fromPartial(e)) || [];
+    return message;
+  },
+};
+
+function createBasePageProcessIdWithType(): PageProcessIdWithType {
+  return { pageProcessId: undefined, createType: 0 };
+}
+
+export const PageProcessIdWithType = {
+  encode(message: PageProcessIdWithType, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.pageProcessId !== undefined) {
+      UInt64Value.encode({ value: message.pageProcessId! }, writer.uint32(10).fork()).ldelim();
+    }
+    if (message.createType !== 0) {
+      writer.uint32(16).int32(message.createType);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): PageProcessIdWithType {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBasePageProcessIdWithType();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.pageProcessId = UInt64Value.decode(reader, reader.uint32()).value;
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.createType = reader.int32() as any;
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): PageProcessIdWithType {
+    return {
+      pageProcessId: isSet(object.pageProcessId) ? Number(object.pageProcessId) : undefined,
+      createType: isSet(object.createType) ? pageProcessOutputCreateTypeFromJSON(object.createType) : 0,
+    };
+  },
+
+  toJSON(message: PageProcessIdWithType): unknown {
+    const obj: any = {};
+    if (message.pageProcessId !== undefined) {
+      obj.pageProcessId = message.pageProcessId;
+    }
+    if (message.createType !== undefined) {
+      obj.createType = pageProcessOutputCreateTypeToJSON(message.createType);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<PageProcessIdWithType>, I>>(base?: I): PageProcessIdWithType {
+    return PageProcessIdWithType.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<PageProcessIdWithType>, I>>(object: I): PageProcessIdWithType {
+    const message = createBasePageProcessIdWithType();
+    message.pageProcessId = object.pageProcessId ?? undefined;
+    message.createType = object.createType ?? 0;
     return message;
   },
 };
