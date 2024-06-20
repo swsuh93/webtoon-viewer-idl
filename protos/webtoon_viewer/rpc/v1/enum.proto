@@ -64,3 +64,9 @@ enum SortDirection {
     ASC = 0;
     DESC = 1;
 }
+
+enum PageProcessOutputCreateType{
+    ADD = 0;
+    NEW_PAGE = 10;
+    IGNORE = 99;
+}

@@ -48,7 +48,7 @@ message ListPublishLinkImagesResponse {
     // 컷 수 
     int32 cut_count = 3;
     // 공유 된 공정 이미지 리스트
-    repeated string output_images = 4;
+    repeated PublishLinkImage publish_link_images = 4;
 }
 
 message LoginPublishLinkRequest {
