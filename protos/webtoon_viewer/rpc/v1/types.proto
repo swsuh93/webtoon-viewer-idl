@@ -352,8 +352,9 @@ message SplittedPageProcessOutput {
 
 // 공유 링크 이미지
 message PublishLinkImage {
-    UploadFile downscaled_upload_file = 1;
-    repeated SplittedPageProcessOutput splitted_page_process_outputs = 2;
+    UploadFile upload_file = 1;
+    UploadFile downscaled_upload_file = 2;
+    repeated SplittedPageProcessOutput splitted_page_process_outputs = 3;
 }
 
 // create_type 을 가지고 있는 page_process_id

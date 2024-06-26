@@ -412,6 +412,7 @@ export interface SplittedPageProcessOutput {
 
 /** 공유 링크 이미지 */
 export interface PublishLinkImage {
+  uploadFile: UploadFile | undefined;
   downscaledUploadFile: UploadFile | undefined;
   splittedPageProcessOutputs: SplittedPageProcessOutput[];
 }
@@ -4377,16 +4378,19 @@ export const SplittedPageProcessOutput = {
 };
 
 function createBasePublishLinkImage(): PublishLinkImage {
-  return { downscaledUploadFile: undefined, splittedPageProcessOutputs: [] };
+  return { uploadFile: undefined, downscaledUploadFile: undefined, splittedPageProcessOutputs: [] };
 }
 
 export const PublishLinkImage = {
   encode(message: PublishLinkImage, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.uploadFile !== undefined) {
+      UploadFile.encode(message.uploadFile, writer.uint32(10).fork()).ldelim();
+    }
     if (message.downscaledUploadFile !== undefined) {
-      UploadFile.encode(message.downscaledUploadFile, writer.uint32(10).fork()).ldelim();
+      UploadFile.encode(message.downscaledUploadFile, writer.uint32(18).fork()).ldelim();
     }
     for (const v of message.splittedPageProcessOutputs) {
-      SplittedPageProcessOutput.encode(v!, writer.uint32(18).fork()).ldelim();
+      SplittedPageProcessOutput.encode(v!, writer.uint32(26).fork()).ldelim();
     }
     return writer;
   },
@@ -4403,10 +4407,17 @@ export const PublishLinkImage = {
             break;
           }
 
-          message.downscaledUploadFile = UploadFile.decode(reader, reader.uint32());
+          message.uploadFile = UploadFile.decode(reader, reader.uint32());
           continue;
         case 2:
           if (tag !== 18) {
+            break;
+          }
+
+          message.downscaledUploadFile = UploadFile.decode(reader, reader.uint32());
+          continue;
+        case 3:
+          if (tag !== 26) {
             break;
           }
 
@@ -4423,6 +4434,7 @@ export const PublishLinkImage = {
 
   fromJSON(object: any): PublishLinkImage {
     return {
+      uploadFile: isSet(object.uploadFile) ? UploadFile.fromJSON(object.uploadFile) : undefined,
       downscaledUploadFile: isSet(object.downscaledUploadFile)
         ? UploadFile.fromJSON(object.downscaledUploadFile)
         : undefined,
@@ -4434,6 +4446,9 @@ export const PublishLinkImage = {
 
   toJSON(message: PublishLinkImage): unknown {
     const obj: any = {};
+    if (message.uploadFile !== undefined) {
+      obj.uploadFile = UploadFile.toJSON(message.uploadFile);
+    }
     if (message.downscaledUploadFile !== undefined) {
       obj.downscaledUploadFile = UploadFile.toJSON(message.downscaledUploadFile);
     }
@@ -4450,6 +4465,9 @@ export const PublishLinkImage = {
   },
   fromPartial<I extends Exact<DeepPartial<PublishLinkImage>, I>>(object: I): PublishLinkImage {
     const message = createBasePublishLinkImage();
+    message.uploadFile = (object.uploadFile !== undefined && object.uploadFile !== null)
+      ? UploadFile.fromPartial(object.uploadFile)
+      : undefined;
     message.downscaledUploadFile = (object.downscaledUploadFile !== undefined && object.downscaledUploadFile !== null)
       ? UploadFile.fromPartial(object.downscaledUploadFile)
       : undefined;
