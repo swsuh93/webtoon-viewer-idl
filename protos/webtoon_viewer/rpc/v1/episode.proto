@@ -49,6 +49,12 @@ service EpisodeService {
             get: "/v1/episode/{episode_id}/episode-page-process-output-feedbacks"
         };
     };
+
+    rpc ListEpisodeProcessSnapshot(ListEpisodeProcessSnapshotRequest) returns (ListEpisodeProcessSnapshotResponse) {
+        option (google.api.http) = {
+            get: "/v1/episodes/{episode_id}/episode-processes/{episode_process_id}/snapshots"
+        };
+    };
 }
 
 message GetEpisodeRequest {
@@ -147,4 +153,13 @@ message ListEpisodePageProcessOutputFeedbacksResponse {
     int32 total_count = 1;
     // Feedback 배열 정보
     repeated Feedback feedbacks = 2;
+}
+
+message ListEpisodeProcessSnapshotRequest {
+	int64 episode_id = 1;
+	int64 episode_process_id = 2;
+}
+
+message ListEpisodeProcessSnapshotResponse {
+	repeated EpisodeSnapshot episode_snapshots = 1;
 }

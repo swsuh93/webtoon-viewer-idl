@@ -140,6 +140,23 @@ message EpisodePageProcess {
         // 페이지-공정 순서
         int32 rating = 7;
     }
+
+    message Snapshot {
+        // 페이지-공정 ID
+        int64 id = 1;
+        // 페이지-공정 상태
+        Status status = 2;
+        // 에피소드-공정 ID
+        int64 episode_process_id = 3;
+        // 페이지 공정 이름 
+        string name = 4;
+        // 최신 버전의 페이지-공정-아웃풋 목록
+        PageProcessOutput.Detail page_process_output_detail = 5;
+        // 현재 View 상태
+        optional bool is_view = 6;
+        // 페이지-공정 순서
+        int32 rating = 7;
+    }
 }
 
 message EpisodePage {
@@ -361,4 +378,11 @@ message PublishLinkImage {
 message PageProcessIdWithType {
     google.protobuf.UInt64Value page_process_id = 1;
     PageProcessOutputCreateType create_type = 2;   
+}
+
+message EpisodeSnapshot {
+	int64 id = 1;
+    string title = 2;
+	optional string description = 3;
+	Status status = 4;
 }

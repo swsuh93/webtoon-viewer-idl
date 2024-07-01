@@ -18,7 +18,7 @@ import {
   sortDirectionFromJSON,
   sortDirectionToJSON,
 } from "./enum";
-import { EpisodeDetail, EpisodePage, EpisodePageDetail, EpisodeViewHistory, Feedback } from "./types";
+import { EpisodeDetail, EpisodePage, EpisodePageDetail, EpisodeSnapshot, EpisodeViewHistory, Feedback } from "./types";
 
 export interface GetEpisodeRequest {
   /** 회차 ID (파라미터) */
@@ -130,6 +130,15 @@ export interface ListEpisodePageProcessOutputFeedbacksResponse {
   totalCount: number;
   /** Feedback 배열 정보 */
   feedbacks: Feedback[];
+}
+
+export interface ListEpisodeProcessSnapshotRequest {
+  episodeId: number;
+  episodeProcessId: number;
+}
+
+export interface ListEpisodeProcessSnapshotResponse {
+  episodeSnapshots: EpisodeSnapshot[];
 }
 
 function createBaseGetEpisodeRequest(): GetEpisodeRequest {
@@ -1131,6 +1140,149 @@ export const ListEpisodePageProcessOutputFeedbacksResponse = {
   },
 };
 
+function createBaseListEpisodeProcessSnapshotRequest(): ListEpisodeProcessSnapshotRequest {
+  return { episodeId: 0, episodeProcessId: 0 };
+}
+
+export const ListEpisodeProcessSnapshotRequest = {
+  encode(message: ListEpisodeProcessSnapshotRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.episodeId !== 0) {
+      writer.uint32(8).int64(message.episodeId);
+    }
+    if (message.episodeProcessId !== 0) {
+      writer.uint32(16).int64(message.episodeProcessId);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): ListEpisodeProcessSnapshotRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseListEpisodeProcessSnapshotRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.episodeId = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.episodeProcessId = longToNumber(reader.int64() as Long);
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ListEpisodeProcessSnapshotRequest {
+    return {
+      episodeId: isSet(object.episodeId) ? globalThis.Number(object.episodeId) : 0,
+      episodeProcessId: isSet(object.episodeProcessId) ? globalThis.Number(object.episodeProcessId) : 0,
+    };
+  },
+
+  toJSON(message: ListEpisodeProcessSnapshotRequest): unknown {
+    const obj: any = {};
+    if (message.episodeId !== undefined) {
+      obj.episodeId = Math.round(message.episodeId);
+    }
+    if (message.episodeProcessId !== undefined) {
+      obj.episodeProcessId = Math.round(message.episodeProcessId);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ListEpisodeProcessSnapshotRequest>, I>>(
+    base?: I,
+  ): ListEpisodeProcessSnapshotRequest {
+    return ListEpisodeProcessSnapshotRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ListEpisodeProcessSnapshotRequest>, I>>(
+    object: I,
+  ): ListEpisodeProcessSnapshotRequest {
+    const message = createBaseListEpisodeProcessSnapshotRequest();
+    message.episodeId = object.episodeId ?? 0;
+    message.episodeProcessId = object.episodeProcessId ?? 0;
+    return message;
+  },
+};
+
+function createBaseListEpisodeProcessSnapshotResponse(): ListEpisodeProcessSnapshotResponse {
+  return { episodeSnapshots: [] };
+}
+
+export const ListEpisodeProcessSnapshotResponse = {
+  encode(message: ListEpisodeProcessSnapshotResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    for (const v of message.episodeSnapshots) {
+      EpisodeSnapshot.encode(v!, writer.uint32(10).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): ListEpisodeProcessSnapshotResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseListEpisodeProcessSnapshotResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.episodeSnapshots.push(EpisodeSnapshot.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ListEpisodeProcessSnapshotResponse {
+    return {
+      episodeSnapshots: globalThis.Array.isArray(object?.episodeSnapshots)
+        ? object.episodeSnapshots.map((e: any) => EpisodeSnapshot.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: ListEpisodeProcessSnapshotResponse): unknown {
+    const obj: any = {};
+    if (message.episodeSnapshots?.length) {
+      obj.episodeSnapshots = message.episodeSnapshots.map((e) => EpisodeSnapshot.toJSON(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ListEpisodeProcessSnapshotResponse>, I>>(
+    base?: I,
+  ): ListEpisodeProcessSnapshotResponse {
+    return ListEpisodeProcessSnapshotResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ListEpisodeProcessSnapshotResponse>, I>>(
+    object: I,
+  ): ListEpisodeProcessSnapshotResponse {
+    const message = createBaseListEpisodeProcessSnapshotResponse();
+    message.episodeSnapshots = object.episodeSnapshots?.map((e) => EpisodeSnapshot.fromPartial(e)) || [];
+    return message;
+  },
+};
+
 export interface EpisodeService {
   /** 회차 정보 조회 */
   GetEpisode(request: GetEpisodeRequest): Promise<GetEpisodeResponse>;
@@ -1145,6 +1297,7 @@ export interface EpisodeService {
   ListEpisodePageProcessOutputFeedbacks(
     request: ListEpisodePageProcessOutputFeedbacksRequest,
   ): Promise<ListEpisodePageProcessOutputFeedbacksResponse>;
+  ListEpisodeProcessSnapshot(request: ListEpisodeProcessSnapshotRequest): Promise<ListEpisodeProcessSnapshotResponse>;
 }
 
 export const EpisodeServiceServiceName = "webtoon_viewer.rpc.v1.EpisodeService";
@@ -1160,6 +1313,7 @@ export class EpisodeServiceClientImpl implements EpisodeService {
     this.ListEpisodePages = this.ListEpisodePages.bind(this);
     this.ListViewHistories = this.ListViewHistories.bind(this);
     this.ListEpisodePageProcessOutputFeedbacks = this.ListEpisodePageProcessOutputFeedbacks.bind(this);
+    this.ListEpisodeProcessSnapshot = this.ListEpisodeProcessSnapshot.bind(this);
   }
   GetEpisode(request: GetEpisodeRequest): Promise<GetEpisodeResponse> {
     const data = GetEpisodeRequest.encode(request).finish();
@@ -1197,6 +1351,12 @@ export class EpisodeServiceClientImpl implements EpisodeService {
     const data = ListEpisodePageProcessOutputFeedbacksRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "ListEpisodePageProcessOutputFeedbacks", data);
     return promise.then((data) => ListEpisodePageProcessOutputFeedbacksResponse.decode(_m0.Reader.create(data)));
+  }
+
+  ListEpisodeProcessSnapshot(request: ListEpisodeProcessSnapshotRequest): Promise<ListEpisodeProcessSnapshotResponse> {
+    const data = ListEpisodeProcessSnapshotRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "ListEpisodeProcessSnapshot", data);
+    return promise.then((data) => ListEpisodeProcessSnapshotResponse.decode(_m0.Reader.create(data)));
   }
 }
 

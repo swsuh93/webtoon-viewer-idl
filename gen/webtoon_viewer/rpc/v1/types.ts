@@ -188,6 +188,27 @@ export interface EpisodePageProcessDetail {
   rating: number;
 }
 
+export interface EpisodePageProcessSnapshot {
+  /** 페이지-공정 ID */
+  id: number;
+  /** 페이지-공정 상태 */
+  status: Status;
+  /** 에피소드-공정 ID */
+  episodeProcessId: number;
+  /** 페이지 공정 이름 */
+  name: string;
+  /** 최신 버전의 페이지-공정-아웃풋 목록 */
+  pageProcessOutputDetail:
+    | PageProcessOutputDetail
+    | undefined;
+  /** 현재 View 상태 */
+  isView?:
+    | boolean
+    | undefined;
+  /** 페이지-공정 순서 */
+  rating: number;
+}
+
 export interface EpisodePage {
   id: number;
   /** 회차 페이지 순서 */
@@ -421,6 +442,13 @@ export interface PublishLinkImage {
 export interface PageProcessIdWithType {
   pageProcessId: number | undefined;
   createType: PageProcessOutputCreateType;
+}
+
+export interface EpisodeSnapshot {
+  id: number;
+  title: string;
+  description?: string | undefined;
+  status: Status;
 }
 
 function createBaseUser(): User {
@@ -1753,6 +1781,168 @@ export const EpisodePageProcessDetail = {
     message.name = object.name ?? "";
     message.pageProcessOutputDetails =
       object.pageProcessOutputDetails?.map((e) => PageProcessOutputDetail.fromPartial(e)) || [];
+    message.isView = object.isView ?? undefined;
+    message.rating = object.rating ?? 0;
+    return message;
+  },
+};
+
+function createBaseEpisodePageProcessSnapshot(): EpisodePageProcessSnapshot {
+  return {
+    id: 0,
+    status: 0,
+    episodeProcessId: 0,
+    name: "",
+    pageProcessOutputDetail: undefined,
+    isView: undefined,
+    rating: 0,
+  };
+}
+
+export const EpisodePageProcessSnapshot = {
+  encode(message: EpisodePageProcessSnapshot, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.id !== 0) {
+      writer.uint32(8).int64(message.id);
+    }
+    if (message.status !== 0) {
+      writer.uint32(16).int32(message.status);
+    }
+    if (message.episodeProcessId !== 0) {
+      writer.uint32(24).int64(message.episodeProcessId);
+    }
+    if (message.name !== "") {
+      writer.uint32(34).string(message.name);
+    }
+    if (message.pageProcessOutputDetail !== undefined) {
+      PageProcessOutputDetail.encode(message.pageProcessOutputDetail, writer.uint32(42).fork()).ldelim();
+    }
+    if (message.isView !== undefined) {
+      writer.uint32(48).bool(message.isView);
+    }
+    if (message.rating !== 0) {
+      writer.uint32(56).int32(message.rating);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): EpisodePageProcessSnapshot {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseEpisodePageProcessSnapshot();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.id = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.status = reader.int32() as any;
+          continue;
+        case 3:
+          if (tag !== 24) {
+            break;
+          }
+
+          message.episodeProcessId = longToNumber(reader.int64() as Long);
+          continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.name = reader.string();
+          continue;
+        case 5:
+          if (tag !== 42) {
+            break;
+          }
+
+          message.pageProcessOutputDetail = PageProcessOutputDetail.decode(reader, reader.uint32());
+          continue;
+        case 6:
+          if (tag !== 48) {
+            break;
+          }
+
+          message.isView = reader.bool();
+          continue;
+        case 7:
+          if (tag !== 56) {
+            break;
+          }
+
+          message.rating = reader.int32();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): EpisodePageProcessSnapshot {
+    return {
+      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
+      status: isSet(object.status) ? statusFromJSON(object.status) : 0,
+      episodeProcessId: isSet(object.episodeProcessId) ? globalThis.Number(object.episodeProcessId) : 0,
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      pageProcessOutputDetail: isSet(object.pageProcessOutputDetail)
+        ? PageProcessOutputDetail.fromJSON(object.pageProcessOutputDetail)
+        : undefined,
+      isView: isSet(object.isView) ? globalThis.Boolean(object.isView) : undefined,
+      rating: isSet(object.rating) ? globalThis.Number(object.rating) : 0,
+    };
+  },
+
+  toJSON(message: EpisodePageProcessSnapshot): unknown {
+    const obj: any = {};
+    if (message.id !== undefined) {
+      obj.id = Math.round(message.id);
+    }
+    if (message.status !== undefined) {
+      obj.status = statusToJSON(message.status);
+    }
+    if (message.episodeProcessId !== undefined) {
+      obj.episodeProcessId = Math.round(message.episodeProcessId);
+    }
+    if (message.name !== undefined) {
+      obj.name = message.name;
+    }
+    if (message.pageProcessOutputDetail !== undefined) {
+      obj.pageProcessOutputDetail = PageProcessOutputDetail.toJSON(message.pageProcessOutputDetail);
+    }
+    if (message.isView !== undefined) {
+      obj.isView = message.isView;
+    }
+    if (message.rating !== undefined) {
+      obj.rating = Math.round(message.rating);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<EpisodePageProcessSnapshot>, I>>(base?: I): EpisodePageProcessSnapshot {
+    return EpisodePageProcessSnapshot.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<EpisodePageProcessSnapshot>, I>>(object: I): EpisodePageProcessSnapshot {
+    const message = createBaseEpisodePageProcessSnapshot();
+    message.id = object.id ?? 0;
+    message.status = object.status ?? 0;
+    message.episodeProcessId = object.episodeProcessId ?? 0;
+    message.name = object.name ?? "";
+    message.pageProcessOutputDetail =
+      (object.pageProcessOutputDetail !== undefined && object.pageProcessOutputDetail !== null)
+        ? PageProcessOutputDetail.fromPartial(object.pageProcessOutputDetail)
+        : undefined;
     message.isView = object.isView ?? undefined;
     message.rating = object.rating ?? 0;
     return message;
@@ -4547,6 +4737,110 @@ export const PageProcessIdWithType = {
     const message = createBasePageProcessIdWithType();
     message.pageProcessId = object.pageProcessId ?? undefined;
     message.createType = object.createType ?? 0;
+    return message;
+  },
+};
+
+function createBaseEpisodeSnapshot(): EpisodeSnapshot {
+  return { id: 0, title: "", description: undefined, status: 0 };
+}
+
+export const EpisodeSnapshot = {
+  encode(message: EpisodeSnapshot, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.id !== 0) {
+      writer.uint32(8).int64(message.id);
+    }
+    if (message.title !== "") {
+      writer.uint32(18).string(message.title);
+    }
+    if (message.description !== undefined) {
+      writer.uint32(26).string(message.description);
+    }
+    if (message.status !== 0) {
+      writer.uint32(32).int32(message.status);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): EpisodeSnapshot {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseEpisodeSnapshot();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.id = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.title = reader.string();
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.description = reader.string();
+          continue;
+        case 4:
+          if (tag !== 32) {
+            break;
+          }
+
+          message.status = reader.int32() as any;
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): EpisodeSnapshot {
+    return {
+      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
+      title: isSet(object.title) ? globalThis.String(object.title) : "",
+      description: isSet(object.description) ? globalThis.String(object.description) : undefined,
+      status: isSet(object.status) ? statusFromJSON(object.status) : 0,
+    };
+  },
+
+  toJSON(message: EpisodeSnapshot): unknown {
+    const obj: any = {};
+    if (message.id !== undefined) {
+      obj.id = Math.round(message.id);
+    }
+    if (message.title !== undefined) {
+      obj.title = message.title;
+    }
+    if (message.description !== undefined) {
+      obj.description = message.description;
+    }
+    if (message.status !== undefined) {
+      obj.status = statusToJSON(message.status);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<EpisodeSnapshot>, I>>(base?: I): EpisodeSnapshot {
+    return EpisodeSnapshot.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<EpisodeSnapshot>, I>>(object: I): EpisodeSnapshot {
+    const message = createBaseEpisodeSnapshot();
+    message.id = object.id ?? 0;
+    message.title = object.title ?? "";
+    message.description = object.description ?? undefined;
+    message.status = object.status ?? 0;
     return message;
   },
 };
