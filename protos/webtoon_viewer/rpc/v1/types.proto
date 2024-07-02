@@ -154,8 +154,6 @@ message EpisodePageProcess {
         PageProcessOutput.Detail page_process_output_detail = 5;
         // 현재 View 상태
         optional bool is_view = 6;
-        // 페이지-공정 순서
-        int32 rating = 7;
     }
 }
 
@@ -232,6 +230,24 @@ message PageProcessOutput {
         UploadFile downscaled_upload_file = 10;
         // 분할 페이지-공정-아웃풋
 		repeated SplittedPageProcessOutput splitted_page_process_outputs = 11;
+    }
+
+    message Snapshot {
+           // 페이지-공정-아웃풋 ID
+           int64 id = 1;
+           // 페이지-공정-아웃풋 버전
+           int32 version = 2;
+           // 페이지-공정-아웃풋 이미지 key & url
+           string image = 3;
+           // 파일명
+           string filename = 4;
+           // 현재 View 상태
+           optional bool is_view = 7;
+           bool latest_version = 8;
+           UploadFile upload_file = 9;
+           UploadFile downscaled_upload_file = 10;
+           // 분할 페이지-공정-아웃풋
+           repeated SplittedPageProcessOutput splitted_page_process_outputs = 11;
     }
 }
 

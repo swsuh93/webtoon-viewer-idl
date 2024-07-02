@@ -202,11 +202,7 @@ export interface EpisodePageProcessSnapshot {
     | PageProcessOutputDetail
     | undefined;
   /** 현재 View 상태 */
-  isView?:
-    | boolean
-    | undefined;
-  /** 페이지-공정 순서 */
-  rating: number;
+  isView?: boolean | undefined;
 }
 
 export interface EpisodePage {
@@ -284,6 +280,26 @@ export interface PageProcessOutputDetail {
     | undefined;
   /** 해당 페이지-공정-아웃풋 리액션 목록 */
   outputReactionStatistics: OutputReactionStatistic[];
+  /** 현재 View 상태 */
+  isView?: boolean | undefined;
+  latestVersion: boolean;
+  uploadFile: UploadFile | undefined;
+  downscaledUploadFile:
+    | UploadFile
+    | undefined;
+  /** 분할 페이지-공정-아웃풋 */
+  splittedPageProcessOutputs: SplittedPageProcessOutput[];
+}
+
+export interface PageProcessOutputSnapshot {
+  /** 페이지-공정-아웃풋 ID */
+  id: number;
+  /** 페이지-공정-아웃풋 버전 */
+  version: number;
+  /** 페이지-공정-아웃풋 이미지 key & url */
+  image: string;
+  /** 파일명 */
+  filename: string;
   /** 현재 View 상태 */
   isView?: boolean | undefined;
   latestVersion: boolean;
@@ -1807,15 +1823,7 @@ export const EpisodePageProcessDetail = {
 };
 
 function createBaseEpisodePageProcessSnapshot(): EpisodePageProcessSnapshot {
-  return {
-    id: 0,
-    status: 0,
-    episodeProcessId: 0,
-    name: "",
-    pageProcessOutputDetail: undefined,
-    isView: undefined,
-    rating: 0,
-  };
+  return { id: 0, status: 0, episodeProcessId: 0, name: "", pageProcessOutputDetail: undefined, isView: undefined };
 }
 
 export const EpisodePageProcessSnapshot = {
@@ -1837,9 +1845,6 @@ export const EpisodePageProcessSnapshot = {
     }
     if (message.isView !== undefined) {
       writer.uint32(48).bool(message.isView);
-    }
-    if (message.rating !== 0) {
-      writer.uint32(56).int32(message.rating);
     }
     return writer;
   },
@@ -1893,13 +1898,6 @@ export const EpisodePageProcessSnapshot = {
 
           message.isView = reader.bool();
           continue;
-        case 7:
-          if (tag !== 56) {
-            break;
-          }
-
-          message.rating = reader.int32();
-          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -1919,7 +1917,6 @@ export const EpisodePageProcessSnapshot = {
         ? PageProcessOutputDetail.fromJSON(object.pageProcessOutputDetail)
         : undefined,
       isView: isSet(object.isView) ? globalThis.Boolean(object.isView) : undefined,
-      rating: isSet(object.rating) ? globalThis.Number(object.rating) : 0,
     };
   },
 
@@ -1943,9 +1940,6 @@ export const EpisodePageProcessSnapshot = {
     if (message.isView !== undefined) {
       obj.isView = message.isView;
     }
-    if (message.rating !== undefined) {
-      obj.rating = Math.round(message.rating);
-    }
     return obj;
   },
 
@@ -1963,7 +1957,6 @@ export const EpisodePageProcessSnapshot = {
         ? PageProcessOutputDetail.fromPartial(object.pageProcessOutputDetail)
         : undefined;
     message.isView = object.isView ?? undefined;
-    message.rating = object.rating ?? 0;
     return message;
   },
 };
@@ -2718,6 +2711,206 @@ export const PageProcessOutputDetail = {
       : undefined;
     message.outputReactionStatistics =
       object.outputReactionStatistics?.map((e) => OutputReactionStatistic.fromPartial(e)) || [];
+    message.isView = object.isView ?? undefined;
+    message.latestVersion = object.latestVersion ?? false;
+    message.uploadFile = (object.uploadFile !== undefined && object.uploadFile !== null)
+      ? UploadFile.fromPartial(object.uploadFile)
+      : undefined;
+    message.downscaledUploadFile = (object.downscaledUploadFile !== undefined && object.downscaledUploadFile !== null)
+      ? UploadFile.fromPartial(object.downscaledUploadFile)
+      : undefined;
+    message.splittedPageProcessOutputs =
+      object.splittedPageProcessOutputs?.map((e) => SplittedPageProcessOutput.fromPartial(e)) || [];
+    return message;
+  },
+};
+
+function createBasePageProcessOutputSnapshot(): PageProcessOutputSnapshot {
+  return {
+    id: 0,
+    version: 0,
+    image: "",
+    filename: "",
+    isView: undefined,
+    latestVersion: false,
+    uploadFile: undefined,
+    downscaledUploadFile: undefined,
+    splittedPageProcessOutputs: [],
+  };
+}
+
+export const PageProcessOutputSnapshot = {
+  encode(message: PageProcessOutputSnapshot, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.id !== 0) {
+      writer.uint32(8).int64(message.id);
+    }
+    if (message.version !== 0) {
+      writer.uint32(16).int32(message.version);
+    }
+    if (message.image !== "") {
+      writer.uint32(26).string(message.image);
+    }
+    if (message.filename !== "") {
+      writer.uint32(34).string(message.filename);
+    }
+    if (message.isView !== undefined) {
+      writer.uint32(56).bool(message.isView);
+    }
+    if (message.latestVersion !== false) {
+      writer.uint32(64).bool(message.latestVersion);
+    }
+    if (message.uploadFile !== undefined) {
+      UploadFile.encode(message.uploadFile, writer.uint32(74).fork()).ldelim();
+    }
+    if (message.downscaledUploadFile !== undefined) {
+      UploadFile.encode(message.downscaledUploadFile, writer.uint32(82).fork()).ldelim();
+    }
+    for (const v of message.splittedPageProcessOutputs) {
+      SplittedPageProcessOutput.encode(v!, writer.uint32(90).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): PageProcessOutputSnapshot {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBasePageProcessOutputSnapshot();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.id = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.version = reader.int32();
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.image = reader.string();
+          continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.filename = reader.string();
+          continue;
+        case 7:
+          if (tag !== 56) {
+            break;
+          }
+
+          message.isView = reader.bool();
+          continue;
+        case 8:
+          if (tag !== 64) {
+            break;
+          }
+
+          message.latestVersion = reader.bool();
+          continue;
+        case 9:
+          if (tag !== 74) {
+            break;
+          }
+
+          message.uploadFile = UploadFile.decode(reader, reader.uint32());
+          continue;
+        case 10:
+          if (tag !== 82) {
+            break;
+          }
+
+          message.downscaledUploadFile = UploadFile.decode(reader, reader.uint32());
+          continue;
+        case 11:
+          if (tag !== 90) {
+            break;
+          }
+
+          message.splittedPageProcessOutputs.push(SplittedPageProcessOutput.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): PageProcessOutputSnapshot {
+    return {
+      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
+      version: isSet(object.version) ? globalThis.Number(object.version) : 0,
+      image: isSet(object.image) ? globalThis.String(object.image) : "",
+      filename: isSet(object.filename) ? globalThis.String(object.filename) : "",
+      isView: isSet(object.isView) ? globalThis.Boolean(object.isView) : undefined,
+      latestVersion: isSet(object.latestVersion) ? globalThis.Boolean(object.latestVersion) : false,
+      uploadFile: isSet(object.uploadFile) ? UploadFile.fromJSON(object.uploadFile) : undefined,
+      downscaledUploadFile: isSet(object.downscaledUploadFile)
+        ? UploadFile.fromJSON(object.downscaledUploadFile)
+        : undefined,
+      splittedPageProcessOutputs: globalThis.Array.isArray(object?.splittedPageProcessOutputs)
+        ? object.splittedPageProcessOutputs.map((e: any) => SplittedPageProcessOutput.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: PageProcessOutputSnapshot): unknown {
+    const obj: any = {};
+    if (message.id !== undefined) {
+      obj.id = Math.round(message.id);
+    }
+    if (message.version !== undefined) {
+      obj.version = Math.round(message.version);
+    }
+    if (message.image !== undefined) {
+      obj.image = message.image;
+    }
+    if (message.filename !== undefined) {
+      obj.filename = message.filename;
+    }
+    if (message.isView !== undefined) {
+      obj.isView = message.isView;
+    }
+    if (message.latestVersion !== undefined) {
+      obj.latestVersion = message.latestVersion;
+    }
+    if (message.uploadFile !== undefined) {
+      obj.uploadFile = UploadFile.toJSON(message.uploadFile);
+    }
+    if (message.downscaledUploadFile !== undefined) {
+      obj.downscaledUploadFile = UploadFile.toJSON(message.downscaledUploadFile);
+    }
+    if (message.splittedPageProcessOutputs?.length) {
+      obj.splittedPageProcessOutputs = message.splittedPageProcessOutputs.map((e) =>
+        SplittedPageProcessOutput.toJSON(e)
+      );
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<PageProcessOutputSnapshot>, I>>(base?: I): PageProcessOutputSnapshot {
+    return PageProcessOutputSnapshot.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<PageProcessOutputSnapshot>, I>>(object: I): PageProcessOutputSnapshot {
+    const message = createBasePageProcessOutputSnapshot();
+    message.id = object.id ?? 0;
+    message.version = object.version ?? 0;
+    message.image = object.image ?? "";
+    message.filename = object.filename ?? "";
     message.isView = object.isView ?? undefined;
     message.latestVersion = object.latestVersion ?? false;
     message.uploadFile = (object.uploadFile !== undefined && object.uploadFile !== null)
