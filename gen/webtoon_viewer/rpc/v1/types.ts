@@ -252,7 +252,9 @@ export interface EpisodePageSnapshot {
     | number
     | undefined;
   /** 포함된 페이지 공정 */
-  episodePageProcessDetails: EpisodePageProcessSnapshot[];
+  episodePageProcessSnapshot:
+    | EpisodePageProcessSnapshot
+    | undefined;
   /** 현재 View 상태 */
   isView?: boolean | undefined;
 }
@@ -2251,7 +2253,7 @@ export const EpisodePageDetail = {
 };
 
 function createBaseEpisodePageSnapshot(): EpisodePageSnapshot {
-  return { id: 0, rating: 0, status: 0, cutCount: undefined, episodePageProcessDetails: [], isView: undefined };
+  return { id: 0, rating: 0, status: 0, cutCount: undefined, episodePageProcessSnapshot: undefined, isView: undefined };
 }
 
 export const EpisodePageSnapshot = {
@@ -2268,8 +2270,8 @@ export const EpisodePageSnapshot = {
     if (message.cutCount !== undefined) {
       writer.uint32(32).int32(message.cutCount);
     }
-    for (const v of message.episodePageProcessDetails) {
-      EpisodePageProcessSnapshot.encode(v!, writer.uint32(58).fork()).ldelim();
+    if (message.episodePageProcessSnapshot !== undefined) {
+      EpisodePageProcessSnapshot.encode(message.episodePageProcessSnapshot, writer.uint32(58).fork()).ldelim();
     }
     if (message.isView !== undefined) {
       writer.uint32(64).bool(message.isView);
@@ -2317,7 +2319,7 @@ export const EpisodePageSnapshot = {
             break;
           }
 
-          message.episodePageProcessDetails.push(EpisodePageProcessSnapshot.decode(reader, reader.uint32()));
+          message.episodePageProcessSnapshot = EpisodePageProcessSnapshot.decode(reader, reader.uint32());
           continue;
         case 8:
           if (tag !== 64) {
@@ -2341,9 +2343,9 @@ export const EpisodePageSnapshot = {
       rating: isSet(object.rating) ? globalThis.Number(object.rating) : 0,
       status: isSet(object.status) ? statusFromJSON(object.status) : 0,
       cutCount: isSet(object.cutCount) ? globalThis.Number(object.cutCount) : undefined,
-      episodePageProcessDetails: globalThis.Array.isArray(object?.episodePageProcessDetails)
-        ? object.episodePageProcessDetails.map((e: any) => EpisodePageProcessSnapshot.fromJSON(e))
-        : [],
+      episodePageProcessSnapshot: isSet(object.episodePageProcessSnapshot)
+        ? EpisodePageProcessSnapshot.fromJSON(object.episodePageProcessSnapshot)
+        : undefined,
       isView: isSet(object.isView) ? globalThis.Boolean(object.isView) : undefined,
     };
   },
@@ -2362,10 +2364,8 @@ export const EpisodePageSnapshot = {
     if (message.cutCount !== undefined) {
       obj.cutCount = Math.round(message.cutCount);
     }
-    if (message.episodePageProcessDetails?.length) {
-      obj.episodePageProcessDetails = message.episodePageProcessDetails.map((e) =>
-        EpisodePageProcessSnapshot.toJSON(e)
-      );
+    if (message.episodePageProcessSnapshot !== undefined) {
+      obj.episodePageProcessSnapshot = EpisodePageProcessSnapshot.toJSON(message.episodePageProcessSnapshot);
     }
     if (message.isView !== undefined) {
       obj.isView = message.isView;
@@ -2382,8 +2382,10 @@ export const EpisodePageSnapshot = {
     message.rating = object.rating ?? 0;
     message.status = object.status ?? 0;
     message.cutCount = object.cutCount ?? undefined;
-    message.episodePageProcessDetails =
-      object.episodePageProcessDetails?.map((e) => EpisodePageProcessSnapshot.fromPartial(e)) || [];
+    message.episodePageProcessSnapshot =
+      (object.episodePageProcessSnapshot !== undefined && object.episodePageProcessSnapshot !== null)
+        ? EpisodePageProcessSnapshot.fromPartial(object.episodePageProcessSnapshot)
+        : undefined;
     message.isView = object.isView ?? undefined;
     return message;
   },
