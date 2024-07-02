@@ -15,8 +15,8 @@ service EpisodeSnapshotService {
         };
     };
 
-		// 스냅샷 업데이트 (공정 마감)
-    rpc UpdateEpisodeSnapshot(UpdateEpisodeSnapshotRequest) returns (UpdateEpisodeSnapshotResponse) {
+    // 스냅샷 업데이트 (공정 마감)
+    rpc UpdateEpisodeSnapshot(UpdateEpisodeSnapshotRequest) returns (EpisodeSnapshot) {
         option (google.api.http) = {
             patch: "/v1/episode-snapshots/{episode_snapshot_id}"
             body : "*"
@@ -47,13 +47,7 @@ message GetEpisodeSnapshotRequest {
 message UpdateEpisodeSnapshotRequest {
     // 회차 스냅샷 ID (파라미터)
     int64 episode_snapshot_id = 1;
-    // 회차 ID
-    int64 episode_id = 2;
-}
-
-message UpdateEpisodeSnapshotResponse {
-    // 회차 스냅샷 ID
-    int64 episode_snapshot_id = 1;
+    // 스냅샷 마감 상태  
     Status status = 2;
 }
 
