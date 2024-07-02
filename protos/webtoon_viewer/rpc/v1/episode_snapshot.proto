@@ -52,7 +52,7 @@ message UpdateEpisodeSnapshotRequest {
 }
 
 message GetEpisodeSnapshotResponse {
-    repeated EpisodePageProcess.Snapshot episode_page_snapshots = 1;
+    repeated EpisodePage.Snapshot episode_page_snapshots = 1;
 }
 
 message CreateEpisodeSnapshotRequest {

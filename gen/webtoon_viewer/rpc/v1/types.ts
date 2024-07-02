@@ -240,6 +240,23 @@ export interface EpisodePageDetail {
   isView?: boolean | undefined;
 }
 
+export interface EpisodePageSnapshot {
+  /** 회차 페이지 ID */
+  id: number;
+  /** 회차 페이지 순서 */
+  rating: number;
+  /** 회차 페이지 상태 */
+  status: Status;
+  /** 회차 페이지 컷 수 */
+  cutCount?:
+    | number
+    | undefined;
+  /** 포함된 페이지 공정 */
+  episodePageProcessDetails: EpisodePageProcessSnapshot[];
+  /** 현재 View 상태 */
+  isView?: boolean | undefined;
+}
+
 export interface PageProcessOutput {
   /** 페이지-공정-아웃풋 ID */
   id: number;
@@ -2228,6 +2245,145 @@ export const EpisodePageDetail = {
     message.completeEpisodeProcessCount = object.completeEpisodeProcessCount ?? 0;
     message.episodePageProcessDetails =
       object.episodePageProcessDetails?.map((e) => EpisodePageProcessDetail.fromPartial(e)) || [];
+    message.isView = object.isView ?? undefined;
+    return message;
+  },
+};
+
+function createBaseEpisodePageSnapshot(): EpisodePageSnapshot {
+  return { id: 0, rating: 0, status: 0, cutCount: undefined, episodePageProcessDetails: [], isView: undefined };
+}
+
+export const EpisodePageSnapshot = {
+  encode(message: EpisodePageSnapshot, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.id !== 0) {
+      writer.uint32(8).int64(message.id);
+    }
+    if (message.rating !== 0) {
+      writer.uint32(16).int64(message.rating);
+    }
+    if (message.status !== 0) {
+      writer.uint32(24).int32(message.status);
+    }
+    if (message.cutCount !== undefined) {
+      writer.uint32(32).int32(message.cutCount);
+    }
+    for (const v of message.episodePageProcessDetails) {
+      EpisodePageProcessSnapshot.encode(v!, writer.uint32(58).fork()).ldelim();
+    }
+    if (message.isView !== undefined) {
+      writer.uint32(64).bool(message.isView);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): EpisodePageSnapshot {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseEpisodePageSnapshot();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.id = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.rating = longToNumber(reader.int64() as Long);
+          continue;
+        case 3:
+          if (tag !== 24) {
+            break;
+          }
+
+          message.status = reader.int32() as any;
+          continue;
+        case 4:
+          if (tag !== 32) {
+            break;
+          }
+
+          message.cutCount = reader.int32();
+          continue;
+        case 7:
+          if (tag !== 58) {
+            break;
+          }
+
+          message.episodePageProcessDetails.push(EpisodePageProcessSnapshot.decode(reader, reader.uint32()));
+          continue;
+        case 8:
+          if (tag !== 64) {
+            break;
+          }
+
+          message.isView = reader.bool();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): EpisodePageSnapshot {
+    return {
+      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
+      rating: isSet(object.rating) ? globalThis.Number(object.rating) : 0,
+      status: isSet(object.status) ? statusFromJSON(object.status) : 0,
+      cutCount: isSet(object.cutCount) ? globalThis.Number(object.cutCount) : undefined,
+      episodePageProcessDetails: globalThis.Array.isArray(object?.episodePageProcessDetails)
+        ? object.episodePageProcessDetails.map((e: any) => EpisodePageProcessSnapshot.fromJSON(e))
+        : [],
+      isView: isSet(object.isView) ? globalThis.Boolean(object.isView) : undefined,
+    };
+  },
+
+  toJSON(message: EpisodePageSnapshot): unknown {
+    const obj: any = {};
+    if (message.id !== undefined) {
+      obj.id = Math.round(message.id);
+    }
+    if (message.rating !== undefined) {
+      obj.rating = Math.round(message.rating);
+    }
+    if (message.status !== undefined) {
+      obj.status = statusToJSON(message.status);
+    }
+    if (message.cutCount !== undefined) {
+      obj.cutCount = Math.round(message.cutCount);
+    }
+    if (message.episodePageProcessDetails?.length) {
+      obj.episodePageProcessDetails = message.episodePageProcessDetails.map((e) =>
+        EpisodePageProcessSnapshot.toJSON(e)
+      );
+    }
+    if (message.isView !== undefined) {
+      obj.isView = message.isView;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<EpisodePageSnapshot>, I>>(base?: I): EpisodePageSnapshot {
+    return EpisodePageSnapshot.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<EpisodePageSnapshot>, I>>(object: I): EpisodePageSnapshot {
+    const message = createBaseEpisodePageSnapshot();
+    message.id = object.id ?? 0;
+    message.rating = object.rating ?? 0;
+    message.status = object.status ?? 0;
+    message.cutCount = object.cutCount ?? undefined;
+    message.episodePageProcessDetails =
+      object.episodePageProcessDetails?.map((e) => EpisodePageProcessSnapshot.fromPartial(e)) || [];
     message.isView = object.isView ?? undefined;
     return message;
   },

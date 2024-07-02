@@ -186,6 +186,21 @@ message EpisodePage {
         // 현재 View 상태
         optional bool is_view = 8;
     }
+
+    message Snapshot {
+        // 회차 페이지 ID
+        int64 id = 1;
+        // 회차 페이지 순서
+        int64 rating = 2;
+        // 회차 페이지 상태 
+        Status status = 3;
+        // 회차 페이지 컷 수
+        optional int32 cut_count = 4;
+        // 포함된 페이지 공정
+        repeated EpisodePageProcess.Snapshot episode_page_process_details = 7;
+        // 현재 View 상태
+        optional bool is_view = 8;
+    }
 }
 
 message PageProcessOutput {
