@@ -253,6 +253,7 @@ export interface PageProcessOutputDetail {
     | undefined;
   /** 분할 페이지-공정-아웃풋 */
   splittedPageProcessOutputs: SplittedPageProcessOutput[];
+  compressedUploadFile: UploadFile | undefined;
 }
 
 export interface OutputReaction {
@@ -415,6 +416,7 @@ export interface PublishLinkImage {
   uploadFile: UploadFile | undefined;
   downscaledUploadFile: UploadFile | undefined;
   splittedPageProcessOutputs: SplittedPageProcessOutput[];
+  compressedUploadFile: UploadFile | undefined;
 }
 
 /** create_type 을 가지고 있는 page_process_id */
@@ -2160,6 +2162,7 @@ function createBasePageProcessOutputDetail(): PageProcessOutputDetail {
     uploadFile: undefined,
     downscaledUploadFile: undefined,
     splittedPageProcessOutputs: [],
+    compressedUploadFile: undefined,
   };
 }
 
@@ -2197,6 +2200,9 @@ export const PageProcessOutputDetail = {
     }
     for (const v of message.splittedPageProcessOutputs) {
       SplittedPageProcessOutput.encode(v!, writer.uint32(90).fork()).ldelim();
+    }
+    if (message.compressedUploadFile !== undefined) {
+      UploadFile.encode(message.compressedUploadFile, writer.uint32(98).fork()).ldelim();
     }
     return writer;
   },
@@ -2285,6 +2291,13 @@ export const PageProcessOutputDetail = {
 
           message.splittedPageProcessOutputs.push(SplittedPageProcessOutput.decode(reader, reader.uint32()));
           continue;
+        case 12:
+          if (tag !== 98) {
+            break;
+          }
+
+          message.compressedUploadFile = UploadFile.decode(reader, reader.uint32());
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -2313,6 +2326,9 @@ export const PageProcessOutputDetail = {
       splittedPageProcessOutputs: globalThis.Array.isArray(object?.splittedPageProcessOutputs)
         ? object.splittedPageProcessOutputs.map((e: any) => SplittedPageProcessOutput.fromJSON(e))
         : [],
+      compressedUploadFile: isSet(object.compressedUploadFile)
+        ? UploadFile.fromJSON(object.compressedUploadFile)
+        : undefined,
     };
   },
 
@@ -2353,6 +2369,9 @@ export const PageProcessOutputDetail = {
         SplittedPageProcessOutput.toJSON(e)
       );
     }
+    if (message.compressedUploadFile !== undefined) {
+      obj.compressedUploadFile = UploadFile.toJSON(message.compressedUploadFile);
+    }
     return obj;
   },
 
@@ -2380,6 +2399,9 @@ export const PageProcessOutputDetail = {
       : undefined;
     message.splittedPageProcessOutputs =
       object.splittedPageProcessOutputs?.map((e) => SplittedPageProcessOutput.fromPartial(e)) || [];
+    message.compressedUploadFile = (object.compressedUploadFile !== undefined && object.compressedUploadFile !== null)
+      ? UploadFile.fromPartial(object.compressedUploadFile)
+      : undefined;
     return message;
   },
 };
@@ -4378,7 +4400,12 @@ export const SplittedPageProcessOutput = {
 };
 
 function createBasePublishLinkImage(): PublishLinkImage {
-  return { uploadFile: undefined, downscaledUploadFile: undefined, splittedPageProcessOutputs: [] };
+  return {
+    uploadFile: undefined,
+    downscaledUploadFile: undefined,
+    splittedPageProcessOutputs: [],
+    compressedUploadFile: undefined,
+  };
 }
 
 export const PublishLinkImage = {
@@ -4391,6 +4418,9 @@ export const PublishLinkImage = {
     }
     for (const v of message.splittedPageProcessOutputs) {
       SplittedPageProcessOutput.encode(v!, writer.uint32(26).fork()).ldelim();
+    }
+    if (message.compressedUploadFile !== undefined) {
+      UploadFile.encode(message.compressedUploadFile, writer.uint32(34).fork()).ldelim();
     }
     return writer;
   },
@@ -4423,6 +4453,13 @@ export const PublishLinkImage = {
 
           message.splittedPageProcessOutputs.push(SplittedPageProcessOutput.decode(reader, reader.uint32()));
           continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.compressedUploadFile = UploadFile.decode(reader, reader.uint32());
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -4441,6 +4478,9 @@ export const PublishLinkImage = {
       splittedPageProcessOutputs: globalThis.Array.isArray(object?.splittedPageProcessOutputs)
         ? object.splittedPageProcessOutputs.map((e: any) => SplittedPageProcessOutput.fromJSON(e))
         : [],
+      compressedUploadFile: isSet(object.compressedUploadFile)
+        ? UploadFile.fromJSON(object.compressedUploadFile)
+        : undefined,
     };
   },
 
@@ -4456,6 +4496,9 @@ export const PublishLinkImage = {
       obj.splittedPageProcessOutputs = message.splittedPageProcessOutputs.map((e) =>
         SplittedPageProcessOutput.toJSON(e)
       );
+    }
+    if (message.compressedUploadFile !== undefined) {
+      obj.compressedUploadFile = UploadFile.toJSON(message.compressedUploadFile);
     }
     return obj;
   },
@@ -4473,6 +4516,9 @@ export const PublishLinkImage = {
       : undefined;
     message.splittedPageProcessOutputs =
       object.splittedPageProcessOutputs?.map((e) => SplittedPageProcessOutput.fromPartial(e)) || [];
+    message.compressedUploadFile = (object.compressedUploadFile !== undefined && object.compressedUploadFile !== null)
+      ? UploadFile.fromPartial(object.compressedUploadFile)
+      : undefined;
     return message;
   },
 };
