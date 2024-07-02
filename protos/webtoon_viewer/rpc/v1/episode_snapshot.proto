@@ -58,7 +58,11 @@ message GetEpisodeSnapshotResponse {
 message CreateEpisodeSnapshotRequest {
     int64 episode_id = 1;
     int64 episode_process_id = 2;
-    repeated CreateEpisodeSnapshotInfo info = 3;
+    
+    string title = 3;
+    optional string description = 4;
+    optional Status status = 5;
+    repeated CreateEpisodeSnapshotInfo info = 6;
 }
 
 message CreateEpisodeSnapshotInfo {
