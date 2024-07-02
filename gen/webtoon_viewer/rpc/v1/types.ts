@@ -198,8 +198,8 @@ export interface EpisodePageProcessSnapshot {
   /** 페이지 공정 이름 */
   name: string;
   /** 최신 버전의 페이지-공정-아웃풋 목록 */
-  pageProcessOutputDetail:
-    | PageProcessOutputDetail
+  pageProcessOutputSnapshot:
+    | PageProcessOutputSnapshot
     | undefined;
   /** 현재 View 상태 */
   isView?: boolean | undefined;
@@ -1823,7 +1823,7 @@ export const EpisodePageProcessDetail = {
 };
 
 function createBaseEpisodePageProcessSnapshot(): EpisodePageProcessSnapshot {
-  return { id: 0, status: 0, episodeProcessId: 0, name: "", pageProcessOutputDetail: undefined, isView: undefined };
+  return { id: 0, status: 0, episodeProcessId: 0, name: "", pageProcessOutputSnapshot: undefined, isView: undefined };
 }
 
 export const EpisodePageProcessSnapshot = {
@@ -1840,8 +1840,8 @@ export const EpisodePageProcessSnapshot = {
     if (message.name !== "") {
       writer.uint32(34).string(message.name);
     }
-    if (message.pageProcessOutputDetail !== undefined) {
-      PageProcessOutputDetail.encode(message.pageProcessOutputDetail, writer.uint32(42).fork()).ldelim();
+    if (message.pageProcessOutputSnapshot !== undefined) {
+      PageProcessOutputSnapshot.encode(message.pageProcessOutputSnapshot, writer.uint32(42).fork()).ldelim();
     }
     if (message.isView !== undefined) {
       writer.uint32(48).bool(message.isView);
@@ -1889,7 +1889,7 @@ export const EpisodePageProcessSnapshot = {
             break;
           }
 
-          message.pageProcessOutputDetail = PageProcessOutputDetail.decode(reader, reader.uint32());
+          message.pageProcessOutputSnapshot = PageProcessOutputSnapshot.decode(reader, reader.uint32());
           continue;
         case 6:
           if (tag !== 48) {
@@ -1913,8 +1913,8 @@ export const EpisodePageProcessSnapshot = {
       status: isSet(object.status) ? statusFromJSON(object.status) : 0,
       episodeProcessId: isSet(object.episodeProcessId) ? globalThis.Number(object.episodeProcessId) : 0,
       name: isSet(object.name) ? globalThis.String(object.name) : "",
-      pageProcessOutputDetail: isSet(object.pageProcessOutputDetail)
-        ? PageProcessOutputDetail.fromJSON(object.pageProcessOutputDetail)
+      pageProcessOutputSnapshot: isSet(object.pageProcessOutputSnapshot)
+        ? PageProcessOutputSnapshot.fromJSON(object.pageProcessOutputSnapshot)
         : undefined,
       isView: isSet(object.isView) ? globalThis.Boolean(object.isView) : undefined,
     };
@@ -1934,8 +1934,8 @@ export const EpisodePageProcessSnapshot = {
     if (message.name !== undefined) {
       obj.name = message.name;
     }
-    if (message.pageProcessOutputDetail !== undefined) {
-      obj.pageProcessOutputDetail = PageProcessOutputDetail.toJSON(message.pageProcessOutputDetail);
+    if (message.pageProcessOutputSnapshot !== undefined) {
+      obj.pageProcessOutputSnapshot = PageProcessOutputSnapshot.toJSON(message.pageProcessOutputSnapshot);
     }
     if (message.isView !== undefined) {
       obj.isView = message.isView;
@@ -1952,9 +1952,9 @@ export const EpisodePageProcessSnapshot = {
     message.status = object.status ?? 0;
     message.episodeProcessId = object.episodeProcessId ?? 0;
     message.name = object.name ?? "";
-    message.pageProcessOutputDetail =
-      (object.pageProcessOutputDetail !== undefined && object.pageProcessOutputDetail !== null)
-        ? PageProcessOutputDetail.fromPartial(object.pageProcessOutputDetail)
+    message.pageProcessOutputSnapshot =
+      (object.pageProcessOutputSnapshot !== undefined && object.pageProcessOutputSnapshot !== null)
+        ? PageProcessOutputSnapshot.fromPartial(object.pageProcessOutputSnapshot)
         : undefined;
     message.isView = object.isView ?? undefined;
     return message;
