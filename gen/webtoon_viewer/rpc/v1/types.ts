@@ -248,11 +248,7 @@ export interface PageProcessOutputDetail {
   isView?: boolean | undefined;
   latestVersion: boolean;
   uploadFile: UploadFile | undefined;
-  downscaledUploadFile:
-    | UploadFile
-    | undefined;
-  /** 분할 페이지-공정-아웃풋 */
-  splittedPageProcessOutputs: SplittedPageProcessOutput[];
+  downscaledUploadFile: UploadFile | undefined;
   compressedUploadFile: UploadFile | undefined;
 }
 
@@ -401,21 +397,10 @@ export interface UploadFile {
   width?: number | undefined;
 }
 
-/** 분할 페이지 공정 아웃풋 */
-export interface SplittedPageProcessOutput {
-  /** 분할 페이지-공정-아웃풋 ID */
-  id: number;
-  /** 순서 */
-  rating: number;
-  /** 파일 정보 */
-  uploadFile: UploadFile | undefined;
-}
-
 /** 공유 링크 이미지 */
 export interface PublishLinkImage {
   uploadFile: UploadFile | undefined;
   downscaledUploadFile: UploadFile | undefined;
-  splittedPageProcessOutputs: SplittedPageProcessOutput[];
   compressedUploadFile: UploadFile | undefined;
 }
 
@@ -2161,7 +2146,6 @@ function createBasePageProcessOutputDetail(): PageProcessOutputDetail {
     latestVersion: false,
     uploadFile: undefined,
     downscaledUploadFile: undefined,
-    splittedPageProcessOutputs: [],
     compressedUploadFile: undefined,
   };
 }
@@ -2198,11 +2182,8 @@ export const PageProcessOutputDetail = {
     if (message.downscaledUploadFile !== undefined) {
       UploadFile.encode(message.downscaledUploadFile, writer.uint32(82).fork()).ldelim();
     }
-    for (const v of message.splittedPageProcessOutputs) {
-      SplittedPageProcessOutput.encode(v!, writer.uint32(90).fork()).ldelim();
-    }
     if (message.compressedUploadFile !== undefined) {
-      UploadFile.encode(message.compressedUploadFile, writer.uint32(98).fork()).ldelim();
+      UploadFile.encode(message.compressedUploadFile, writer.uint32(90).fork()).ldelim();
     }
     return writer;
   },
@@ -2289,13 +2270,6 @@ export const PageProcessOutputDetail = {
             break;
           }
 
-          message.splittedPageProcessOutputs.push(SplittedPageProcessOutput.decode(reader, reader.uint32()));
-          continue;
-        case 12:
-          if (tag !== 98) {
-            break;
-          }
-
           message.compressedUploadFile = UploadFile.decode(reader, reader.uint32());
           continue;
       }
@@ -2323,9 +2297,6 @@ export const PageProcessOutputDetail = {
       downscaledUploadFile: isSet(object.downscaledUploadFile)
         ? UploadFile.fromJSON(object.downscaledUploadFile)
         : undefined,
-      splittedPageProcessOutputs: globalThis.Array.isArray(object?.splittedPageProcessOutputs)
-        ? object.splittedPageProcessOutputs.map((e: any) => SplittedPageProcessOutput.fromJSON(e))
-        : [],
       compressedUploadFile: isSet(object.compressedUploadFile)
         ? UploadFile.fromJSON(object.compressedUploadFile)
         : undefined,
@@ -2364,11 +2335,6 @@ export const PageProcessOutputDetail = {
     if (message.downscaledUploadFile !== undefined) {
       obj.downscaledUploadFile = UploadFile.toJSON(message.downscaledUploadFile);
     }
-    if (message.splittedPageProcessOutputs?.length) {
-      obj.splittedPageProcessOutputs = message.splittedPageProcessOutputs.map((e) =>
-        SplittedPageProcessOutput.toJSON(e)
-      );
-    }
     if (message.compressedUploadFile !== undefined) {
       obj.compressedUploadFile = UploadFile.toJSON(message.compressedUploadFile);
     }
@@ -2397,8 +2363,6 @@ export const PageProcessOutputDetail = {
     message.downscaledUploadFile = (object.downscaledUploadFile !== undefined && object.downscaledUploadFile !== null)
       ? UploadFile.fromPartial(object.downscaledUploadFile)
       : undefined;
-    message.splittedPageProcessOutputs =
-      object.splittedPageProcessOutputs?.map((e) => SplittedPageProcessOutput.fromPartial(e)) || [];
     message.compressedUploadFile = (object.compressedUploadFile !== undefined && object.compressedUploadFile !== null)
       ? UploadFile.fromPartial(object.compressedUploadFile)
       : undefined;
@@ -4308,104 +4272,8 @@ export const UploadFile = {
   },
 };
 
-function createBaseSplittedPageProcessOutput(): SplittedPageProcessOutput {
-  return { id: 0, rating: 0, uploadFile: undefined };
-}
-
-export const SplittedPageProcessOutput = {
-  encode(message: SplittedPageProcessOutput, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.id !== 0) {
-      writer.uint32(8).int64(message.id);
-    }
-    if (message.rating !== 0) {
-      writer.uint32(16).int32(message.rating);
-    }
-    if (message.uploadFile !== undefined) {
-      UploadFile.encode(message.uploadFile, writer.uint32(26).fork()).ldelim();
-    }
-    return writer;
-  },
-
-  decode(input: _m0.Reader | Uint8Array, length?: number): SplittedPageProcessOutput {
-    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseSplittedPageProcessOutput();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1:
-          if (tag !== 8) {
-            break;
-          }
-
-          message.id = longToNumber(reader.int64() as Long);
-          continue;
-        case 2:
-          if (tag !== 16) {
-            break;
-          }
-
-          message.rating = reader.int32();
-          continue;
-        case 3:
-          if (tag !== 26) {
-            break;
-          }
-
-          message.uploadFile = UploadFile.decode(reader, reader.uint32());
-          continue;
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skipType(tag & 7);
-    }
-    return message;
-  },
-
-  fromJSON(object: any): SplittedPageProcessOutput {
-    return {
-      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
-      rating: isSet(object.rating) ? globalThis.Number(object.rating) : 0,
-      uploadFile: isSet(object.uploadFile) ? UploadFile.fromJSON(object.uploadFile) : undefined,
-    };
-  },
-
-  toJSON(message: SplittedPageProcessOutput): unknown {
-    const obj: any = {};
-    if (message.id !== undefined) {
-      obj.id = Math.round(message.id);
-    }
-    if (message.rating !== undefined) {
-      obj.rating = Math.round(message.rating);
-    }
-    if (message.uploadFile !== undefined) {
-      obj.uploadFile = UploadFile.toJSON(message.uploadFile);
-    }
-    return obj;
-  },
-
-  create<I extends Exact<DeepPartial<SplittedPageProcessOutput>, I>>(base?: I): SplittedPageProcessOutput {
-    return SplittedPageProcessOutput.fromPartial(base ?? ({} as any));
-  },
-  fromPartial<I extends Exact<DeepPartial<SplittedPageProcessOutput>, I>>(object: I): SplittedPageProcessOutput {
-    const message = createBaseSplittedPageProcessOutput();
-    message.id = object.id ?? 0;
-    message.rating = object.rating ?? 0;
-    message.uploadFile = (object.uploadFile !== undefined && object.uploadFile !== null)
-      ? UploadFile.fromPartial(object.uploadFile)
-      : undefined;
-    return message;
-  },
-};
-
 function createBasePublishLinkImage(): PublishLinkImage {
-  return {
-    uploadFile: undefined,
-    downscaledUploadFile: undefined,
-    splittedPageProcessOutputs: [],
-    compressedUploadFile: undefined,
-  };
+  return { uploadFile: undefined, downscaledUploadFile: undefined, compressedUploadFile: undefined };
 }
 
 export const PublishLinkImage = {
@@ -4416,11 +4284,8 @@ export const PublishLinkImage = {
     if (message.downscaledUploadFile !== undefined) {
       UploadFile.encode(message.downscaledUploadFile, writer.uint32(18).fork()).ldelim();
     }
-    for (const v of message.splittedPageProcessOutputs) {
-      SplittedPageProcessOutput.encode(v!, writer.uint32(26).fork()).ldelim();
-    }
     if (message.compressedUploadFile !== undefined) {
-      UploadFile.encode(message.compressedUploadFile, writer.uint32(34).fork()).ldelim();
+      UploadFile.encode(message.compressedUploadFile, writer.uint32(26).fork()).ldelim();
     }
     return writer;
   },
@@ -4451,13 +4316,6 @@ export const PublishLinkImage = {
             break;
           }
 
-          message.splittedPageProcessOutputs.push(SplittedPageProcessOutput.decode(reader, reader.uint32()));
-          continue;
-        case 4:
-          if (tag !== 34) {
-            break;
-          }
-
           message.compressedUploadFile = UploadFile.decode(reader, reader.uint32());
           continue;
       }
@@ -4475,9 +4333,6 @@ export const PublishLinkImage = {
       downscaledUploadFile: isSet(object.downscaledUploadFile)
         ? UploadFile.fromJSON(object.downscaledUploadFile)
         : undefined,
-      splittedPageProcessOutputs: globalThis.Array.isArray(object?.splittedPageProcessOutputs)
-        ? object.splittedPageProcessOutputs.map((e: any) => SplittedPageProcessOutput.fromJSON(e))
-        : [],
       compressedUploadFile: isSet(object.compressedUploadFile)
         ? UploadFile.fromJSON(object.compressedUploadFile)
         : undefined,
@@ -4491,11 +4346,6 @@ export const PublishLinkImage = {
     }
     if (message.downscaledUploadFile !== undefined) {
       obj.downscaledUploadFile = UploadFile.toJSON(message.downscaledUploadFile);
-    }
-    if (message.splittedPageProcessOutputs?.length) {
-      obj.splittedPageProcessOutputs = message.splittedPageProcessOutputs.map((e) =>
-        SplittedPageProcessOutput.toJSON(e)
-      );
     }
     if (message.compressedUploadFile !== undefined) {
       obj.compressedUploadFile = UploadFile.toJSON(message.compressedUploadFile);
@@ -4514,8 +4364,6 @@ export const PublishLinkImage = {
     message.downscaledUploadFile = (object.downscaledUploadFile !== undefined && object.downscaledUploadFile !== null)
       ? UploadFile.fromPartial(object.downscaledUploadFile)
       : undefined;
-    message.splittedPageProcessOutputs =
-      object.splittedPageProcessOutputs?.map((e) => SplittedPageProcessOutput.fromPartial(e)) || [];
     message.compressedUploadFile = (object.compressedUploadFile !== undefined && object.compressedUploadFile !== null)
       ? UploadFile.fromPartial(object.compressedUploadFile)
       : undefined;
