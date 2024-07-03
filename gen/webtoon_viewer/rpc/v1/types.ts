@@ -484,6 +484,7 @@ export interface EpisodeSnapshot {
   title: string;
   description?: string | undefined;
   status: Status;
+  cutCount: number;
 }
 
 function createBaseUser(): User {
@@ -5093,7 +5094,7 @@ export const PageProcessIdWithType = {
 };
 
 function createBaseEpisodeSnapshot(): EpisodeSnapshot {
-  return { id: 0, title: "", description: undefined, status: 0 };
+  return { id: 0, title: "", description: undefined, status: 0, cutCount: 0 };
 }
 
 export const EpisodeSnapshot = {
@@ -5109,6 +5110,9 @@ export const EpisodeSnapshot = {
     }
     if (message.status !== 0) {
       writer.uint32(32).int32(message.status);
+    }
+    if (message.cutCount !== 0) {
+      writer.uint32(40).int32(message.cutCount);
     }
     return writer;
   },
@@ -5148,6 +5152,13 @@ export const EpisodeSnapshot = {
 
           message.status = reader.int32() as any;
           continue;
+        case 5:
+          if (tag !== 40) {
+            break;
+          }
+
+          message.cutCount = reader.int32();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -5163,6 +5174,7 @@ export const EpisodeSnapshot = {
       title: isSet(object.title) ? globalThis.String(object.title) : "",
       description: isSet(object.description) ? globalThis.String(object.description) : undefined,
       status: isSet(object.status) ? statusFromJSON(object.status) : 0,
+      cutCount: isSet(object.cutCount) ? globalThis.Number(object.cutCount) : 0,
     };
   },
 
@@ -5180,6 +5192,9 @@ export const EpisodeSnapshot = {
     if (message.status !== undefined) {
       obj.status = statusToJSON(message.status);
     }
+    if (message.cutCount !== undefined) {
+      obj.cutCount = Math.round(message.cutCount);
+    }
     return obj;
   },
 
@@ -5192,6 +5207,7 @@ export const EpisodeSnapshot = {
     message.title = object.title ?? "";
     message.description = object.description ?? undefined;
     message.status = object.status ?? 0;
+    message.cutCount = object.cutCount ?? 0;
     return message;
   },
 };

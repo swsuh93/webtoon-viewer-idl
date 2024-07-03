@@ -115,6 +115,10 @@ export interface ListEpisodePageProcessOutputFeedbacksRequest {
   episodeProcessId?:
     | number
     | undefined;
+  /** 스냅샷 ID, 없으면 전체 */
+  episodeSnapshotId?:
+    | number
+    | undefined;
   /** Feedback 용 상태, 없으면 전체 */
   status?:
     | FeedbackStatus
@@ -905,6 +909,7 @@ function createBaseListEpisodePageProcessOutputFeedbacksRequest(): ListEpisodePa
     skip: 0,
     limit: 0,
     episodeProcessId: undefined,
+    episodeSnapshotId: undefined,
     status: undefined,
     sortType: 0,
     sortDirection: 0,
@@ -925,14 +930,17 @@ export const ListEpisodePageProcessOutputFeedbacksRequest = {
     if (message.episodeProcessId !== undefined) {
       writer.uint32(32).int64(message.episodeProcessId);
     }
+    if (message.episodeSnapshotId !== undefined) {
+      writer.uint32(40).int64(message.episodeSnapshotId);
+    }
     if (message.status !== undefined) {
-      writer.uint32(40).int32(message.status);
+      writer.uint32(48).int32(message.status);
     }
     if (message.sortType !== 0) {
-      writer.uint32(48).int32(message.sortType);
+      writer.uint32(56).int32(message.sortType);
     }
     if (message.sortDirection !== 0) {
-      writer.uint32(56).int32(message.sortDirection);
+      writer.uint32(64).int32(message.sortDirection);
     }
     return writer;
   },
@@ -977,17 +985,24 @@ export const ListEpisodePageProcessOutputFeedbacksRequest = {
             break;
           }
 
-          message.status = reader.int32() as any;
+          message.episodeSnapshotId = longToNumber(reader.int64() as Long);
           continue;
         case 6:
           if (tag !== 48) {
             break;
           }
 
-          message.sortType = reader.int32() as any;
+          message.status = reader.int32() as any;
           continue;
         case 7:
           if (tag !== 56) {
+            break;
+          }
+
+          message.sortType = reader.int32() as any;
+          continue;
+        case 8:
+          if (tag !== 64) {
             break;
           }
 
@@ -1008,6 +1023,7 @@ export const ListEpisodePageProcessOutputFeedbacksRequest = {
       skip: isSet(object.skip) ? globalThis.Number(object.skip) : 0,
       limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
       episodeProcessId: isSet(object.episodeProcessId) ? globalThis.Number(object.episodeProcessId) : undefined,
+      episodeSnapshotId: isSet(object.episodeSnapshotId) ? globalThis.Number(object.episodeSnapshotId) : undefined,
       status: isSet(object.status) ? feedbackStatusFromJSON(object.status) : undefined,
       sortType: isSet(object.sortType) ? feedbackSortTypeFromJSON(object.sortType) : 0,
       sortDirection: isSet(object.sortDirection) ? sortDirectionFromJSON(object.sortDirection) : 0,
@@ -1027,6 +1043,9 @@ export const ListEpisodePageProcessOutputFeedbacksRequest = {
     }
     if (message.episodeProcessId !== undefined) {
       obj.episodeProcessId = Math.round(message.episodeProcessId);
+    }
+    if (message.episodeSnapshotId !== undefined) {
+      obj.episodeSnapshotId = Math.round(message.episodeSnapshotId);
     }
     if (message.status !== undefined) {
       obj.status = feedbackStatusToJSON(message.status);
@@ -1053,6 +1072,7 @@ export const ListEpisodePageProcessOutputFeedbacksRequest = {
     message.skip = object.skip ?? 0;
     message.limit = object.limit ?? 0;
     message.episodeProcessId = object.episodeProcessId ?? undefined;
+    message.episodeSnapshotId = object.episodeSnapshotId ?? undefined;
     message.status = object.status ?? undefined;
     message.sortType = object.sortType ?? 0;
     message.sortDirection = object.sortDirection ?? 0;

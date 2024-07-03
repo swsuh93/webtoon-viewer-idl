@@ -416,4 +416,5 @@ message EpisodeSnapshot {
     string title = 2;
 	optional string description = 3;
 	Status status = 4;
+    int32 cut_count = 5;
 }

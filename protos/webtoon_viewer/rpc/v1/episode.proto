@@ -140,12 +140,14 @@ message ListEpisodePageProcessOutputFeedbacksRequest {
     int32 limit = 3;
     // 공정 ID, 없으면 전체 
     optional int64 episode_process_id = 4;
+    // 스냅샷 ID, 없으면 전체
+    optional int64 episode_snapshot_id = 5;
     // Feedback 용 상태, 없으면 전체 
-    optional FeedbackStatus status = 5;
+    optional FeedbackStatus status = 6;
     // Feedback 정렬 타입
-    FeedbackSortType sort_type = 6;
+    FeedbackSortType sort_type = 7;
     // Feedback 정렬 순서 sort_type과 같이 사용되어야함
-    SortDirection sort_direction = 7;
+    SortDirection sort_direction = 8;
 }
 
 message ListEpisodePageProcessOutputFeedbacksResponse {
