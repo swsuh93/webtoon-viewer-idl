@@ -160,6 +160,10 @@ message ListEpisodePageProcessOutputFeedbacksResponse {
 message ListEpisodeProcessSnapshotRequest {
 	int64 episode_id = 1;
 	int64 episode_process_id = 2;
+    // Feedback 조회를 시작 인덱스 (쿼리)
+    int32 skip = 3;
+    // Feedback 조회시 최대 조회 개수 (쿼리)
+    int32 limit = 4;
 }
 
 message ListEpisodeProcessSnapshotResponse {

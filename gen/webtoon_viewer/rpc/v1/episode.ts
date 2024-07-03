@@ -139,6 +139,10 @@ export interface ListEpisodePageProcessOutputFeedbacksResponse {
 export interface ListEpisodeProcessSnapshotRequest {
   episodeId: number;
   episodeProcessId: number;
+  /** Feedback 조회를 시작 인덱스 (쿼리) */
+  skip: number;
+  /** Feedback 조회시 최대 조회 개수 (쿼리) */
+  limit: number;
 }
 
 export interface ListEpisodeProcessSnapshotResponse {
@@ -1161,7 +1165,7 @@ export const ListEpisodePageProcessOutputFeedbacksResponse = {
 };
 
 function createBaseListEpisodeProcessSnapshotRequest(): ListEpisodeProcessSnapshotRequest {
-  return { episodeId: 0, episodeProcessId: 0 };
+  return { episodeId: 0, episodeProcessId: 0, skip: 0, limit: 0 };
 }
 
 export const ListEpisodeProcessSnapshotRequest = {
@@ -1171,6 +1175,12 @@ export const ListEpisodeProcessSnapshotRequest = {
     }
     if (message.episodeProcessId !== 0) {
       writer.uint32(16).int64(message.episodeProcessId);
+    }
+    if (message.skip !== 0) {
+      writer.uint32(24).int32(message.skip);
+    }
+    if (message.limit !== 0) {
+      writer.uint32(32).int32(message.limit);
     }
     return writer;
   },
@@ -1196,6 +1206,20 @@ export const ListEpisodeProcessSnapshotRequest = {
 
           message.episodeProcessId = longToNumber(reader.int64() as Long);
           continue;
+        case 3:
+          if (tag !== 24) {
+            break;
+          }
+
+          message.skip = reader.int32();
+          continue;
+        case 4:
+          if (tag !== 32) {
+            break;
+          }
+
+          message.limit = reader.int32();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -1209,6 +1233,8 @@ export const ListEpisodeProcessSnapshotRequest = {
     return {
       episodeId: isSet(object.episodeId) ? globalThis.Number(object.episodeId) : 0,
       episodeProcessId: isSet(object.episodeProcessId) ? globalThis.Number(object.episodeProcessId) : 0,
+      skip: isSet(object.skip) ? globalThis.Number(object.skip) : 0,
+      limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
     };
   },
 
@@ -1219,6 +1245,12 @@ export const ListEpisodeProcessSnapshotRequest = {
     }
     if (message.episodeProcessId !== undefined) {
       obj.episodeProcessId = Math.round(message.episodeProcessId);
+    }
+    if (message.skip !== undefined) {
+      obj.skip = Math.round(message.skip);
+    }
+    if (message.limit !== undefined) {
+      obj.limit = Math.round(message.limit);
     }
     return obj;
   },
@@ -1234,6 +1266,8 @@ export const ListEpisodeProcessSnapshotRequest = {
     const message = createBaseListEpisodeProcessSnapshotRequest();
     message.episodeId = object.episodeId ?? 0;
     message.episodeProcessId = object.episodeProcessId ?? 0;
+    message.skip = object.skip ?? 0;
+    message.limit = object.limit ?? 0;
     return message;
   },
 };
