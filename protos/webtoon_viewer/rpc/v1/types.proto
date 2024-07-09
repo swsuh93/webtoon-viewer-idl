@@ -245,8 +245,7 @@ message PageProcessOutput {
            bool latest_version = 8;
            UploadFile upload_file = 9;
            UploadFile downscaled_upload_file = 10;
-           // 분할 페이지-공정-아웃풋
-           repeated SplittedPageProcessOutput splitted_page_process_outputs = 11;
+           UploadFile compressed_upload_file = 11;
     }
 }
 
@@ -405,5 +404,5 @@ message EpisodeSnapshot {
     string title = 2;
 	optional string description = 3;
 	Status status = 4;
-    int32 cut_count = 5;
+    optional int32 cut_count = 5;
 }

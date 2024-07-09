@@ -301,11 +301,8 @@ export interface PageProcessOutputSnapshot {
   isView?: boolean | undefined;
   latestVersion: boolean;
   uploadFile: UploadFile | undefined;
-  downscaledUploadFile:
-    | UploadFile
-    | undefined;
-  /** 분할 페이지-공정-아웃풋 */
-  splittedPageProcessOutputs: SplittedPageProcessOutput[];
+  downscaledUploadFile: UploadFile | undefined;
+  compressedUploadFile: UploadFile | undefined;
 }
 
 export interface OutputReaction {
@@ -471,7 +468,7 @@ export interface EpisodeSnapshot {
   title: string;
   description?: string | undefined;
   status: Status;
-  cutCount: number;
+  cutCount?: number | undefined;
 }
 
 function createBaseUser(): User {
@@ -2722,7 +2719,7 @@ function createBasePageProcessOutputSnapshot(): PageProcessOutputSnapshot {
     latestVersion: false,
     uploadFile: undefined,
     downscaledUploadFile: undefined,
-    splittedPageProcessOutputs: [],
+    compressedUploadFile: undefined,
   };
 }
 
@@ -2752,8 +2749,8 @@ export const PageProcessOutputSnapshot = {
     if (message.downscaledUploadFile !== undefined) {
       UploadFile.encode(message.downscaledUploadFile, writer.uint32(82).fork()).ldelim();
     }
-    for (const v of message.splittedPageProcessOutputs) {
-      SplittedPageProcessOutput.encode(v!, writer.uint32(90).fork()).ldelim();
+    if (message.compressedUploadFile !== undefined) {
+      UploadFile.encode(message.compressedUploadFile, writer.uint32(90).fork()).ldelim();
     }
     return writer;
   },
@@ -2826,7 +2823,7 @@ export const PageProcessOutputSnapshot = {
             break;
           }
 
-          message.splittedPageProcessOutputs.push(SplittedPageProcessOutput.decode(reader, reader.uint32()));
+          message.compressedUploadFile = UploadFile.decode(reader, reader.uint32());
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -2849,9 +2846,9 @@ export const PageProcessOutputSnapshot = {
       downscaledUploadFile: isSet(object.downscaledUploadFile)
         ? UploadFile.fromJSON(object.downscaledUploadFile)
         : undefined,
-      splittedPageProcessOutputs: globalThis.Array.isArray(object?.splittedPageProcessOutputs)
-        ? object.splittedPageProcessOutputs.map((e: any) => SplittedPageProcessOutput.fromJSON(e))
-        : [],
+      compressedUploadFile: isSet(object.compressedUploadFile)
+        ? UploadFile.fromJSON(object.compressedUploadFile)
+        : undefined,
     };
   },
 
@@ -2881,10 +2878,8 @@ export const PageProcessOutputSnapshot = {
     if (message.downscaledUploadFile !== undefined) {
       obj.downscaledUploadFile = UploadFile.toJSON(message.downscaledUploadFile);
     }
-    if (message.splittedPageProcessOutputs?.length) {
-      obj.splittedPageProcessOutputs = message.splittedPageProcessOutputs.map((e) =>
-        SplittedPageProcessOutput.toJSON(e)
-      );
+    if (message.compressedUploadFile !== undefined) {
+      obj.compressedUploadFile = UploadFile.toJSON(message.compressedUploadFile);
     }
     return obj;
   },
@@ -2906,8 +2901,9 @@ export const PageProcessOutputSnapshot = {
     message.downscaledUploadFile = (object.downscaledUploadFile !== undefined && object.downscaledUploadFile !== null)
       ? UploadFile.fromPartial(object.downscaledUploadFile)
       : undefined;
-    message.splittedPageProcessOutputs =
-      object.splittedPageProcessOutputs?.map((e) => SplittedPageProcessOutput.fromPartial(e)) || [];
+    message.compressedUploadFile = (object.compressedUploadFile !== undefined && object.compressedUploadFile !== null)
+      ? UploadFile.fromPartial(object.compressedUploadFile)
+      : undefined;
     return message;
   },
 };
@@ -4988,7 +4984,7 @@ export const PageProcessIdWithType = {
 };
 
 function createBaseEpisodeSnapshot(): EpisodeSnapshot {
-  return { id: 0, title: "", description: undefined, status: 0, cutCount: 0 };
+  return { id: 0, title: "", description: undefined, status: 0, cutCount: undefined };
 }
 
 export const EpisodeSnapshot = {
@@ -5005,7 +5001,7 @@ export const EpisodeSnapshot = {
     if (message.status !== 0) {
       writer.uint32(32).int32(message.status);
     }
-    if (message.cutCount !== 0) {
+    if (message.cutCount !== undefined) {
       writer.uint32(40).int32(message.cutCount);
     }
     return writer;
@@ -5068,7 +5064,7 @@ export const EpisodeSnapshot = {
       title: isSet(object.title) ? globalThis.String(object.title) : "",
       description: isSet(object.description) ? globalThis.String(object.description) : undefined,
       status: isSet(object.status) ? statusFromJSON(object.status) : 0,
-      cutCount: isSet(object.cutCount) ? globalThis.Number(object.cutCount) : 0,
+      cutCount: isSet(object.cutCount) ? globalThis.Number(object.cutCount) : undefined,
     };
   },
 
@@ -5101,7 +5097,7 @@ export const EpisodeSnapshot = {
     message.title = object.title ?? "";
     message.description = object.description ?? undefined;
     message.status = object.status ?? 0;
-    message.cutCount = object.cutCount ?? 0;
+    message.cutCount = object.cutCount ?? undefined;
     return message;
   },
 };
