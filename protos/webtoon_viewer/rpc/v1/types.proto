@@ -228,8 +228,7 @@ message PageProcessOutput {
         bool latest_version = 8;
         UploadFile upload_file = 9;
         UploadFile downscaled_upload_file = 10;
-        // 분할 페이지-공정-아웃풋
-		repeated SplittedPageProcessOutput splitted_page_process_outputs = 11;
+        UploadFile compressed_upload_file = 11;
     }
 
     message Snapshot {
@@ -388,21 +387,11 @@ message UploadFile {
     optional int32 width = 21;
 }
 
-// 분할 페이지 공정 아웃풋
-message SplittedPageProcessOutput {
-	// 분할 페이지-공정-아웃풋 ID
-	int64 id = 1;
-	// 순서
-	int32 rating = 2;
-	// 파일 정보
-	UploadFile upload_file = 3;
-}
-
 // 공유 링크 이미지
 message PublishLinkImage {
     UploadFile upload_file = 1;
     UploadFile downscaled_upload_file = 2;
-    repeated SplittedPageProcessOutput splitted_page_process_outputs = 3;
+    UploadFile compressed_upload_file = 3;
 }
 
 // create_type 을 가지고 있는 page_process_id

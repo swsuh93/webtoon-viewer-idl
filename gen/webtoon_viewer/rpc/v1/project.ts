@@ -25,6 +25,7 @@ export interface ListProjectsRequest {
 export interface ListProjectsResponse {
   /** 프로젝트 배열 */
   projects: Project[];
+  totalCount: number;
 }
 
 /**
@@ -229,13 +230,16 @@ export const ListProjectsRequest = {
 };
 
 function createBaseListProjectsResponse(): ListProjectsResponse {
-  return { projects: [] };
+  return { projects: [], totalCount: 0 };
 }
 
 export const ListProjectsResponse = {
   encode(message: ListProjectsResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
     for (const v of message.projects) {
       Project.encode(v!, writer.uint32(10).fork()).ldelim();
+    }
+    if (message.totalCount !== 0) {
+      writer.uint32(16).int32(message.totalCount);
     }
     return writer;
   },
@@ -254,6 +258,13 @@ export const ListProjectsResponse = {
 
           message.projects.push(Project.decode(reader, reader.uint32()));
           continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.totalCount = reader.int32();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -266,6 +277,7 @@ export const ListProjectsResponse = {
   fromJSON(object: any): ListProjectsResponse {
     return {
       projects: globalThis.Array.isArray(object?.projects) ? object.projects.map((e: any) => Project.fromJSON(e)) : [],
+      totalCount: isSet(object.totalCount) ? globalThis.Number(object.totalCount) : 0,
     };
   },
 
@@ -273,6 +285,9 @@ export const ListProjectsResponse = {
     const obj: any = {};
     if (message.projects?.length) {
       obj.projects = message.projects.map((e) => Project.toJSON(e));
+    }
+    if (message.totalCount !== undefined) {
+      obj.totalCount = Math.round(message.totalCount);
     }
     return obj;
   },
@@ -283,6 +298,7 @@ export const ListProjectsResponse = {
   fromPartial<I extends Exact<DeepPartial<ListProjectsResponse>, I>>(object: I): ListProjectsResponse {
     const message = createBaseListProjectsResponse();
     message.projects = object.projects?.map((e) => Project.fromPartial(e)) || [];
+    message.totalCount = object.totalCount ?? 0;
     return message;
   },
 };

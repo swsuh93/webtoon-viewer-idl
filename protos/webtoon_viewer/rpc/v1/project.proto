@@ -68,6 +68,7 @@ message ListProjectsRequest {
 message ListProjectsResponse {  
     // 프로젝트 배열
     repeated Project projects = 1;
+    int32 total_count = 2;
 }
 
 message CreateProjectRequest {
