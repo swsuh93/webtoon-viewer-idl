@@ -33,17 +33,25 @@ export interface CreateEpisodeSnapshotRequest {
   title: string;
   description?: string | undefined;
   status?: Status | undefined;
-  info: CreateEpisodeSnapshotInfo[];
+  info: EpisodeSnapshotInfo[];
 }
 
-export interface CreateEpisodeSnapshotInfo {
+export interface EpisodeSnapshotInfo {
   episodePageId: number;
-  pageProcessId: number;
+  pageProcessId?: number | undefined;
   pageProcessOutputId: number;
 }
 
 export interface DeleteEpisodeSnapshotRequest {
   episodeSnapshotId: number;
+}
+
+export interface GetEpisodeSnapshotOriginalInfosRequest {
+  episodeSnapshotId: number;
+}
+
+export interface GetEpisodeSnapshotOriginalInfosResponse {
+  info: EpisodeSnapshotInfo[];
 }
 
 function createBaseGetEpisodeSnapshotRequest(): GetEpisodeSnapshotRequest {
@@ -260,7 +268,7 @@ export const CreateEpisodeSnapshotRequest = {
       writer.uint32(40).int32(message.status);
     }
     for (const v of message.info) {
-      CreateEpisodeSnapshotInfo.encode(v!, writer.uint32(50).fork()).ldelim();
+      EpisodeSnapshotInfo.encode(v!, writer.uint32(50).fork()).ldelim();
     }
     return writer;
   },
@@ -312,7 +320,7 @@ export const CreateEpisodeSnapshotRequest = {
             break;
           }
 
-          message.info.push(CreateEpisodeSnapshotInfo.decode(reader, reader.uint32()));
+          message.info.push(EpisodeSnapshotInfo.decode(reader, reader.uint32()));
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -330,9 +338,7 @@ export const CreateEpisodeSnapshotRequest = {
       title: isSet(object.title) ? globalThis.String(object.title) : "",
       description: isSet(object.description) ? globalThis.String(object.description) : undefined,
       status: isSet(object.status) ? statusFromJSON(object.status) : undefined,
-      info: globalThis.Array.isArray(object?.info)
-        ? object.info.map((e: any) => CreateEpisodeSnapshotInfo.fromJSON(e))
-        : [],
+      info: globalThis.Array.isArray(object?.info) ? object.info.map((e: any) => EpisodeSnapshotInfo.fromJSON(e)) : [],
     };
   },
 
@@ -354,7 +360,7 @@ export const CreateEpisodeSnapshotRequest = {
       obj.status = statusToJSON(message.status);
     }
     if (message.info?.length) {
-      obj.info = message.info.map((e) => CreateEpisodeSnapshotInfo.toJSON(e));
+      obj.info = message.info.map((e) => EpisodeSnapshotInfo.toJSON(e));
     }
     return obj;
   },
@@ -369,21 +375,21 @@ export const CreateEpisodeSnapshotRequest = {
     message.title = object.title ?? "";
     message.description = object.description ?? undefined;
     message.status = object.status ?? undefined;
-    message.info = object.info?.map((e) => CreateEpisodeSnapshotInfo.fromPartial(e)) || [];
+    message.info = object.info?.map((e) => EpisodeSnapshotInfo.fromPartial(e)) || [];
     return message;
   },
 };
 
-function createBaseCreateEpisodeSnapshotInfo(): CreateEpisodeSnapshotInfo {
-  return { episodePageId: 0, pageProcessId: 0, pageProcessOutputId: 0 };
+function createBaseEpisodeSnapshotInfo(): EpisodeSnapshotInfo {
+  return { episodePageId: 0, pageProcessId: undefined, pageProcessOutputId: 0 };
 }
 
-export const CreateEpisodeSnapshotInfo = {
-  encode(message: CreateEpisodeSnapshotInfo, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+export const EpisodeSnapshotInfo = {
+  encode(message: EpisodeSnapshotInfo, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
     if (message.episodePageId !== 0) {
       writer.uint32(8).int64(message.episodePageId);
     }
-    if (message.pageProcessId !== 0) {
+    if (message.pageProcessId !== undefined) {
       writer.uint32(16).int64(message.pageProcessId);
     }
     if (message.pageProcessOutputId !== 0) {
@@ -392,10 +398,10 @@ export const CreateEpisodeSnapshotInfo = {
     return writer;
   },
 
-  decode(input: _m0.Reader | Uint8Array, length?: number): CreateEpisodeSnapshotInfo {
+  decode(input: _m0.Reader | Uint8Array, length?: number): EpisodeSnapshotInfo {
     const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
     let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseCreateEpisodeSnapshotInfo();
+    const message = createBaseEpisodeSnapshotInfo();
     while (reader.pos < end) {
       const tag = reader.uint32();
       switch (tag >>> 3) {
@@ -429,15 +435,15 @@ export const CreateEpisodeSnapshotInfo = {
     return message;
   },
 
-  fromJSON(object: any): CreateEpisodeSnapshotInfo {
+  fromJSON(object: any): EpisodeSnapshotInfo {
     return {
       episodePageId: isSet(object.episodePageId) ? globalThis.Number(object.episodePageId) : 0,
-      pageProcessId: isSet(object.pageProcessId) ? globalThis.Number(object.pageProcessId) : 0,
+      pageProcessId: isSet(object.pageProcessId) ? globalThis.Number(object.pageProcessId) : undefined,
       pageProcessOutputId: isSet(object.pageProcessOutputId) ? globalThis.Number(object.pageProcessOutputId) : 0,
     };
   },
 
-  toJSON(message: CreateEpisodeSnapshotInfo): unknown {
+  toJSON(message: EpisodeSnapshotInfo): unknown {
     const obj: any = {};
     if (message.episodePageId !== undefined) {
       obj.episodePageId = Math.round(message.episodePageId);
@@ -451,13 +457,13 @@ export const CreateEpisodeSnapshotInfo = {
     return obj;
   },
 
-  create<I extends Exact<DeepPartial<CreateEpisodeSnapshotInfo>, I>>(base?: I): CreateEpisodeSnapshotInfo {
-    return CreateEpisodeSnapshotInfo.fromPartial(base ?? ({} as any));
+  create<I extends Exact<DeepPartial<EpisodeSnapshotInfo>, I>>(base?: I): EpisodeSnapshotInfo {
+    return EpisodeSnapshotInfo.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<CreateEpisodeSnapshotInfo>, I>>(object: I): CreateEpisodeSnapshotInfo {
-    const message = createBaseCreateEpisodeSnapshotInfo();
+  fromPartial<I extends Exact<DeepPartial<EpisodeSnapshotInfo>, I>>(object: I): EpisodeSnapshotInfo {
+    const message = createBaseEpisodeSnapshotInfo();
     message.episodePageId = object.episodePageId ?? 0;
-    message.pageProcessId = object.pageProcessId ?? 0;
+    message.pageProcessId = object.pageProcessId ?? undefined;
     message.pageProcessOutputId = object.pageProcessOutputId ?? 0;
     return message;
   },
@@ -520,6 +526,130 @@ export const DeleteEpisodeSnapshotRequest = {
   },
 };
 
+function createBaseGetEpisodeSnapshotOriginalInfosRequest(): GetEpisodeSnapshotOriginalInfosRequest {
+  return { episodeSnapshotId: 0 };
+}
+
+export const GetEpisodeSnapshotOriginalInfosRequest = {
+  encode(message: GetEpisodeSnapshotOriginalInfosRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.episodeSnapshotId !== 0) {
+      writer.uint32(8).int64(message.episodeSnapshotId);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): GetEpisodeSnapshotOriginalInfosRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseGetEpisodeSnapshotOriginalInfosRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.episodeSnapshotId = longToNumber(reader.int64() as Long);
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): GetEpisodeSnapshotOriginalInfosRequest {
+    return { episodeSnapshotId: isSet(object.episodeSnapshotId) ? globalThis.Number(object.episodeSnapshotId) : 0 };
+  },
+
+  toJSON(message: GetEpisodeSnapshotOriginalInfosRequest): unknown {
+    const obj: any = {};
+    if (message.episodeSnapshotId !== undefined) {
+      obj.episodeSnapshotId = Math.round(message.episodeSnapshotId);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<GetEpisodeSnapshotOriginalInfosRequest>, I>>(
+    base?: I,
+  ): GetEpisodeSnapshotOriginalInfosRequest {
+    return GetEpisodeSnapshotOriginalInfosRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<GetEpisodeSnapshotOriginalInfosRequest>, I>>(
+    object: I,
+  ): GetEpisodeSnapshotOriginalInfosRequest {
+    const message = createBaseGetEpisodeSnapshotOriginalInfosRequest();
+    message.episodeSnapshotId = object.episodeSnapshotId ?? 0;
+    return message;
+  },
+};
+
+function createBaseGetEpisodeSnapshotOriginalInfosResponse(): GetEpisodeSnapshotOriginalInfosResponse {
+  return { info: [] };
+}
+
+export const GetEpisodeSnapshotOriginalInfosResponse = {
+  encode(message: GetEpisodeSnapshotOriginalInfosResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    for (const v of message.info) {
+      EpisodeSnapshotInfo.encode(v!, writer.uint32(10).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): GetEpisodeSnapshotOriginalInfosResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseGetEpisodeSnapshotOriginalInfosResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.info.push(EpisodeSnapshotInfo.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): GetEpisodeSnapshotOriginalInfosResponse {
+    return {
+      info: globalThis.Array.isArray(object?.info) ? object.info.map((e: any) => EpisodeSnapshotInfo.fromJSON(e)) : [],
+    };
+  },
+
+  toJSON(message: GetEpisodeSnapshotOriginalInfosResponse): unknown {
+    const obj: any = {};
+    if (message.info?.length) {
+      obj.info = message.info.map((e) => EpisodeSnapshotInfo.toJSON(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<GetEpisodeSnapshotOriginalInfosResponse>, I>>(
+    base?: I,
+  ): GetEpisodeSnapshotOriginalInfosResponse {
+    return GetEpisodeSnapshotOriginalInfosResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<GetEpisodeSnapshotOriginalInfosResponse>, I>>(
+    object: I,
+  ): GetEpisodeSnapshotOriginalInfosResponse {
+    const message = createBaseGetEpisodeSnapshotOriginalInfosResponse();
+    message.info = object.info?.map((e) => EpisodeSnapshotInfo.fromPartial(e)) || [];
+    return message;
+  },
+};
+
 export interface EpisodeSnapshotService {
   /** 스냅샷 상세 호출 */
   GetEpisodeSnapshot(request: GetEpisodeSnapshotRequest): Promise<GetEpisodeSnapshotResponse>;
@@ -529,6 +659,10 @@ export interface EpisodeSnapshotService {
   CreateEpisodeSnapshot(request: CreateEpisodeSnapshotRequest): Promise<EpisodeSnapshot>;
   /** 스냅샷 삭제 */
   DeleteEpisodeSnapshot(request: DeleteEpisodeSnapshotRequest): Promise<Empty>;
+  /** 스냅샷에 포함된 페이지 및 결과물의 원본 정보 호출 */
+  GetEpisodeSnapshotOriginalInfos(
+    request: GetEpisodeSnapshotOriginalInfosRequest,
+  ): Promise<GetEpisodeSnapshotOriginalInfosResponse>;
 }
 
 export const EpisodeSnapshotServiceServiceName = "webtoon_viewer.rpc.v1.EpisodeSnapshotService";
@@ -542,6 +676,7 @@ export class EpisodeSnapshotServiceClientImpl implements EpisodeSnapshotService 
     this.UpdateEpisodeSnapshot = this.UpdateEpisodeSnapshot.bind(this);
     this.CreateEpisodeSnapshot = this.CreateEpisodeSnapshot.bind(this);
     this.DeleteEpisodeSnapshot = this.DeleteEpisodeSnapshot.bind(this);
+    this.GetEpisodeSnapshotOriginalInfos = this.GetEpisodeSnapshotOriginalInfos.bind(this);
   }
   GetEpisodeSnapshot(request: GetEpisodeSnapshotRequest): Promise<GetEpisodeSnapshotResponse> {
     const data = GetEpisodeSnapshotRequest.encode(request).finish();
@@ -565,6 +700,14 @@ export class EpisodeSnapshotServiceClientImpl implements EpisodeSnapshotService 
     const data = DeleteEpisodeSnapshotRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "DeleteEpisodeSnapshot", data);
     return promise.then((data) => Empty.decode(_m0.Reader.create(data)));
+  }
+
+  GetEpisodeSnapshotOriginalInfos(
+    request: GetEpisodeSnapshotOriginalInfosRequest,
+  ): Promise<GetEpisodeSnapshotOriginalInfosResponse> {
+    const data = GetEpisodeSnapshotOriginalInfosRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "GetEpisodeSnapshotOriginalInfos", data);
+    return promise.then((data) => GetEpisodeSnapshotOriginalInfosResponse.decode(_m0.Reader.create(data)));
   }
 }
 
