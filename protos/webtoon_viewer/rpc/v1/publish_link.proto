@@ -28,7 +28,7 @@ service PublishLinkService {
 
 message CreatePublishLinkRequest {
     // 공유 할 회차의 공정 id
-    optional int64 episode_process_id = 1;
+    int64 episode_process_id = 1;
     // 공유 할 회차의 스냅샷 id
     optional int64 episode_snapshot_id = 2;
     // 공유 할 링크의 비밀번호

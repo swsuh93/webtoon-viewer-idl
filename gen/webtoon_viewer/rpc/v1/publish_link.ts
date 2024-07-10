@@ -11,9 +11,7 @@ import { PublishLink, PublishLinkImage } from "./types";
 
 export interface CreatePublishLinkRequest {
   /** 공유 할 회차의 공정 id */
-  episodeProcessId?:
-    | number
-    | undefined;
+  episodeProcessId: number;
   /** 공유 할 회차의 스냅샷 id */
   episodeSnapshotId?:
     | number
@@ -58,12 +56,12 @@ export interface LoginPublishLinkResponse {
 }
 
 function createBaseCreatePublishLinkRequest(): CreatePublishLinkRequest {
-  return { episodeProcessId: undefined, episodeSnapshotId: undefined, password: "", recipient: "" };
+  return { episodeProcessId: 0, episodeSnapshotId: undefined, password: "", recipient: "" };
 }
 
 export const CreatePublishLinkRequest = {
   encode(message: CreatePublishLinkRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.episodeProcessId !== undefined) {
+    if (message.episodeProcessId !== 0) {
       writer.uint32(8).int64(message.episodeProcessId);
     }
     if (message.episodeSnapshotId !== undefined) {
@@ -124,7 +122,7 @@ export const CreatePublishLinkRequest = {
 
   fromJSON(object: any): CreatePublishLinkRequest {
     return {
-      episodeProcessId: isSet(object.episodeProcessId) ? globalThis.Number(object.episodeProcessId) : undefined,
+      episodeProcessId: isSet(object.episodeProcessId) ? globalThis.Number(object.episodeProcessId) : 0,
       episodeSnapshotId: isSet(object.episodeSnapshotId) ? globalThis.Number(object.episodeSnapshotId) : undefined,
       password: isSet(object.password) ? globalThis.String(object.password) : "",
       recipient: isSet(object.recipient) ? globalThis.String(object.recipient) : "",
@@ -153,7 +151,7 @@ export const CreatePublishLinkRequest = {
   },
   fromPartial<I extends Exact<DeepPartial<CreatePublishLinkRequest>, I>>(object: I): CreatePublishLinkRequest {
     const message = createBaseCreatePublishLinkRequest();
-    message.episodeProcessId = object.episodeProcessId ?? undefined;
+    message.episodeProcessId = object.episodeProcessId ?? 0;
     message.episodeSnapshotId = object.episodeSnapshotId ?? undefined;
     message.password = object.password ?? "";
     message.recipient = object.recipient ?? "";
