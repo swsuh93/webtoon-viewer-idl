@@ -264,6 +264,8 @@ export interface PageProcessOutput {
   image: string;
   /** 파일명 */
   filename: string;
+  /** 완료 여부 */
+  isCompleted: boolean;
 }
 
 export interface PageProcessOutputDetail {
@@ -275,17 +277,19 @@ export interface PageProcessOutputDetail {
   image: string;
   /** 파일명 */
   filename: string;
-  myReaction?:
-    | OutputReaction
-    | undefined;
-  /** 해당 페이지-공정-아웃풋 리액션 목록 */
-  outputReactionStatistics: OutputReactionStatistic[];
+  /** 완료 여부 */
+  isCompleted: boolean;
   /** 현재 View 상태 */
   isView?: boolean | undefined;
   latestVersion: boolean;
   uploadFile: UploadFile | undefined;
   downscaledUploadFile: UploadFile | undefined;
   compressedUploadFile: UploadFile | undefined;
+  myReaction?:
+    | OutputReaction
+    | undefined;
+  /** 해당 페이지-공정-아웃풋 리액션 목록 */
+  outputReactionStatistics: OutputReactionStatistic[];
 }
 
 export interface PageProcessOutputSnapshot {
@@ -2370,7 +2374,7 @@ export const EpisodePageSnapshot = {
 };
 
 function createBasePageProcessOutput(): PageProcessOutput {
-  return { id: 0, version: 0, image: "", filename: "" };
+  return { id: 0, version: 0, image: "", filename: "", isCompleted: false };
 }
 
 export const PageProcessOutput = {
@@ -2386,6 +2390,9 @@ export const PageProcessOutput = {
     }
     if (message.filename !== "") {
       writer.uint32(34).string(message.filename);
+    }
+    if (message.isCompleted !== false) {
+      writer.uint32(40).bool(message.isCompleted);
     }
     return writer;
   },
@@ -2425,6 +2432,13 @@ export const PageProcessOutput = {
 
           message.filename = reader.string();
           continue;
+        case 5:
+          if (tag !== 40) {
+            break;
+          }
+
+          message.isCompleted = reader.bool();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -2440,6 +2454,7 @@ export const PageProcessOutput = {
       version: isSet(object.version) ? globalThis.Number(object.version) : 0,
       image: isSet(object.image) ? globalThis.String(object.image) : "",
       filename: isSet(object.filename) ? globalThis.String(object.filename) : "",
+      isCompleted: isSet(object.isCompleted) ? globalThis.Boolean(object.isCompleted) : false,
     };
   },
 
@@ -2457,6 +2472,9 @@ export const PageProcessOutput = {
     if (message.filename !== undefined) {
       obj.filename = message.filename;
     }
+    if (message.isCompleted !== undefined) {
+      obj.isCompleted = message.isCompleted;
+    }
     return obj;
   },
 
@@ -2469,6 +2487,7 @@ export const PageProcessOutput = {
     message.version = object.version ?? 0;
     message.image = object.image ?? "";
     message.filename = object.filename ?? "";
+    message.isCompleted = object.isCompleted ?? false;
     return message;
   },
 };
@@ -2479,13 +2498,14 @@ function createBasePageProcessOutputDetail(): PageProcessOutputDetail {
     version: 0,
     image: "",
     filename: "",
-    myReaction: undefined,
-    outputReactionStatistics: [],
+    isCompleted: false,
     isView: undefined,
     latestVersion: false,
     uploadFile: undefined,
     downscaledUploadFile: undefined,
     compressedUploadFile: undefined,
+    myReaction: undefined,
+    outputReactionStatistics: [],
   };
 }
 
@@ -2503,26 +2523,29 @@ export const PageProcessOutputDetail = {
     if (message.filename !== "") {
       writer.uint32(34).string(message.filename);
     }
-    if (message.myReaction !== undefined) {
-      OutputReaction.encode(message.myReaction, writer.uint32(42).fork()).ldelim();
-    }
-    for (const v of message.outputReactionStatistics) {
-      OutputReactionStatistic.encode(v!, writer.uint32(50).fork()).ldelim();
+    if (message.isCompleted !== false) {
+      writer.uint32(40).bool(message.isCompleted);
     }
     if (message.isView !== undefined) {
-      writer.uint32(56).bool(message.isView);
+      writer.uint32(48).bool(message.isView);
     }
     if (message.latestVersion !== false) {
-      writer.uint32(64).bool(message.latestVersion);
+      writer.uint32(56).bool(message.latestVersion);
     }
     if (message.uploadFile !== undefined) {
-      UploadFile.encode(message.uploadFile, writer.uint32(74).fork()).ldelim();
+      UploadFile.encode(message.uploadFile, writer.uint32(82).fork()).ldelim();
     }
     if (message.downscaledUploadFile !== undefined) {
-      UploadFile.encode(message.downscaledUploadFile, writer.uint32(82).fork()).ldelim();
+      UploadFile.encode(message.downscaledUploadFile, writer.uint32(90).fork()).ldelim();
     }
     if (message.compressedUploadFile !== undefined) {
-      UploadFile.encode(message.compressedUploadFile, writer.uint32(90).fork()).ldelim();
+      UploadFile.encode(message.compressedUploadFile, writer.uint32(98).fork()).ldelim();
+    }
+    if (message.myReaction !== undefined) {
+      OutputReaction.encode(message.myReaction, writer.uint32(162).fork()).ldelim();
+    }
+    for (const v of message.outputReactionStatistics) {
+      OutputReactionStatistic.encode(v!, writer.uint32(170).fork()).ldelim();
     }
     return writer;
   },
@@ -2563,53 +2586,60 @@ export const PageProcessOutputDetail = {
           message.filename = reader.string();
           continue;
         case 5:
-          if (tag !== 42) {
+          if (tag !== 40) {
             break;
           }
 
-          message.myReaction = OutputReaction.decode(reader, reader.uint32());
+          message.isCompleted = reader.bool();
           continue;
         case 6:
-          if (tag !== 50) {
+          if (tag !== 48) {
             break;
           }
 
-          message.outputReactionStatistics.push(OutputReactionStatistic.decode(reader, reader.uint32()));
+          message.isView = reader.bool();
           continue;
         case 7:
           if (tag !== 56) {
             break;
           }
 
-          message.isView = reader.bool();
-          continue;
-        case 8:
-          if (tag !== 64) {
-            break;
-          }
-
           message.latestVersion = reader.bool();
-          continue;
-        case 9:
-          if (tag !== 74) {
-            break;
-          }
-
-          message.uploadFile = UploadFile.decode(reader, reader.uint32());
           continue;
         case 10:
           if (tag !== 82) {
             break;
           }
 
-          message.downscaledUploadFile = UploadFile.decode(reader, reader.uint32());
+          message.uploadFile = UploadFile.decode(reader, reader.uint32());
           continue;
         case 11:
           if (tag !== 90) {
             break;
           }
 
+          message.downscaledUploadFile = UploadFile.decode(reader, reader.uint32());
+          continue;
+        case 12:
+          if (tag !== 98) {
+            break;
+          }
+
           message.compressedUploadFile = UploadFile.decode(reader, reader.uint32());
+          continue;
+        case 20:
+          if (tag !== 162) {
+            break;
+          }
+
+          message.myReaction = OutputReaction.decode(reader, reader.uint32());
+          continue;
+        case 21:
+          if (tag !== 170) {
+            break;
+          }
+
+          message.outputReactionStatistics.push(OutputReactionStatistic.decode(reader, reader.uint32()));
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -2626,10 +2656,7 @@ export const PageProcessOutputDetail = {
       version: isSet(object.version) ? globalThis.Number(object.version) : 0,
       image: isSet(object.image) ? globalThis.String(object.image) : "",
       filename: isSet(object.filename) ? globalThis.String(object.filename) : "",
-      myReaction: isSet(object.myReaction) ? OutputReaction.fromJSON(object.myReaction) : undefined,
-      outputReactionStatistics: globalThis.Array.isArray(object?.outputReactionStatistics)
-        ? object.outputReactionStatistics.map((e: any) => OutputReactionStatistic.fromJSON(e))
-        : [],
+      isCompleted: isSet(object.isCompleted) ? globalThis.Boolean(object.isCompleted) : false,
       isView: isSet(object.isView) ? globalThis.Boolean(object.isView) : undefined,
       latestVersion: isSet(object.latestVersion) ? globalThis.Boolean(object.latestVersion) : false,
       uploadFile: isSet(object.uploadFile) ? UploadFile.fromJSON(object.uploadFile) : undefined,
@@ -2639,6 +2666,10 @@ export const PageProcessOutputDetail = {
       compressedUploadFile: isSet(object.compressedUploadFile)
         ? UploadFile.fromJSON(object.compressedUploadFile)
         : undefined,
+      myReaction: isSet(object.myReaction) ? OutputReaction.fromJSON(object.myReaction) : undefined,
+      outputReactionStatistics: globalThis.Array.isArray(object?.outputReactionStatistics)
+        ? object.outputReactionStatistics.map((e: any) => OutputReactionStatistic.fromJSON(e))
+        : [],
     };
   },
 
@@ -2656,11 +2687,8 @@ export const PageProcessOutputDetail = {
     if (message.filename !== undefined) {
       obj.filename = message.filename;
     }
-    if (message.myReaction !== undefined) {
-      obj.myReaction = OutputReaction.toJSON(message.myReaction);
-    }
-    if (message.outputReactionStatistics?.length) {
-      obj.outputReactionStatistics = message.outputReactionStatistics.map((e) => OutputReactionStatistic.toJSON(e));
+    if (message.isCompleted !== undefined) {
+      obj.isCompleted = message.isCompleted;
     }
     if (message.isView !== undefined) {
       obj.isView = message.isView;
@@ -2677,6 +2705,12 @@ export const PageProcessOutputDetail = {
     if (message.compressedUploadFile !== undefined) {
       obj.compressedUploadFile = UploadFile.toJSON(message.compressedUploadFile);
     }
+    if (message.myReaction !== undefined) {
+      obj.myReaction = OutputReaction.toJSON(message.myReaction);
+    }
+    if (message.outputReactionStatistics?.length) {
+      obj.outputReactionStatistics = message.outputReactionStatistics.map((e) => OutputReactionStatistic.toJSON(e));
+    }
     return obj;
   },
 
@@ -2689,11 +2723,7 @@ export const PageProcessOutputDetail = {
     message.version = object.version ?? 0;
     message.image = object.image ?? "";
     message.filename = object.filename ?? "";
-    message.myReaction = (object.myReaction !== undefined && object.myReaction !== null)
-      ? OutputReaction.fromPartial(object.myReaction)
-      : undefined;
-    message.outputReactionStatistics =
-      object.outputReactionStatistics?.map((e) => OutputReactionStatistic.fromPartial(e)) || [];
+    message.isCompleted = object.isCompleted ?? false;
     message.isView = object.isView ?? undefined;
     message.latestVersion = object.latestVersion ?? false;
     message.uploadFile = (object.uploadFile !== undefined && object.uploadFile !== null)
@@ -2705,6 +2735,11 @@ export const PageProcessOutputDetail = {
     message.compressedUploadFile = (object.compressedUploadFile !== undefined && object.compressedUploadFile !== null)
       ? UploadFile.fromPartial(object.compressedUploadFile)
       : undefined;
+    message.myReaction = (object.myReaction !== undefined && object.myReaction !== null)
+      ? OutputReaction.fromPartial(object.myReaction)
+      : undefined;
+    message.outputReactionStatistics =
+      object.outputReactionStatistics?.map((e) => OutputReactionStatistic.fromPartial(e)) || [];
     return message;
   },
 };
