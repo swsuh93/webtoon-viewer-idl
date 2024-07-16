@@ -58,7 +58,7 @@ export interface Project {
   /** 프로젝트 약어 */
   abbreviation: string;
   /** 프로젝트 썸네일 */
-  thumbnail: string;
+  uploadFile: UploadFile | undefined;
 }
 
 export interface ProjectDetail {
@@ -69,7 +69,9 @@ export interface ProjectDetail {
   /** 프로젝트 약어 */
   abbreviation: string;
   /** 프로젝트 썸네일 */
-  thumbnail: string;
+  uploadFile:
+    | UploadFile
+    | undefined;
   /** 프로젝트에 등록 된 회차 수 */
   totalEpisodeCount: number;
   /** 프로젝트에 등록 된 공정 별 진행 상황(완료) */
@@ -298,14 +300,14 @@ export interface Feedback {
 export interface FeedbackArea {
   shape: FeedbackAreaShape;
   coords: string;
-  areaImage: string;
+  uploadFile: UploadFile | undefined;
 }
 
 /** Feedback 그림 정보 */
 export interface FeedbackDrawing {
   type: FeedbackDrawingType;
-  drawingImage: string;
-  drawingFile: string;
+  drawingImage: UploadFile | undefined;
+  drawingFile: UploadFile | undefined;
 }
 
 /** Feedback 타겟 정보 */
@@ -500,7 +502,7 @@ export const User = {
 };
 
 function createBaseProject(): Project {
-  return { id: 0, name: "", abbreviation: "", thumbnail: "" };
+  return { id: 0, name: "", abbreviation: "", uploadFile: undefined };
 }
 
 export const Project = {
@@ -514,8 +516,8 @@ export const Project = {
     if (message.abbreviation !== "") {
       writer.uint32(26).string(message.abbreviation);
     }
-    if (message.thumbnail !== "") {
-      writer.uint32(34).string(message.thumbnail);
+    if (message.uploadFile !== undefined) {
+      UploadFile.encode(message.uploadFile, writer.uint32(34).fork()).ldelim();
     }
     return writer;
   },
@@ -553,7 +555,7 @@ export const Project = {
             break;
           }
 
-          message.thumbnail = reader.string();
+          message.uploadFile = UploadFile.decode(reader, reader.uint32());
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -569,7 +571,7 @@ export const Project = {
       id: isSet(object.id) ? globalThis.Number(object.id) : 0,
       name: isSet(object.name) ? globalThis.String(object.name) : "",
       abbreviation: isSet(object.abbreviation) ? globalThis.String(object.abbreviation) : "",
-      thumbnail: isSet(object.thumbnail) ? globalThis.String(object.thumbnail) : "",
+      uploadFile: isSet(object.uploadFile) ? UploadFile.fromJSON(object.uploadFile) : undefined,
     };
   },
 
@@ -584,8 +586,8 @@ export const Project = {
     if (message.abbreviation !== undefined) {
       obj.abbreviation = message.abbreviation;
     }
-    if (message.thumbnail !== undefined) {
-      obj.thumbnail = message.thumbnail;
+    if (message.uploadFile !== undefined) {
+      obj.uploadFile = UploadFile.toJSON(message.uploadFile);
     }
     return obj;
   },
@@ -598,7 +600,9 @@ export const Project = {
     message.id = object.id ?? 0;
     message.name = object.name ?? "";
     message.abbreviation = object.abbreviation ?? "";
-    message.thumbnail = object.thumbnail ?? "";
+    message.uploadFile = (object.uploadFile !== undefined && object.uploadFile !== null)
+      ? UploadFile.fromPartial(object.uploadFile)
+      : undefined;
     return message;
   },
 };
@@ -608,7 +612,7 @@ function createBaseProjectDetail(): ProjectDetail {
     id: 0,
     name: "",
     abbreviation: "",
-    thumbnail: "",
+    uploadFile: undefined,
     totalEpisodeCount: 0,
     projectProcesses: [],
     totalEpisodePageCount: 0,
@@ -628,8 +632,8 @@ export const ProjectDetail = {
     if (message.abbreviation !== "") {
       writer.uint32(26).string(message.abbreviation);
     }
-    if (message.thumbnail !== "") {
-      writer.uint32(34).string(message.thumbnail);
+    if (message.uploadFile !== undefined) {
+      UploadFile.encode(message.uploadFile, writer.uint32(34).fork()).ldelim();
     }
     if (message.totalEpisodeCount !== 0) {
       writer.uint32(40).int32(message.totalEpisodeCount);
@@ -682,7 +686,7 @@ export const ProjectDetail = {
             break;
           }
 
-          message.thumbnail = reader.string();
+          message.uploadFile = UploadFile.decode(reader, reader.uint32());
           continue;
         case 5:
           if (tag !== 40) {
@@ -733,7 +737,7 @@ export const ProjectDetail = {
       id: isSet(object.id) ? globalThis.Number(object.id) : 0,
       name: isSet(object.name) ? globalThis.String(object.name) : "",
       abbreviation: isSet(object.abbreviation) ? globalThis.String(object.abbreviation) : "",
-      thumbnail: isSet(object.thumbnail) ? globalThis.String(object.thumbnail) : "",
+      uploadFile: isSet(object.uploadFile) ? UploadFile.fromJSON(object.uploadFile) : undefined,
       totalEpisodeCount: isSet(object.totalEpisodeCount) ? globalThis.Number(object.totalEpisodeCount) : 0,
       projectProcesses: globalThis.Array.isArray(object?.projectProcesses)
         ? object.projectProcesses.map((e: any) => ProjectProcess.fromJSON(e))
@@ -757,8 +761,8 @@ export const ProjectDetail = {
     if (message.abbreviation !== undefined) {
       obj.abbreviation = message.abbreviation;
     }
-    if (message.thumbnail !== undefined) {
-      obj.thumbnail = message.thumbnail;
+    if (message.uploadFile !== undefined) {
+      obj.uploadFile = UploadFile.toJSON(message.uploadFile);
     }
     if (message.totalEpisodeCount !== undefined) {
       obj.totalEpisodeCount = Math.round(message.totalEpisodeCount);
@@ -786,7 +790,9 @@ export const ProjectDetail = {
     message.id = object.id ?? 0;
     message.name = object.name ?? "";
     message.abbreviation = object.abbreviation ?? "";
-    message.thumbnail = object.thumbnail ?? "";
+    message.uploadFile = (object.uploadFile !== undefined && object.uploadFile !== null)
+      ? UploadFile.fromPartial(object.uploadFile)
+      : undefined;
     message.totalEpisodeCount = object.totalEpisodeCount ?? 0;
     message.projectProcesses = object.projectProcesses?.map((e) => ProjectProcess.fromPartial(e)) || [];
     message.totalEpisodePageCount = object.totalEpisodePageCount ?? 0;
@@ -2807,7 +2813,7 @@ export const Feedback = {
 };
 
 function createBaseFeedbackArea(): FeedbackArea {
-  return { shape: 0, coords: "", areaImage: "" };
+  return { shape: 0, coords: "", uploadFile: undefined };
 }
 
 export const FeedbackArea = {
@@ -2818,8 +2824,8 @@ export const FeedbackArea = {
     if (message.coords !== "") {
       writer.uint32(18).string(message.coords);
     }
-    if (message.areaImage !== "") {
-      writer.uint32(26).string(message.areaImage);
+    if (message.uploadFile !== undefined) {
+      UploadFile.encode(message.uploadFile, writer.uint32(26).fork()).ldelim();
     }
     return writer;
   },
@@ -2850,7 +2856,7 @@ export const FeedbackArea = {
             break;
           }
 
-          message.areaImage = reader.string();
+          message.uploadFile = UploadFile.decode(reader, reader.uint32());
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -2865,7 +2871,7 @@ export const FeedbackArea = {
     return {
       shape: isSet(object.shape) ? feedbackAreaShapeFromJSON(object.shape) : 0,
       coords: isSet(object.coords) ? globalThis.String(object.coords) : "",
-      areaImage: isSet(object.areaImage) ? globalThis.String(object.areaImage) : "",
+      uploadFile: isSet(object.uploadFile) ? UploadFile.fromJSON(object.uploadFile) : undefined,
     };
   },
 
@@ -2877,8 +2883,8 @@ export const FeedbackArea = {
     if (message.coords !== undefined) {
       obj.coords = message.coords;
     }
-    if (message.areaImage !== undefined) {
-      obj.areaImage = message.areaImage;
+    if (message.uploadFile !== undefined) {
+      obj.uploadFile = UploadFile.toJSON(message.uploadFile);
     }
     return obj;
   },
@@ -2890,13 +2896,15 @@ export const FeedbackArea = {
     const message = createBaseFeedbackArea();
     message.shape = object.shape ?? 0;
     message.coords = object.coords ?? "";
-    message.areaImage = object.areaImage ?? "";
+    message.uploadFile = (object.uploadFile !== undefined && object.uploadFile !== null)
+      ? UploadFile.fromPartial(object.uploadFile)
+      : undefined;
     return message;
   },
 };
 
 function createBaseFeedbackDrawing(): FeedbackDrawing {
-  return { type: 0, drawingImage: "", drawingFile: "" };
+  return { type: 0, drawingImage: undefined, drawingFile: undefined };
 }
 
 export const FeedbackDrawing = {
@@ -2904,11 +2912,11 @@ export const FeedbackDrawing = {
     if (message.type !== 0) {
       writer.uint32(8).int32(message.type);
     }
-    if (message.drawingImage !== "") {
-      writer.uint32(18).string(message.drawingImage);
+    if (message.drawingImage !== undefined) {
+      UploadFile.encode(message.drawingImage, writer.uint32(18).fork()).ldelim();
     }
-    if (message.drawingFile !== "") {
-      writer.uint32(26).string(message.drawingFile);
+    if (message.drawingFile !== undefined) {
+      UploadFile.encode(message.drawingFile, writer.uint32(26).fork()).ldelim();
     }
     return writer;
   },
@@ -2932,14 +2940,14 @@ export const FeedbackDrawing = {
             break;
           }
 
-          message.drawingImage = reader.string();
+          message.drawingImage = UploadFile.decode(reader, reader.uint32());
           continue;
         case 3:
           if (tag !== 26) {
             break;
           }
 
-          message.drawingFile = reader.string();
+          message.drawingFile = UploadFile.decode(reader, reader.uint32());
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -2953,8 +2961,8 @@ export const FeedbackDrawing = {
   fromJSON(object: any): FeedbackDrawing {
     return {
       type: isSet(object.type) ? feedbackDrawingTypeFromJSON(object.type) : 0,
-      drawingImage: isSet(object.drawingImage) ? globalThis.String(object.drawingImage) : "",
-      drawingFile: isSet(object.drawingFile) ? globalThis.String(object.drawingFile) : "",
+      drawingImage: isSet(object.drawingImage) ? UploadFile.fromJSON(object.drawingImage) : undefined,
+      drawingFile: isSet(object.drawingFile) ? UploadFile.fromJSON(object.drawingFile) : undefined,
     };
   },
 
@@ -2964,10 +2972,10 @@ export const FeedbackDrawing = {
       obj.type = feedbackDrawingTypeToJSON(message.type);
     }
     if (message.drawingImage !== undefined) {
-      obj.drawingImage = message.drawingImage;
+      obj.drawingImage = UploadFile.toJSON(message.drawingImage);
     }
     if (message.drawingFile !== undefined) {
-      obj.drawingFile = message.drawingFile;
+      obj.drawingFile = UploadFile.toJSON(message.drawingFile);
     }
     return obj;
   },
@@ -2978,8 +2986,12 @@ export const FeedbackDrawing = {
   fromPartial<I extends Exact<DeepPartial<FeedbackDrawing>, I>>(object: I): FeedbackDrawing {
     const message = createBaseFeedbackDrawing();
     message.type = object.type ?? 0;
-    message.drawingImage = object.drawingImage ?? "";
-    message.drawingFile = object.drawingFile ?? "";
+    message.drawingImage = (object.drawingImage !== undefined && object.drawingImage !== null)
+      ? UploadFile.fromPartial(object.drawingImage)
+      : undefined;
+    message.drawingFile = (object.drawingFile !== undefined && object.drawingFile !== null)
+      ? UploadFile.fromPartial(object.drawingFile)
+      : undefined;
     return message;
   },
 };
