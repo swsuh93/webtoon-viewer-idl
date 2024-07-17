@@ -191,8 +191,10 @@ export interface EpisodePageProcessDetail {
 }
 
 export interface EpisodePageProcessSnapshot {
-  /** 페이지-공정 ID */
+  /** 페이지-공정 스냅샷 ID */
   id: number;
+  /** 페이지-공정 ID */
+  episodePageProcessId: number;
   /** 페이지-공정 상태 */
   status: Status;
   /** 에피소드-공정 ID */
@@ -239,8 +241,10 @@ export interface EpisodePageDetail {
 }
 
 export interface EpisodePageSnapshot {
-  /** 회차 페이지 ID */
+  /** 회차 페이지 스냅샷 ID */
   id: number;
+  /** 회차 페이지 ID */
+  episodePageId: number;
   /** 회차 페이지 순서 */
   rating: number;
   /** 회차 페이지 상태 */
@@ -295,8 +299,10 @@ export interface PageProcessOutputDetail {
 }
 
 export interface PageProcessOutputSnapshot {
-  /** 페이지-공정-아웃풋 ID */
+  /** 페이지-공정-아웃풋 스냅샷 ID */
   id: number;
+  /** 페이지-공정-아웃풋 ID */
+  pageProcessOutputId: number;
   /** 페이지-공정-아웃풋 버전 */
   version: number;
   /** 페이지-공정-아웃풋 이미지 key & url */
@@ -1818,7 +1824,15 @@ export const EpisodePageProcessDetail = {
 };
 
 function createBaseEpisodePageProcessSnapshot(): EpisodePageProcessSnapshot {
-  return { id: 0, status: 0, episodeProcessId: 0, name: "", pageProcessOutputSnapshot: undefined, isView: undefined };
+  return {
+    id: 0,
+    episodePageProcessId: 0,
+    status: 0,
+    episodeProcessId: 0,
+    name: "",
+    pageProcessOutputSnapshot: undefined,
+    isView: undefined,
+  };
 }
 
 export const EpisodePageProcessSnapshot = {
@@ -1826,20 +1840,23 @@ export const EpisodePageProcessSnapshot = {
     if (message.id !== 0) {
       writer.uint32(8).int64(message.id);
     }
+    if (message.episodePageProcessId !== 0) {
+      writer.uint32(16).int64(message.episodePageProcessId);
+    }
     if (message.status !== 0) {
-      writer.uint32(16).int32(message.status);
+      writer.uint32(24).int32(message.status);
     }
     if (message.episodeProcessId !== 0) {
-      writer.uint32(24).int64(message.episodeProcessId);
+      writer.uint32(32).int64(message.episodeProcessId);
     }
     if (message.name !== "") {
-      writer.uint32(34).string(message.name);
+      writer.uint32(42).string(message.name);
     }
     if (message.pageProcessOutputSnapshot !== undefined) {
-      PageProcessOutputSnapshot.encode(message.pageProcessOutputSnapshot, writer.uint32(42).fork()).ldelim();
+      PageProcessOutputSnapshot.encode(message.pageProcessOutputSnapshot, writer.uint32(50).fork()).ldelim();
     }
     if (message.isView !== undefined) {
-      writer.uint32(48).bool(message.isView);
+      writer.uint32(56).bool(message.isView);
     }
     return writer;
   },
@@ -1863,31 +1880,38 @@ export const EpisodePageProcessSnapshot = {
             break;
           }
 
-          message.status = reader.int32() as any;
+          message.episodePageProcessId = longToNumber(reader.int64() as Long);
           continue;
         case 3:
           if (tag !== 24) {
             break;
           }
 
-          message.episodeProcessId = longToNumber(reader.int64() as Long);
+          message.status = reader.int32() as any;
           continue;
         case 4:
-          if (tag !== 34) {
+          if (tag !== 32) {
             break;
           }
 
-          message.name = reader.string();
+          message.episodeProcessId = longToNumber(reader.int64() as Long);
           continue;
         case 5:
           if (tag !== 42) {
             break;
           }
 
-          message.pageProcessOutputSnapshot = PageProcessOutputSnapshot.decode(reader, reader.uint32());
+          message.name = reader.string();
           continue;
         case 6:
-          if (tag !== 48) {
+          if (tag !== 50) {
+            break;
+          }
+
+          message.pageProcessOutputSnapshot = PageProcessOutputSnapshot.decode(reader, reader.uint32());
+          continue;
+        case 7:
+          if (tag !== 56) {
             break;
           }
 
@@ -1905,6 +1929,7 @@ export const EpisodePageProcessSnapshot = {
   fromJSON(object: any): EpisodePageProcessSnapshot {
     return {
       id: isSet(object.id) ? globalThis.Number(object.id) : 0,
+      episodePageProcessId: isSet(object.episodePageProcessId) ? globalThis.Number(object.episodePageProcessId) : 0,
       status: isSet(object.status) ? statusFromJSON(object.status) : 0,
       episodeProcessId: isSet(object.episodeProcessId) ? globalThis.Number(object.episodeProcessId) : 0,
       name: isSet(object.name) ? globalThis.String(object.name) : "",
@@ -1919,6 +1944,9 @@ export const EpisodePageProcessSnapshot = {
     const obj: any = {};
     if (message.id !== undefined) {
       obj.id = Math.round(message.id);
+    }
+    if (message.episodePageProcessId !== undefined) {
+      obj.episodePageProcessId = Math.round(message.episodePageProcessId);
     }
     if (message.status !== undefined) {
       obj.status = statusToJSON(message.status);
@@ -1944,6 +1972,7 @@ export const EpisodePageProcessSnapshot = {
   fromPartial<I extends Exact<DeepPartial<EpisodePageProcessSnapshot>, I>>(object: I): EpisodePageProcessSnapshot {
     const message = createBaseEpisodePageProcessSnapshot();
     message.id = object.id ?? 0;
+    message.episodePageProcessId = object.episodePageProcessId ?? 0;
     message.status = object.status ?? 0;
     message.episodeProcessId = object.episodeProcessId ?? 0;
     message.name = object.name ?? "";
@@ -2241,7 +2270,15 @@ export const EpisodePageDetail = {
 };
 
 function createBaseEpisodePageSnapshot(): EpisodePageSnapshot {
-  return { id: 0, rating: 0, status: 0, cutCount: undefined, episodePageProcessSnapshot: undefined, isView: undefined };
+  return {
+    id: 0,
+    episodePageId: 0,
+    rating: 0,
+    status: 0,
+    cutCount: undefined,
+    episodePageProcessSnapshot: undefined,
+    isView: undefined,
+  };
 }
 
 export const EpisodePageSnapshot = {
@@ -2249,20 +2286,23 @@ export const EpisodePageSnapshot = {
     if (message.id !== 0) {
       writer.uint32(8).int64(message.id);
     }
+    if (message.episodePageId !== 0) {
+      writer.uint32(16).int64(message.episodePageId);
+    }
     if (message.rating !== 0) {
-      writer.uint32(16).int64(message.rating);
+      writer.uint32(24).int64(message.rating);
     }
     if (message.status !== 0) {
-      writer.uint32(24).int32(message.status);
+      writer.uint32(32).int32(message.status);
     }
     if (message.cutCount !== undefined) {
-      writer.uint32(32).int32(message.cutCount);
+      writer.uint32(40).int32(message.cutCount);
     }
     if (message.episodePageProcessSnapshot !== undefined) {
-      EpisodePageProcessSnapshot.encode(message.episodePageProcessSnapshot, writer.uint32(58).fork()).ldelim();
+      EpisodePageProcessSnapshot.encode(message.episodePageProcessSnapshot, writer.uint32(50).fork()).ldelim();
     }
     if (message.isView !== undefined) {
-      writer.uint32(64).bool(message.isView);
+      writer.uint32(56).bool(message.isView);
     }
     return writer;
   },
@@ -2286,31 +2326,38 @@ export const EpisodePageSnapshot = {
             break;
           }
 
-          message.rating = longToNumber(reader.int64() as Long);
+          message.episodePageId = longToNumber(reader.int64() as Long);
           continue;
         case 3:
           if (tag !== 24) {
             break;
           }
 
-          message.status = reader.int32() as any;
+          message.rating = longToNumber(reader.int64() as Long);
           continue;
         case 4:
           if (tag !== 32) {
             break;
           }
 
+          message.status = reader.int32() as any;
+          continue;
+        case 5:
+          if (tag !== 40) {
+            break;
+          }
+
           message.cutCount = reader.int32();
           continue;
-        case 7:
-          if (tag !== 58) {
+        case 6:
+          if (tag !== 50) {
             break;
           }
 
           message.episodePageProcessSnapshot = EpisodePageProcessSnapshot.decode(reader, reader.uint32());
           continue;
-        case 8:
-          if (tag !== 64) {
+        case 7:
+          if (tag !== 56) {
             break;
           }
 
@@ -2328,6 +2375,7 @@ export const EpisodePageSnapshot = {
   fromJSON(object: any): EpisodePageSnapshot {
     return {
       id: isSet(object.id) ? globalThis.Number(object.id) : 0,
+      episodePageId: isSet(object.episodePageId) ? globalThis.Number(object.episodePageId) : 0,
       rating: isSet(object.rating) ? globalThis.Number(object.rating) : 0,
       status: isSet(object.status) ? statusFromJSON(object.status) : 0,
       cutCount: isSet(object.cutCount) ? globalThis.Number(object.cutCount) : undefined,
@@ -2342,6 +2390,9 @@ export const EpisodePageSnapshot = {
     const obj: any = {};
     if (message.id !== undefined) {
       obj.id = Math.round(message.id);
+    }
+    if (message.episodePageId !== undefined) {
+      obj.episodePageId = Math.round(message.episodePageId);
     }
     if (message.rating !== undefined) {
       obj.rating = Math.round(message.rating);
@@ -2367,6 +2418,7 @@ export const EpisodePageSnapshot = {
   fromPartial<I extends Exact<DeepPartial<EpisodePageSnapshot>, I>>(object: I): EpisodePageSnapshot {
     const message = createBaseEpisodePageSnapshot();
     message.id = object.id ?? 0;
+    message.episodePageId = object.episodePageId ?? 0;
     message.rating = object.rating ?? 0;
     message.status = object.status ?? 0;
     message.cutCount = object.cutCount ?? undefined;
@@ -2753,6 +2805,7 @@ export const PageProcessOutputDetail = {
 function createBasePageProcessOutputSnapshot(): PageProcessOutputSnapshot {
   return {
     id: 0,
+    pageProcessOutputId: 0,
     version: 0,
     image: "",
     filename: "",
@@ -2769,29 +2822,32 @@ export const PageProcessOutputSnapshot = {
     if (message.id !== 0) {
       writer.uint32(8).int64(message.id);
     }
+    if (message.pageProcessOutputId !== 0) {
+      writer.uint32(16).int64(message.pageProcessOutputId);
+    }
     if (message.version !== 0) {
-      writer.uint32(16).int32(message.version);
+      writer.uint32(24).int32(message.version);
     }
     if (message.image !== "") {
-      writer.uint32(26).string(message.image);
+      writer.uint32(34).string(message.image);
     }
     if (message.filename !== "") {
-      writer.uint32(34).string(message.filename);
+      writer.uint32(42).string(message.filename);
     }
     if (message.isView !== undefined) {
-      writer.uint32(56).bool(message.isView);
+      writer.uint32(48).bool(message.isView);
     }
     if (message.latestVersion !== false) {
-      writer.uint32(64).bool(message.latestVersion);
+      writer.uint32(56).bool(message.latestVersion);
     }
     if (message.uploadFile !== undefined) {
-      UploadFile.encode(message.uploadFile, writer.uint32(74).fork()).ldelim();
+      UploadFile.encode(message.uploadFile, writer.uint32(66).fork()).ldelim();
     }
     if (message.downscaledUploadFile !== undefined) {
-      UploadFile.encode(message.downscaledUploadFile, writer.uint32(82).fork()).ldelim();
+      UploadFile.encode(message.downscaledUploadFile, writer.uint32(74).fork()).ldelim();
     }
     if (message.compressedUploadFile !== undefined) {
-      UploadFile.encode(message.compressedUploadFile, writer.uint32(90).fork()).ldelim();
+      UploadFile.encode(message.compressedUploadFile, writer.uint32(82).fork()).ldelim();
     }
     return writer;
   },
@@ -2815,52 +2871,59 @@ export const PageProcessOutputSnapshot = {
             break;
           }
 
-          message.version = reader.int32();
+          message.pageProcessOutputId = longToNumber(reader.int64() as Long);
           continue;
         case 3:
-          if (tag !== 26) {
+          if (tag !== 24) {
             break;
           }
 
-          message.image = reader.string();
+          message.version = reader.int32();
           continue;
         case 4:
           if (tag !== 34) {
             break;
           }
 
+          message.image = reader.string();
+          continue;
+        case 5:
+          if (tag !== 42) {
+            break;
+          }
+
           message.filename = reader.string();
+          continue;
+        case 6:
+          if (tag !== 48) {
+            break;
+          }
+
+          message.isView = reader.bool();
           continue;
         case 7:
           if (tag !== 56) {
             break;
           }
 
-          message.isView = reader.bool();
+          message.latestVersion = reader.bool();
           continue;
         case 8:
-          if (tag !== 64) {
+          if (tag !== 66) {
             break;
           }
 
-          message.latestVersion = reader.bool();
+          message.uploadFile = UploadFile.decode(reader, reader.uint32());
           continue;
         case 9:
           if (tag !== 74) {
             break;
           }
 
-          message.uploadFile = UploadFile.decode(reader, reader.uint32());
+          message.downscaledUploadFile = UploadFile.decode(reader, reader.uint32());
           continue;
         case 10:
           if (tag !== 82) {
-            break;
-          }
-
-          message.downscaledUploadFile = UploadFile.decode(reader, reader.uint32());
-          continue;
-        case 11:
-          if (tag !== 90) {
             break;
           }
 
@@ -2878,6 +2941,7 @@ export const PageProcessOutputSnapshot = {
   fromJSON(object: any): PageProcessOutputSnapshot {
     return {
       id: isSet(object.id) ? globalThis.Number(object.id) : 0,
+      pageProcessOutputId: isSet(object.pageProcessOutputId) ? globalThis.Number(object.pageProcessOutputId) : 0,
       version: isSet(object.version) ? globalThis.Number(object.version) : 0,
       image: isSet(object.image) ? globalThis.String(object.image) : "",
       filename: isSet(object.filename) ? globalThis.String(object.filename) : "",
@@ -2897,6 +2961,9 @@ export const PageProcessOutputSnapshot = {
     const obj: any = {};
     if (message.id !== undefined) {
       obj.id = Math.round(message.id);
+    }
+    if (message.pageProcessOutputId !== undefined) {
+      obj.pageProcessOutputId = Math.round(message.pageProcessOutputId);
     }
     if (message.version !== undefined) {
       obj.version = Math.round(message.version);
@@ -2931,6 +2998,7 @@ export const PageProcessOutputSnapshot = {
   fromPartial<I extends Exact<DeepPartial<PageProcessOutputSnapshot>, I>>(object: I): PageProcessOutputSnapshot {
     const message = createBasePageProcessOutputSnapshot();
     message.id = object.id ?? 0;
+    message.pageProcessOutputId = object.pageProcessOutputId ?? 0;
     message.version = object.version ?? 0;
     message.image = object.image ?? "";
     message.filename = object.filename ?? "";
