@@ -654,7 +654,7 @@ export interface EpisodeSnapshotService {
   /** 스냅샷 상세 호출 */
   GetEpisodeSnapshot(request: GetEpisodeSnapshotRequest): Promise<GetEpisodeSnapshotResponse>;
   /** 스냅샷 업데이트 (공정 마감) */
-  UpdateEpisodeSnapshot(request: UpdateEpisodeSnapshotRequest): Promise<EpisodeSnapshot>;
+  UpdateEpisodeSnapshotByStatus(request: UpdateEpisodeSnapshotRequest): Promise<EpisodeSnapshot>;
   /** 스냅샷 생성 */
   CreateEpisodeSnapshot(request: CreateEpisodeSnapshotRequest): Promise<EpisodeSnapshot>;
   /** 스냅샷 삭제 */
@@ -673,7 +673,7 @@ export class EpisodeSnapshotServiceClientImpl implements EpisodeSnapshotService 
     this.service = opts?.service || EpisodeSnapshotServiceServiceName;
     this.rpc = rpc;
     this.GetEpisodeSnapshot = this.GetEpisodeSnapshot.bind(this);
-    this.UpdateEpisodeSnapshot = this.UpdateEpisodeSnapshot.bind(this);
+    this.UpdateEpisodeSnapshotByStatus = this.UpdateEpisodeSnapshotByStatus.bind(this);
     this.CreateEpisodeSnapshot = this.CreateEpisodeSnapshot.bind(this);
     this.DeleteEpisodeSnapshot = this.DeleteEpisodeSnapshot.bind(this);
     this.GetEpisodeSnapshotOriginalInfos = this.GetEpisodeSnapshotOriginalInfos.bind(this);
@@ -684,9 +684,9 @@ export class EpisodeSnapshotServiceClientImpl implements EpisodeSnapshotService 
     return promise.then((data) => GetEpisodeSnapshotResponse.decode(_m0.Reader.create(data)));
   }
 
-  UpdateEpisodeSnapshot(request: UpdateEpisodeSnapshotRequest): Promise<EpisodeSnapshot> {
+  UpdateEpisodeSnapshotByStatus(request: UpdateEpisodeSnapshotRequest): Promise<EpisodeSnapshot> {
     const data = UpdateEpisodeSnapshotRequest.encode(request).finish();
-    const promise = this.rpc.request(this.service, "UpdateEpisodeSnapshot", data);
+    const promise = this.rpc.request(this.service, "UpdateEpisodeSnapshotByStatus", data);
     return promise.then((data) => EpisodeSnapshot.decode(_m0.Reader.create(data)));
   }
 
