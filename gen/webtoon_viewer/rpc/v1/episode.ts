@@ -74,6 +74,7 @@ export interface GetEpisodeResponse {
 export interface CreateEpisodePageRequest {
   /** 생성하는 episode_page의 회차 ID (파라미터) */
   episodeId: number;
+  rating?: number | undefined;
 }
 
 export interface ListViewHistoriesRequest {
@@ -551,13 +552,16 @@ export const GetEpisodeResponse = {
 };
 
 function createBaseCreateEpisodePageRequest(): CreateEpisodePageRequest {
-  return { episodeId: 0 };
+  return { episodeId: 0, rating: undefined };
 }
 
 export const CreateEpisodePageRequest = {
   encode(message: CreateEpisodePageRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
     if (message.episodeId !== 0) {
       writer.uint32(8).int64(message.episodeId);
+    }
+    if (message.rating !== undefined) {
+      writer.uint32(16).int32(message.rating);
     }
     return writer;
   },
@@ -576,6 +580,13 @@ export const CreateEpisodePageRequest = {
 
           message.episodeId = longToNumber(reader.int64() as Long);
           continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.rating = reader.int32();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -586,13 +597,19 @@ export const CreateEpisodePageRequest = {
   },
 
   fromJSON(object: any): CreateEpisodePageRequest {
-    return { episodeId: isSet(object.episodeId) ? globalThis.Number(object.episodeId) : 0 };
+    return {
+      episodeId: isSet(object.episodeId) ? globalThis.Number(object.episodeId) : 0,
+      rating: isSet(object.rating) ? globalThis.Number(object.rating) : undefined,
+    };
   },
 
   toJSON(message: CreateEpisodePageRequest): unknown {
     const obj: any = {};
     if (message.episodeId !== undefined) {
       obj.episodeId = Math.round(message.episodeId);
+    }
+    if (message.rating !== undefined) {
+      obj.rating = Math.round(message.rating);
     }
     return obj;
   },
@@ -603,6 +620,7 @@ export const CreateEpisodePageRequest = {
   fromPartial<I extends Exact<DeepPartial<CreateEpisodePageRequest>, I>>(object: I): CreateEpisodePageRequest {
     const message = createBaseCreateEpisodePageRequest();
     message.episodeId = object.episodeId ?? 0;
+    message.rating = object.rating ?? undefined;
     return message;
   },
 };

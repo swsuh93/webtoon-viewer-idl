@@ -101,6 +101,7 @@ message GetEpisodeResponse {
 message CreateEpisodePageRequest {
     // 생성하는 episode_page의 회차 ID (파라미터)
     int64 episode_id = 1;
+    optional int32 rating = 2;
 }
 
 message ListViewHistoriesRequest {
