@@ -5,6 +5,7 @@ enum Status {
     PENDING = 0;
     PROCESS = 1;
     COMPLETE = 2;
+    INACTIVE = 3;
 }
 
 enum ReactionType {

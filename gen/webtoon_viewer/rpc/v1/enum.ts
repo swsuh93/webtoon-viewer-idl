@@ -10,6 +10,7 @@ export enum Status {
   PENDING = 0,
   PROCESS = 1,
   COMPLETE = 2,
+  INACTIVE = 3,
   UNRECOGNIZED = -1,
 }
 
@@ -24,6 +25,9 @@ export function statusFromJSON(object: any): Status {
     case 2:
     case "COMPLETE":
       return Status.COMPLETE;
+    case 3:
+    case "INACTIVE":
+      return Status.INACTIVE;
     case -1:
     case "UNRECOGNIZED":
     default:
@@ -39,6 +43,8 @@ export function statusToJSON(object: Status): number {
       return 1;
     case Status.COMPLETE:
       return 2;
+    case Status.INACTIVE:
+      return 3;
     case Status.UNRECOGNIZED:
     default:
       return -1;
