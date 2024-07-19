@@ -216,7 +216,11 @@ export interface EpisodePage {
   /** 회차 페이지 상태 */
   status: Status;
   /** 회차 페이지 컷 수 */
-  cutCount?: number | undefined;
+  cutCount?:
+    | number
+    | undefined;
+  /** 생성 일시 */
+  createTime: Date | undefined;
 }
 
 export interface EpisodePageDetail {
@@ -237,7 +241,11 @@ export interface EpisodePageDetail {
   /** 포함된 페이지 공정 */
   episodePageProcessDetails: EpisodePageProcessDetail[];
   /** 현재 View 상태 */
-  isView?: boolean | undefined;
+  isView?:
+    | boolean
+    | undefined;
+  /** 생성 일시 */
+  createTime: Date | undefined;
 }
 
 export interface EpisodePageSnapshot {
@@ -1986,7 +1994,7 @@ export const EpisodePageProcessSnapshot = {
 };
 
 function createBaseEpisodePage(): EpisodePage {
-  return { id: 0, rating: 0, status: 0, cutCount: undefined };
+  return { id: 0, rating: 0, status: 0, cutCount: undefined, createTime: undefined };
 }
 
 export const EpisodePage = {
@@ -2002,6 +2010,9 @@ export const EpisodePage = {
     }
     if (message.cutCount !== undefined) {
       writer.uint32(32).int32(message.cutCount);
+    }
+    if (message.createTime !== undefined) {
+      Timestamp.encode(toTimestamp(message.createTime), writer.uint32(82).fork()).ldelim();
     }
     return writer;
   },
@@ -2041,6 +2052,13 @@ export const EpisodePage = {
 
           message.cutCount = reader.int32();
           continue;
+        case 10:
+          if (tag !== 82) {
+            break;
+          }
+
+          message.createTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -2056,6 +2074,7 @@ export const EpisodePage = {
       rating: isSet(object.rating) ? globalThis.Number(object.rating) : 0,
       status: isSet(object.status) ? statusFromJSON(object.status) : 0,
       cutCount: isSet(object.cutCount) ? globalThis.Number(object.cutCount) : undefined,
+      createTime: isSet(object.createTime) ? fromJsonTimestamp(object.createTime) : undefined,
     };
   },
 
@@ -2073,6 +2092,9 @@ export const EpisodePage = {
     if (message.cutCount !== undefined) {
       obj.cutCount = Math.round(message.cutCount);
     }
+    if (message.createTime !== undefined) {
+      obj.createTime = message.createTime.toISOString();
+    }
     return obj;
   },
 
@@ -2085,6 +2107,7 @@ export const EpisodePage = {
     message.rating = object.rating ?? 0;
     message.status = object.status ?? 0;
     message.cutCount = object.cutCount ?? undefined;
+    message.createTime = object.createTime ?? undefined;
     return message;
   },
 };
@@ -2099,6 +2122,7 @@ function createBaseEpisodePageDetail(): EpisodePageDetail {
     completeEpisodeProcessCount: 0,
     episodePageProcessDetails: [],
     isView: undefined,
+    createTime: undefined,
   };
 }
 
@@ -2127,6 +2151,9 @@ export const EpisodePageDetail = {
     }
     if (message.isView !== undefined) {
       writer.uint32(64).bool(message.isView);
+    }
+    if (message.createTime !== undefined) {
+      Timestamp.encode(toTimestamp(message.createTime), writer.uint32(82).fork()).ldelim();
     }
     return writer;
   },
@@ -2194,6 +2221,13 @@ export const EpisodePageDetail = {
 
           message.isView = reader.bool();
           continue;
+        case 10:
+          if (tag !== 82) {
+            break;
+          }
+
+          message.createTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -2219,6 +2253,7 @@ export const EpisodePageDetail = {
         ? object.episodePageProcessDetails.map((e: any) => EpisodePageProcessDetail.fromJSON(e))
         : [],
       isView: isSet(object.isView) ? globalThis.Boolean(object.isView) : undefined,
+      createTime: isSet(object.createTime) ? fromJsonTimestamp(object.createTime) : undefined,
     };
   },
 
@@ -2248,6 +2283,9 @@ export const EpisodePageDetail = {
     if (message.isView !== undefined) {
       obj.isView = message.isView;
     }
+    if (message.createTime !== undefined) {
+      obj.createTime = message.createTime.toISOString();
+    }
     return obj;
   },
 
@@ -2265,6 +2303,7 @@ export const EpisodePageDetail = {
     message.episodePageProcessDetails =
       object.episodePageProcessDetails?.map((e) => EpisodePageProcessDetail.fromPartial(e)) || [];
     message.isView = object.isView ?? undefined;
+    message.createTime = object.createTime ?? undefined;
     return message;
   },
 };

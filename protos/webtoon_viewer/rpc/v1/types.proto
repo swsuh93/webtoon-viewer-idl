@@ -167,6 +167,8 @@ message EpisodePage {
     Status status = 3;
     // 회차 페이지 컷 수
     optional int32 cut_count = 4;
+    // 생성 일시
+    google.protobuf.Timestamp create_time = 10;
 
     message Detail {
         // 회차 페이지 ID
@@ -185,6 +187,8 @@ message EpisodePage {
         repeated EpisodePageProcess.Detail episode_page_process_details = 7;
         // 현재 View 상태
         optional bool is_view = 8;
+        // 생성 일시
+        google.protobuf.Timestamp create_time = 10;
     }
 
     message Snapshot {
