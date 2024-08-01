@@ -151,6 +151,8 @@ export interface EpisodeProcessStatus {
    * 진행 상태
    */
   status: Status;
+  feedbackTotalCount: number;
+  feedbackTodoCount: number;
 }
 
 export interface EpisodeViewHistory {
@@ -1405,7 +1407,7 @@ export const EpisodeProcess = {
 };
 
 function createBaseEpisodeProcessStatus(): EpisodeProcessStatus {
-  return { episodeProcessId: 0, name: "", status: 0 };
+  return { episodeProcessId: 0, name: "", status: 0, feedbackTotalCount: 0, feedbackTodoCount: 0 };
 }
 
 export const EpisodeProcessStatus = {
@@ -1418,6 +1420,12 @@ export const EpisodeProcessStatus = {
     }
     if (message.status !== 0) {
       writer.uint32(24).int32(message.status);
+    }
+    if (message.feedbackTotalCount !== 0) {
+      writer.uint32(32).int32(message.feedbackTotalCount);
+    }
+    if (message.feedbackTodoCount !== 0) {
+      writer.uint32(40).int32(message.feedbackTodoCount);
     }
     return writer;
   },
@@ -1450,6 +1458,20 @@ export const EpisodeProcessStatus = {
 
           message.status = reader.int32() as any;
           continue;
+        case 4:
+          if (tag !== 32) {
+            break;
+          }
+
+          message.feedbackTotalCount = reader.int32();
+          continue;
+        case 5:
+          if (tag !== 40) {
+            break;
+          }
+
+          message.feedbackTodoCount = reader.int32();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -1464,6 +1486,8 @@ export const EpisodeProcessStatus = {
       episodeProcessId: isSet(object.episodeProcessId) ? globalThis.Number(object.episodeProcessId) : 0,
       name: isSet(object.name) ? globalThis.String(object.name) : "",
       status: isSet(object.status) ? statusFromJSON(object.status) : 0,
+      feedbackTotalCount: isSet(object.feedbackTotalCount) ? globalThis.Number(object.feedbackTotalCount) : 0,
+      feedbackTodoCount: isSet(object.feedbackTodoCount) ? globalThis.Number(object.feedbackTodoCount) : 0,
     };
   },
 
@@ -1478,6 +1502,12 @@ export const EpisodeProcessStatus = {
     if (message.status !== undefined) {
       obj.status = statusToJSON(message.status);
     }
+    if (message.feedbackTotalCount !== undefined) {
+      obj.feedbackTotalCount = Math.round(message.feedbackTotalCount);
+    }
+    if (message.feedbackTodoCount !== undefined) {
+      obj.feedbackTodoCount = Math.round(message.feedbackTodoCount);
+    }
     return obj;
   },
 
@@ -1489,6 +1519,8 @@ export const EpisodeProcessStatus = {
     message.episodeProcessId = object.episodeProcessId ?? 0;
     message.name = object.name ?? "";
     message.status = object.status ?? 0;
+    message.feedbackTotalCount = object.feedbackTotalCount ?? 0;
+    message.feedbackTodoCount = object.feedbackTodoCount ?? 0;
     return message;
   },
 };

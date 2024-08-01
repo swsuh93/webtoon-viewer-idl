@@ -156,6 +156,9 @@ message ListEpisodePageProcessOutputFeedbacksResponse {
     int32 total_count = 1;
     // Feedback 배열 정보
     repeated Feedback feedbacks = 2;
+
+    int32 episode_total_count = 3;
+    int32 process_total_count = 4;   
 }
 
 message ListEpisodeProcessSnapshotRequest {

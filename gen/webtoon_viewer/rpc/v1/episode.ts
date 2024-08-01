@@ -135,6 +135,8 @@ export interface ListEpisodePageProcessOutputFeedbacksResponse {
   totalCount: number;
   /** Feedback 배열 정보 */
   feedbacks: Feedback[];
+  episodeTotalCount: number;
+  processTotalCount: number;
 }
 
 export interface ListEpisodeProcessSnapshotRequest {
@@ -1103,7 +1105,7 @@ export const ListEpisodePageProcessOutputFeedbacksRequest = {
 };
 
 function createBaseListEpisodePageProcessOutputFeedbacksResponse(): ListEpisodePageProcessOutputFeedbacksResponse {
-  return { totalCount: 0, feedbacks: [] };
+  return { totalCount: 0, feedbacks: [], episodeTotalCount: 0, processTotalCount: 0 };
 }
 
 export const ListEpisodePageProcessOutputFeedbacksResponse = {
@@ -1113,6 +1115,12 @@ export const ListEpisodePageProcessOutputFeedbacksResponse = {
     }
     for (const v of message.feedbacks) {
       Feedback.encode(v!, writer.uint32(18).fork()).ldelim();
+    }
+    if (message.episodeTotalCount !== 0) {
+      writer.uint32(24).int32(message.episodeTotalCount);
+    }
+    if (message.processTotalCount !== 0) {
+      writer.uint32(32).int32(message.processTotalCount);
     }
     return writer;
   },
@@ -1138,6 +1146,20 @@ export const ListEpisodePageProcessOutputFeedbacksResponse = {
 
           message.feedbacks.push(Feedback.decode(reader, reader.uint32()));
           continue;
+        case 3:
+          if (tag !== 24) {
+            break;
+          }
+
+          message.episodeTotalCount = reader.int32();
+          continue;
+        case 4:
+          if (tag !== 32) {
+            break;
+          }
+
+          message.processTotalCount = reader.int32();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -1153,6 +1175,8 @@ export const ListEpisodePageProcessOutputFeedbacksResponse = {
       feedbacks: globalThis.Array.isArray(object?.feedbacks)
         ? object.feedbacks.map((e: any) => Feedback.fromJSON(e))
         : [],
+      episodeTotalCount: isSet(object.episodeTotalCount) ? globalThis.Number(object.episodeTotalCount) : 0,
+      processTotalCount: isSet(object.processTotalCount) ? globalThis.Number(object.processTotalCount) : 0,
     };
   },
 
@@ -1163,6 +1187,12 @@ export const ListEpisodePageProcessOutputFeedbacksResponse = {
     }
     if (message.feedbacks?.length) {
       obj.feedbacks = message.feedbacks.map((e) => Feedback.toJSON(e));
+    }
+    if (message.episodeTotalCount !== undefined) {
+      obj.episodeTotalCount = Math.round(message.episodeTotalCount);
+    }
+    if (message.processTotalCount !== undefined) {
+      obj.processTotalCount = Math.round(message.processTotalCount);
     }
     return obj;
   },
@@ -1178,6 +1208,8 @@ export const ListEpisodePageProcessOutputFeedbacksResponse = {
     const message = createBaseListEpisodePageProcessOutputFeedbacksResponse();
     message.totalCount = object.totalCount ?? 0;
     message.feedbacks = object.feedbacks?.map((e) => Feedback.fromPartial(e)) || [];
+    message.episodeTotalCount = object.episodeTotalCount ?? 0;
+    message.processTotalCount = object.processTotalCount ?? 0;
     return message;
   },
 };

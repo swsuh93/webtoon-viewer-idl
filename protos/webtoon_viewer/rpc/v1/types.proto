@@ -104,7 +104,10 @@ message EpisodeProcessStatus {
     // 완료된 공정별 페이지 개수
     // int32 complete_page_count = 3;
     // 진행 상태
-    Status status =3;
+    Status status = 3;
+
+    int32 feedback_total_count = 4;
+    int32 feedback_todo_count = 5;
 }
 
 message EpisodeViewHistory {
