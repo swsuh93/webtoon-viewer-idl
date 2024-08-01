@@ -13,6 +13,22 @@ message User {
     string email = 2;
     // 회원 닉네임
     string nickname = 3;
+
+    optional UserSetting user_setting = 10;
+}
+
+message UserSetting {
+    int64 id = 1;
+    optional UserViewerSetting user_viewer_setting = 2;
+}
+
+message UserViewerSetting {
+    optional int32 viewer_width = 1;
+    optional FunctionLocation function_location = 2; 
+    optional bool left_panel_on = 3;
+    optional bool right_panel_on = 4;
+    optional bool mobile_mode_on = 5;
+    optional bool page_header_on = 6;
 }
 
 message Project {

@@ -28,6 +28,9 @@ import {
   FeedbackTargetTable,
   feedbackTargetTableFromJSON,
   feedbackTargetTableToJSON,
+  FunctionLocation,
+  functionLocationFromJSON,
+  functionLocationToJSON,
   PageProcessOutputCreateType,
   pageProcessOutputCreateTypeFromJSON,
   pageProcessOutputCreateTypeToJSON,
@@ -48,6 +51,21 @@ export interface User {
   email: string;
   /** 회원 닉네임 */
   nickname: string;
+  userSetting?: UserSetting | undefined;
+}
+
+export interface UserSetting {
+  id: number;
+  userViewerSetting?: UserViewerSetting | undefined;
+}
+
+export interface UserViewerSetting {
+  viewerWidth?: number | undefined;
+  functionLocation?: FunctionLocation | undefined;
+  leftPanelOn?: boolean | undefined;
+  rightPanelOn?: boolean | undefined;
+  mobileModeOn?: boolean | undefined;
+  pageHeaderOn?: boolean | undefined;
 }
 
 export interface Project {
@@ -496,7 +514,7 @@ export interface EpisodeSnapshot {
 }
 
 function createBaseUser(): User {
-  return { id: 0, email: "", nickname: "" };
+  return { id: 0, email: "", nickname: "", userSetting: undefined };
 }
 
 export const User = {
@@ -509,6 +527,9 @@ export const User = {
     }
     if (message.nickname !== "") {
       writer.uint32(26).string(message.nickname);
+    }
+    if (message.userSetting !== undefined) {
+      UserSetting.encode(message.userSetting, writer.uint32(82).fork()).ldelim();
     }
     return writer;
   },
@@ -541,6 +562,13 @@ export const User = {
 
           message.nickname = reader.string();
           continue;
+        case 10:
+          if (tag !== 82) {
+            break;
+          }
+
+          message.userSetting = UserSetting.decode(reader, reader.uint32());
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -555,6 +583,7 @@ export const User = {
       id: isSet(object.id) ? globalThis.Number(object.id) : 0,
       email: isSet(object.email) ? globalThis.String(object.email) : "",
       nickname: isSet(object.nickname) ? globalThis.String(object.nickname) : "",
+      userSetting: isSet(object.userSetting) ? UserSetting.fromJSON(object.userSetting) : undefined,
     };
   },
 
@@ -569,6 +598,9 @@ export const User = {
     if (message.nickname !== undefined) {
       obj.nickname = message.nickname;
     }
+    if (message.userSetting !== undefined) {
+      obj.userSetting = UserSetting.toJSON(message.userSetting);
+    }
     return obj;
   },
 
@@ -580,6 +612,228 @@ export const User = {
     message.id = object.id ?? 0;
     message.email = object.email ?? "";
     message.nickname = object.nickname ?? "";
+    message.userSetting = (object.userSetting !== undefined && object.userSetting !== null)
+      ? UserSetting.fromPartial(object.userSetting)
+      : undefined;
+    return message;
+  },
+};
+
+function createBaseUserSetting(): UserSetting {
+  return { id: 0, userViewerSetting: undefined };
+}
+
+export const UserSetting = {
+  encode(message: UserSetting, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.id !== 0) {
+      writer.uint32(8).int64(message.id);
+    }
+    if (message.userViewerSetting !== undefined) {
+      UserViewerSetting.encode(message.userViewerSetting, writer.uint32(18).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): UserSetting {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseUserSetting();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.id = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.userViewerSetting = UserViewerSetting.decode(reader, reader.uint32());
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): UserSetting {
+    return {
+      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
+      userViewerSetting: isSet(object.userViewerSetting)
+        ? UserViewerSetting.fromJSON(object.userViewerSetting)
+        : undefined,
+    };
+  },
+
+  toJSON(message: UserSetting): unknown {
+    const obj: any = {};
+    if (message.id !== undefined) {
+      obj.id = Math.round(message.id);
+    }
+    if (message.userViewerSetting !== undefined) {
+      obj.userViewerSetting = UserViewerSetting.toJSON(message.userViewerSetting);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<UserSetting>, I>>(base?: I): UserSetting {
+    return UserSetting.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<UserSetting>, I>>(object: I): UserSetting {
+    const message = createBaseUserSetting();
+    message.id = object.id ?? 0;
+    message.userViewerSetting = (object.userViewerSetting !== undefined && object.userViewerSetting !== null)
+      ? UserViewerSetting.fromPartial(object.userViewerSetting)
+      : undefined;
+    return message;
+  },
+};
+
+function createBaseUserViewerSetting(): UserViewerSetting {
+  return {
+    viewerWidth: undefined,
+    functionLocation: undefined,
+    leftPanelOn: undefined,
+    rightPanelOn: undefined,
+    mobileModeOn: undefined,
+    pageHeaderOn: undefined,
+  };
+}
+
+export const UserViewerSetting = {
+  encode(message: UserViewerSetting, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.viewerWidth !== undefined) {
+      writer.uint32(8).int32(message.viewerWidth);
+    }
+    if (message.functionLocation !== undefined) {
+      writer.uint32(16).int32(message.functionLocation);
+    }
+    if (message.leftPanelOn !== undefined) {
+      writer.uint32(24).bool(message.leftPanelOn);
+    }
+    if (message.rightPanelOn !== undefined) {
+      writer.uint32(32).bool(message.rightPanelOn);
+    }
+    if (message.mobileModeOn !== undefined) {
+      writer.uint32(40).bool(message.mobileModeOn);
+    }
+    if (message.pageHeaderOn !== undefined) {
+      writer.uint32(48).bool(message.pageHeaderOn);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): UserViewerSetting {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseUserViewerSetting();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.viewerWidth = reader.int32();
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.functionLocation = reader.int32() as any;
+          continue;
+        case 3:
+          if (tag !== 24) {
+            break;
+          }
+
+          message.leftPanelOn = reader.bool();
+          continue;
+        case 4:
+          if (tag !== 32) {
+            break;
+          }
+
+          message.rightPanelOn = reader.bool();
+          continue;
+        case 5:
+          if (tag !== 40) {
+            break;
+          }
+
+          message.mobileModeOn = reader.bool();
+          continue;
+        case 6:
+          if (tag !== 48) {
+            break;
+          }
+
+          message.pageHeaderOn = reader.bool();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): UserViewerSetting {
+    return {
+      viewerWidth: isSet(object.viewerWidth) ? globalThis.Number(object.viewerWidth) : undefined,
+      functionLocation: isSet(object.functionLocation) ? functionLocationFromJSON(object.functionLocation) : undefined,
+      leftPanelOn: isSet(object.leftPanelOn) ? globalThis.Boolean(object.leftPanelOn) : undefined,
+      rightPanelOn: isSet(object.rightPanelOn) ? globalThis.Boolean(object.rightPanelOn) : undefined,
+      mobileModeOn: isSet(object.mobileModeOn) ? globalThis.Boolean(object.mobileModeOn) : undefined,
+      pageHeaderOn: isSet(object.pageHeaderOn) ? globalThis.Boolean(object.pageHeaderOn) : undefined,
+    };
+  },
+
+  toJSON(message: UserViewerSetting): unknown {
+    const obj: any = {};
+    if (message.viewerWidth !== undefined) {
+      obj.viewerWidth = Math.round(message.viewerWidth);
+    }
+    if (message.functionLocation !== undefined) {
+      obj.functionLocation = functionLocationToJSON(message.functionLocation);
+    }
+    if (message.leftPanelOn !== undefined) {
+      obj.leftPanelOn = message.leftPanelOn;
+    }
+    if (message.rightPanelOn !== undefined) {
+      obj.rightPanelOn = message.rightPanelOn;
+    }
+    if (message.mobileModeOn !== undefined) {
+      obj.mobileModeOn = message.mobileModeOn;
+    }
+    if (message.pageHeaderOn !== undefined) {
+      obj.pageHeaderOn = message.pageHeaderOn;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<UserViewerSetting>, I>>(base?: I): UserViewerSetting {
+    return UserViewerSetting.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<UserViewerSetting>, I>>(object: I): UserViewerSetting {
+    const message = createBaseUserViewerSetting();
+    message.viewerWidth = object.viewerWidth ?? undefined;
+    message.functionLocation = object.functionLocation ?? undefined;
+    message.leftPanelOn = object.leftPanelOn ?? undefined;
+    message.rightPanelOn = object.rightPanelOn ?? undefined;
+    message.mobileModeOn = object.mobileModeOn ?? undefined;
+    message.pageHeaderOn = object.pageHeaderOn ?? undefined;
     return message;
   },
 };

@@ -476,3 +476,42 @@ export function pageProcessOutputCreateTypeToJSON(object: PageProcessOutputCreat
       return -1;
   }
 }
+
+export enum FunctionLocation {
+  FUNCTION_LOCATION_LEFT = 0,
+  FUNCTION_LOCATION_RIGHT = 1,
+  FUNCTION_LOCATION_BOTTOM = 2,
+  UNRECOGNIZED = -1,
+}
+
+export function functionLocationFromJSON(object: any): FunctionLocation {
+  switch (object) {
+    case 0:
+    case "FUNCTION_LOCATION_LEFT":
+      return FunctionLocation.FUNCTION_LOCATION_LEFT;
+    case 1:
+    case "FUNCTION_LOCATION_RIGHT":
+      return FunctionLocation.FUNCTION_LOCATION_RIGHT;
+    case 2:
+    case "FUNCTION_LOCATION_BOTTOM":
+      return FunctionLocation.FUNCTION_LOCATION_BOTTOM;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return FunctionLocation.UNRECOGNIZED;
+  }
+}
+
+export function functionLocationToJSON(object: FunctionLocation): number {
+  switch (object) {
+    case FunctionLocation.FUNCTION_LOCATION_LEFT:
+      return 0;
+    case FunctionLocation.FUNCTION_LOCATION_RIGHT:
+      return 1;
+    case FunctionLocation.FUNCTION_LOCATION_BOTTOM:
+      return 2;
+    case FunctionLocation.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}
