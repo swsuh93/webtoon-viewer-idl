@@ -131,12 +131,14 @@ export interface ListEpisodePageProcessOutputFeedbacksRequest {
 }
 
 export interface ListEpisodePageProcessOutputFeedbacksResponse {
-  /** 전체 Feedback 개수 */
-  totalCount: number;
-  /** Feedback 배열 정보 */
-  feedbacks: Feedback[];
+  /** 조회 결과 전체 Feedback 개수 */
+  resultTotalCount: number;
+  /** 에피소드 전체 Feedback 개수 */
   episodeTotalCount: number;
+  /** 에피소드 공정 전체 Feedback 개수 */
   processTotalCount: number;
+  /** 조회 결과 Feedback 배열 정보 */
+  feedbacks: Feedback[];
 }
 
 export interface ListEpisodeProcessSnapshotRequest {
@@ -1105,22 +1107,22 @@ export const ListEpisodePageProcessOutputFeedbacksRequest = {
 };
 
 function createBaseListEpisodePageProcessOutputFeedbacksResponse(): ListEpisodePageProcessOutputFeedbacksResponse {
-  return { totalCount: 0, feedbacks: [], episodeTotalCount: 0, processTotalCount: 0 };
+  return { resultTotalCount: 0, episodeTotalCount: 0, processTotalCount: 0, feedbacks: [] };
 }
 
 export const ListEpisodePageProcessOutputFeedbacksResponse = {
   encode(message: ListEpisodePageProcessOutputFeedbacksResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.totalCount !== 0) {
-      writer.uint32(8).int32(message.totalCount);
-    }
-    for (const v of message.feedbacks) {
-      Feedback.encode(v!, writer.uint32(18).fork()).ldelim();
+    if (message.resultTotalCount !== 0) {
+      writer.uint32(8).int32(message.resultTotalCount);
     }
     if (message.episodeTotalCount !== 0) {
-      writer.uint32(24).int32(message.episodeTotalCount);
+      writer.uint32(16).int32(message.episodeTotalCount);
     }
     if (message.processTotalCount !== 0) {
-      writer.uint32(32).int32(message.processTotalCount);
+      writer.uint32(24).int32(message.processTotalCount);
+    }
+    for (const v of message.feedbacks) {
+      Feedback.encode(v!, writer.uint32(34).fork()).ldelim();
     }
     return writer;
   },
@@ -1137,28 +1139,28 @@ export const ListEpisodePageProcessOutputFeedbacksResponse = {
             break;
           }
 
-          message.totalCount = reader.int32();
+          message.resultTotalCount = reader.int32();
           continue;
         case 2:
-          if (tag !== 18) {
+          if (tag !== 16) {
             break;
           }
 
-          message.feedbacks.push(Feedback.decode(reader, reader.uint32()));
+          message.episodeTotalCount = reader.int32();
           continue;
         case 3:
           if (tag !== 24) {
             break;
           }
 
-          message.episodeTotalCount = reader.int32();
+          message.processTotalCount = reader.int32();
           continue;
         case 4:
-          if (tag !== 32) {
+          if (tag !== 34) {
             break;
           }
 
-          message.processTotalCount = reader.int32();
+          message.feedbacks.push(Feedback.decode(reader, reader.uint32()));
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -1171,28 +1173,28 @@ export const ListEpisodePageProcessOutputFeedbacksResponse = {
 
   fromJSON(object: any): ListEpisodePageProcessOutputFeedbacksResponse {
     return {
-      totalCount: isSet(object.totalCount) ? globalThis.Number(object.totalCount) : 0,
+      resultTotalCount: isSet(object.resultTotalCount) ? globalThis.Number(object.resultTotalCount) : 0,
+      episodeTotalCount: isSet(object.episodeTotalCount) ? globalThis.Number(object.episodeTotalCount) : 0,
+      processTotalCount: isSet(object.processTotalCount) ? globalThis.Number(object.processTotalCount) : 0,
       feedbacks: globalThis.Array.isArray(object?.feedbacks)
         ? object.feedbacks.map((e: any) => Feedback.fromJSON(e))
         : [],
-      episodeTotalCount: isSet(object.episodeTotalCount) ? globalThis.Number(object.episodeTotalCount) : 0,
-      processTotalCount: isSet(object.processTotalCount) ? globalThis.Number(object.processTotalCount) : 0,
     };
   },
 
   toJSON(message: ListEpisodePageProcessOutputFeedbacksResponse): unknown {
     const obj: any = {};
-    if (message.totalCount !== undefined) {
-      obj.totalCount = Math.round(message.totalCount);
-    }
-    if (message.feedbacks?.length) {
-      obj.feedbacks = message.feedbacks.map((e) => Feedback.toJSON(e));
+    if (message.resultTotalCount !== undefined) {
+      obj.resultTotalCount = Math.round(message.resultTotalCount);
     }
     if (message.episodeTotalCount !== undefined) {
       obj.episodeTotalCount = Math.round(message.episodeTotalCount);
     }
     if (message.processTotalCount !== undefined) {
       obj.processTotalCount = Math.round(message.processTotalCount);
+    }
+    if (message.feedbacks?.length) {
+      obj.feedbacks = message.feedbacks.map((e) => Feedback.toJSON(e));
     }
     return obj;
   },
@@ -1206,10 +1208,10 @@ export const ListEpisodePageProcessOutputFeedbacksResponse = {
     object: I,
   ): ListEpisodePageProcessOutputFeedbacksResponse {
     const message = createBaseListEpisodePageProcessOutputFeedbacksResponse();
-    message.totalCount = object.totalCount ?? 0;
-    message.feedbacks = object.feedbacks?.map((e) => Feedback.fromPartial(e)) || [];
+    message.resultTotalCount = object.resultTotalCount ?? 0;
     message.episodeTotalCount = object.episodeTotalCount ?? 0;
     message.processTotalCount = object.processTotalCount ?? 0;
+    message.feedbacks = object.feedbacks?.map((e) => Feedback.fromPartial(e)) || [];
     return message;
   },
 };
