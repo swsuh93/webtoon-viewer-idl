@@ -491,6 +491,8 @@ export interface EpisodeSnapshot {
   description?: string | undefined;
   status: Status;
   cutCount?: number | undefined;
+  code: string;
+  createTime: Date | undefined;
 }
 
 function createBaseUser(): User {
@@ -5170,7 +5172,7 @@ export const PageProcessIdWithType = {
 };
 
 function createBaseEpisodeSnapshot(): EpisodeSnapshot {
-  return { id: 0, title: "", description: undefined, status: 0, cutCount: undefined };
+  return { id: 0, title: "", description: undefined, status: 0, cutCount: undefined, code: "", createTime: undefined };
 }
 
 export const EpisodeSnapshot = {
@@ -5189,6 +5191,12 @@ export const EpisodeSnapshot = {
     }
     if (message.cutCount !== undefined) {
       writer.uint32(40).int32(message.cutCount);
+    }
+    if (message.code !== "") {
+      writer.uint32(50).string(message.code);
+    }
+    if (message.createTime !== undefined) {
+      Timestamp.encode(toTimestamp(message.createTime), writer.uint32(90).fork()).ldelim();
     }
     return writer;
   },
@@ -5235,6 +5243,20 @@ export const EpisodeSnapshot = {
 
           message.cutCount = reader.int32();
           continue;
+        case 6:
+          if (tag !== 50) {
+            break;
+          }
+
+          message.code = reader.string();
+          continue;
+        case 11:
+          if (tag !== 90) {
+            break;
+          }
+
+          message.createTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -5251,6 +5273,8 @@ export const EpisodeSnapshot = {
       description: isSet(object.description) ? globalThis.String(object.description) : undefined,
       status: isSet(object.status) ? statusFromJSON(object.status) : 0,
       cutCount: isSet(object.cutCount) ? globalThis.Number(object.cutCount) : undefined,
+      code: isSet(object.code) ? globalThis.String(object.code) : "",
+      createTime: isSet(object.createTime) ? fromJsonTimestamp(object.createTime) : undefined,
     };
   },
 
@@ -5271,6 +5295,12 @@ export const EpisodeSnapshot = {
     if (message.cutCount !== undefined) {
       obj.cutCount = Math.round(message.cutCount);
     }
+    if (message.code !== undefined) {
+      obj.code = message.code;
+    }
+    if (message.createTime !== undefined) {
+      obj.createTime = message.createTime.toISOString();
+    }
     return obj;
   },
 
@@ -5284,6 +5314,8 @@ export const EpisodeSnapshot = {
     message.description = object.description ?? undefined;
     message.status = object.status ?? 0;
     message.cutCount = object.cutCount ?? undefined;
+    message.code = object.code ?? "";
+    message.createTime = object.createTime ?? undefined;
     return message;
   },
 };

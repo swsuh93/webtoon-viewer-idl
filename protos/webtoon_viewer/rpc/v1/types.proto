@@ -425,4 +425,6 @@ message EpisodeSnapshot {
 	optional string description = 3;
 	Status status = 4;
     optional int32 cut_count = 5;
+    string code = 6;
+    google.protobuf.Timestamp create_time = 11;
 }
