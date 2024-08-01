@@ -34,8 +34,8 @@ export interface ListPublishLinkImagesResponse {
   processName?:
     | string
     | undefined;
-  /** 공유 된 스냅샷 제목 */
-  snapshotTitle?:
+  /** 공유 된 스냅샷 코드 */
+  snapshotCode?:
     | string
     | undefined;
   /** 컷 수 */
@@ -217,7 +217,7 @@ export const ListPublishLinkImagesRequest = {
 };
 
 function createBaseListPublishLinkImagesResponse(): ListPublishLinkImagesResponse {
-  return { episodeName: "", processName: undefined, snapshotTitle: undefined, cutCount: 0, publishLinkImages: [] };
+  return { episodeName: "", processName: undefined, snapshotCode: undefined, cutCount: 0, publishLinkImages: [] };
 }
 
 export const ListPublishLinkImagesResponse = {
@@ -228,8 +228,8 @@ export const ListPublishLinkImagesResponse = {
     if (message.processName !== undefined) {
       writer.uint32(18).string(message.processName);
     }
-    if (message.snapshotTitle !== undefined) {
-      writer.uint32(26).string(message.snapshotTitle);
+    if (message.snapshotCode !== undefined) {
+      writer.uint32(26).string(message.snapshotCode);
     }
     if (message.cutCount !== 0) {
       writer.uint32(32).int32(message.cutCount);
@@ -266,7 +266,7 @@ export const ListPublishLinkImagesResponse = {
             break;
           }
 
-          message.snapshotTitle = reader.string();
+          message.snapshotCode = reader.string();
           continue;
         case 4:
           if (tag !== 32) {
@@ -295,7 +295,7 @@ export const ListPublishLinkImagesResponse = {
     return {
       episodeName: isSet(object.episodeName) ? globalThis.String(object.episodeName) : "",
       processName: isSet(object.processName) ? globalThis.String(object.processName) : undefined,
-      snapshotTitle: isSet(object.snapshotTitle) ? globalThis.String(object.snapshotTitle) : undefined,
+      snapshotCode: isSet(object.snapshotCode) ? globalThis.String(object.snapshotCode) : undefined,
       cutCount: isSet(object.cutCount) ? globalThis.Number(object.cutCount) : 0,
       publishLinkImages: globalThis.Array.isArray(object?.publishLinkImages)
         ? object.publishLinkImages.map((e: any) => PublishLinkImage.fromJSON(e))
@@ -311,8 +311,8 @@ export const ListPublishLinkImagesResponse = {
     if (message.processName !== undefined) {
       obj.processName = message.processName;
     }
-    if (message.snapshotTitle !== undefined) {
-      obj.snapshotTitle = message.snapshotTitle;
+    if (message.snapshotCode !== undefined) {
+      obj.snapshotCode = message.snapshotCode;
     }
     if (message.cutCount !== undefined) {
       obj.cutCount = Math.round(message.cutCount);
@@ -332,7 +332,7 @@ export const ListPublishLinkImagesResponse = {
     const message = createBaseListPublishLinkImagesResponse();
     message.episodeName = object.episodeName ?? "";
     message.processName = object.processName ?? undefined;
-    message.snapshotTitle = object.snapshotTitle ?? undefined;
+    message.snapshotCode = object.snapshotCode ?? undefined;
     message.cutCount = object.cutCount ?? 0;
     message.publishLinkImages = object.publishLinkImages?.map((e) => PublishLinkImage.fromPartial(e)) || [];
     return message;

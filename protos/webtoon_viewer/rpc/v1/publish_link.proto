@@ -47,8 +47,8 @@ message ListPublishLinkImagesResponse {
     string episode_name = 1;
     // 공유 된 공정 이름
     optional string process_name = 2;
-    // 공유 된 스냅샷 제목
-    optional string snapshot_title = 3;
+    // 공유 된 스냅샷 코드
+    optional string snapshot_code = 3;
     // 컷 수 
     int32 cut_count = 4;
     // 공유 된 공정 이미지 리스트
