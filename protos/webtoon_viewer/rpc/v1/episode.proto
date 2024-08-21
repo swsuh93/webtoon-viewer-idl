@@ -95,7 +95,7 @@ message GetEpisodeResponse {
     // 다음 회차 ID
     optional int64 next_episode_id = 3;
     // 프로젝트 ID
-    int64 project_id = 4;
+    Project project = 4;
 }
 
 message CreateEpisodePageRequest {
