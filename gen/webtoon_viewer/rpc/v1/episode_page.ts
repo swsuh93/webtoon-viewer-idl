@@ -13,6 +13,7 @@ import { EpisodePage } from "./types";
 export interface DeleteEpisodePageRequest {
   /** 삭제할 회차-페이지 ID (파라미터) */
   episodePageId: number;
+  isForceDelete?: boolean | undefined;
 }
 
 export interface UpdateEpisodePageRatingRequest {
@@ -34,13 +35,16 @@ export interface BatchUpdateEpisodePageCutCountRequest {
 }
 
 function createBaseDeleteEpisodePageRequest(): DeleteEpisodePageRequest {
-  return { episodePageId: 0 };
+  return { episodePageId: 0, isForceDelete: undefined };
 }
 
 export const DeleteEpisodePageRequest = {
   encode(message: DeleteEpisodePageRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
     if (message.episodePageId !== 0) {
       writer.uint32(8).int64(message.episodePageId);
+    }
+    if (message.isForceDelete !== undefined) {
+      writer.uint32(16).bool(message.isForceDelete);
     }
     return writer;
   },
@@ -59,6 +63,13 @@ export const DeleteEpisodePageRequest = {
 
           message.episodePageId = longToNumber(reader.int64() as Long);
           continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.isForceDelete = reader.bool();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -69,13 +80,19 @@ export const DeleteEpisodePageRequest = {
   },
 
   fromJSON(object: any): DeleteEpisodePageRequest {
-    return { episodePageId: isSet(object.episodePageId) ? globalThis.Number(object.episodePageId) : 0 };
+    return {
+      episodePageId: isSet(object.episodePageId) ? globalThis.Number(object.episodePageId) : 0,
+      isForceDelete: isSet(object.isForceDelete) ? globalThis.Boolean(object.isForceDelete) : undefined,
+    };
   },
 
   toJSON(message: DeleteEpisodePageRequest): unknown {
     const obj: any = {};
     if (message.episodePageId !== undefined) {
       obj.episodePageId = Math.round(message.episodePageId);
+    }
+    if (message.isForceDelete !== undefined) {
+      obj.isForceDelete = message.isForceDelete;
     }
     return obj;
   },
@@ -86,6 +103,7 @@ export const DeleteEpisodePageRequest = {
   fromPartial<I extends Exact<DeepPartial<DeleteEpisodePageRequest>, I>>(object: I): DeleteEpisodePageRequest {
     const message = createBaseDeleteEpisodePageRequest();
     message.episodePageId = object.episodePageId ?? 0;
+    message.isForceDelete = object.isForceDelete ?? undefined;
     return message;
   },
 };

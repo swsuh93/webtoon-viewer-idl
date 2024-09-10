@@ -49,6 +49,12 @@ service EpisodeService {
             get: "/v1/episode/{episode_id}/episode-page-process-output-feedbacks"
         };
     };
+
+    rpc ListEpisodeProcessSnapshot(ListEpisodeProcessSnapshotRequest) returns (ListEpisodeProcessSnapshotResponse) {
+        option (google.api.http) = {
+            get: "/v1/episodes/{episode_id}/episode-processes/{episode_process_id}/snapshots"
+        };
+    };
 }
 
 message GetEpisodeRequest {
@@ -89,12 +95,13 @@ message GetEpisodeResponse {
     // 다음 회차 ID
     optional int64 next_episode_id = 3;
     // 프로젝트 ID
-    int64 project_id = 4;
+    Project project = 4;
 }
 
 message CreateEpisodePageRequest {
     // 생성하는 episode_page의 회차 ID (파라미터)
     int64 episode_id = 1;
+    optional int32 rating = 2;
 }
 
 message ListViewHistoriesRequest {
@@ -134,17 +141,37 @@ message ListEpisodePageProcessOutputFeedbacksRequest {
     int32 limit = 3;
     // 공정 ID, 없으면 전체 
     optional int64 episode_process_id = 4;
+    // 스냅샷 ID, 없으면 전체
+    optional int64 episode_snapshot_id = 5;
     // Feedback 용 상태, 없으면 전체 
-    optional FeedbackStatus status = 5;
+    optional FeedbackStatus status = 6;
     // Feedback 정렬 타입
-    FeedbackSortType sort_type = 6;
+    FeedbackSortType sort_type = 7;
     // Feedback 정렬 순서 sort_type과 같이 사용되어야함
-    SortDirection sort_direction = 7;
+    SortDirection sort_direction = 8;
 }
 
 message ListEpisodePageProcessOutputFeedbacksResponse {
-    // 전체 Feedback 개수
-    int32 total_count = 1;
-    // Feedback 배열 정보
-    repeated Feedback feedbacks = 2;
+    // 조회 결과 전체 Feedback 개수
+    int32 result_total_count = 1;
+    // 에피소드 전체 Feedback 개수 
+    int32 episode_total_count = 2;
+    // 에피소드 공정 전체 Feedback 개수
+    int32 process_total_count = 3;   
+    // 조회 결과 Feedback 배열 정보
+    repeated Feedback feedbacks = 4;
+
+}
+
+message ListEpisodeProcessSnapshotRequest {
+	int64 episode_id = 1;
+	int64 episode_process_id = 2;
+    // Feedback 조회를 시작 인덱스 (쿼리)
+    int32 skip = 3;
+    // Feedback 조회시 최대 조회 개수 (쿼리)
+    int32 limit = 4;
+}
+
+message ListEpisodeProcessSnapshotResponse {
+	repeated EpisodeSnapshot episode_snapshots = 1;
 }

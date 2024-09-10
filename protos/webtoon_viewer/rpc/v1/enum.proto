@@ -5,6 +5,7 @@ enum Status {
     PENDING = 0;
     PROCESS = 1;
     COMPLETE = 2;
+    INACTIVE = 3;
 }
 
 enum ReactionType {
@@ -53,6 +54,7 @@ enum ProjectHistoryTarget {
 	PROJECT_HISTORY_TARGET_PAGE_PROCESS = 5;
 	PROJECT_HISTORY_TARGET_PAGE_PROCESS_OUTPUT = 6;
 	PROJECT_HISTORY_TARGET_FEEDBACK = 7;
+    PROJECT_HISTORY_TARGET_EPISODE_SNAPSHOT = 8;
 }
 
 enum FeedbackSortType {
@@ -65,8 +67,14 @@ enum SortDirection {
     DESC = 1;
 }
 
-enum PageProcessOutputCreateType{
+enum PageProcessOutputCreateType {
     ADD = 0;
     NEW_PAGE = 10;
     IGNORE = 99;
+}
+
+enum FunctionLocation {
+    FUNCTION_LOCATION_LEFT = 0;
+    FUNCTION_LOCATION_RIGHT = 1;
+    FUNCTION_LOCATION_BOTTOM = 2;
 }

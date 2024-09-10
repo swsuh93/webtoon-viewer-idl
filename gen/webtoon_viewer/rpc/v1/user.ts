@@ -5,9 +5,10 @@
 // source: webtoon_viewer/rpc/v1/user.proto
 
 /* eslint-disable */
+import Long from "long";
 import _m0 from "protobufjs/minimal";
 import { Empty } from "../../../google/protobuf/empty";
-import { User } from "./types";
+import { User, UserViewerSetting } from "./types";
 
 export interface CreateUserRequest {
   /** 로그인 아이디 */
@@ -41,6 +42,11 @@ export interface RefreshAccessTokenRequest {
 export interface RefreshAccessTokenResponse {
   accessToken: string;
   refreshToken: string;
+}
+
+export interface UpdateUserSettingRequest {
+  userId: number;
+  userViewerSetting?: UserViewerSetting | undefined;
 }
 
 function createBaseCreateUserRequest(): CreateUserRequest {
@@ -426,11 +432,90 @@ export const RefreshAccessTokenResponse = {
   },
 };
 
+function createBaseUpdateUserSettingRequest(): UpdateUserSettingRequest {
+  return { userId: 0, userViewerSetting: undefined };
+}
+
+export const UpdateUserSettingRequest = {
+  encode(message: UpdateUserSettingRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.userId !== 0) {
+      writer.uint32(8).int64(message.userId);
+    }
+    if (message.userViewerSetting !== undefined) {
+      UserViewerSetting.encode(message.userViewerSetting, writer.uint32(18).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): UpdateUserSettingRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseUpdateUserSettingRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.userId = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.userViewerSetting = UserViewerSetting.decode(reader, reader.uint32());
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): UpdateUserSettingRequest {
+    return {
+      userId: isSet(object.userId) ? globalThis.Number(object.userId) : 0,
+      userViewerSetting: isSet(object.userViewerSetting)
+        ? UserViewerSetting.fromJSON(object.userViewerSetting)
+        : undefined,
+    };
+  },
+
+  toJSON(message: UpdateUserSettingRequest): unknown {
+    const obj: any = {};
+    if (message.userId !== undefined) {
+      obj.userId = Math.round(message.userId);
+    }
+    if (message.userViewerSetting !== undefined) {
+      obj.userViewerSetting = UserViewerSetting.toJSON(message.userViewerSetting);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<UpdateUserSettingRequest>, I>>(base?: I): UpdateUserSettingRequest {
+    return UpdateUserSettingRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<UpdateUserSettingRequest>, I>>(object: I): UpdateUserSettingRequest {
+    const message = createBaseUpdateUserSettingRequest();
+    message.userId = object.userId ?? 0;
+    message.userViewerSetting = (object.userViewerSetting !== undefined && object.userViewerSetting !== null)
+      ? UserViewerSetting.fromPartial(object.userViewerSetting)
+      : undefined;
+    return message;
+  },
+};
+
 export interface UserService {
   CreateUser(request: CreateUserRequest): Promise<User>;
   Login(request: LoginRequest): Promise<LoginResponse>;
   GetMe(request: Empty): Promise<User>;
   RefreshAccessToken(request: RefreshAccessTokenRequest): Promise<RefreshAccessTokenResponse>;
+  UpdateUserSetting(request: UpdateUserSettingRequest): Promise<User>;
 }
 
 export const UserServiceServiceName = "webtoon_viewer.rpc.v1.UserService";
@@ -444,6 +529,7 @@ export class UserServiceClientImpl implements UserService {
     this.Login = this.Login.bind(this);
     this.GetMe = this.GetMe.bind(this);
     this.RefreshAccessToken = this.RefreshAccessToken.bind(this);
+    this.UpdateUserSetting = this.UpdateUserSetting.bind(this);
   }
   CreateUser(request: CreateUserRequest): Promise<User> {
     const data = CreateUserRequest.encode(request).finish();
@@ -468,6 +554,12 @@ export class UserServiceClientImpl implements UserService {
     const promise = this.rpc.request(this.service, "RefreshAccessToken", data);
     return promise.then((data) => RefreshAccessTokenResponse.decode(_m0.Reader.create(data)));
   }
+
+  UpdateUserSetting(request: UpdateUserSettingRequest): Promise<User> {
+    const data = UpdateUserSettingRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "UpdateUserSetting", data);
+    return promise.then((data) => User.decode(_m0.Reader.create(data)));
+  }
 }
 
 interface Rpc {
@@ -485,6 +577,21 @@ type DeepPartial<T> = T extends Builtin ? T
 type KeysOfUnion<T> = T extends T ? keyof T : never;
 type Exact<P, I extends P> = P extends Builtin ? P
   : P & { [K in keyof P]: Exact<P[K], I[K]> } & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
+
+function longToNumber(long: Long): number {
+  if (long.gt(globalThis.Number.MAX_SAFE_INTEGER)) {
+    throw new globalThis.Error("Value is larger than Number.MAX_SAFE_INTEGER");
+  }
+  if (long.lt(globalThis.Number.MIN_SAFE_INTEGER)) {
+    throw new globalThis.Error("Value is smaller than Number.MIN_SAFE_INTEGER");
+  }
+  return long.toNumber();
+}
+
+if (_m0.util.Long !== Long) {
+  _m0.util.Long = Long as any;
+  _m0.configure();
+}
 
 function isSet(value: any): boolean {
   return value !== null && value !== undefined;
