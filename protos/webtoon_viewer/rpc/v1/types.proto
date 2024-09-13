@@ -14,6 +14,9 @@ message User {
     // 회원 닉네임
     string nickname = 3;
 
+    // 회원 썸네일 이미지 
+    optional UploadFile thumbnail_file = 9;
+
     optional UserSetting user_setting = 10;
 }
 

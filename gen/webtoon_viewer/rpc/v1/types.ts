@@ -51,6 +51,8 @@ export interface User {
   email: string;
   /** 회원 닉네임 */
   nickname: string;
+  /** 회원 썸네일 이미지 */
+  thumbnailFile?: UploadFile | undefined;
   userSetting?: UserSetting | undefined;
 }
 
@@ -514,7 +516,7 @@ export interface EpisodeSnapshot {
 }
 
 function createBaseUser(): User {
-  return { id: 0, email: "", nickname: "", userSetting: undefined };
+  return { id: 0, email: "", nickname: "", thumbnailFile: undefined, userSetting: undefined };
 }
 
 export const User = {
@@ -527,6 +529,9 @@ export const User = {
     }
     if (message.nickname !== "") {
       writer.uint32(26).string(message.nickname);
+    }
+    if (message.thumbnailFile !== undefined) {
+      UploadFile.encode(message.thumbnailFile, writer.uint32(74).fork()).ldelim();
     }
     if (message.userSetting !== undefined) {
       UserSetting.encode(message.userSetting, writer.uint32(82).fork()).ldelim();
@@ -562,6 +567,13 @@ export const User = {
 
           message.nickname = reader.string();
           continue;
+        case 9:
+          if (tag !== 74) {
+            break;
+          }
+
+          message.thumbnailFile = UploadFile.decode(reader, reader.uint32());
+          continue;
         case 10:
           if (tag !== 82) {
             break;
@@ -583,6 +595,7 @@ export const User = {
       id: isSet(object.id) ? globalThis.Number(object.id) : 0,
       email: isSet(object.email) ? globalThis.String(object.email) : "",
       nickname: isSet(object.nickname) ? globalThis.String(object.nickname) : "",
+      thumbnailFile: isSet(object.thumbnailFile) ? UploadFile.fromJSON(object.thumbnailFile) : undefined,
       userSetting: isSet(object.userSetting) ? UserSetting.fromJSON(object.userSetting) : undefined,
     };
   },
@@ -598,6 +611,9 @@ export const User = {
     if (message.nickname !== undefined) {
       obj.nickname = message.nickname;
     }
+    if (message.thumbnailFile !== undefined) {
+      obj.thumbnailFile = UploadFile.toJSON(message.thumbnailFile);
+    }
     if (message.userSetting !== undefined) {
       obj.userSetting = UserSetting.toJSON(message.userSetting);
     }
@@ -612,6 +628,9 @@ export const User = {
     message.id = object.id ?? 0;
     message.email = object.email ?? "";
     message.nickname = object.nickname ?? "";
+    message.thumbnailFile = (object.thumbnailFile !== undefined && object.thumbnailFile !== null)
+      ? UploadFile.fromPartial(object.thumbnailFile)
+      : undefined;
     message.userSetting = (object.userSetting !== undefined && object.userSetting !== null)
       ? UserSetting.fromPartial(object.userSetting)
       : undefined;
