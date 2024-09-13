@@ -180,6 +180,10 @@ export interface EpisodeViewHistory {
   id: number;
   /** 뷰 히스토리에 추가 된 유저 닉네임 */
   nickname: string;
+  /** 유저 썸네일 */
+  thumbnailFile?:
+    | UploadFile
+    | undefined;
   /** 뷰 히스토리 수정 시간 */
   updateTime: Date | undefined;
 }
@@ -1801,7 +1805,7 @@ export const EpisodeProcessStatus = {
 };
 
 function createBaseEpisodeViewHistory(): EpisodeViewHistory {
-  return { id: 0, nickname: "", updateTime: undefined };
+  return { id: 0, nickname: "", thumbnailFile: undefined, updateTime: undefined };
 }
 
 export const EpisodeViewHistory = {
@@ -1812,8 +1816,11 @@ export const EpisodeViewHistory = {
     if (message.nickname !== "") {
       writer.uint32(18).string(message.nickname);
     }
+    if (message.thumbnailFile !== undefined) {
+      UploadFile.encode(message.thumbnailFile, writer.uint32(26).fork()).ldelim();
+    }
     if (message.updateTime !== undefined) {
-      Timestamp.encode(toTimestamp(message.updateTime), writer.uint32(26).fork()).ldelim();
+      Timestamp.encode(toTimestamp(message.updateTime), writer.uint32(34).fork()).ldelim();
     }
     return writer;
   },
@@ -1844,6 +1851,13 @@ export const EpisodeViewHistory = {
             break;
           }
 
+          message.thumbnailFile = UploadFile.decode(reader, reader.uint32());
+          continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
           message.updateTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
           continue;
       }
@@ -1859,6 +1873,7 @@ export const EpisodeViewHistory = {
     return {
       id: isSet(object.id) ? globalThis.Number(object.id) : 0,
       nickname: isSet(object.nickname) ? globalThis.String(object.nickname) : "",
+      thumbnailFile: isSet(object.thumbnailFile) ? UploadFile.fromJSON(object.thumbnailFile) : undefined,
       updateTime: isSet(object.updateTime) ? fromJsonTimestamp(object.updateTime) : undefined,
     };
   },
@@ -1870,6 +1885,9 @@ export const EpisodeViewHistory = {
     }
     if (message.nickname !== undefined) {
       obj.nickname = message.nickname;
+    }
+    if (message.thumbnailFile !== undefined) {
+      obj.thumbnailFile = UploadFile.toJSON(message.thumbnailFile);
     }
     if (message.updateTime !== undefined) {
       obj.updateTime = message.updateTime.toISOString();
@@ -1884,6 +1902,9 @@ export const EpisodeViewHistory = {
     const message = createBaseEpisodeViewHistory();
     message.id = object.id ?? 0;
     message.nickname = object.nickname ?? "";
+    message.thumbnailFile = (object.thumbnailFile !== undefined && object.thumbnailFile !== null)
+      ? UploadFile.fromPartial(object.thumbnailFile)
+      : undefined;
     message.updateTime = object.updateTime ?? undefined;
     return message;
   },
