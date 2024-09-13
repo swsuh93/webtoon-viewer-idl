@@ -692,7 +692,7 @@ export const UpdateUserSettingRequest = {
 
 export interface UserService {
   CreateUser(request: CreateUserRequest): Promise<User>;
-  UpdateUserPassword(request: UpdateUserPasswordRequest): Promise<User>;
+  UpdateUserPassword(request: UpdateUserPasswordRequest): Promise<Empty>;
   UpdateUserThumbnail(request: UpdateUserThumbnailRequest): Promise<User>;
   Login(request: LoginRequest): Promise<LoginResponse>;
   GetMe(request: Empty): Promise<User>;
@@ -721,10 +721,10 @@ export class UserServiceClientImpl implements UserService {
     return promise.then((data) => User.decode(_m0.Reader.create(data)));
   }
 
-  UpdateUserPassword(request: UpdateUserPasswordRequest): Promise<User> {
+  UpdateUserPassword(request: UpdateUserPasswordRequest): Promise<Empty> {
     const data = UpdateUserPasswordRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "UpdateUserPassword", data);
-    return promise.then((data) => User.decode(_m0.Reader.create(data)));
+    return promise.then((data) => Empty.decode(_m0.Reader.create(data)));
   }
 
   UpdateUserThumbnail(request: UpdateUserThumbnailRequest): Promise<User> {

@@ -14,7 +14,7 @@ service UserService {
         };
     };
 
-    rpc UpdateUserPassword(UpdateUserPasswordRequest) returns (User) {
+    rpc UpdateUserPassword(UpdateUserPasswordRequest) returns (google.protobuf.Empty) {
         option (google.api.http) = {
             patch: "/v1/users/{user_id}/password"
             body: "*"
