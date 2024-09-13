@@ -21,8 +21,6 @@ export interface CreateUserRequest {
 }
 
 export interface UpdateUserPasswordRequest {
-  /** userId (파라미터) */
-  userId: number;
   /** 이전 비밀번호 */
   beforePassword: string;
   /** 신규 비밀번호 */
@@ -30,8 +28,6 @@ export interface UpdateUserPasswordRequest {
 }
 
 export interface UpdateUserThumbnailRequest {
-  /** userId (파라미터) */
-  userId: number;
   /** 썸네일 이미지 */
   image?: File | undefined;
 }
@@ -156,14 +152,11 @@ export const CreateUserRequest = {
 };
 
 function createBaseUpdateUserPasswordRequest(): UpdateUserPasswordRequest {
-  return { userId: 0, beforePassword: "", newPassword: "" };
+  return { beforePassword: "", newPassword: "" };
 }
 
 export const UpdateUserPasswordRequest = {
   encode(message: UpdateUserPasswordRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.userId !== 0) {
-      writer.uint32(8).int64(message.userId);
-    }
     if (message.beforePassword !== "") {
       writer.uint32(18).string(message.beforePassword);
     }
@@ -180,13 +173,6 @@ export const UpdateUserPasswordRequest = {
     while (reader.pos < end) {
       const tag = reader.uint32();
       switch (tag >>> 3) {
-        case 1:
-          if (tag !== 8) {
-            break;
-          }
-
-          message.userId = longToNumber(reader.int64() as Long);
-          continue;
         case 2:
           if (tag !== 18) {
             break;
@@ -212,7 +198,6 @@ export const UpdateUserPasswordRequest = {
 
   fromJSON(object: any): UpdateUserPasswordRequest {
     return {
-      userId: isSet(object.userId) ? globalThis.Number(object.userId) : 0,
       beforePassword: isSet(object.beforePassword) ? globalThis.String(object.beforePassword) : "",
       newPassword: isSet(object.newPassword) ? globalThis.String(object.newPassword) : "",
     };
@@ -220,9 +205,6 @@ export const UpdateUserPasswordRequest = {
 
   toJSON(message: UpdateUserPasswordRequest): unknown {
     const obj: any = {};
-    if (message.userId !== undefined) {
-      obj.userId = Math.round(message.userId);
-    }
     if (message.beforePassword !== undefined) {
       obj.beforePassword = message.beforePassword;
     }
@@ -237,7 +219,6 @@ export const UpdateUserPasswordRequest = {
   },
   fromPartial<I extends Exact<DeepPartial<UpdateUserPasswordRequest>, I>>(object: I): UpdateUserPasswordRequest {
     const message = createBaseUpdateUserPasswordRequest();
-    message.userId = object.userId ?? 0;
     message.beforePassword = object.beforePassword ?? "";
     message.newPassword = object.newPassword ?? "";
     return message;
@@ -245,14 +226,11 @@ export const UpdateUserPasswordRequest = {
 };
 
 function createBaseUpdateUserThumbnailRequest(): UpdateUserThumbnailRequest {
-  return { userId: 0, image: undefined };
+  return { image: undefined };
 }
 
 export const UpdateUserThumbnailRequest = {
   encode(message: UpdateUserThumbnailRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.userId !== 0) {
-      writer.uint32(8).int64(message.userId);
-    }
     if (message.image !== undefined) {
       File.encode(message.image, writer.uint32(18).fork()).ldelim();
     }
@@ -266,13 +244,6 @@ export const UpdateUserThumbnailRequest = {
     while (reader.pos < end) {
       const tag = reader.uint32();
       switch (tag >>> 3) {
-        case 1:
-          if (tag !== 8) {
-            break;
-          }
-
-          message.userId = longToNumber(reader.int64() as Long);
-          continue;
         case 2:
           if (tag !== 18) {
             break;
@@ -290,17 +261,11 @@ export const UpdateUserThumbnailRequest = {
   },
 
   fromJSON(object: any): UpdateUserThumbnailRequest {
-    return {
-      userId: isSet(object.userId) ? globalThis.Number(object.userId) : 0,
-      image: isSet(object.image) ? File.fromJSON(object.image) : undefined,
-    };
+    return { image: isSet(object.image) ? File.fromJSON(object.image) : undefined };
   },
 
   toJSON(message: UpdateUserThumbnailRequest): unknown {
     const obj: any = {};
-    if (message.userId !== undefined) {
-      obj.userId = Math.round(message.userId);
-    }
     if (message.image !== undefined) {
       obj.image = File.toJSON(message.image);
     }
@@ -312,7 +277,6 @@ export const UpdateUserThumbnailRequest = {
   },
   fromPartial<I extends Exact<DeepPartial<UpdateUserThumbnailRequest>, I>>(object: I): UpdateUserThumbnailRequest {
     const message = createBaseUpdateUserThumbnailRequest();
-    message.userId = object.userId ?? 0;
     message.image = (object.image !== undefined && object.image !== null) ? File.fromPartial(object.image) : undefined;
     return message;
   },

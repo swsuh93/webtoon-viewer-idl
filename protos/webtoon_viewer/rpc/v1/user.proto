@@ -16,14 +16,14 @@ service UserService {
 
     rpc UpdateUserPassword(UpdateUserPasswordRequest) returns (google.protobuf.Empty) {
         option (google.api.http) = {
-            patch: "/v1/users/{user_id}/password"
+            patch: "/v1/users/password"
             body: "*"
         };
     };
 
     rpc UpdateUserThumbnail(UpdateUserThumbnailRequest) returns (User) {
         option (google.api.http) = {
-            patch: "/v1/users/{user_id}/thumbnail"
+            patch: "/v1/users/thumbnail"
             body: "*"
         };
     };
@@ -66,8 +66,6 @@ message CreateUserRequest {
 }
 
 message UpdateUserPasswordRequest {
-    // userId (파라미터)
-    int64 user_id = 1;
     // 이전 비밀번호
     string before_password = 2;
     // 신규 비밀번호
@@ -75,8 +73,6 @@ message UpdateUserPasswordRequest {
 }
 
 message UpdateUserThumbnailRequest {
-    // userId (파라미터)
-    int64 user_id = 1;
     // 썸네일 이미지
     optional File image = 2;
 }
