@@ -6,7 +6,7 @@ import "webtoon_viewer/rpc/v1/types.proto";
 import "google/protobuf/timestamp.proto";
 
 service PublishLinkService {
-    rpc ExpirePublishLink(CreatePublishLinkRequest) returns (ExpirePublishLinkResponse) {
+    rpc ExpirePublishLink(ExpirePublishLinkRequest) returns (ExpirePublishLinkResponse) {
         option (google.api.http) = {
             post: "/v1/publish-links/{publish_link_uid}"
             body: "*"
@@ -83,7 +83,7 @@ message ListPublishLinkImagesResponse {
 
 message LoginPublishLinkUIDRequest {
     // 공유 받은 publish link uid (파라미터)
-    int64 publish_link_uid = 1;
+    string publish_link_uid = 1;
     // 공유 링크 비밀번호
     string password = 2;
 }
@@ -97,6 +97,11 @@ message LoginPublishLinkRequest {
 
 message LoginPublishLinkResponse {
     string publish_link_token = 1;
+}
+
+message ExpirePublishLinkRequest {
+    // 공유 받은 publish link uid (파라미터)
+    string publish_link_uid = 1;
 }
 
 message ExpirePublishLinkResponse {

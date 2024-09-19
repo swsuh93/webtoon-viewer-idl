@@ -52,7 +52,7 @@ export interface ListPublishLinkImagesResponse {
 
 export interface LoginPublishLinkUIDRequest {
   /** 공유 받은 publish link uid (파라미터) */
-  publishLinkUid: number;
+  publishLinkUid: string;
   /** 공유 링크 비밀번호 */
   password: string;
 }
@@ -66,6 +66,11 @@ export interface LoginPublishLinkRequest {
 
 export interface LoginPublishLinkResponse {
   publishLinkToken: string;
+}
+
+export interface ExpirePublishLinkRequest {
+  /** 공유 받은 publish link uid (파라미터) */
+  publishLinkUid: string;
 }
 
 export interface ExpirePublishLinkResponse {
@@ -416,13 +421,13 @@ export const ListPublishLinkImagesResponse = {
 };
 
 function createBaseLoginPublishLinkUIDRequest(): LoginPublishLinkUIDRequest {
-  return { publishLinkUid: 0, password: "" };
+  return { publishLinkUid: "", password: "" };
 }
 
 export const LoginPublishLinkUIDRequest = {
   encode(message: LoginPublishLinkUIDRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.publishLinkUid !== 0) {
-      writer.uint32(8).int64(message.publishLinkUid);
+    if (message.publishLinkUid !== "") {
+      writer.uint32(10).string(message.publishLinkUid);
     }
     if (message.password !== "") {
       writer.uint32(18).string(message.password);
@@ -438,11 +443,11 @@ export const LoginPublishLinkUIDRequest = {
       const tag = reader.uint32();
       switch (tag >>> 3) {
         case 1:
-          if (tag !== 8) {
+          if (tag !== 10) {
             break;
           }
 
-          message.publishLinkUid = longToNumber(reader.int64() as Long);
+          message.publishLinkUid = reader.string();
           continue;
         case 2:
           if (tag !== 18) {
@@ -462,7 +467,7 @@ export const LoginPublishLinkUIDRequest = {
 
   fromJSON(object: any): LoginPublishLinkUIDRequest {
     return {
-      publishLinkUid: isSet(object.publishLinkUid) ? globalThis.Number(object.publishLinkUid) : 0,
+      publishLinkUid: isSet(object.publishLinkUid) ? globalThis.String(object.publishLinkUid) : "",
       password: isSet(object.password) ? globalThis.String(object.password) : "",
     };
   },
@@ -470,7 +475,7 @@ export const LoginPublishLinkUIDRequest = {
   toJSON(message: LoginPublishLinkUIDRequest): unknown {
     const obj: any = {};
     if (message.publishLinkUid !== undefined) {
-      obj.publishLinkUid = Math.round(message.publishLinkUid);
+      obj.publishLinkUid = message.publishLinkUid;
     }
     if (message.password !== undefined) {
       obj.password = message.password;
@@ -483,7 +488,7 @@ export const LoginPublishLinkUIDRequest = {
   },
   fromPartial<I extends Exact<DeepPartial<LoginPublishLinkUIDRequest>, I>>(object: I): LoginPublishLinkUIDRequest {
     const message = createBaseLoginPublishLinkUIDRequest();
-    message.publishLinkUid = object.publishLinkUid ?? 0;
+    message.publishLinkUid = object.publishLinkUid ?? "";
     message.password = object.password ?? "";
     return message;
   },
@@ -620,6 +625,63 @@ export const LoginPublishLinkResponse = {
   },
 };
 
+function createBaseExpirePublishLinkRequest(): ExpirePublishLinkRequest {
+  return { publishLinkUid: "" };
+}
+
+export const ExpirePublishLinkRequest = {
+  encode(message: ExpirePublishLinkRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.publishLinkUid !== "") {
+      writer.uint32(10).string(message.publishLinkUid);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): ExpirePublishLinkRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseExpirePublishLinkRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.publishLinkUid = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ExpirePublishLinkRequest {
+    return { publishLinkUid: isSet(object.publishLinkUid) ? globalThis.String(object.publishLinkUid) : "" };
+  },
+
+  toJSON(message: ExpirePublishLinkRequest): unknown {
+    const obj: any = {};
+    if (message.publishLinkUid !== undefined) {
+      obj.publishLinkUid = message.publishLinkUid;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ExpirePublishLinkRequest>, I>>(base?: I): ExpirePublishLinkRequest {
+    return ExpirePublishLinkRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ExpirePublishLinkRequest>, I>>(object: I): ExpirePublishLinkRequest {
+    const message = createBaseExpirePublishLinkRequest();
+    message.publishLinkUid = object.publishLinkUid ?? "";
+    return message;
+  },
+};
+
 function createBaseExpirePublishLinkResponse(): ExpirePublishLinkResponse {
   return { expireTime: undefined };
 }
@@ -678,7 +740,7 @@ export const ExpirePublishLinkResponse = {
 };
 
 export interface PublishLinkService {
-  ExpirePublishLink(request: CreatePublishLinkRequest): Promise<ExpirePublishLinkResponse>;
+  ExpirePublishLink(request: ExpirePublishLinkRequest): Promise<ExpirePublishLinkResponse>;
   CreatePublishLink(request: CreatePublishLinkRequest): Promise<PublishLink>;
   ListPublishLinkImages(request: ListPublishLinkImagesRequest): Promise<ListPublishLinkImagesResponse>;
   LoginPublishLink(request: LoginPublishLinkRequest): Promise<LoginPublishLinkResponse>;
@@ -700,8 +762,8 @@ export class PublishLinkServiceClientImpl implements PublishLinkService {
     this.ListPublishLinkImagesUID = this.ListPublishLinkImagesUID.bind(this);
     this.LoginPublishLinkUID = this.LoginPublishLinkUID.bind(this);
   }
-  ExpirePublishLink(request: CreatePublishLinkRequest): Promise<ExpirePublishLinkResponse> {
-    const data = CreatePublishLinkRequest.encode(request).finish();
+  ExpirePublishLink(request: ExpirePublishLinkRequest): Promise<ExpirePublishLinkResponse> {
+    const data = ExpirePublishLinkRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "ExpirePublishLink", data);
     return promise.then((data) => ExpirePublishLinkResponse.decode(_m0.Reader.create(data)));
   }
