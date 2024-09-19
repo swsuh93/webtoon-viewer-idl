@@ -105,5 +105,5 @@ message ExpirePublishLinkRequest {
 }
 
 message ExpirePublishLinkResponse {
-    google.protobuf.Timestamp expire_time = 1;
+    string expire_time = 1;
 }

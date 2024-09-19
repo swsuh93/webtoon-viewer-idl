@@ -7,7 +7,6 @@
 /* eslint-disable */
 import Long from "long";
 import _m0 from "protobufjs/minimal";
-import { Timestamp } from "../../../google/protobuf/timestamp";
 import { PublishLink, PublishLinkImage } from "./types";
 
 export interface CreatePublishLinkRequest {
@@ -74,7 +73,7 @@ export interface ExpirePublishLinkRequest {
 }
 
 export interface ExpirePublishLinkResponse {
-  expireTime: Date | undefined;
+  expireTime: string;
 }
 
 function createBaseCreatePublishLinkRequest(): CreatePublishLinkRequest {
@@ -683,13 +682,13 @@ export const ExpirePublishLinkRequest = {
 };
 
 function createBaseExpirePublishLinkResponse(): ExpirePublishLinkResponse {
-  return { expireTime: undefined };
+  return { expireTime: "" };
 }
 
 export const ExpirePublishLinkResponse = {
   encode(message: ExpirePublishLinkResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.expireTime !== undefined) {
-      Timestamp.encode(toTimestamp(message.expireTime), writer.uint32(10).fork()).ldelim();
+    if (message.expireTime !== "") {
+      writer.uint32(10).string(message.expireTime);
     }
     return writer;
   },
@@ -706,7 +705,7 @@ export const ExpirePublishLinkResponse = {
             break;
           }
 
-          message.expireTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+          message.expireTime = reader.string();
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -718,13 +717,13 @@ export const ExpirePublishLinkResponse = {
   },
 
   fromJSON(object: any): ExpirePublishLinkResponse {
-    return { expireTime: isSet(object.expireTime) ? fromJsonTimestamp(object.expireTime) : undefined };
+    return { expireTime: isSet(object.expireTime) ? globalThis.String(object.expireTime) : "" };
   },
 
   toJSON(message: ExpirePublishLinkResponse): unknown {
     const obj: any = {};
     if (message.expireTime !== undefined) {
-      obj.expireTime = message.expireTime.toISOString();
+      obj.expireTime = message.expireTime;
     }
     return obj;
   },
@@ -734,7 +733,7 @@ export const ExpirePublishLinkResponse = {
   },
   fromPartial<I extends Exact<DeepPartial<ExpirePublishLinkResponse>, I>>(object: I): ExpirePublishLinkResponse {
     const message = createBaseExpirePublishLinkResponse();
-    message.expireTime = object.expireTime ?? undefined;
+    message.expireTime = object.expireTime ?? "";
     return message;
   },
 };
@@ -814,28 +813,6 @@ type DeepPartial<T> = T extends Builtin ? T
 type KeysOfUnion<T> = T extends T ? keyof T : never;
 type Exact<P, I extends P> = P extends Builtin ? P
   : P & { [K in keyof P]: Exact<P[K], I[K]> } & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
-
-function toTimestamp(date: Date): Timestamp {
-  const seconds = Math.trunc(date.getTime() / 1_000);
-  const nanos = (date.getTime() % 1_000) * 1_000_000;
-  return { seconds, nanos };
-}
-
-function fromTimestamp(t: Timestamp): Date {
-  let millis = (t.seconds || 0) * 1_000;
-  millis += (t.nanos || 0) / 1_000_000;
-  return new globalThis.Date(millis);
-}
-
-function fromJsonTimestamp(o: any): Date {
-  if (o instanceof globalThis.Date) {
-    return o;
-  } else if (typeof o === "string") {
-    return new globalThis.Date(o);
-  } else {
-    return fromTimestamp(Timestamp.fromJSON(o));
-  }
-}
 
 function longToNumber(long: Long): number {
   if (long.gt(globalThis.Number.MAX_SAFE_INTEGER)) {
