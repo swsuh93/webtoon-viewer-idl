@@ -8,6 +8,7 @@
 import Long from "long";
 import _m0 from "protobufjs/minimal";
 import { Empty } from "../../../google/protobuf/empty";
+import { File } from "./file";
 import { User, UserViewerSetting } from "./types";
 
 export interface CreateUserRequest {
@@ -17,6 +18,18 @@ export interface CreateUserRequest {
   password: string;
   /** 회원 닉네임 */
   nickname: string;
+}
+
+export interface UpdateUserPasswordRequest {
+  /** 이전 비밀번호 */
+  beforePassword: string;
+  /** 신규 비밀번호 */
+  newPassword: string;
+}
+
+export interface UpdateUserThumbnailRequest {
+  /** 썸네일 이미지 */
+  image?: File | undefined;
 }
 
 export interface LoginRequest {
@@ -134,6 +147,137 @@ export const CreateUserRequest = {
     message.email = object.email ?? "";
     message.password = object.password ?? "";
     message.nickname = object.nickname ?? "";
+    return message;
+  },
+};
+
+function createBaseUpdateUserPasswordRequest(): UpdateUserPasswordRequest {
+  return { beforePassword: "", newPassword: "" };
+}
+
+export const UpdateUserPasswordRequest = {
+  encode(message: UpdateUserPasswordRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.beforePassword !== "") {
+      writer.uint32(18).string(message.beforePassword);
+    }
+    if (message.newPassword !== "") {
+      writer.uint32(26).string(message.newPassword);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): UpdateUserPasswordRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseUpdateUserPasswordRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.beforePassword = reader.string();
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.newPassword = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): UpdateUserPasswordRequest {
+    return {
+      beforePassword: isSet(object.beforePassword) ? globalThis.String(object.beforePassword) : "",
+      newPassword: isSet(object.newPassword) ? globalThis.String(object.newPassword) : "",
+    };
+  },
+
+  toJSON(message: UpdateUserPasswordRequest): unknown {
+    const obj: any = {};
+    if (message.beforePassword !== undefined) {
+      obj.beforePassword = message.beforePassword;
+    }
+    if (message.newPassword !== undefined) {
+      obj.newPassword = message.newPassword;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<UpdateUserPasswordRequest>, I>>(base?: I): UpdateUserPasswordRequest {
+    return UpdateUserPasswordRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<UpdateUserPasswordRequest>, I>>(object: I): UpdateUserPasswordRequest {
+    const message = createBaseUpdateUserPasswordRequest();
+    message.beforePassword = object.beforePassword ?? "";
+    message.newPassword = object.newPassword ?? "";
+    return message;
+  },
+};
+
+function createBaseUpdateUserThumbnailRequest(): UpdateUserThumbnailRequest {
+  return { image: undefined };
+}
+
+export const UpdateUserThumbnailRequest = {
+  encode(message: UpdateUserThumbnailRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.image !== undefined) {
+      File.encode(message.image, writer.uint32(18).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): UpdateUserThumbnailRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseUpdateUserThumbnailRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.image = File.decode(reader, reader.uint32());
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): UpdateUserThumbnailRequest {
+    return { image: isSet(object.image) ? File.fromJSON(object.image) : undefined };
+  },
+
+  toJSON(message: UpdateUserThumbnailRequest): unknown {
+    const obj: any = {};
+    if (message.image !== undefined) {
+      obj.image = File.toJSON(message.image);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<UpdateUserThumbnailRequest>, I>>(base?: I): UpdateUserThumbnailRequest {
+    return UpdateUserThumbnailRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<UpdateUserThumbnailRequest>, I>>(object: I): UpdateUserThumbnailRequest {
+    const message = createBaseUpdateUserThumbnailRequest();
+    message.image = (object.image !== undefined && object.image !== null) ? File.fromPartial(object.image) : undefined;
     return message;
   },
 };
@@ -512,6 +656,8 @@ export const UpdateUserSettingRequest = {
 
 export interface UserService {
   CreateUser(request: CreateUserRequest): Promise<User>;
+  UpdateUserPassword(request: UpdateUserPasswordRequest): Promise<Empty>;
+  UpdateUserThumbnail(request: UpdateUserThumbnailRequest): Promise<User>;
   Login(request: LoginRequest): Promise<LoginResponse>;
   GetMe(request: Empty): Promise<User>;
   RefreshAccessToken(request: RefreshAccessTokenRequest): Promise<RefreshAccessTokenResponse>;
@@ -526,6 +672,8 @@ export class UserServiceClientImpl implements UserService {
     this.service = opts?.service || UserServiceServiceName;
     this.rpc = rpc;
     this.CreateUser = this.CreateUser.bind(this);
+    this.UpdateUserPassword = this.UpdateUserPassword.bind(this);
+    this.UpdateUserThumbnail = this.UpdateUserThumbnail.bind(this);
     this.Login = this.Login.bind(this);
     this.GetMe = this.GetMe.bind(this);
     this.RefreshAccessToken = this.RefreshAccessToken.bind(this);
@@ -534,6 +682,18 @@ export class UserServiceClientImpl implements UserService {
   CreateUser(request: CreateUserRequest): Promise<User> {
     const data = CreateUserRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "CreateUser", data);
+    return promise.then((data) => User.decode(_m0.Reader.create(data)));
+  }
+
+  UpdateUserPassword(request: UpdateUserPasswordRequest): Promise<Empty> {
+    const data = UpdateUserPasswordRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "UpdateUserPassword", data);
+    return promise.then((data) => Empty.decode(_m0.Reader.create(data)));
+  }
+
+  UpdateUserThumbnail(request: UpdateUserThumbnailRequest): Promise<User> {
+    const data = UpdateUserThumbnailRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "UpdateUserThumbnail", data);
     return promise.then((data) => User.decode(_m0.Reader.create(data)));
   }
 

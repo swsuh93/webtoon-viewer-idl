@@ -14,6 +14,9 @@ message User {
     // 회원 닉네임
     string nickname = 3;
 
+    // 회원 썸네일 이미지 
+    optional UploadFile thumbnail_file = 9;
+
     optional UserSetting user_setting = 10;
 }
 
@@ -131,8 +134,10 @@ message EpisodeViewHistory {
     int64 id = 1;
     // 뷰 히스토리에 추가 된 유저 닉네임
     string nickname = 2;
+    // 유저 썸네일 
+    optional UploadFile thumbnailFile = 3;
     // 뷰 히스토리 수정 시간
-    google.protobuf.Timestamp update_time = 3;
+    google.protobuf.Timestamp update_time = 4;
 }
 
 message EpisodePageProcess {
