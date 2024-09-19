@@ -3,8 +3,16 @@ package webtoon_viewer.rpc.v1;
 
 import "google/api/annotations.proto";
 import "webtoon_viewer/rpc/v1/types.proto";
+import "google/protobuf/timestamp.proto";
 
 service PublishLinkService {
+    rpc ExpirePublishLink(CreatePublishLinkRequest) returns (ExpirePublishLinkResponse) {
+        option (google.api.http) = {
+            post: "/v1/publish-links/{publish_link_uid}"
+            body: "*"
+        };
+    };
+
     rpc CreatePublishLink(CreatePublishLinkRequest) returns (PublishLink) {
         option (google.api.http) = {
             post: "/v1/publish-links"
@@ -21,6 +29,19 @@ service PublishLinkService {
     rpc LoginPublishLink(LoginPublishLinkRequest) returns (LoginPublishLinkResponse) {
         option (google.api.http) = {
             post: "/v1/publish-links/{publish_link_id}/login"
+            body: "*"
+        };
+    };
+
+    rpc ListPublishLinkImagesUID(ListPublishLinkImagesUIDRequest) returns (ListPublishLinkImagesResponse) {
+        option (google.api.http) = {
+            get: "/v1/publish-links/{publish_link_uid}/images"
+        };
+    };
+
+    rpc LoginPublishLinkUID(LoginPublishLinkUIDRequest) returns (LoginPublishLinkResponse) {
+        option (google.api.http) = {
+            post: "/v1/publish-links/{publish_link_uid}/login"
             body: "*"
         };
     };
@@ -42,6 +63,11 @@ message ListPublishLinkImagesRequest {
     int64 publish_link_id = 1;
 }
 
+message ListPublishLinkImagesUIDRequest {
+    // 공유 받은 publish link uid (파라미터)
+    string publish_link_uid = 1;
+}
+
 message ListPublishLinkImagesResponse {
     // 에피소드 명 
     string episode_name = 1;
@@ -55,6 +81,13 @@ message ListPublishLinkImagesResponse {
     repeated PublishLinkImage publish_link_images = 5;
 }
 
+message LoginPublishLinkUIDRequest {
+    // 공유 받은 publish link uid (파라미터)
+    int64 publish_link_uid = 1;
+    // 공유 링크 비밀번호
+    string password = 2;
+}
+
 message LoginPublishLinkRequest {
     // 공유 받은 publish link id (파라미터)
     int64 publish_link_id = 1;
@@ -64,4 +97,8 @@ message LoginPublishLinkRequest {
 
 message LoginPublishLinkResponse {
     string publish_link_token = 1;
+}
+
+message ExpirePublishLinkResponse {
+    google.protobuf.Timestamp expire_time = 1;
 }

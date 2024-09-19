@@ -302,7 +302,7 @@ message OutputReactionStatistic {
 }
 
 message PublishLink {
-    int64 id = 1;
+    string uid = 1;
     // 만료 되는 일자
     string expire_time = 2;
     string password = 3;
