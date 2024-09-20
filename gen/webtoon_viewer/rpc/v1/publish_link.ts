@@ -693,7 +693,7 @@ export const ExpirePublishLinkResponse = {
 };
 
 export interface PublishLinkService {
-  ExpirePublishLink(request: ExpirePublishLinkRequest): Promise<ExpirePublishLinkResponse>;
+  GetPublishLinkExpireTime(request: ExpirePublishLinkRequest): Promise<ExpirePublishLinkResponse>;
   CreatePublishLink(request: CreatePublishLinkRequest): Promise<PublishLink>;
   ListPublishLinkImages(request: ListPublishLinkImagesRequest): Promise<ListPublishLinkImagesResponse>;
   LoginPublishLink(request: LoginPublishLinkRequest): Promise<LoginPublishLinkResponse>;
@@ -708,16 +708,16 @@ export class PublishLinkServiceClientImpl implements PublishLinkService {
   constructor(rpc: Rpc, opts?: { service?: string }) {
     this.service = opts?.service || PublishLinkServiceServiceName;
     this.rpc = rpc;
-    this.ExpirePublishLink = this.ExpirePublishLink.bind(this);
+    this.GetPublishLinkExpireTime = this.GetPublishLinkExpireTime.bind(this);
     this.CreatePublishLink = this.CreatePublishLink.bind(this);
     this.ListPublishLinkImages = this.ListPublishLinkImages.bind(this);
     this.LoginPublishLink = this.LoginPublishLink.bind(this);
     this.ListPublishLinkImagesUID = this.ListPublishLinkImagesUID.bind(this);
     this.LoginPublishLinkUID = this.LoginPublishLinkUID.bind(this);
   }
-  ExpirePublishLink(request: ExpirePublishLinkRequest): Promise<ExpirePublishLinkResponse> {
+  GetPublishLinkExpireTime(request: ExpirePublishLinkRequest): Promise<ExpirePublishLinkResponse> {
     const data = ExpirePublishLinkRequest.encode(request).finish();
-    const promise = this.rpc.request(this.service, "ExpirePublishLink", data);
+    const promise = this.rpc.request(this.service, "GetPublishLinkExpireTime", data);
     return promise.then((data) => ExpirePublishLinkResponse.decode(_m0.Reader.create(data)));
   }
 

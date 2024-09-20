@@ -6,10 +6,9 @@ import "webtoon_viewer/rpc/v1/types.proto";
 import "google/protobuf/timestamp.proto";
 
 service PublishLinkService {
-    rpc ExpirePublishLink(ExpirePublishLinkRequest) returns (ExpirePublishLinkResponse) {
+    rpc GetPublishLinkExpireTime(ExpirePublishLinkRequest) returns (ExpirePublishLinkResponse) {
         option (google.api.http) = {
-            post: "/v1/publish-links/{publish_link_uid}"
-            body: "*"
+            get: "/v1/publish-links/{publish_link_uid}"
         };
     };
 
