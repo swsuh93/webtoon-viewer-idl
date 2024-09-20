@@ -363,7 +363,7 @@ export interface OutputReactionStatistic {
 }
 
 export interface PublishLink {
-  id: number;
+  uid: string;
   /** 만료 되는 일자 */
   expireTime: string;
   password: string;
@@ -3533,13 +3533,13 @@ export const OutputReactionStatistic = {
 };
 
 function createBasePublishLink(): PublishLink {
-  return { id: 0, expireTime: "", password: "" };
+  return { uid: "", expireTime: "", password: "" };
 }
 
 export const PublishLink = {
   encode(message: PublishLink, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.id !== 0) {
-      writer.uint32(8).int64(message.id);
+    if (message.uid !== "") {
+      writer.uint32(10).string(message.uid);
     }
     if (message.expireTime !== "") {
       writer.uint32(18).string(message.expireTime);
@@ -3558,11 +3558,11 @@ export const PublishLink = {
       const tag = reader.uint32();
       switch (tag >>> 3) {
         case 1:
-          if (tag !== 8) {
+          if (tag !== 10) {
             break;
           }
 
-          message.id = longToNumber(reader.int64() as Long);
+          message.uid = reader.string();
           continue;
         case 2:
           if (tag !== 18) {
@@ -3589,7 +3589,7 @@ export const PublishLink = {
 
   fromJSON(object: any): PublishLink {
     return {
-      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
+      uid: isSet(object.uid) ? globalThis.String(object.uid) : "",
       expireTime: isSet(object.expireTime) ? globalThis.String(object.expireTime) : "",
       password: isSet(object.password) ? globalThis.String(object.password) : "",
     };
@@ -3597,8 +3597,8 @@ export const PublishLink = {
 
   toJSON(message: PublishLink): unknown {
     const obj: any = {};
-    if (message.id !== undefined) {
-      obj.id = Math.round(message.id);
+    if (message.uid !== undefined) {
+      obj.uid = message.uid;
     }
     if (message.expireTime !== undefined) {
       obj.expireTime = message.expireTime;
@@ -3614,7 +3614,7 @@ export const PublishLink = {
   },
   fromPartial<I extends Exact<DeepPartial<PublishLink>, I>>(object: I): PublishLink {
     const message = createBasePublishLink();
-    message.id = object.id ?? 0;
+    message.uid = object.uid ?? "";
     message.expireTime = object.expireTime ?? "";
     message.password = object.password ?? "";
     return message;
