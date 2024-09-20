@@ -24,7 +24,7 @@ export interface CreatePublishLinkRequest {
 
 export interface ListPublishLinkImagesRequest {
   /** 공유 받은 publish link id (파라미터) */
-  publishLinkId: number;
+  publishLinkId?: number | undefined;
   publishLinkUid?: string | undefined;
 }
 
@@ -177,12 +177,12 @@ export const CreatePublishLinkRequest = {
 };
 
 function createBaseListPublishLinkImagesRequest(): ListPublishLinkImagesRequest {
-  return { publishLinkId: 0, publishLinkUid: undefined };
+  return { publishLinkId: undefined, publishLinkUid: undefined };
 }
 
 export const ListPublishLinkImagesRequest = {
   encode(message: ListPublishLinkImagesRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.publishLinkId !== 0) {
+    if (message.publishLinkId !== undefined) {
       writer.uint32(8).int64(message.publishLinkId);
     }
     if (message.publishLinkUid !== undefined) {
@@ -223,7 +223,7 @@ export const ListPublishLinkImagesRequest = {
 
   fromJSON(object: any): ListPublishLinkImagesRequest {
     return {
-      publishLinkId: isSet(object.publishLinkId) ? globalThis.Number(object.publishLinkId) : 0,
+      publishLinkId: isSet(object.publishLinkId) ? globalThis.Number(object.publishLinkId) : undefined,
       publishLinkUid: isSet(object.publishLinkUid) ? globalThis.String(object.publishLinkUid) : undefined,
     };
   },
@@ -244,7 +244,7 @@ export const ListPublishLinkImagesRequest = {
   },
   fromPartial<I extends Exact<DeepPartial<ListPublishLinkImagesRequest>, I>>(object: I): ListPublishLinkImagesRequest {
     const message = createBaseListPublishLinkImagesRequest();
-    message.publishLinkId = object.publishLinkId ?? 0;
+    message.publishLinkId = object.publishLinkId ?? undefined;
     message.publishLinkUid = object.publishLinkUid ?? undefined;
     return message;
   },

@@ -60,7 +60,7 @@ message CreatePublishLinkRequest {
 
 message ListPublishLinkImagesRequest {
     // 공유 받은 publish link id (파라미터)
-    int64 publish_link_id = 1;
+    optional int64 publish_link_id = 1;
     optional string publish_link_uid = 2;
 }
 
