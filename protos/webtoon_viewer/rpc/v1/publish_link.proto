@@ -33,7 +33,7 @@ service PublishLinkService {
         };
     };
 
-    rpc ListPublishLinkImagesUID(ListPublishLinkImagesUIDRequest) returns (ListPublishLinkImagesResponse) {
+    rpc ListPublishLinkImagesUID(ListPublishLinkImagesRequest) returns (ListPublishLinkImagesResponse) {
         option (google.api.http) = {
             get: "/v1/publish-links/{publish_link_uid}/images"
         };
@@ -61,11 +61,7 @@ message CreatePublishLinkRequest {
 message ListPublishLinkImagesRequest {
     // 공유 받은 publish link id (파라미터)
     int64 publish_link_id = 1;
-}
-
-message ListPublishLinkImagesUIDRequest {
-    // 공유 받은 publish link uid (파라미터)
-    string publish_link_uid = 1;
+    optional string publish_link_uid = 2;
 }
 
 message ListPublishLinkImagesResponse {

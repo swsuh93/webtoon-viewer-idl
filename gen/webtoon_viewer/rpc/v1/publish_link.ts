@@ -25,11 +25,7 @@ export interface CreatePublishLinkRequest {
 export interface ListPublishLinkImagesRequest {
   /** 공유 받은 publish link id (파라미터) */
   publishLinkId: number;
-}
-
-export interface ListPublishLinkImagesUIDRequest {
-  /** 공유 받은 publish link uid (파라미터) */
-  publishLinkUid: string;
+  publishLinkUid?: string | undefined;
 }
 
 export interface ListPublishLinkImagesResponse {
@@ -181,13 +177,16 @@ export const CreatePublishLinkRequest = {
 };
 
 function createBaseListPublishLinkImagesRequest(): ListPublishLinkImagesRequest {
-  return { publishLinkId: 0 };
+  return { publishLinkId: 0, publishLinkUid: undefined };
 }
 
 export const ListPublishLinkImagesRequest = {
   encode(message: ListPublishLinkImagesRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
     if (message.publishLinkId !== 0) {
       writer.uint32(8).int64(message.publishLinkId);
+    }
+    if (message.publishLinkUid !== undefined) {
+      writer.uint32(18).string(message.publishLinkUid);
     }
     return writer;
   },
@@ -206,58 +205,8 @@ export const ListPublishLinkImagesRequest = {
 
           message.publishLinkId = longToNumber(reader.int64() as Long);
           continue;
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skipType(tag & 7);
-    }
-    return message;
-  },
-
-  fromJSON(object: any): ListPublishLinkImagesRequest {
-    return { publishLinkId: isSet(object.publishLinkId) ? globalThis.Number(object.publishLinkId) : 0 };
-  },
-
-  toJSON(message: ListPublishLinkImagesRequest): unknown {
-    const obj: any = {};
-    if (message.publishLinkId !== undefined) {
-      obj.publishLinkId = Math.round(message.publishLinkId);
-    }
-    return obj;
-  },
-
-  create<I extends Exact<DeepPartial<ListPublishLinkImagesRequest>, I>>(base?: I): ListPublishLinkImagesRequest {
-    return ListPublishLinkImagesRequest.fromPartial(base ?? ({} as any));
-  },
-  fromPartial<I extends Exact<DeepPartial<ListPublishLinkImagesRequest>, I>>(object: I): ListPublishLinkImagesRequest {
-    const message = createBaseListPublishLinkImagesRequest();
-    message.publishLinkId = object.publishLinkId ?? 0;
-    return message;
-  },
-};
-
-function createBaseListPublishLinkImagesUIDRequest(): ListPublishLinkImagesUIDRequest {
-  return { publishLinkUid: "" };
-}
-
-export const ListPublishLinkImagesUIDRequest = {
-  encode(message: ListPublishLinkImagesUIDRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.publishLinkUid !== "") {
-      writer.uint32(10).string(message.publishLinkUid);
-    }
-    return writer;
-  },
-
-  decode(input: _m0.Reader | Uint8Array, length?: number): ListPublishLinkImagesUIDRequest {
-    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseListPublishLinkImagesUIDRequest();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1:
-          if (tag !== 10) {
+        case 2:
+          if (tag !== 18) {
             break;
           }
 
@@ -272,26 +221,31 @@ export const ListPublishLinkImagesUIDRequest = {
     return message;
   },
 
-  fromJSON(object: any): ListPublishLinkImagesUIDRequest {
-    return { publishLinkUid: isSet(object.publishLinkUid) ? globalThis.String(object.publishLinkUid) : "" };
+  fromJSON(object: any): ListPublishLinkImagesRequest {
+    return {
+      publishLinkId: isSet(object.publishLinkId) ? globalThis.Number(object.publishLinkId) : 0,
+      publishLinkUid: isSet(object.publishLinkUid) ? globalThis.String(object.publishLinkUid) : undefined,
+    };
   },
 
-  toJSON(message: ListPublishLinkImagesUIDRequest): unknown {
+  toJSON(message: ListPublishLinkImagesRequest): unknown {
     const obj: any = {};
+    if (message.publishLinkId !== undefined) {
+      obj.publishLinkId = Math.round(message.publishLinkId);
+    }
     if (message.publishLinkUid !== undefined) {
       obj.publishLinkUid = message.publishLinkUid;
     }
     return obj;
   },
 
-  create<I extends Exact<DeepPartial<ListPublishLinkImagesUIDRequest>, I>>(base?: I): ListPublishLinkImagesUIDRequest {
-    return ListPublishLinkImagesUIDRequest.fromPartial(base ?? ({} as any));
+  create<I extends Exact<DeepPartial<ListPublishLinkImagesRequest>, I>>(base?: I): ListPublishLinkImagesRequest {
+    return ListPublishLinkImagesRequest.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<ListPublishLinkImagesUIDRequest>, I>>(
-    object: I,
-  ): ListPublishLinkImagesUIDRequest {
-    const message = createBaseListPublishLinkImagesUIDRequest();
-    message.publishLinkUid = object.publishLinkUid ?? "";
+  fromPartial<I extends Exact<DeepPartial<ListPublishLinkImagesRequest>, I>>(object: I): ListPublishLinkImagesRequest {
+    const message = createBaseListPublishLinkImagesRequest();
+    message.publishLinkId = object.publishLinkId ?? 0;
+    message.publishLinkUid = object.publishLinkUid ?? undefined;
     return message;
   },
 };
@@ -743,7 +697,7 @@ export interface PublishLinkService {
   CreatePublishLink(request: CreatePublishLinkRequest): Promise<PublishLink>;
   ListPublishLinkImages(request: ListPublishLinkImagesRequest): Promise<ListPublishLinkImagesResponse>;
   LoginPublishLink(request: LoginPublishLinkRequest): Promise<LoginPublishLinkResponse>;
-  ListPublishLinkImagesUID(request: ListPublishLinkImagesUIDRequest): Promise<ListPublishLinkImagesResponse>;
+  ListPublishLinkImagesUID(request: ListPublishLinkImagesRequest): Promise<ListPublishLinkImagesResponse>;
   LoginPublishLinkUID(request: LoginPublishLinkUIDRequest): Promise<LoginPublishLinkResponse>;
 }
 
@@ -785,8 +739,8 @@ export class PublishLinkServiceClientImpl implements PublishLinkService {
     return promise.then((data) => LoginPublishLinkResponse.decode(_m0.Reader.create(data)));
   }
 
-  ListPublishLinkImagesUID(request: ListPublishLinkImagesUIDRequest): Promise<ListPublishLinkImagesResponse> {
-    const data = ListPublishLinkImagesUIDRequest.encode(request).finish();
+  ListPublishLinkImagesUID(request: ListPublishLinkImagesRequest): Promise<ListPublishLinkImagesResponse> {
+    const data = ListPublishLinkImagesRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "ListPublishLinkImagesUID", data);
     return promise.then((data) => ListPublishLinkImagesResponse.decode(_m0.Reader.create(data)));
   }
