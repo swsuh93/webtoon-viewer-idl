@@ -41,6 +41,7 @@ service EpisodePageService {
 message DeleteEpisodePageRequest {
     // 삭제할 회차-페이지 ID (파라미터)
     int64 episode_page_id = 1;
+    optional bool isForceDelete = 2;
 }
 
 message UpdateEpisodePageRatingRequest {

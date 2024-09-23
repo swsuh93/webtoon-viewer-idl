@@ -28,6 +28,9 @@ import {
   FeedbackTargetTable,
   feedbackTargetTableFromJSON,
   feedbackTargetTableToJSON,
+  FunctionLocation,
+  functionLocationFromJSON,
+  functionLocationToJSON,
   PageProcessOutputCreateType,
   pageProcessOutputCreateTypeFromJSON,
   pageProcessOutputCreateTypeToJSON,
@@ -48,6 +51,23 @@ export interface User {
   email: string;
   /** 회원 닉네임 */
   nickname: string;
+  /** 회원 썸네일 이미지 */
+  thumbnailFile?: UploadFile | undefined;
+  userSetting?: UserSetting | undefined;
+}
+
+export interface UserSetting {
+  id: number;
+  userViewerSetting?: UserViewerSetting | undefined;
+}
+
+export interface UserViewerSetting {
+  viewerWidth?: number | undefined;
+  functionLocation?: FunctionLocation | undefined;
+  leftPanelOn?: boolean | undefined;
+  rightPanelOn?: boolean | undefined;
+  mobileModeOn?: boolean | undefined;
+  pageHeaderOn?: boolean | undefined;
 }
 
 export interface Project {
@@ -151,6 +171,8 @@ export interface EpisodeProcessStatus {
    * 진행 상태
    */
   status: Status;
+  feedbackTotalCount: number;
+  feedbackTodoCount: number;
 }
 
 export interface EpisodeViewHistory {
@@ -158,6 +180,10 @@ export interface EpisodeViewHistory {
   id: number;
   /** 뷰 히스토리에 추가 된 유저 닉네임 */
   nickname: string;
+  /** 유저 썸네일 */
+  thumbnailFile?:
+    | UploadFile
+    | undefined;
   /** 뷰 히스토리 수정 시간 */
   updateTime: Date | undefined;
 }
@@ -190,6 +216,25 @@ export interface EpisodePageProcessDetail {
   rating: number;
 }
 
+export interface EpisodePageProcessSnapshot {
+  /** 페이지-공정 스냅샷 ID */
+  id: number;
+  /** 페이지-공정 ID */
+  episodePageProcessId: number;
+  /** 페이지-공정 상태 */
+  status: Status;
+  /** 에피소드-공정 ID */
+  episodeProcessId: number;
+  /** 페이지 공정 이름 */
+  name: string;
+  /** 최신 버전의 페이지-공정-아웃풋 목록 */
+  pageProcessOutputSnapshot:
+    | PageProcessOutputSnapshot
+    | undefined;
+  /** 현재 View 상태 */
+  isView?: boolean | undefined;
+}
+
 export interface EpisodePage {
   id: number;
   /** 회차 페이지 순서 */
@@ -197,7 +242,11 @@ export interface EpisodePage {
   /** 회차 페이지 상태 */
   status: Status;
   /** 회차 페이지 컷 수 */
-  cutCount?: number | undefined;
+  cutCount?:
+    | number
+    | undefined;
+  /** 생성 일시 */
+  createTime: Date | undefined;
 }
 
 export interface EpisodePageDetail {
@@ -218,6 +267,31 @@ export interface EpisodePageDetail {
   /** 포함된 페이지 공정 */
   episodePageProcessDetails: EpisodePageProcessDetail[];
   /** 현재 View 상태 */
+  isView?:
+    | boolean
+    | undefined;
+  /** 생성 일시 */
+  createTime: Date | undefined;
+}
+
+export interface EpisodePageSnapshot {
+  /** 회차 페이지 스냅샷 ID */
+  id: number;
+  /** 회차 페이지 ID */
+  episodePageId: number;
+  /** 회차 페이지 순서 */
+  rating: number;
+  /** 회차 페이지 상태 */
+  status: Status;
+  /** 회차 페이지 컷 수 */
+  cutCount?:
+    | number
+    | undefined;
+  /** 포함된 페이지 공정 */
+  episodePageProcessSnapshot:
+    | EpisodePageProcessSnapshot
+    | undefined;
+  /** 현재 View 상태 */
   isView?: boolean | undefined;
 }
 
@@ -230,6 +304,8 @@ export interface PageProcessOutput {
   image: string;
   /** 파일명 */
   filename: string;
+  /** 완료 여부 */
+  isCompleted: boolean;
 }
 
 export interface PageProcessOutputDetail {
@@ -241,11 +317,32 @@ export interface PageProcessOutputDetail {
   image: string;
   /** 파일명 */
   filename: string;
+  /** 완료 여부 */
+  isCompleted: boolean;
+  /** 현재 View 상태 */
+  isView?: boolean | undefined;
+  latestVersion: boolean;
+  uploadFile: UploadFile | undefined;
+  downscaledUploadFile: UploadFile | undefined;
+  compressedUploadFile: UploadFile | undefined;
   myReaction?:
     | OutputReaction
     | undefined;
   /** 해당 페이지-공정-아웃풋 리액션 목록 */
   outputReactionStatistics: OutputReactionStatistic[];
+}
+
+export interface PageProcessOutputSnapshot {
+  /** 페이지-공정-아웃풋 스냅샷 ID */
+  id: number;
+  /** 페이지-공정-아웃풋 ID */
+  pageProcessOutputId: number;
+  /** 페이지-공정-아웃풋 버전 */
+  version: number;
+  /** 페이지-공정-아웃풋 이미지 key & url */
+  image: string;
+  /** 파일명 */
+  filename: string;
   /** 현재 View 상태 */
   isView?: boolean | undefined;
   latestVersion: boolean;
@@ -266,7 +363,7 @@ export interface OutputReactionStatistic {
 }
 
 export interface PublishLink {
-  id: number;
+  uid: string;
   /** 만료 되는 일자 */
   expireTime: string;
   password: string;
@@ -412,8 +509,18 @@ export interface PageProcessIdWithType {
   createType: PageProcessOutputCreateType;
 }
 
+export interface EpisodeSnapshot {
+  id: number;
+  title: string;
+  description?: string | undefined;
+  status: Status;
+  cutCount?: number | undefined;
+  code: string;
+  createTime: Date | undefined;
+}
+
 function createBaseUser(): User {
-  return { id: 0, email: "", nickname: "" };
+  return { id: 0, email: "", nickname: "", thumbnailFile: undefined, userSetting: undefined };
 }
 
 export const User = {
@@ -426,6 +533,12 @@ export const User = {
     }
     if (message.nickname !== "") {
       writer.uint32(26).string(message.nickname);
+    }
+    if (message.thumbnailFile !== undefined) {
+      UploadFile.encode(message.thumbnailFile, writer.uint32(74).fork()).ldelim();
+    }
+    if (message.userSetting !== undefined) {
+      UserSetting.encode(message.userSetting, writer.uint32(82).fork()).ldelim();
     }
     return writer;
   },
@@ -458,6 +571,20 @@ export const User = {
 
           message.nickname = reader.string();
           continue;
+        case 9:
+          if (tag !== 74) {
+            break;
+          }
+
+          message.thumbnailFile = UploadFile.decode(reader, reader.uint32());
+          continue;
+        case 10:
+          if (tag !== 82) {
+            break;
+          }
+
+          message.userSetting = UserSetting.decode(reader, reader.uint32());
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -472,6 +599,8 @@ export const User = {
       id: isSet(object.id) ? globalThis.Number(object.id) : 0,
       email: isSet(object.email) ? globalThis.String(object.email) : "",
       nickname: isSet(object.nickname) ? globalThis.String(object.nickname) : "",
+      thumbnailFile: isSet(object.thumbnailFile) ? UploadFile.fromJSON(object.thumbnailFile) : undefined,
+      userSetting: isSet(object.userSetting) ? UserSetting.fromJSON(object.userSetting) : undefined,
     };
   },
 
@@ -486,6 +615,12 @@ export const User = {
     if (message.nickname !== undefined) {
       obj.nickname = message.nickname;
     }
+    if (message.thumbnailFile !== undefined) {
+      obj.thumbnailFile = UploadFile.toJSON(message.thumbnailFile);
+    }
+    if (message.userSetting !== undefined) {
+      obj.userSetting = UserSetting.toJSON(message.userSetting);
+    }
     return obj;
   },
 
@@ -497,6 +632,231 @@ export const User = {
     message.id = object.id ?? 0;
     message.email = object.email ?? "";
     message.nickname = object.nickname ?? "";
+    message.thumbnailFile = (object.thumbnailFile !== undefined && object.thumbnailFile !== null)
+      ? UploadFile.fromPartial(object.thumbnailFile)
+      : undefined;
+    message.userSetting = (object.userSetting !== undefined && object.userSetting !== null)
+      ? UserSetting.fromPartial(object.userSetting)
+      : undefined;
+    return message;
+  },
+};
+
+function createBaseUserSetting(): UserSetting {
+  return { id: 0, userViewerSetting: undefined };
+}
+
+export const UserSetting = {
+  encode(message: UserSetting, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.id !== 0) {
+      writer.uint32(8).int64(message.id);
+    }
+    if (message.userViewerSetting !== undefined) {
+      UserViewerSetting.encode(message.userViewerSetting, writer.uint32(18).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): UserSetting {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseUserSetting();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.id = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.userViewerSetting = UserViewerSetting.decode(reader, reader.uint32());
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): UserSetting {
+    return {
+      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
+      userViewerSetting: isSet(object.userViewerSetting)
+        ? UserViewerSetting.fromJSON(object.userViewerSetting)
+        : undefined,
+    };
+  },
+
+  toJSON(message: UserSetting): unknown {
+    const obj: any = {};
+    if (message.id !== undefined) {
+      obj.id = Math.round(message.id);
+    }
+    if (message.userViewerSetting !== undefined) {
+      obj.userViewerSetting = UserViewerSetting.toJSON(message.userViewerSetting);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<UserSetting>, I>>(base?: I): UserSetting {
+    return UserSetting.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<UserSetting>, I>>(object: I): UserSetting {
+    const message = createBaseUserSetting();
+    message.id = object.id ?? 0;
+    message.userViewerSetting = (object.userViewerSetting !== undefined && object.userViewerSetting !== null)
+      ? UserViewerSetting.fromPartial(object.userViewerSetting)
+      : undefined;
+    return message;
+  },
+};
+
+function createBaseUserViewerSetting(): UserViewerSetting {
+  return {
+    viewerWidth: undefined,
+    functionLocation: undefined,
+    leftPanelOn: undefined,
+    rightPanelOn: undefined,
+    mobileModeOn: undefined,
+    pageHeaderOn: undefined,
+  };
+}
+
+export const UserViewerSetting = {
+  encode(message: UserViewerSetting, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.viewerWidth !== undefined) {
+      writer.uint32(8).int32(message.viewerWidth);
+    }
+    if (message.functionLocation !== undefined) {
+      writer.uint32(16).int32(message.functionLocation);
+    }
+    if (message.leftPanelOn !== undefined) {
+      writer.uint32(24).bool(message.leftPanelOn);
+    }
+    if (message.rightPanelOn !== undefined) {
+      writer.uint32(32).bool(message.rightPanelOn);
+    }
+    if (message.mobileModeOn !== undefined) {
+      writer.uint32(40).bool(message.mobileModeOn);
+    }
+    if (message.pageHeaderOn !== undefined) {
+      writer.uint32(48).bool(message.pageHeaderOn);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): UserViewerSetting {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseUserViewerSetting();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.viewerWidth = reader.int32();
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.functionLocation = reader.int32() as any;
+          continue;
+        case 3:
+          if (tag !== 24) {
+            break;
+          }
+
+          message.leftPanelOn = reader.bool();
+          continue;
+        case 4:
+          if (tag !== 32) {
+            break;
+          }
+
+          message.rightPanelOn = reader.bool();
+          continue;
+        case 5:
+          if (tag !== 40) {
+            break;
+          }
+
+          message.mobileModeOn = reader.bool();
+          continue;
+        case 6:
+          if (tag !== 48) {
+            break;
+          }
+
+          message.pageHeaderOn = reader.bool();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): UserViewerSetting {
+    return {
+      viewerWidth: isSet(object.viewerWidth) ? globalThis.Number(object.viewerWidth) : undefined,
+      functionLocation: isSet(object.functionLocation) ? functionLocationFromJSON(object.functionLocation) : undefined,
+      leftPanelOn: isSet(object.leftPanelOn) ? globalThis.Boolean(object.leftPanelOn) : undefined,
+      rightPanelOn: isSet(object.rightPanelOn) ? globalThis.Boolean(object.rightPanelOn) : undefined,
+      mobileModeOn: isSet(object.mobileModeOn) ? globalThis.Boolean(object.mobileModeOn) : undefined,
+      pageHeaderOn: isSet(object.pageHeaderOn) ? globalThis.Boolean(object.pageHeaderOn) : undefined,
+    };
+  },
+
+  toJSON(message: UserViewerSetting): unknown {
+    const obj: any = {};
+    if (message.viewerWidth !== undefined) {
+      obj.viewerWidth = Math.round(message.viewerWidth);
+    }
+    if (message.functionLocation !== undefined) {
+      obj.functionLocation = functionLocationToJSON(message.functionLocation);
+    }
+    if (message.leftPanelOn !== undefined) {
+      obj.leftPanelOn = message.leftPanelOn;
+    }
+    if (message.rightPanelOn !== undefined) {
+      obj.rightPanelOn = message.rightPanelOn;
+    }
+    if (message.mobileModeOn !== undefined) {
+      obj.mobileModeOn = message.mobileModeOn;
+    }
+    if (message.pageHeaderOn !== undefined) {
+      obj.pageHeaderOn = message.pageHeaderOn;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<UserViewerSetting>, I>>(base?: I): UserViewerSetting {
+    return UserViewerSetting.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<UserViewerSetting>, I>>(object: I): UserViewerSetting {
+    const message = createBaseUserViewerSetting();
+    message.viewerWidth = object.viewerWidth ?? undefined;
+    message.functionLocation = object.functionLocation ?? undefined;
+    message.leftPanelOn = object.leftPanelOn ?? undefined;
+    message.rightPanelOn = object.rightPanelOn ?? undefined;
+    message.mobileModeOn = object.mobileModeOn ?? undefined;
+    message.pageHeaderOn = object.pageHeaderOn ?? undefined;
     return message;
   },
 };
@@ -1326,7 +1686,7 @@ export const EpisodeProcess = {
 };
 
 function createBaseEpisodeProcessStatus(): EpisodeProcessStatus {
-  return { episodeProcessId: 0, name: "", status: 0 };
+  return { episodeProcessId: 0, name: "", status: 0, feedbackTotalCount: 0, feedbackTodoCount: 0 };
 }
 
 export const EpisodeProcessStatus = {
@@ -1339,6 +1699,12 @@ export const EpisodeProcessStatus = {
     }
     if (message.status !== 0) {
       writer.uint32(24).int32(message.status);
+    }
+    if (message.feedbackTotalCount !== 0) {
+      writer.uint32(32).int32(message.feedbackTotalCount);
+    }
+    if (message.feedbackTodoCount !== 0) {
+      writer.uint32(40).int32(message.feedbackTodoCount);
     }
     return writer;
   },
@@ -1371,6 +1737,20 @@ export const EpisodeProcessStatus = {
 
           message.status = reader.int32() as any;
           continue;
+        case 4:
+          if (tag !== 32) {
+            break;
+          }
+
+          message.feedbackTotalCount = reader.int32();
+          continue;
+        case 5:
+          if (tag !== 40) {
+            break;
+          }
+
+          message.feedbackTodoCount = reader.int32();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -1385,6 +1765,8 @@ export const EpisodeProcessStatus = {
       episodeProcessId: isSet(object.episodeProcessId) ? globalThis.Number(object.episodeProcessId) : 0,
       name: isSet(object.name) ? globalThis.String(object.name) : "",
       status: isSet(object.status) ? statusFromJSON(object.status) : 0,
+      feedbackTotalCount: isSet(object.feedbackTotalCount) ? globalThis.Number(object.feedbackTotalCount) : 0,
+      feedbackTodoCount: isSet(object.feedbackTodoCount) ? globalThis.Number(object.feedbackTodoCount) : 0,
     };
   },
 
@@ -1399,6 +1781,12 @@ export const EpisodeProcessStatus = {
     if (message.status !== undefined) {
       obj.status = statusToJSON(message.status);
     }
+    if (message.feedbackTotalCount !== undefined) {
+      obj.feedbackTotalCount = Math.round(message.feedbackTotalCount);
+    }
+    if (message.feedbackTodoCount !== undefined) {
+      obj.feedbackTodoCount = Math.round(message.feedbackTodoCount);
+    }
     return obj;
   },
 
@@ -1410,12 +1798,14 @@ export const EpisodeProcessStatus = {
     message.episodeProcessId = object.episodeProcessId ?? 0;
     message.name = object.name ?? "";
     message.status = object.status ?? 0;
+    message.feedbackTotalCount = object.feedbackTotalCount ?? 0;
+    message.feedbackTodoCount = object.feedbackTodoCount ?? 0;
     return message;
   },
 };
 
 function createBaseEpisodeViewHistory(): EpisodeViewHistory {
-  return { id: 0, nickname: "", updateTime: undefined };
+  return { id: 0, nickname: "", thumbnailFile: undefined, updateTime: undefined };
 }
 
 export const EpisodeViewHistory = {
@@ -1426,8 +1816,11 @@ export const EpisodeViewHistory = {
     if (message.nickname !== "") {
       writer.uint32(18).string(message.nickname);
     }
+    if (message.thumbnailFile !== undefined) {
+      UploadFile.encode(message.thumbnailFile, writer.uint32(26).fork()).ldelim();
+    }
     if (message.updateTime !== undefined) {
-      Timestamp.encode(toTimestamp(message.updateTime), writer.uint32(26).fork()).ldelim();
+      Timestamp.encode(toTimestamp(message.updateTime), writer.uint32(34).fork()).ldelim();
     }
     return writer;
   },
@@ -1458,6 +1851,13 @@ export const EpisodeViewHistory = {
             break;
           }
 
+          message.thumbnailFile = UploadFile.decode(reader, reader.uint32());
+          continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
           message.updateTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
           continue;
       }
@@ -1473,6 +1873,7 @@ export const EpisodeViewHistory = {
     return {
       id: isSet(object.id) ? globalThis.Number(object.id) : 0,
       nickname: isSet(object.nickname) ? globalThis.String(object.nickname) : "",
+      thumbnailFile: isSet(object.thumbnailFile) ? UploadFile.fromJSON(object.thumbnailFile) : undefined,
       updateTime: isSet(object.updateTime) ? fromJsonTimestamp(object.updateTime) : undefined,
     };
   },
@@ -1484,6 +1885,9 @@ export const EpisodeViewHistory = {
     }
     if (message.nickname !== undefined) {
       obj.nickname = message.nickname;
+    }
+    if (message.thumbnailFile !== undefined) {
+      obj.thumbnailFile = UploadFile.toJSON(message.thumbnailFile);
     }
     if (message.updateTime !== undefined) {
       obj.updateTime = message.updateTime.toISOString();
@@ -1498,6 +1902,9 @@ export const EpisodeViewHistory = {
     const message = createBaseEpisodeViewHistory();
     message.id = object.id ?? 0;
     message.nickname = object.nickname ?? "";
+    message.thumbnailFile = (object.thumbnailFile !== undefined && object.thumbnailFile !== null)
+      ? UploadFile.fromPartial(object.thumbnailFile)
+      : undefined;
     message.updateTime = object.updateTime ?? undefined;
     return message;
   },
@@ -1752,8 +2159,170 @@ export const EpisodePageProcessDetail = {
   },
 };
 
+function createBaseEpisodePageProcessSnapshot(): EpisodePageProcessSnapshot {
+  return {
+    id: 0,
+    episodePageProcessId: 0,
+    status: 0,
+    episodeProcessId: 0,
+    name: "",
+    pageProcessOutputSnapshot: undefined,
+    isView: undefined,
+  };
+}
+
+export const EpisodePageProcessSnapshot = {
+  encode(message: EpisodePageProcessSnapshot, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.id !== 0) {
+      writer.uint32(8).int64(message.id);
+    }
+    if (message.episodePageProcessId !== 0) {
+      writer.uint32(16).int64(message.episodePageProcessId);
+    }
+    if (message.status !== 0) {
+      writer.uint32(24).int32(message.status);
+    }
+    if (message.episodeProcessId !== 0) {
+      writer.uint32(32).int64(message.episodeProcessId);
+    }
+    if (message.name !== "") {
+      writer.uint32(42).string(message.name);
+    }
+    if (message.pageProcessOutputSnapshot !== undefined) {
+      PageProcessOutputSnapshot.encode(message.pageProcessOutputSnapshot, writer.uint32(50).fork()).ldelim();
+    }
+    if (message.isView !== undefined) {
+      writer.uint32(56).bool(message.isView);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): EpisodePageProcessSnapshot {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseEpisodePageProcessSnapshot();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.id = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.episodePageProcessId = longToNumber(reader.int64() as Long);
+          continue;
+        case 3:
+          if (tag !== 24) {
+            break;
+          }
+
+          message.status = reader.int32() as any;
+          continue;
+        case 4:
+          if (tag !== 32) {
+            break;
+          }
+
+          message.episodeProcessId = longToNumber(reader.int64() as Long);
+          continue;
+        case 5:
+          if (tag !== 42) {
+            break;
+          }
+
+          message.name = reader.string();
+          continue;
+        case 6:
+          if (tag !== 50) {
+            break;
+          }
+
+          message.pageProcessOutputSnapshot = PageProcessOutputSnapshot.decode(reader, reader.uint32());
+          continue;
+        case 7:
+          if (tag !== 56) {
+            break;
+          }
+
+          message.isView = reader.bool();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): EpisodePageProcessSnapshot {
+    return {
+      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
+      episodePageProcessId: isSet(object.episodePageProcessId) ? globalThis.Number(object.episodePageProcessId) : 0,
+      status: isSet(object.status) ? statusFromJSON(object.status) : 0,
+      episodeProcessId: isSet(object.episodeProcessId) ? globalThis.Number(object.episodeProcessId) : 0,
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      pageProcessOutputSnapshot: isSet(object.pageProcessOutputSnapshot)
+        ? PageProcessOutputSnapshot.fromJSON(object.pageProcessOutputSnapshot)
+        : undefined,
+      isView: isSet(object.isView) ? globalThis.Boolean(object.isView) : undefined,
+    };
+  },
+
+  toJSON(message: EpisodePageProcessSnapshot): unknown {
+    const obj: any = {};
+    if (message.id !== undefined) {
+      obj.id = Math.round(message.id);
+    }
+    if (message.episodePageProcessId !== undefined) {
+      obj.episodePageProcessId = Math.round(message.episodePageProcessId);
+    }
+    if (message.status !== undefined) {
+      obj.status = statusToJSON(message.status);
+    }
+    if (message.episodeProcessId !== undefined) {
+      obj.episodeProcessId = Math.round(message.episodeProcessId);
+    }
+    if (message.name !== undefined) {
+      obj.name = message.name;
+    }
+    if (message.pageProcessOutputSnapshot !== undefined) {
+      obj.pageProcessOutputSnapshot = PageProcessOutputSnapshot.toJSON(message.pageProcessOutputSnapshot);
+    }
+    if (message.isView !== undefined) {
+      obj.isView = message.isView;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<EpisodePageProcessSnapshot>, I>>(base?: I): EpisodePageProcessSnapshot {
+    return EpisodePageProcessSnapshot.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<EpisodePageProcessSnapshot>, I>>(object: I): EpisodePageProcessSnapshot {
+    const message = createBaseEpisodePageProcessSnapshot();
+    message.id = object.id ?? 0;
+    message.episodePageProcessId = object.episodePageProcessId ?? 0;
+    message.status = object.status ?? 0;
+    message.episodeProcessId = object.episodeProcessId ?? 0;
+    message.name = object.name ?? "";
+    message.pageProcessOutputSnapshot =
+      (object.pageProcessOutputSnapshot !== undefined && object.pageProcessOutputSnapshot !== null)
+        ? PageProcessOutputSnapshot.fromPartial(object.pageProcessOutputSnapshot)
+        : undefined;
+    message.isView = object.isView ?? undefined;
+    return message;
+  },
+};
+
 function createBaseEpisodePage(): EpisodePage {
-  return { id: 0, rating: 0, status: 0, cutCount: undefined };
+  return { id: 0, rating: 0, status: 0, cutCount: undefined, createTime: undefined };
 }
 
 export const EpisodePage = {
@@ -1769,6 +2338,9 @@ export const EpisodePage = {
     }
     if (message.cutCount !== undefined) {
       writer.uint32(32).int32(message.cutCount);
+    }
+    if (message.createTime !== undefined) {
+      Timestamp.encode(toTimestamp(message.createTime), writer.uint32(82).fork()).ldelim();
     }
     return writer;
   },
@@ -1808,6 +2380,13 @@ export const EpisodePage = {
 
           message.cutCount = reader.int32();
           continue;
+        case 10:
+          if (tag !== 82) {
+            break;
+          }
+
+          message.createTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -1823,6 +2402,7 @@ export const EpisodePage = {
       rating: isSet(object.rating) ? globalThis.Number(object.rating) : 0,
       status: isSet(object.status) ? statusFromJSON(object.status) : 0,
       cutCount: isSet(object.cutCount) ? globalThis.Number(object.cutCount) : undefined,
+      createTime: isSet(object.createTime) ? fromJsonTimestamp(object.createTime) : undefined,
     };
   },
 
@@ -1840,6 +2420,9 @@ export const EpisodePage = {
     if (message.cutCount !== undefined) {
       obj.cutCount = Math.round(message.cutCount);
     }
+    if (message.createTime !== undefined) {
+      obj.createTime = message.createTime.toISOString();
+    }
     return obj;
   },
 
@@ -1852,6 +2435,7 @@ export const EpisodePage = {
     message.rating = object.rating ?? 0;
     message.status = object.status ?? 0;
     message.cutCount = object.cutCount ?? undefined;
+    message.createTime = object.createTime ?? undefined;
     return message;
   },
 };
@@ -1866,6 +2450,7 @@ function createBaseEpisodePageDetail(): EpisodePageDetail {
     completeEpisodeProcessCount: 0,
     episodePageProcessDetails: [],
     isView: undefined,
+    createTime: undefined,
   };
 }
 
@@ -1894,6 +2479,9 @@ export const EpisodePageDetail = {
     }
     if (message.isView !== undefined) {
       writer.uint32(64).bool(message.isView);
+    }
+    if (message.createTime !== undefined) {
+      Timestamp.encode(toTimestamp(message.createTime), writer.uint32(82).fork()).ldelim();
     }
     return writer;
   },
@@ -1961,6 +2549,13 @@ export const EpisodePageDetail = {
 
           message.isView = reader.bool();
           continue;
+        case 10:
+          if (tag !== 82) {
+            break;
+          }
+
+          message.createTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -1986,6 +2581,7 @@ export const EpisodePageDetail = {
         ? object.episodePageProcessDetails.map((e: any) => EpisodePageProcessDetail.fromJSON(e))
         : [],
       isView: isSet(object.isView) ? globalThis.Boolean(object.isView) : undefined,
+      createTime: isSet(object.createTime) ? fromJsonTimestamp(object.createTime) : undefined,
     };
   },
 
@@ -2015,6 +2611,9 @@ export const EpisodePageDetail = {
     if (message.isView !== undefined) {
       obj.isView = message.isView;
     }
+    if (message.createTime !== undefined) {
+      obj.createTime = message.createTime.toISOString();
+    }
     return obj;
   },
 
@@ -2032,12 +2631,175 @@ export const EpisodePageDetail = {
     message.episodePageProcessDetails =
       object.episodePageProcessDetails?.map((e) => EpisodePageProcessDetail.fromPartial(e)) || [];
     message.isView = object.isView ?? undefined;
+    message.createTime = object.createTime ?? undefined;
+    return message;
+  },
+};
+
+function createBaseEpisodePageSnapshot(): EpisodePageSnapshot {
+  return {
+    id: 0,
+    episodePageId: 0,
+    rating: 0,
+    status: 0,
+    cutCount: undefined,
+    episodePageProcessSnapshot: undefined,
+    isView: undefined,
+  };
+}
+
+export const EpisodePageSnapshot = {
+  encode(message: EpisodePageSnapshot, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.id !== 0) {
+      writer.uint32(8).int64(message.id);
+    }
+    if (message.episodePageId !== 0) {
+      writer.uint32(16).int64(message.episodePageId);
+    }
+    if (message.rating !== 0) {
+      writer.uint32(24).int64(message.rating);
+    }
+    if (message.status !== 0) {
+      writer.uint32(32).int32(message.status);
+    }
+    if (message.cutCount !== undefined) {
+      writer.uint32(40).int32(message.cutCount);
+    }
+    if (message.episodePageProcessSnapshot !== undefined) {
+      EpisodePageProcessSnapshot.encode(message.episodePageProcessSnapshot, writer.uint32(50).fork()).ldelim();
+    }
+    if (message.isView !== undefined) {
+      writer.uint32(56).bool(message.isView);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): EpisodePageSnapshot {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseEpisodePageSnapshot();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.id = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.episodePageId = longToNumber(reader.int64() as Long);
+          continue;
+        case 3:
+          if (tag !== 24) {
+            break;
+          }
+
+          message.rating = longToNumber(reader.int64() as Long);
+          continue;
+        case 4:
+          if (tag !== 32) {
+            break;
+          }
+
+          message.status = reader.int32() as any;
+          continue;
+        case 5:
+          if (tag !== 40) {
+            break;
+          }
+
+          message.cutCount = reader.int32();
+          continue;
+        case 6:
+          if (tag !== 50) {
+            break;
+          }
+
+          message.episodePageProcessSnapshot = EpisodePageProcessSnapshot.decode(reader, reader.uint32());
+          continue;
+        case 7:
+          if (tag !== 56) {
+            break;
+          }
+
+          message.isView = reader.bool();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): EpisodePageSnapshot {
+    return {
+      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
+      episodePageId: isSet(object.episodePageId) ? globalThis.Number(object.episodePageId) : 0,
+      rating: isSet(object.rating) ? globalThis.Number(object.rating) : 0,
+      status: isSet(object.status) ? statusFromJSON(object.status) : 0,
+      cutCount: isSet(object.cutCount) ? globalThis.Number(object.cutCount) : undefined,
+      episodePageProcessSnapshot: isSet(object.episodePageProcessSnapshot)
+        ? EpisodePageProcessSnapshot.fromJSON(object.episodePageProcessSnapshot)
+        : undefined,
+      isView: isSet(object.isView) ? globalThis.Boolean(object.isView) : undefined,
+    };
+  },
+
+  toJSON(message: EpisodePageSnapshot): unknown {
+    const obj: any = {};
+    if (message.id !== undefined) {
+      obj.id = Math.round(message.id);
+    }
+    if (message.episodePageId !== undefined) {
+      obj.episodePageId = Math.round(message.episodePageId);
+    }
+    if (message.rating !== undefined) {
+      obj.rating = Math.round(message.rating);
+    }
+    if (message.status !== undefined) {
+      obj.status = statusToJSON(message.status);
+    }
+    if (message.cutCount !== undefined) {
+      obj.cutCount = Math.round(message.cutCount);
+    }
+    if (message.episodePageProcessSnapshot !== undefined) {
+      obj.episodePageProcessSnapshot = EpisodePageProcessSnapshot.toJSON(message.episodePageProcessSnapshot);
+    }
+    if (message.isView !== undefined) {
+      obj.isView = message.isView;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<EpisodePageSnapshot>, I>>(base?: I): EpisodePageSnapshot {
+    return EpisodePageSnapshot.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<EpisodePageSnapshot>, I>>(object: I): EpisodePageSnapshot {
+    const message = createBaseEpisodePageSnapshot();
+    message.id = object.id ?? 0;
+    message.episodePageId = object.episodePageId ?? 0;
+    message.rating = object.rating ?? 0;
+    message.status = object.status ?? 0;
+    message.cutCount = object.cutCount ?? undefined;
+    message.episodePageProcessSnapshot =
+      (object.episodePageProcessSnapshot !== undefined && object.episodePageProcessSnapshot !== null)
+        ? EpisodePageProcessSnapshot.fromPartial(object.episodePageProcessSnapshot)
+        : undefined;
+    message.isView = object.isView ?? undefined;
     return message;
   },
 };
 
 function createBasePageProcessOutput(): PageProcessOutput {
-  return { id: 0, version: 0, image: "", filename: "" };
+  return { id: 0, version: 0, image: "", filename: "", isCompleted: false };
 }
 
 export const PageProcessOutput = {
@@ -2053,6 +2815,9 @@ export const PageProcessOutput = {
     }
     if (message.filename !== "") {
       writer.uint32(34).string(message.filename);
+    }
+    if (message.isCompleted !== false) {
+      writer.uint32(40).bool(message.isCompleted);
     }
     return writer;
   },
@@ -2092,6 +2857,13 @@ export const PageProcessOutput = {
 
           message.filename = reader.string();
           continue;
+        case 5:
+          if (tag !== 40) {
+            break;
+          }
+
+          message.isCompleted = reader.bool();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -2107,6 +2879,7 @@ export const PageProcessOutput = {
       version: isSet(object.version) ? globalThis.Number(object.version) : 0,
       image: isSet(object.image) ? globalThis.String(object.image) : "",
       filename: isSet(object.filename) ? globalThis.String(object.filename) : "",
+      isCompleted: isSet(object.isCompleted) ? globalThis.Boolean(object.isCompleted) : false,
     };
   },
 
@@ -2124,6 +2897,9 @@ export const PageProcessOutput = {
     if (message.filename !== undefined) {
       obj.filename = message.filename;
     }
+    if (message.isCompleted !== undefined) {
+      obj.isCompleted = message.isCompleted;
+    }
     return obj;
   },
 
@@ -2136,6 +2912,7 @@ export const PageProcessOutput = {
     message.version = object.version ?? 0;
     message.image = object.image ?? "";
     message.filename = object.filename ?? "";
+    message.isCompleted = object.isCompleted ?? false;
     return message;
   },
 };
@@ -2146,13 +2923,14 @@ function createBasePageProcessOutputDetail(): PageProcessOutputDetail {
     version: 0,
     image: "",
     filename: "",
-    myReaction: undefined,
-    outputReactionStatistics: [],
+    isCompleted: false,
     isView: undefined,
     latestVersion: false,
     uploadFile: undefined,
     downscaledUploadFile: undefined,
     compressedUploadFile: undefined,
+    myReaction: undefined,
+    outputReactionStatistics: [],
   };
 }
 
@@ -2170,26 +2948,29 @@ export const PageProcessOutputDetail = {
     if (message.filename !== "") {
       writer.uint32(34).string(message.filename);
     }
-    if (message.myReaction !== undefined) {
-      OutputReaction.encode(message.myReaction, writer.uint32(42).fork()).ldelim();
-    }
-    for (const v of message.outputReactionStatistics) {
-      OutputReactionStatistic.encode(v!, writer.uint32(50).fork()).ldelim();
+    if (message.isCompleted !== false) {
+      writer.uint32(40).bool(message.isCompleted);
     }
     if (message.isView !== undefined) {
-      writer.uint32(56).bool(message.isView);
+      writer.uint32(48).bool(message.isView);
     }
     if (message.latestVersion !== false) {
-      writer.uint32(64).bool(message.latestVersion);
+      writer.uint32(56).bool(message.latestVersion);
     }
     if (message.uploadFile !== undefined) {
-      UploadFile.encode(message.uploadFile, writer.uint32(74).fork()).ldelim();
+      UploadFile.encode(message.uploadFile, writer.uint32(82).fork()).ldelim();
     }
     if (message.downscaledUploadFile !== undefined) {
-      UploadFile.encode(message.downscaledUploadFile, writer.uint32(82).fork()).ldelim();
+      UploadFile.encode(message.downscaledUploadFile, writer.uint32(90).fork()).ldelim();
     }
     if (message.compressedUploadFile !== undefined) {
-      UploadFile.encode(message.compressedUploadFile, writer.uint32(90).fork()).ldelim();
+      UploadFile.encode(message.compressedUploadFile, writer.uint32(98).fork()).ldelim();
+    }
+    if (message.myReaction !== undefined) {
+      OutputReaction.encode(message.myReaction, writer.uint32(162).fork()).ldelim();
+    }
+    for (const v of message.outputReactionStatistics) {
+      OutputReactionStatistic.encode(v!, writer.uint32(170).fork()).ldelim();
     }
     return writer;
   },
@@ -2230,53 +3011,60 @@ export const PageProcessOutputDetail = {
           message.filename = reader.string();
           continue;
         case 5:
-          if (tag !== 42) {
+          if (tag !== 40) {
             break;
           }
 
-          message.myReaction = OutputReaction.decode(reader, reader.uint32());
+          message.isCompleted = reader.bool();
           continue;
         case 6:
-          if (tag !== 50) {
+          if (tag !== 48) {
             break;
           }
 
-          message.outputReactionStatistics.push(OutputReactionStatistic.decode(reader, reader.uint32()));
+          message.isView = reader.bool();
           continue;
         case 7:
           if (tag !== 56) {
             break;
           }
 
-          message.isView = reader.bool();
-          continue;
-        case 8:
-          if (tag !== 64) {
-            break;
-          }
-
           message.latestVersion = reader.bool();
-          continue;
-        case 9:
-          if (tag !== 74) {
-            break;
-          }
-
-          message.uploadFile = UploadFile.decode(reader, reader.uint32());
           continue;
         case 10:
           if (tag !== 82) {
             break;
           }
 
-          message.downscaledUploadFile = UploadFile.decode(reader, reader.uint32());
+          message.uploadFile = UploadFile.decode(reader, reader.uint32());
           continue;
         case 11:
           if (tag !== 90) {
             break;
           }
 
+          message.downscaledUploadFile = UploadFile.decode(reader, reader.uint32());
+          continue;
+        case 12:
+          if (tag !== 98) {
+            break;
+          }
+
           message.compressedUploadFile = UploadFile.decode(reader, reader.uint32());
+          continue;
+        case 20:
+          if (tag !== 162) {
+            break;
+          }
+
+          message.myReaction = OutputReaction.decode(reader, reader.uint32());
+          continue;
+        case 21:
+          if (tag !== 170) {
+            break;
+          }
+
+          message.outputReactionStatistics.push(OutputReactionStatistic.decode(reader, reader.uint32()));
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -2293,10 +3081,7 @@ export const PageProcessOutputDetail = {
       version: isSet(object.version) ? globalThis.Number(object.version) : 0,
       image: isSet(object.image) ? globalThis.String(object.image) : "",
       filename: isSet(object.filename) ? globalThis.String(object.filename) : "",
-      myReaction: isSet(object.myReaction) ? OutputReaction.fromJSON(object.myReaction) : undefined,
-      outputReactionStatistics: globalThis.Array.isArray(object?.outputReactionStatistics)
-        ? object.outputReactionStatistics.map((e: any) => OutputReactionStatistic.fromJSON(e))
-        : [],
+      isCompleted: isSet(object.isCompleted) ? globalThis.Boolean(object.isCompleted) : false,
       isView: isSet(object.isView) ? globalThis.Boolean(object.isView) : undefined,
       latestVersion: isSet(object.latestVersion) ? globalThis.Boolean(object.latestVersion) : false,
       uploadFile: isSet(object.uploadFile) ? UploadFile.fromJSON(object.uploadFile) : undefined,
@@ -2306,6 +3091,10 @@ export const PageProcessOutputDetail = {
       compressedUploadFile: isSet(object.compressedUploadFile)
         ? UploadFile.fromJSON(object.compressedUploadFile)
         : undefined,
+      myReaction: isSet(object.myReaction) ? OutputReaction.fromJSON(object.myReaction) : undefined,
+      outputReactionStatistics: globalThis.Array.isArray(object?.outputReactionStatistics)
+        ? object.outputReactionStatistics.map((e: any) => OutputReactionStatistic.fromJSON(e))
+        : [],
     };
   },
 
@@ -2323,11 +3112,234 @@ export const PageProcessOutputDetail = {
     if (message.filename !== undefined) {
       obj.filename = message.filename;
     }
+    if (message.isCompleted !== undefined) {
+      obj.isCompleted = message.isCompleted;
+    }
+    if (message.isView !== undefined) {
+      obj.isView = message.isView;
+    }
+    if (message.latestVersion !== undefined) {
+      obj.latestVersion = message.latestVersion;
+    }
+    if (message.uploadFile !== undefined) {
+      obj.uploadFile = UploadFile.toJSON(message.uploadFile);
+    }
+    if (message.downscaledUploadFile !== undefined) {
+      obj.downscaledUploadFile = UploadFile.toJSON(message.downscaledUploadFile);
+    }
+    if (message.compressedUploadFile !== undefined) {
+      obj.compressedUploadFile = UploadFile.toJSON(message.compressedUploadFile);
+    }
     if (message.myReaction !== undefined) {
       obj.myReaction = OutputReaction.toJSON(message.myReaction);
     }
     if (message.outputReactionStatistics?.length) {
       obj.outputReactionStatistics = message.outputReactionStatistics.map((e) => OutputReactionStatistic.toJSON(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<PageProcessOutputDetail>, I>>(base?: I): PageProcessOutputDetail {
+    return PageProcessOutputDetail.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<PageProcessOutputDetail>, I>>(object: I): PageProcessOutputDetail {
+    const message = createBasePageProcessOutputDetail();
+    message.id = object.id ?? 0;
+    message.version = object.version ?? 0;
+    message.image = object.image ?? "";
+    message.filename = object.filename ?? "";
+    message.isCompleted = object.isCompleted ?? false;
+    message.isView = object.isView ?? undefined;
+    message.latestVersion = object.latestVersion ?? false;
+    message.uploadFile = (object.uploadFile !== undefined && object.uploadFile !== null)
+      ? UploadFile.fromPartial(object.uploadFile)
+      : undefined;
+    message.downscaledUploadFile = (object.downscaledUploadFile !== undefined && object.downscaledUploadFile !== null)
+      ? UploadFile.fromPartial(object.downscaledUploadFile)
+      : undefined;
+    message.compressedUploadFile = (object.compressedUploadFile !== undefined && object.compressedUploadFile !== null)
+      ? UploadFile.fromPartial(object.compressedUploadFile)
+      : undefined;
+    message.myReaction = (object.myReaction !== undefined && object.myReaction !== null)
+      ? OutputReaction.fromPartial(object.myReaction)
+      : undefined;
+    message.outputReactionStatistics =
+      object.outputReactionStatistics?.map((e) => OutputReactionStatistic.fromPartial(e)) || [];
+    return message;
+  },
+};
+
+function createBasePageProcessOutputSnapshot(): PageProcessOutputSnapshot {
+  return {
+    id: 0,
+    pageProcessOutputId: 0,
+    version: 0,
+    image: "",
+    filename: "",
+    isView: undefined,
+    latestVersion: false,
+    uploadFile: undefined,
+    downscaledUploadFile: undefined,
+    compressedUploadFile: undefined,
+  };
+}
+
+export const PageProcessOutputSnapshot = {
+  encode(message: PageProcessOutputSnapshot, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.id !== 0) {
+      writer.uint32(8).int64(message.id);
+    }
+    if (message.pageProcessOutputId !== 0) {
+      writer.uint32(16).int64(message.pageProcessOutputId);
+    }
+    if (message.version !== 0) {
+      writer.uint32(24).int32(message.version);
+    }
+    if (message.image !== "") {
+      writer.uint32(34).string(message.image);
+    }
+    if (message.filename !== "") {
+      writer.uint32(42).string(message.filename);
+    }
+    if (message.isView !== undefined) {
+      writer.uint32(48).bool(message.isView);
+    }
+    if (message.latestVersion !== false) {
+      writer.uint32(56).bool(message.latestVersion);
+    }
+    if (message.uploadFile !== undefined) {
+      UploadFile.encode(message.uploadFile, writer.uint32(66).fork()).ldelim();
+    }
+    if (message.downscaledUploadFile !== undefined) {
+      UploadFile.encode(message.downscaledUploadFile, writer.uint32(74).fork()).ldelim();
+    }
+    if (message.compressedUploadFile !== undefined) {
+      UploadFile.encode(message.compressedUploadFile, writer.uint32(82).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): PageProcessOutputSnapshot {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBasePageProcessOutputSnapshot();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.id = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.pageProcessOutputId = longToNumber(reader.int64() as Long);
+          continue;
+        case 3:
+          if (tag !== 24) {
+            break;
+          }
+
+          message.version = reader.int32();
+          continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.image = reader.string();
+          continue;
+        case 5:
+          if (tag !== 42) {
+            break;
+          }
+
+          message.filename = reader.string();
+          continue;
+        case 6:
+          if (tag !== 48) {
+            break;
+          }
+
+          message.isView = reader.bool();
+          continue;
+        case 7:
+          if (tag !== 56) {
+            break;
+          }
+
+          message.latestVersion = reader.bool();
+          continue;
+        case 8:
+          if (tag !== 66) {
+            break;
+          }
+
+          message.uploadFile = UploadFile.decode(reader, reader.uint32());
+          continue;
+        case 9:
+          if (tag !== 74) {
+            break;
+          }
+
+          message.downscaledUploadFile = UploadFile.decode(reader, reader.uint32());
+          continue;
+        case 10:
+          if (tag !== 82) {
+            break;
+          }
+
+          message.compressedUploadFile = UploadFile.decode(reader, reader.uint32());
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): PageProcessOutputSnapshot {
+    return {
+      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
+      pageProcessOutputId: isSet(object.pageProcessOutputId) ? globalThis.Number(object.pageProcessOutputId) : 0,
+      version: isSet(object.version) ? globalThis.Number(object.version) : 0,
+      image: isSet(object.image) ? globalThis.String(object.image) : "",
+      filename: isSet(object.filename) ? globalThis.String(object.filename) : "",
+      isView: isSet(object.isView) ? globalThis.Boolean(object.isView) : undefined,
+      latestVersion: isSet(object.latestVersion) ? globalThis.Boolean(object.latestVersion) : false,
+      uploadFile: isSet(object.uploadFile) ? UploadFile.fromJSON(object.uploadFile) : undefined,
+      downscaledUploadFile: isSet(object.downscaledUploadFile)
+        ? UploadFile.fromJSON(object.downscaledUploadFile)
+        : undefined,
+      compressedUploadFile: isSet(object.compressedUploadFile)
+        ? UploadFile.fromJSON(object.compressedUploadFile)
+        : undefined,
+    };
+  },
+
+  toJSON(message: PageProcessOutputSnapshot): unknown {
+    const obj: any = {};
+    if (message.id !== undefined) {
+      obj.id = Math.round(message.id);
+    }
+    if (message.pageProcessOutputId !== undefined) {
+      obj.pageProcessOutputId = Math.round(message.pageProcessOutputId);
+    }
+    if (message.version !== undefined) {
+      obj.version = Math.round(message.version);
+    }
+    if (message.image !== undefined) {
+      obj.image = message.image;
+    }
+    if (message.filename !== undefined) {
+      obj.filename = message.filename;
     }
     if (message.isView !== undefined) {
       obj.isView = message.isView;
@@ -2347,20 +3359,16 @@ export const PageProcessOutputDetail = {
     return obj;
   },
 
-  create<I extends Exact<DeepPartial<PageProcessOutputDetail>, I>>(base?: I): PageProcessOutputDetail {
-    return PageProcessOutputDetail.fromPartial(base ?? ({} as any));
+  create<I extends Exact<DeepPartial<PageProcessOutputSnapshot>, I>>(base?: I): PageProcessOutputSnapshot {
+    return PageProcessOutputSnapshot.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<PageProcessOutputDetail>, I>>(object: I): PageProcessOutputDetail {
-    const message = createBasePageProcessOutputDetail();
+  fromPartial<I extends Exact<DeepPartial<PageProcessOutputSnapshot>, I>>(object: I): PageProcessOutputSnapshot {
+    const message = createBasePageProcessOutputSnapshot();
     message.id = object.id ?? 0;
+    message.pageProcessOutputId = object.pageProcessOutputId ?? 0;
     message.version = object.version ?? 0;
     message.image = object.image ?? "";
     message.filename = object.filename ?? "";
-    message.myReaction = (object.myReaction !== undefined && object.myReaction !== null)
-      ? OutputReaction.fromPartial(object.myReaction)
-      : undefined;
-    message.outputReactionStatistics =
-      object.outputReactionStatistics?.map((e) => OutputReactionStatistic.fromPartial(e)) || [];
     message.isView = object.isView ?? undefined;
     message.latestVersion = object.latestVersion ?? false;
     message.uploadFile = (object.uploadFile !== undefined && object.uploadFile !== null)
@@ -2525,13 +3533,13 @@ export const OutputReactionStatistic = {
 };
 
 function createBasePublishLink(): PublishLink {
-  return { id: 0, expireTime: "", password: "" };
+  return { uid: "", expireTime: "", password: "" };
 }
 
 export const PublishLink = {
   encode(message: PublishLink, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.id !== 0) {
-      writer.uint32(8).int64(message.id);
+    if (message.uid !== "") {
+      writer.uint32(10).string(message.uid);
     }
     if (message.expireTime !== "") {
       writer.uint32(18).string(message.expireTime);
@@ -2550,11 +3558,11 @@ export const PublishLink = {
       const tag = reader.uint32();
       switch (tag >>> 3) {
         case 1:
-          if (tag !== 8) {
+          if (tag !== 10) {
             break;
           }
 
-          message.id = longToNumber(reader.int64() as Long);
+          message.uid = reader.string();
           continue;
         case 2:
           if (tag !== 18) {
@@ -2581,7 +3589,7 @@ export const PublishLink = {
 
   fromJSON(object: any): PublishLink {
     return {
-      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
+      uid: isSet(object.uid) ? globalThis.String(object.uid) : "",
       expireTime: isSet(object.expireTime) ? globalThis.String(object.expireTime) : "",
       password: isSet(object.password) ? globalThis.String(object.password) : "",
     };
@@ -2589,8 +3597,8 @@ export const PublishLink = {
 
   toJSON(message: PublishLink): unknown {
     const obj: any = {};
-    if (message.id !== undefined) {
-      obj.id = Math.round(message.id);
+    if (message.uid !== undefined) {
+      obj.uid = message.uid;
     }
     if (message.expireTime !== undefined) {
       obj.expireTime = message.expireTime;
@@ -2606,7 +3614,7 @@ export const PublishLink = {
   },
   fromPartial<I extends Exact<DeepPartial<PublishLink>, I>>(object: I): PublishLink {
     const message = createBasePublishLink();
-    message.id = object.id ?? 0;
+    message.uid = object.uid ?? "";
     message.expireTime = object.expireTime ?? "";
     message.password = object.password ?? "";
     return message;
@@ -4453,6 +5461,155 @@ export const PageProcessIdWithType = {
     const message = createBasePageProcessIdWithType();
     message.pageProcessId = object.pageProcessId ?? undefined;
     message.createType = object.createType ?? 0;
+    return message;
+  },
+};
+
+function createBaseEpisodeSnapshot(): EpisodeSnapshot {
+  return { id: 0, title: "", description: undefined, status: 0, cutCount: undefined, code: "", createTime: undefined };
+}
+
+export const EpisodeSnapshot = {
+  encode(message: EpisodeSnapshot, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.id !== 0) {
+      writer.uint32(8).int64(message.id);
+    }
+    if (message.title !== "") {
+      writer.uint32(18).string(message.title);
+    }
+    if (message.description !== undefined) {
+      writer.uint32(26).string(message.description);
+    }
+    if (message.status !== 0) {
+      writer.uint32(32).int32(message.status);
+    }
+    if (message.cutCount !== undefined) {
+      writer.uint32(40).int32(message.cutCount);
+    }
+    if (message.code !== "") {
+      writer.uint32(50).string(message.code);
+    }
+    if (message.createTime !== undefined) {
+      Timestamp.encode(toTimestamp(message.createTime), writer.uint32(90).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): EpisodeSnapshot {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseEpisodeSnapshot();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.id = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.title = reader.string();
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.description = reader.string();
+          continue;
+        case 4:
+          if (tag !== 32) {
+            break;
+          }
+
+          message.status = reader.int32() as any;
+          continue;
+        case 5:
+          if (tag !== 40) {
+            break;
+          }
+
+          message.cutCount = reader.int32();
+          continue;
+        case 6:
+          if (tag !== 50) {
+            break;
+          }
+
+          message.code = reader.string();
+          continue;
+        case 11:
+          if (tag !== 90) {
+            break;
+          }
+
+          message.createTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): EpisodeSnapshot {
+    return {
+      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
+      title: isSet(object.title) ? globalThis.String(object.title) : "",
+      description: isSet(object.description) ? globalThis.String(object.description) : undefined,
+      status: isSet(object.status) ? statusFromJSON(object.status) : 0,
+      cutCount: isSet(object.cutCount) ? globalThis.Number(object.cutCount) : undefined,
+      code: isSet(object.code) ? globalThis.String(object.code) : "",
+      createTime: isSet(object.createTime) ? fromJsonTimestamp(object.createTime) : undefined,
+    };
+  },
+
+  toJSON(message: EpisodeSnapshot): unknown {
+    const obj: any = {};
+    if (message.id !== undefined) {
+      obj.id = Math.round(message.id);
+    }
+    if (message.title !== undefined) {
+      obj.title = message.title;
+    }
+    if (message.description !== undefined) {
+      obj.description = message.description;
+    }
+    if (message.status !== undefined) {
+      obj.status = statusToJSON(message.status);
+    }
+    if (message.cutCount !== undefined) {
+      obj.cutCount = Math.round(message.cutCount);
+    }
+    if (message.code !== undefined) {
+      obj.code = message.code;
+    }
+    if (message.createTime !== undefined) {
+      obj.createTime = message.createTime.toISOString();
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<EpisodeSnapshot>, I>>(base?: I): EpisodeSnapshot {
+    return EpisodeSnapshot.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<EpisodeSnapshot>, I>>(object: I): EpisodeSnapshot {
+    const message = createBaseEpisodeSnapshot();
+    message.id = object.id ?? 0;
+    message.title = object.title ?? "";
+    message.description = object.description ?? undefined;
+    message.status = object.status ?? 0;
+    message.cutCount = object.cutCount ?? undefined;
+    message.code = object.code ?? "";
+    message.createTime = object.createTime ?? undefined;
     return message;
   },
 };

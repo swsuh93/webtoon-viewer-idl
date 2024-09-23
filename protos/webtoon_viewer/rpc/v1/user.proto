@@ -4,11 +4,26 @@ package webtoon_viewer.rpc.v1;
 import "google/api/annotations.proto";
 import "google/protobuf/empty.proto";
 import "webtoon_viewer/rpc/v1/types.proto";
+import "webtoon_viewer/rpc/v1/file.proto";
 
 service UserService {
     rpc CreateUser(CreateUserRequest) returns (User) {
         option (google.api.http) = {
             post: "/v1/users"
+            body: "*"
+        };
+    };
+
+    rpc UpdateUserPassword(UpdateUserPasswordRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            patch: "/v1/users/password"
+            body: "*"
+        };
+    };
+
+    rpc UpdateUserThumbnail(UpdateUserThumbnailRequest) returns (User) {
+        option (google.api.http) = {
+            patch: "/v1/users/thumbnail"
             body: "*"
         };
     };
@@ -32,6 +47,13 @@ service UserService {
             body: "*"
 		};
 	};
+
+    rpc UpdateUserSetting(UpdateUserSettingRequest) returns (User) {
+        option (google.api.http) = {
+            patch: "/v1/users/setting"
+            body: "*"
+        };
+    }
 }
 
 message CreateUserRequest {
@@ -41,6 +63,18 @@ message CreateUserRequest {
     string password = 2;
     // 회원 닉네임
     string nickname = 3;
+}
+
+message UpdateUserPasswordRequest {
+    // 이전 비밀번호
+    string before_password = 2;
+    // 신규 비밀번호
+    string new_password = 3;
+}
+
+message UpdateUserThumbnailRequest {
+    // 썸네일 이미지
+    optional File image = 2;
 }
 
 message LoginRequest {
@@ -66,4 +100,9 @@ message RefreshAccessTokenRequest {
 message RefreshAccessTokenResponse {
 	string access_token = 1;
 	string refresh_token = 2;
+}
+
+message UpdateUserSettingRequest {
+    int64 user_id = 1;
+    optional UserViewerSetting user_viewer_setting = 2;
 }

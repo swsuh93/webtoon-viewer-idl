@@ -10,6 +10,7 @@ export enum Status {
   PENDING = 0,
   PROCESS = 1,
   COMPLETE = 2,
+  INACTIVE = 3,
   UNRECOGNIZED = -1,
 }
 
@@ -24,6 +25,9 @@ export function statusFromJSON(object: any): Status {
     case 2:
     case "COMPLETE":
       return Status.COMPLETE;
+    case 3:
+    case "INACTIVE":
+      return Status.INACTIVE;
     case -1:
     case "UNRECOGNIZED":
     default:
@@ -39,6 +43,8 @@ export function statusToJSON(object: Status): number {
       return 1;
     case Status.COMPLETE:
       return 2;
+    case Status.INACTIVE:
+      return 3;
     case Status.UNRECOGNIZED:
     default:
       return -1;
@@ -300,6 +306,7 @@ export enum ProjectHistoryTarget {
   PROJECT_HISTORY_TARGET_PAGE_PROCESS = 5,
   PROJECT_HISTORY_TARGET_PAGE_PROCESS_OUTPUT = 6,
   PROJECT_HISTORY_TARGET_FEEDBACK = 7,
+  PROJECT_HISTORY_TARGET_EPISODE_SNAPSHOT = 8,
   UNRECOGNIZED = -1,
 }
 
@@ -329,6 +336,9 @@ export function projectHistoryTargetFromJSON(object: any): ProjectHistoryTarget 
     case 7:
     case "PROJECT_HISTORY_TARGET_FEEDBACK":
       return ProjectHistoryTarget.PROJECT_HISTORY_TARGET_FEEDBACK;
+    case 8:
+    case "PROJECT_HISTORY_TARGET_EPISODE_SNAPSHOT":
+      return ProjectHistoryTarget.PROJECT_HISTORY_TARGET_EPISODE_SNAPSHOT;
     case -1:
     case "UNRECOGNIZED":
     default:
@@ -354,6 +364,8 @@ export function projectHistoryTargetToJSON(object: ProjectHistoryTarget): number
       return 6;
     case ProjectHistoryTarget.PROJECT_HISTORY_TARGET_FEEDBACK:
       return 7;
+    case ProjectHistoryTarget.PROJECT_HISTORY_TARGET_EPISODE_SNAPSHOT:
+      return 8;
     case ProjectHistoryTarget.UNRECOGNIZED:
     default:
       return -1;
@@ -460,6 +472,45 @@ export function pageProcessOutputCreateTypeToJSON(object: PageProcessOutputCreat
     case PageProcessOutputCreateType.IGNORE:
       return 99;
     case PageProcessOutputCreateType.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}
+
+export enum FunctionLocation {
+  FUNCTION_LOCATION_LEFT = 0,
+  FUNCTION_LOCATION_RIGHT = 1,
+  FUNCTION_LOCATION_BOTTOM = 2,
+  UNRECOGNIZED = -1,
+}
+
+export function functionLocationFromJSON(object: any): FunctionLocation {
+  switch (object) {
+    case 0:
+    case "FUNCTION_LOCATION_LEFT":
+      return FunctionLocation.FUNCTION_LOCATION_LEFT;
+    case 1:
+    case "FUNCTION_LOCATION_RIGHT":
+      return FunctionLocation.FUNCTION_LOCATION_RIGHT;
+    case 2:
+    case "FUNCTION_LOCATION_BOTTOM":
+      return FunctionLocation.FUNCTION_LOCATION_BOTTOM;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return FunctionLocation.UNRECOGNIZED;
+  }
+}
+
+export function functionLocationToJSON(object: FunctionLocation): number {
+  switch (object) {
+    case FunctionLocation.FUNCTION_LOCATION_LEFT:
+      return 0;
+    case FunctionLocation.FUNCTION_LOCATION_RIGHT:
+      return 1;
+    case FunctionLocation.FUNCTION_LOCATION_BOTTOM:
+      return 2;
+    case FunctionLocation.UNRECOGNIZED:
     default:
       return -1;
   }

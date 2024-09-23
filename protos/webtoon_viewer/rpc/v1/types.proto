@@ -13,6 +13,25 @@ message User {
     string email = 2;
     // 회원 닉네임
     string nickname = 3;
+
+    // 회원 썸네일 이미지 
+    optional UploadFile thumbnail_file = 9;
+
+    optional UserSetting user_setting = 10;
+}
+
+message UserSetting {
+    int64 id = 1;
+    optional UserViewerSetting user_viewer_setting = 2;
+}
+
+message UserViewerSetting {
+    optional int32 viewer_width = 1;
+    optional FunctionLocation function_location = 2; 
+    optional bool left_panel_on = 3;
+    optional bool right_panel_on = 4;
+    optional bool mobile_mode_on = 5;
+    optional bool page_header_on = 6;
 }
 
 message Project {
@@ -104,7 +123,10 @@ message EpisodeProcessStatus {
     // 완료된 공정별 페이지 개수
     // int32 complete_page_count = 3;
     // 진행 상태
-    Status status =3;
+    Status status = 3;
+
+    int32 feedback_total_count = 4;
+    int32 feedback_todo_count = 5;
 }
 
 message EpisodeViewHistory {
@@ -112,8 +134,10 @@ message EpisodeViewHistory {
     int64 id = 1;
     // 뷰 히스토리에 추가 된 유저 닉네임
     string nickname = 2;
+    // 유저 썸네일 
+    optional UploadFile thumbnailFile = 3;
     // 뷰 히스토리 수정 시간
-    google.protobuf.Timestamp update_time = 3;
+    google.protobuf.Timestamp update_time = 4;
 }
 
 message EpisodePageProcess {
@@ -140,6 +164,23 @@ message EpisodePageProcess {
         // 페이지-공정 순서
         int32 rating = 7;
     }
+
+    message Snapshot {
+        // 페이지-공정 스냅샷 ID
+        int64 id = 1;
+        // 페이지-공정 ID
+        int64 episode_page_process_id = 2;
+        // 페이지-공정 상태
+        Status status = 3;
+        // 에피소드-공정 ID
+        int64 episode_process_id = 4;
+        // 페이지 공정 이름 
+        string name = 5;
+        // 최신 버전의 페이지-공정-아웃풋 목록
+        PageProcessOutput.Snapshot page_process_output_snapshot = 6;
+        // 현재 View 상태
+        optional bool is_view = 7;
+    }
 }
 
 message EpisodePage {
@@ -150,6 +191,8 @@ message EpisodePage {
     Status status = 3;
     // 회차 페이지 컷 수
     optional int32 cut_count = 4;
+    // 생성 일시
+    google.protobuf.Timestamp create_time = 10;
 
     message Detail {
         // 회차 페이지 ID
@@ -168,6 +211,25 @@ message EpisodePage {
         repeated EpisodePageProcess.Detail episode_page_process_details = 7;
         // 현재 View 상태
         optional bool is_view = 8;
+        // 생성 일시
+        google.protobuf.Timestamp create_time = 10;
+    }
+
+    message Snapshot {
+        // 회차 페이지 스냅샷 ID
+        int64 id = 1;
+        // 회차 페이지 ID
+        int64 episode_page_id = 2;
+        // 회차 페이지 순서
+        int64 rating = 3;
+        // 회차 페이지 상태 
+        Status status = 4;
+        // 회차 페이지 컷 수
+        optional int32 cut_count = 5;
+        // 포함된 페이지 공정
+        EpisodePageProcess.Snapshot episode_page_process_snapshot = 6;
+        // 현재 View 상태
+        optional bool is_view = 7;
     }
 }
 
@@ -179,7 +241,9 @@ message PageProcessOutput {
     // 페이지-공정-아웃풋 이미지 key & url
     string image = 3;
     // 파일명
-    string filename =4;
+    string filename = 4;
+    // 완료 여부
+    bool is_completed = 5;
 
     message Detail {
         // 페이지-공정-아웃풋 ID
@@ -190,15 +254,39 @@ message PageProcessOutput {
         string image = 3;
         // 파일명
         string filename = 4;
-        optional OutputReaction my_reaction = 5;
-        // 해당 페이지-공정-아웃풋 리액션 목록
-        repeated OutputReactionStatistic output_reaction_statistics = 6;
+        // 완료 여부
+        bool is_completed = 5;
         // 현재 View 상태
-        optional bool is_view = 7;
-        bool latest_version = 8;
-        UploadFile upload_file = 9;
-        UploadFile downscaled_upload_file = 10;
-        UploadFile compressed_upload_file = 11;
+        optional bool is_view = 6;
+        bool latest_version = 7;
+
+
+        UploadFile upload_file = 10;
+        UploadFile downscaled_upload_file = 11;
+        UploadFile compressed_upload_file = 12;
+
+        optional OutputReaction my_reaction = 20;
+        // 해당 페이지-공정-아웃풋 리액션 목록
+        repeated OutputReactionStatistic output_reaction_statistics = 21;
+    }
+
+    message Snapshot {
+            // 페이지-공정-아웃풋 스냅샷 ID
+            int64 id = 1;
+            // 페이지-공정-아웃풋 ID
+            int64 page_process_output_id = 2;
+            // 페이지-공정-아웃풋 버전
+            int32 version = 3;
+            // 페이지-공정-아웃풋 이미지 key & url
+            string image = 4;
+            // 파일명
+            string filename = 5;
+            // 현재 View 상태
+            optional bool is_view = 6;
+            bool latest_version = 7;
+            UploadFile upload_file = 8;
+            UploadFile downscaled_upload_file = 9;
+            UploadFile compressed_upload_file = 10;
     }
 }
 
@@ -214,7 +302,7 @@ message OutputReactionStatistic {
 }
 
 message PublishLink {
-    int64 id = 1;
+    string uid = 1;
     // 만료 되는 일자
     string expire_time = 2;
     string password = 3;
@@ -350,4 +438,14 @@ message PublishLinkImage {
 message PageProcessIdWithType {
     google.protobuf.UInt64Value page_process_id = 1;
     PageProcessOutputCreateType create_type = 2;   
+}
+
+message EpisodeSnapshot {
+	int64 id = 1;
+    string title = 2;
+	optional string description = 3;
+	Status status = 4;
+    optional int32 cut_count = 5;
+    string code = 6;
+    google.protobuf.Timestamp create_time = 11;
 }

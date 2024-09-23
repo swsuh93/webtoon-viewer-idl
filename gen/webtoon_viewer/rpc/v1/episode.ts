@@ -18,7 +18,15 @@ import {
   sortDirectionFromJSON,
   sortDirectionToJSON,
 } from "./enum";
-import { EpisodeDetail, EpisodePage, EpisodePageDetail, EpisodeViewHistory, Feedback } from "./types";
+import {
+  EpisodeDetail,
+  EpisodePage,
+  EpisodePageDetail,
+  EpisodeSnapshot,
+  EpisodeViewHistory,
+  Feedback,
+  Project,
+} from "./types";
 
 export interface GetEpisodeRequest {
   /** 회차 ID (파라미터) */
@@ -68,12 +76,13 @@ export interface GetEpisodeResponse {
     | number
     | undefined;
   /** 프로젝트 ID */
-  projectId: number;
+  project: Project | undefined;
 }
 
 export interface CreateEpisodePageRequest {
   /** 생성하는 episode_page의 회차 ID (파라미터) */
   episodeId: number;
+  rating?: number | undefined;
 }
 
 export interface ListViewHistoriesRequest {
@@ -115,6 +124,10 @@ export interface ListEpisodePageProcessOutputFeedbacksRequest {
   episodeProcessId?:
     | number
     | undefined;
+  /** 스냅샷 ID, 없으면 전체 */
+  episodeSnapshotId?:
+    | number
+    | undefined;
   /** Feedback 용 상태, 없으면 전체 */
   status?:
     | FeedbackStatus
@@ -126,10 +139,27 @@ export interface ListEpisodePageProcessOutputFeedbacksRequest {
 }
 
 export interface ListEpisodePageProcessOutputFeedbacksResponse {
-  /** 전체 Feedback 개수 */
-  totalCount: number;
-  /** Feedback 배열 정보 */
+  /** 조회 결과 전체 Feedback 개수 */
+  resultTotalCount: number;
+  /** 에피소드 전체 Feedback 개수 */
+  episodeTotalCount: number;
+  /** 에피소드 공정 전체 Feedback 개수 */
+  processTotalCount: number;
+  /** 조회 결과 Feedback 배열 정보 */
   feedbacks: Feedback[];
+}
+
+export interface ListEpisodeProcessSnapshotRequest {
+  episodeId: number;
+  episodeProcessId: number;
+  /** Feedback 조회를 시작 인덱스 (쿼리) */
+  skip: number;
+  /** Feedback 조회시 최대 조회 개수 (쿼리) */
+  limit: number;
+}
+
+export interface ListEpisodeProcessSnapshotResponse {
+  episodeSnapshots: EpisodeSnapshot[];
 }
 
 function createBaseGetEpisodeRequest(): GetEpisodeRequest {
@@ -428,7 +458,7 @@ export const UpdateEpisodeResponse = {
 };
 
 function createBaseGetEpisodeResponse(): GetEpisodeResponse {
-  return { episode: undefined, previousEpisodeId: undefined, nextEpisodeId: undefined, projectId: 0 };
+  return { episode: undefined, previousEpisodeId: undefined, nextEpisodeId: undefined, project: undefined };
 }
 
 export const GetEpisodeResponse = {
@@ -442,8 +472,8 @@ export const GetEpisodeResponse = {
     if (message.nextEpisodeId !== undefined) {
       writer.uint32(24).int64(message.nextEpisodeId);
     }
-    if (message.projectId !== 0) {
-      writer.uint32(32).int64(message.projectId);
+    if (message.project !== undefined) {
+      Project.encode(message.project, writer.uint32(34).fork()).ldelim();
     }
     return writer;
   },
@@ -477,11 +507,11 @@ export const GetEpisodeResponse = {
           message.nextEpisodeId = longToNumber(reader.int64() as Long);
           continue;
         case 4:
-          if (tag !== 32) {
+          if (tag !== 34) {
             break;
           }
 
-          message.projectId = longToNumber(reader.int64() as Long);
+          message.project = Project.decode(reader, reader.uint32());
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -497,7 +527,7 @@ export const GetEpisodeResponse = {
       episode: isSet(object.episode) ? EpisodeDetail.fromJSON(object.episode) : undefined,
       previousEpisodeId: isSet(object.previousEpisodeId) ? globalThis.Number(object.previousEpisodeId) : undefined,
       nextEpisodeId: isSet(object.nextEpisodeId) ? globalThis.Number(object.nextEpisodeId) : undefined,
-      projectId: isSet(object.projectId) ? globalThis.Number(object.projectId) : 0,
+      project: isSet(object.project) ? Project.fromJSON(object.project) : undefined,
     };
   },
 
@@ -512,8 +542,8 @@ export const GetEpisodeResponse = {
     if (message.nextEpisodeId !== undefined) {
       obj.nextEpisodeId = Math.round(message.nextEpisodeId);
     }
-    if (message.projectId !== undefined) {
-      obj.projectId = Math.round(message.projectId);
+    if (message.project !== undefined) {
+      obj.project = Project.toJSON(message.project);
     }
     return obj;
   },
@@ -528,19 +558,24 @@ export const GetEpisodeResponse = {
       : undefined;
     message.previousEpisodeId = object.previousEpisodeId ?? undefined;
     message.nextEpisodeId = object.nextEpisodeId ?? undefined;
-    message.projectId = object.projectId ?? 0;
+    message.project = (object.project !== undefined && object.project !== null)
+      ? Project.fromPartial(object.project)
+      : undefined;
     return message;
   },
 };
 
 function createBaseCreateEpisodePageRequest(): CreateEpisodePageRequest {
-  return { episodeId: 0 };
+  return { episodeId: 0, rating: undefined };
 }
 
 export const CreateEpisodePageRequest = {
   encode(message: CreateEpisodePageRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
     if (message.episodeId !== 0) {
       writer.uint32(8).int64(message.episodeId);
+    }
+    if (message.rating !== undefined) {
+      writer.uint32(16).int32(message.rating);
     }
     return writer;
   },
@@ -559,6 +594,13 @@ export const CreateEpisodePageRequest = {
 
           message.episodeId = longToNumber(reader.int64() as Long);
           continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.rating = reader.int32();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -569,13 +611,19 @@ export const CreateEpisodePageRequest = {
   },
 
   fromJSON(object: any): CreateEpisodePageRequest {
-    return { episodeId: isSet(object.episodeId) ? globalThis.Number(object.episodeId) : 0 };
+    return {
+      episodeId: isSet(object.episodeId) ? globalThis.Number(object.episodeId) : 0,
+      rating: isSet(object.rating) ? globalThis.Number(object.rating) : undefined,
+    };
   },
 
   toJSON(message: CreateEpisodePageRequest): unknown {
     const obj: any = {};
     if (message.episodeId !== undefined) {
       obj.episodeId = Math.round(message.episodeId);
+    }
+    if (message.rating !== undefined) {
+      obj.rating = Math.round(message.rating);
     }
     return obj;
   },
@@ -586,6 +634,7 @@ export const CreateEpisodePageRequest = {
   fromPartial<I extends Exact<DeepPartial<CreateEpisodePageRequest>, I>>(object: I): CreateEpisodePageRequest {
     const message = createBaseCreateEpisodePageRequest();
     message.episodeId = object.episodeId ?? 0;
+    message.rating = object.rating ?? undefined;
     return message;
   },
 };
@@ -896,6 +945,7 @@ function createBaseListEpisodePageProcessOutputFeedbacksRequest(): ListEpisodePa
     skip: 0,
     limit: 0,
     episodeProcessId: undefined,
+    episodeSnapshotId: undefined,
     status: undefined,
     sortType: 0,
     sortDirection: 0,
@@ -916,14 +966,17 @@ export const ListEpisodePageProcessOutputFeedbacksRequest = {
     if (message.episodeProcessId !== undefined) {
       writer.uint32(32).int64(message.episodeProcessId);
     }
+    if (message.episodeSnapshotId !== undefined) {
+      writer.uint32(40).int64(message.episodeSnapshotId);
+    }
     if (message.status !== undefined) {
-      writer.uint32(40).int32(message.status);
+      writer.uint32(48).int32(message.status);
     }
     if (message.sortType !== 0) {
-      writer.uint32(48).int32(message.sortType);
+      writer.uint32(56).int32(message.sortType);
     }
     if (message.sortDirection !== 0) {
-      writer.uint32(56).int32(message.sortDirection);
+      writer.uint32(64).int32(message.sortDirection);
     }
     return writer;
   },
@@ -968,17 +1021,24 @@ export const ListEpisodePageProcessOutputFeedbacksRequest = {
             break;
           }
 
-          message.status = reader.int32() as any;
+          message.episodeSnapshotId = longToNumber(reader.int64() as Long);
           continue;
         case 6:
           if (tag !== 48) {
             break;
           }
 
-          message.sortType = reader.int32() as any;
+          message.status = reader.int32() as any;
           continue;
         case 7:
           if (tag !== 56) {
+            break;
+          }
+
+          message.sortType = reader.int32() as any;
+          continue;
+        case 8:
+          if (tag !== 64) {
             break;
           }
 
@@ -999,6 +1059,7 @@ export const ListEpisodePageProcessOutputFeedbacksRequest = {
       skip: isSet(object.skip) ? globalThis.Number(object.skip) : 0,
       limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
       episodeProcessId: isSet(object.episodeProcessId) ? globalThis.Number(object.episodeProcessId) : undefined,
+      episodeSnapshotId: isSet(object.episodeSnapshotId) ? globalThis.Number(object.episodeSnapshotId) : undefined,
       status: isSet(object.status) ? feedbackStatusFromJSON(object.status) : undefined,
       sortType: isSet(object.sortType) ? feedbackSortTypeFromJSON(object.sortType) : 0,
       sortDirection: isSet(object.sortDirection) ? sortDirectionFromJSON(object.sortDirection) : 0,
@@ -1018,6 +1079,9 @@ export const ListEpisodePageProcessOutputFeedbacksRequest = {
     }
     if (message.episodeProcessId !== undefined) {
       obj.episodeProcessId = Math.round(message.episodeProcessId);
+    }
+    if (message.episodeSnapshotId !== undefined) {
+      obj.episodeSnapshotId = Math.round(message.episodeSnapshotId);
     }
     if (message.status !== undefined) {
       obj.status = feedbackStatusToJSON(message.status);
@@ -1044,6 +1108,7 @@ export const ListEpisodePageProcessOutputFeedbacksRequest = {
     message.skip = object.skip ?? 0;
     message.limit = object.limit ?? 0;
     message.episodeProcessId = object.episodeProcessId ?? undefined;
+    message.episodeSnapshotId = object.episodeSnapshotId ?? undefined;
     message.status = object.status ?? undefined;
     message.sortType = object.sortType ?? 0;
     message.sortDirection = object.sortDirection ?? 0;
@@ -1052,16 +1117,22 @@ export const ListEpisodePageProcessOutputFeedbacksRequest = {
 };
 
 function createBaseListEpisodePageProcessOutputFeedbacksResponse(): ListEpisodePageProcessOutputFeedbacksResponse {
-  return { totalCount: 0, feedbacks: [] };
+  return { resultTotalCount: 0, episodeTotalCount: 0, processTotalCount: 0, feedbacks: [] };
 }
 
 export const ListEpisodePageProcessOutputFeedbacksResponse = {
   encode(message: ListEpisodePageProcessOutputFeedbacksResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.totalCount !== 0) {
-      writer.uint32(8).int32(message.totalCount);
+    if (message.resultTotalCount !== 0) {
+      writer.uint32(8).int32(message.resultTotalCount);
+    }
+    if (message.episodeTotalCount !== 0) {
+      writer.uint32(16).int32(message.episodeTotalCount);
+    }
+    if (message.processTotalCount !== 0) {
+      writer.uint32(24).int32(message.processTotalCount);
     }
     for (const v of message.feedbacks) {
-      Feedback.encode(v!, writer.uint32(18).fork()).ldelim();
+      Feedback.encode(v!, writer.uint32(34).fork()).ldelim();
     }
     return writer;
   },
@@ -1078,10 +1149,24 @@ export const ListEpisodePageProcessOutputFeedbacksResponse = {
             break;
           }
 
-          message.totalCount = reader.int32();
+          message.resultTotalCount = reader.int32();
           continue;
         case 2:
-          if (tag !== 18) {
+          if (tag !== 16) {
+            break;
+          }
+
+          message.episodeTotalCount = reader.int32();
+          continue;
+        case 3:
+          if (tag !== 24) {
+            break;
+          }
+
+          message.processTotalCount = reader.int32();
+          continue;
+        case 4:
+          if (tag !== 34) {
             break;
           }
 
@@ -1098,7 +1183,9 @@ export const ListEpisodePageProcessOutputFeedbacksResponse = {
 
   fromJSON(object: any): ListEpisodePageProcessOutputFeedbacksResponse {
     return {
-      totalCount: isSet(object.totalCount) ? globalThis.Number(object.totalCount) : 0,
+      resultTotalCount: isSet(object.resultTotalCount) ? globalThis.Number(object.resultTotalCount) : 0,
+      episodeTotalCount: isSet(object.episodeTotalCount) ? globalThis.Number(object.episodeTotalCount) : 0,
+      processTotalCount: isSet(object.processTotalCount) ? globalThis.Number(object.processTotalCount) : 0,
       feedbacks: globalThis.Array.isArray(object?.feedbacks)
         ? object.feedbacks.map((e: any) => Feedback.fromJSON(e))
         : [],
@@ -1107,8 +1194,14 @@ export const ListEpisodePageProcessOutputFeedbacksResponse = {
 
   toJSON(message: ListEpisodePageProcessOutputFeedbacksResponse): unknown {
     const obj: any = {};
-    if (message.totalCount !== undefined) {
-      obj.totalCount = Math.round(message.totalCount);
+    if (message.resultTotalCount !== undefined) {
+      obj.resultTotalCount = Math.round(message.resultTotalCount);
+    }
+    if (message.episodeTotalCount !== undefined) {
+      obj.episodeTotalCount = Math.round(message.episodeTotalCount);
+    }
+    if (message.processTotalCount !== undefined) {
+      obj.processTotalCount = Math.round(message.processTotalCount);
     }
     if (message.feedbacks?.length) {
       obj.feedbacks = message.feedbacks.map((e) => Feedback.toJSON(e));
@@ -1125,8 +1218,183 @@ export const ListEpisodePageProcessOutputFeedbacksResponse = {
     object: I,
   ): ListEpisodePageProcessOutputFeedbacksResponse {
     const message = createBaseListEpisodePageProcessOutputFeedbacksResponse();
-    message.totalCount = object.totalCount ?? 0;
+    message.resultTotalCount = object.resultTotalCount ?? 0;
+    message.episodeTotalCount = object.episodeTotalCount ?? 0;
+    message.processTotalCount = object.processTotalCount ?? 0;
     message.feedbacks = object.feedbacks?.map((e) => Feedback.fromPartial(e)) || [];
+    return message;
+  },
+};
+
+function createBaseListEpisodeProcessSnapshotRequest(): ListEpisodeProcessSnapshotRequest {
+  return { episodeId: 0, episodeProcessId: 0, skip: 0, limit: 0 };
+}
+
+export const ListEpisodeProcessSnapshotRequest = {
+  encode(message: ListEpisodeProcessSnapshotRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.episodeId !== 0) {
+      writer.uint32(8).int64(message.episodeId);
+    }
+    if (message.episodeProcessId !== 0) {
+      writer.uint32(16).int64(message.episodeProcessId);
+    }
+    if (message.skip !== 0) {
+      writer.uint32(24).int32(message.skip);
+    }
+    if (message.limit !== 0) {
+      writer.uint32(32).int32(message.limit);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): ListEpisodeProcessSnapshotRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseListEpisodeProcessSnapshotRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.episodeId = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.episodeProcessId = longToNumber(reader.int64() as Long);
+          continue;
+        case 3:
+          if (tag !== 24) {
+            break;
+          }
+
+          message.skip = reader.int32();
+          continue;
+        case 4:
+          if (tag !== 32) {
+            break;
+          }
+
+          message.limit = reader.int32();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ListEpisodeProcessSnapshotRequest {
+    return {
+      episodeId: isSet(object.episodeId) ? globalThis.Number(object.episodeId) : 0,
+      episodeProcessId: isSet(object.episodeProcessId) ? globalThis.Number(object.episodeProcessId) : 0,
+      skip: isSet(object.skip) ? globalThis.Number(object.skip) : 0,
+      limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
+    };
+  },
+
+  toJSON(message: ListEpisodeProcessSnapshotRequest): unknown {
+    const obj: any = {};
+    if (message.episodeId !== undefined) {
+      obj.episodeId = Math.round(message.episodeId);
+    }
+    if (message.episodeProcessId !== undefined) {
+      obj.episodeProcessId = Math.round(message.episodeProcessId);
+    }
+    if (message.skip !== undefined) {
+      obj.skip = Math.round(message.skip);
+    }
+    if (message.limit !== undefined) {
+      obj.limit = Math.round(message.limit);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ListEpisodeProcessSnapshotRequest>, I>>(
+    base?: I,
+  ): ListEpisodeProcessSnapshotRequest {
+    return ListEpisodeProcessSnapshotRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ListEpisodeProcessSnapshotRequest>, I>>(
+    object: I,
+  ): ListEpisodeProcessSnapshotRequest {
+    const message = createBaseListEpisodeProcessSnapshotRequest();
+    message.episodeId = object.episodeId ?? 0;
+    message.episodeProcessId = object.episodeProcessId ?? 0;
+    message.skip = object.skip ?? 0;
+    message.limit = object.limit ?? 0;
+    return message;
+  },
+};
+
+function createBaseListEpisodeProcessSnapshotResponse(): ListEpisodeProcessSnapshotResponse {
+  return { episodeSnapshots: [] };
+}
+
+export const ListEpisodeProcessSnapshotResponse = {
+  encode(message: ListEpisodeProcessSnapshotResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    for (const v of message.episodeSnapshots) {
+      EpisodeSnapshot.encode(v!, writer.uint32(10).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): ListEpisodeProcessSnapshotResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseListEpisodeProcessSnapshotResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.episodeSnapshots.push(EpisodeSnapshot.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ListEpisodeProcessSnapshotResponse {
+    return {
+      episodeSnapshots: globalThis.Array.isArray(object?.episodeSnapshots)
+        ? object.episodeSnapshots.map((e: any) => EpisodeSnapshot.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: ListEpisodeProcessSnapshotResponse): unknown {
+    const obj: any = {};
+    if (message.episodeSnapshots?.length) {
+      obj.episodeSnapshots = message.episodeSnapshots.map((e) => EpisodeSnapshot.toJSON(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ListEpisodeProcessSnapshotResponse>, I>>(
+    base?: I,
+  ): ListEpisodeProcessSnapshotResponse {
+    return ListEpisodeProcessSnapshotResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ListEpisodeProcessSnapshotResponse>, I>>(
+    object: I,
+  ): ListEpisodeProcessSnapshotResponse {
+    const message = createBaseListEpisodeProcessSnapshotResponse();
+    message.episodeSnapshots = object.episodeSnapshots?.map((e) => EpisodeSnapshot.fromPartial(e)) || [];
     return message;
   },
 };
@@ -1145,6 +1413,7 @@ export interface EpisodeService {
   ListEpisodePageProcessOutputFeedbacks(
     request: ListEpisodePageProcessOutputFeedbacksRequest,
   ): Promise<ListEpisodePageProcessOutputFeedbacksResponse>;
+  ListEpisodeProcessSnapshot(request: ListEpisodeProcessSnapshotRequest): Promise<ListEpisodeProcessSnapshotResponse>;
 }
 
 export const EpisodeServiceServiceName = "webtoon_viewer.rpc.v1.EpisodeService";
@@ -1160,6 +1429,7 @@ export class EpisodeServiceClientImpl implements EpisodeService {
     this.ListEpisodePages = this.ListEpisodePages.bind(this);
     this.ListViewHistories = this.ListViewHistories.bind(this);
     this.ListEpisodePageProcessOutputFeedbacks = this.ListEpisodePageProcessOutputFeedbacks.bind(this);
+    this.ListEpisodeProcessSnapshot = this.ListEpisodeProcessSnapshot.bind(this);
   }
   GetEpisode(request: GetEpisodeRequest): Promise<GetEpisodeResponse> {
     const data = GetEpisodeRequest.encode(request).finish();
@@ -1197,6 +1467,12 @@ export class EpisodeServiceClientImpl implements EpisodeService {
     const data = ListEpisodePageProcessOutputFeedbacksRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "ListEpisodePageProcessOutputFeedbacks", data);
     return promise.then((data) => ListEpisodePageProcessOutputFeedbacksResponse.decode(_m0.Reader.create(data)));
+  }
+
+  ListEpisodeProcessSnapshot(request: ListEpisodeProcessSnapshotRequest): Promise<ListEpisodeProcessSnapshotResponse> {
+    const data = ListEpisodeProcessSnapshotRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "ListEpisodeProcessSnapshot", data);
+    return promise.then((data) => ListEpisodeProcessSnapshotResponse.decode(_m0.Reader.create(data)));
   }
 }
 
