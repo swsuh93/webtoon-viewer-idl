@@ -68,6 +68,7 @@ export interface UserViewerSetting {
   rightPanelOn?: boolean | undefined;
   mobileModeOn?: boolean | undefined;
   pageHeaderOn?: boolean | undefined;
+  rightPanelWidth?: number | undefined;
 }
 
 export interface Project {
@@ -123,6 +124,11 @@ export interface Episode {
     | undefined;
   /** 트리트먼트 */
   treatment?: string | undefined;
+}
+
+export interface EpisodeName {
+  id: number;
+  name: string;
 }
 
 export interface EpisodeDetail {
@@ -519,6 +525,11 @@ export interface EpisodeSnapshot {
   createTime: Date | undefined;
 }
 
+export interface FeedbackCountByStatus {
+  status: FeedbackStatus;
+  count: number;
+}
+
 function createBaseUser(): User {
   return { id: 0, email: "", nickname: "", thumbnailFile: undefined, userSetting: undefined };
 }
@@ -728,6 +739,7 @@ function createBaseUserViewerSetting(): UserViewerSetting {
     rightPanelOn: undefined,
     mobileModeOn: undefined,
     pageHeaderOn: undefined,
+    rightPanelWidth: undefined,
   };
 }
 
@@ -750,6 +762,9 @@ export const UserViewerSetting = {
     }
     if (message.pageHeaderOn !== undefined) {
       writer.uint32(48).bool(message.pageHeaderOn);
+    }
+    if (message.rightPanelWidth !== undefined) {
+      writer.uint32(56).int32(message.rightPanelWidth);
     }
     return writer;
   },
@@ -803,6 +818,13 @@ export const UserViewerSetting = {
 
           message.pageHeaderOn = reader.bool();
           continue;
+        case 7:
+          if (tag !== 56) {
+            break;
+          }
+
+          message.rightPanelWidth = reader.int32();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -820,6 +842,7 @@ export const UserViewerSetting = {
       rightPanelOn: isSet(object.rightPanelOn) ? globalThis.Boolean(object.rightPanelOn) : undefined,
       mobileModeOn: isSet(object.mobileModeOn) ? globalThis.Boolean(object.mobileModeOn) : undefined,
       pageHeaderOn: isSet(object.pageHeaderOn) ? globalThis.Boolean(object.pageHeaderOn) : undefined,
+      rightPanelWidth: isSet(object.rightPanelWidth) ? globalThis.Number(object.rightPanelWidth) : undefined,
     };
   },
 
@@ -843,6 +866,9 @@ export const UserViewerSetting = {
     if (message.pageHeaderOn !== undefined) {
       obj.pageHeaderOn = message.pageHeaderOn;
     }
+    if (message.rightPanelWidth !== undefined) {
+      obj.rightPanelWidth = Math.round(message.rightPanelWidth);
+    }
     return obj;
   },
 
@@ -857,6 +883,7 @@ export const UserViewerSetting = {
     message.rightPanelOn = object.rightPanelOn ?? undefined;
     message.mobileModeOn = object.mobileModeOn ?? undefined;
     message.pageHeaderOn = object.pageHeaderOn ?? undefined;
+    message.rightPanelWidth = object.rightPanelWidth ?? undefined;
     return message;
   },
 };
@@ -1366,6 +1393,80 @@ export const Episode = {
     message.useEpisodeCutCount = object.useEpisodeCutCount ?? false;
     message.cutCount = object.cutCount ?? undefined;
     message.treatment = object.treatment ?? undefined;
+    return message;
+  },
+};
+
+function createBaseEpisodeName(): EpisodeName {
+  return { id: 0, name: "" };
+}
+
+export const EpisodeName = {
+  encode(message: EpisodeName, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.id !== 0) {
+      writer.uint32(8).int64(message.id);
+    }
+    if (message.name !== "") {
+      writer.uint32(18).string(message.name);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): EpisodeName {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseEpisodeName();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.id = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.name = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): EpisodeName {
+    return {
+      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+    };
+  },
+
+  toJSON(message: EpisodeName): unknown {
+    const obj: any = {};
+    if (message.id !== undefined) {
+      obj.id = Math.round(message.id);
+    }
+    if (message.name !== undefined) {
+      obj.name = message.name;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<EpisodeName>, I>>(base?: I): EpisodeName {
+    return EpisodeName.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<EpisodeName>, I>>(object: I): EpisodeName {
+    const message = createBaseEpisodeName();
+    message.id = object.id ?? 0;
+    message.name = object.name ?? "";
     return message;
   },
 };
@@ -5610,6 +5711,80 @@ export const EpisodeSnapshot = {
     message.cutCount = object.cutCount ?? undefined;
     message.code = object.code ?? "";
     message.createTime = object.createTime ?? undefined;
+    return message;
+  },
+};
+
+function createBaseFeedbackCountByStatus(): FeedbackCountByStatus {
+  return { status: 0, count: 0 };
+}
+
+export const FeedbackCountByStatus = {
+  encode(message: FeedbackCountByStatus, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.status !== 0) {
+      writer.uint32(8).int32(message.status);
+    }
+    if (message.count !== 0) {
+      writer.uint32(16).int32(message.count);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): FeedbackCountByStatus {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseFeedbackCountByStatus();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.status = reader.int32() as any;
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.count = reader.int32();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): FeedbackCountByStatus {
+    return {
+      status: isSet(object.status) ? feedbackStatusFromJSON(object.status) : 0,
+      count: isSet(object.count) ? globalThis.Number(object.count) : 0,
+    };
+  },
+
+  toJSON(message: FeedbackCountByStatus): unknown {
+    const obj: any = {};
+    if (message.status !== undefined) {
+      obj.status = feedbackStatusToJSON(message.status);
+    }
+    if (message.count !== undefined) {
+      obj.count = Math.round(message.count);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<FeedbackCountByStatus>, I>>(base?: I): FeedbackCountByStatus {
+    return FeedbackCountByStatus.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<FeedbackCountByStatus>, I>>(object: I): FeedbackCountByStatus {
+    const message = createBaseFeedbackCountByStatus();
+    message.status = object.status ?? 0;
+    message.count = object.count ?? 0;
     return message;
   },
 };
