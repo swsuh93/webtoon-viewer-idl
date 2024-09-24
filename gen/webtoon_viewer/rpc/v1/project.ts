@@ -8,7 +8,7 @@
 import Long from "long";
 import _m0 from "protobufjs/minimal";
 import { File } from "./file";
-import { Episode, EpisodeDetail, Project, ProjectDetail, ProjectHistory } from "./types";
+import { Episode, EpisodeDetail, EpisodeName, Project, ProjectDetail, ProjectHistory } from "./types";
 
 export interface GetProjectRequest {
   /** 프로젝트 ID (파라미터) */
@@ -84,6 +84,26 @@ export interface ListEpisodesResponse {
    */
   totalCount: number;
   episodes: EpisodeDetail[];
+}
+
+export interface ListEpisodeNamesRequest {
+  /** 프로젝트 ID (파라미터) */
+  projectId: number;
+  /** 회차 리스트 호출시 시작 인덱스 (쿼리) */
+  skip: number;
+  /** 한번에 요청하는 에피소디 최대 개수 (쿼리) */
+  limit: number;
+  /** 에피소드 명 조회 */
+  name?: string | undefined;
+}
+
+export interface ListEpisodeNamesResponse {
+  /**
+   * 페이지네이션을 위한 총 회차 개수
+   * TODO: 인피니티 스크롤로 진행하는 경우 해당 정보 필요 없음
+   */
+  totalCount: number;
+  episodes: EpisodeName[];
 }
 
 export interface ListProjectHistoriesRequest {
@@ -708,6 +728,186 @@ export const ListEpisodesResponse = {
   },
 };
 
+function createBaseListEpisodeNamesRequest(): ListEpisodeNamesRequest {
+  return { projectId: 0, skip: 0, limit: 0, name: undefined };
+}
+
+export const ListEpisodeNamesRequest = {
+  encode(message: ListEpisodeNamesRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.projectId !== 0) {
+      writer.uint32(8).int64(message.projectId);
+    }
+    if (message.skip !== 0) {
+      writer.uint32(16).int32(message.skip);
+    }
+    if (message.limit !== 0) {
+      writer.uint32(24).int32(message.limit);
+    }
+    if (message.name !== undefined) {
+      writer.uint32(90).string(message.name);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): ListEpisodeNamesRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseListEpisodeNamesRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.projectId = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.skip = reader.int32();
+          continue;
+        case 3:
+          if (tag !== 24) {
+            break;
+          }
+
+          message.limit = reader.int32();
+          continue;
+        case 11:
+          if (tag !== 90) {
+            break;
+          }
+
+          message.name = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ListEpisodeNamesRequest {
+    return {
+      projectId: isSet(object.projectId) ? globalThis.Number(object.projectId) : 0,
+      skip: isSet(object.skip) ? globalThis.Number(object.skip) : 0,
+      limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
+      name: isSet(object.name) ? globalThis.String(object.name) : undefined,
+    };
+  },
+
+  toJSON(message: ListEpisodeNamesRequest): unknown {
+    const obj: any = {};
+    if (message.projectId !== undefined) {
+      obj.projectId = Math.round(message.projectId);
+    }
+    if (message.skip !== undefined) {
+      obj.skip = Math.round(message.skip);
+    }
+    if (message.limit !== undefined) {
+      obj.limit = Math.round(message.limit);
+    }
+    if (message.name !== undefined) {
+      obj.name = message.name;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ListEpisodeNamesRequest>, I>>(base?: I): ListEpisodeNamesRequest {
+    return ListEpisodeNamesRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ListEpisodeNamesRequest>, I>>(object: I): ListEpisodeNamesRequest {
+    const message = createBaseListEpisodeNamesRequest();
+    message.projectId = object.projectId ?? 0;
+    message.skip = object.skip ?? 0;
+    message.limit = object.limit ?? 0;
+    message.name = object.name ?? undefined;
+    return message;
+  },
+};
+
+function createBaseListEpisodeNamesResponse(): ListEpisodeNamesResponse {
+  return { totalCount: 0, episodes: [] };
+}
+
+export const ListEpisodeNamesResponse = {
+  encode(message: ListEpisodeNamesResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.totalCount !== 0) {
+      writer.uint32(8).int32(message.totalCount);
+    }
+    for (const v of message.episodes) {
+      EpisodeName.encode(v!, writer.uint32(18).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): ListEpisodeNamesResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseListEpisodeNamesResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.totalCount = reader.int32();
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.episodes.push(EpisodeName.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ListEpisodeNamesResponse {
+    return {
+      totalCount: isSet(object.totalCount) ? globalThis.Number(object.totalCount) : 0,
+      episodes: globalThis.Array.isArray(object?.episodes)
+        ? object.episodes.map((e: any) => EpisodeName.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: ListEpisodeNamesResponse): unknown {
+    const obj: any = {};
+    if (message.totalCount !== undefined) {
+      obj.totalCount = Math.round(message.totalCount);
+    }
+    if (message.episodes?.length) {
+      obj.episodes = message.episodes.map((e) => EpisodeName.toJSON(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ListEpisodeNamesResponse>, I>>(base?: I): ListEpisodeNamesResponse {
+    return ListEpisodeNamesResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ListEpisodeNamesResponse>, I>>(object: I): ListEpisodeNamesResponse {
+    const message = createBaseListEpisodeNamesResponse();
+    message.totalCount = object.totalCount ?? 0;
+    message.episodes = object.episodes?.map((e) => EpisodeName.fromPartial(e)) || [];
+    return message;
+  },
+};
+
 function createBaseListProjectHistoriesRequest(): ListProjectHistoriesRequest {
   return { projectId: 0, skip: 0, limit: 0 };
 }
@@ -884,6 +1084,7 @@ export interface ProjectService {
   CreateEpisode(request: CreateEpisodeRequest): Promise<Episode>;
   /** 회차 리스트 조회 */
   ListEpisodes(request: ListEpisodesRequest): Promise<ListEpisodesResponse>;
+  ListEpisodeNames(request: ListEpisodeNamesRequest): Promise<ListEpisodeNamesResponse>;
   ListProjectHistories(request: ListProjectHistoriesRequest): Promise<ListProjectHistoriesResponse>;
 }
 
@@ -899,6 +1100,7 @@ export class ProjectServiceClientImpl implements ProjectService {
     this.CreateProject = this.CreateProject.bind(this);
     this.CreateEpisode = this.CreateEpisode.bind(this);
     this.ListEpisodes = this.ListEpisodes.bind(this);
+    this.ListEpisodeNames = this.ListEpisodeNames.bind(this);
     this.ListProjectHistories = this.ListProjectHistories.bind(this);
   }
   GetProject(request: GetProjectRequest): Promise<ProjectDetail> {
@@ -929,6 +1131,12 @@ export class ProjectServiceClientImpl implements ProjectService {
     const data = ListEpisodesRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "ListEpisodes", data);
     return promise.then((data) => ListEpisodesResponse.decode(_m0.Reader.create(data)));
+  }
+
+  ListEpisodeNames(request: ListEpisodeNamesRequest): Promise<ListEpisodeNamesResponse> {
+    const data = ListEpisodeNamesRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "ListEpisodeNames", data);
+    return promise.then((data) => ListEpisodeNamesResponse.decode(_m0.Reader.create(data)));
   }
 
   ListProjectHistories(request: ListProjectHistoriesRequest): Promise<ListProjectHistoriesResponse> {

@@ -44,6 +44,12 @@ service ProjectService {
         };
     };
 
+    rpc ListEpisodeNames(ListEpisodeNamesRequest) returns (ListEpisodeNamesResponse) {
+        option (google.api.http) = {
+            get: "/v1/projects/{project_id}/episode-names"
+        };
+    };
+
     rpc ListProjectHistories(ListProjectHistoriesRequest) returns (ListProjectHistoriesResponse) {
         option (google.api.http) = {
             get: "/v1/projects/{project_id}/histories"
@@ -119,6 +125,24 @@ message ListEpisodesResponse {
     // TODO: 인피니티 스크롤로 진행하는 경우 해당 정보 필요 없음
     int32 total_count = 1;
     repeated Episode.Detail episodes = 2;
+}
+
+message ListEpisodeNamesRequest {
+    // 프로젝트 ID (파라미터)
+    int64 project_id = 1;
+    // 회차 리스트 호출시 시작 인덱스 (쿼리)
+    int32 skip = 2;
+    // 한번에 요청하는 에피소디 최대 개수 (쿼리)
+    int32 limit = 3;
+    // 에피소드 명 조회 
+    optional string name = 11;
+}
+
+message ListEpisodeNamesResponse {
+    // 페이지네이션을 위한 총 회차 개수
+    // TODO: 인피니티 스크롤로 진행하는 경우 해당 정보 필요 없음
+    int32 total_count = 1;
+    repeated Episode.Name episodes = 2;
 }
 
 message ListProjectHistoriesRequest {
