@@ -154,12 +154,13 @@ message ListEpisodePageProcessOutputFeedbacksRequest {
 message ListEpisodePageProcessOutputFeedbacksResponse {
     // 조회 결과 전체 Feedback 개수
     int32 result_total_count = 1;
+    repeated FeedbackCountByStatus feedbackCountByStatus = 2;
     // 에피소드 전체 Feedback 개수 
-    int32 episode_total_count = 2;
+    int32 episode_total_count = 3;
     // 에피소드 공정 전체 Feedback 개수
-    int32 process_total_count = 3;   
+    int32 process_total_count = 4;   
     // 조회 결과 Feedback 배열 정보
-    repeated Feedback feedbacks = 4;
+    repeated Feedback feedbacks = 5;
 
 }
 
