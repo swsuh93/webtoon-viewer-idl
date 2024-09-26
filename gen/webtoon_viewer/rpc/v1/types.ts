@@ -103,6 +103,8 @@ export interface ProjectDetail {
   totalPageProcessOutputCount: number;
   /** 프로젝트에 등록된 피드백 수 */
   totalFeedbackCount: number;
+  /** 프로젝트에 등록된 프로젝트 히스토리 수 */
+  totalProjectHistoryCount: number;
 }
 
 export interface ProjectProcess {
@@ -1005,6 +1007,7 @@ function createBaseProjectDetail(): ProjectDetail {
     totalEpisodePageCount: 0,
     totalPageProcessOutputCount: 0,
     totalFeedbackCount: 0,
+    totalProjectHistoryCount: 0,
   };
 }
 
@@ -1036,6 +1039,9 @@ export const ProjectDetail = {
     }
     if (message.totalFeedbackCount !== 0) {
       writer.uint32(72).int32(message.totalFeedbackCount);
+    }
+    if (message.totalProjectHistoryCount !== 0) {
+      writer.uint32(80).int32(message.totalProjectHistoryCount);
     }
     return writer;
   },
@@ -1110,6 +1116,13 @@ export const ProjectDetail = {
 
           message.totalFeedbackCount = reader.int32();
           continue;
+        case 10:
+          if (tag !== 80) {
+            break;
+          }
+
+          message.totalProjectHistoryCount = reader.int32();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -1134,6 +1147,9 @@ export const ProjectDetail = {
         ? globalThis.Number(object.totalPageProcessOutputCount)
         : 0,
       totalFeedbackCount: isSet(object.totalFeedbackCount) ? globalThis.Number(object.totalFeedbackCount) : 0,
+      totalProjectHistoryCount: isSet(object.totalProjectHistoryCount)
+        ? globalThis.Number(object.totalProjectHistoryCount)
+        : 0,
     };
   },
 
@@ -1166,6 +1182,9 @@ export const ProjectDetail = {
     if (message.totalFeedbackCount !== undefined) {
       obj.totalFeedbackCount = Math.round(message.totalFeedbackCount);
     }
+    if (message.totalProjectHistoryCount !== undefined) {
+      obj.totalProjectHistoryCount = Math.round(message.totalProjectHistoryCount);
+    }
     return obj;
   },
 
@@ -1185,6 +1204,7 @@ export const ProjectDetail = {
     message.totalEpisodePageCount = object.totalEpisodePageCount ?? 0;
     message.totalPageProcessOutputCount = object.totalPageProcessOutputCount ?? 0;
     message.totalFeedbackCount = object.totalFeedbackCount ?? 0;
+    message.totalProjectHistoryCount = object.totalProjectHistoryCount ?? 0;
     return message;
   },
 };

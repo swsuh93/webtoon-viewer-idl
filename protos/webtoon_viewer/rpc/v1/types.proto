@@ -64,6 +64,8 @@ message Project {
         int32 total_page_process_output_count = 8;
         // 프로젝트에 등록된 피드백 수 
         int32 total_feedback_count = 9;
+        // 프로젝트에 등록된 프로젝트 히스토리 수
+        int32 total_project_history_count = 10;
     }
 }
 
