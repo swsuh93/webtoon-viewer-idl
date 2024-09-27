@@ -24,6 +24,7 @@ export interface UpdateEpisodeSnapshotRequest {
 }
 
 export interface GetEpisodeSnapshotResponse {
+  episodeSnapshot: EpisodeSnapshot | undefined;
   episodePageSnapshots: EpisodePageSnapshot[];
 }
 
@@ -186,13 +187,16 @@ export const UpdateEpisodeSnapshotRequest = {
 };
 
 function createBaseGetEpisodeSnapshotResponse(): GetEpisodeSnapshotResponse {
-  return { episodePageSnapshots: [] };
+  return { episodeSnapshot: undefined, episodePageSnapshots: [] };
 }
 
 export const GetEpisodeSnapshotResponse = {
   encode(message: GetEpisodeSnapshotResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.episodeSnapshot !== undefined) {
+      EpisodeSnapshot.encode(message.episodeSnapshot, writer.uint32(10).fork()).ldelim();
+    }
     for (const v of message.episodePageSnapshots) {
-      EpisodePageSnapshot.encode(v!, writer.uint32(10).fork()).ldelim();
+      EpisodePageSnapshot.encode(v!, writer.uint32(18).fork()).ldelim();
     }
     return writer;
   },
@@ -209,6 +213,13 @@ export const GetEpisodeSnapshotResponse = {
             break;
           }
 
+          message.episodeSnapshot = EpisodeSnapshot.decode(reader, reader.uint32());
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
           message.episodePageSnapshots.push(EpisodePageSnapshot.decode(reader, reader.uint32()));
           continue;
       }
@@ -222,6 +233,7 @@ export const GetEpisodeSnapshotResponse = {
 
   fromJSON(object: any): GetEpisodeSnapshotResponse {
     return {
+      episodeSnapshot: isSet(object.episodeSnapshot) ? EpisodeSnapshot.fromJSON(object.episodeSnapshot) : undefined,
       episodePageSnapshots: globalThis.Array.isArray(object?.episodePageSnapshots)
         ? object.episodePageSnapshots.map((e: any) => EpisodePageSnapshot.fromJSON(e))
         : [],
@@ -230,6 +242,9 @@ export const GetEpisodeSnapshotResponse = {
 
   toJSON(message: GetEpisodeSnapshotResponse): unknown {
     const obj: any = {};
+    if (message.episodeSnapshot !== undefined) {
+      obj.episodeSnapshot = EpisodeSnapshot.toJSON(message.episodeSnapshot);
+    }
     if (message.episodePageSnapshots?.length) {
       obj.episodePageSnapshots = message.episodePageSnapshots.map((e) => EpisodePageSnapshot.toJSON(e));
     }
@@ -241,6 +256,9 @@ export const GetEpisodeSnapshotResponse = {
   },
   fromPartial<I extends Exact<DeepPartial<GetEpisodeSnapshotResponse>, I>>(object: I): GetEpisodeSnapshotResponse {
     const message = createBaseGetEpisodeSnapshotResponse();
+    message.episodeSnapshot = (object.episodeSnapshot !== undefined && object.episodeSnapshot !== null)
+      ? EpisodeSnapshot.fromPartial(object.episodeSnapshot)
+      : undefined;
     message.episodePageSnapshots = object.episodePageSnapshots?.map((e) => EpisodePageSnapshot.fromPartial(e)) || [];
     return message;
   },
