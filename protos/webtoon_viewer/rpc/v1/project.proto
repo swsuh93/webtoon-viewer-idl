@@ -4,6 +4,7 @@ package webtoon_viewer.rpc.v1;
 import "google/api/annotations.proto";
 
 import "webtoon_viewer/rpc/v1/types.proto";
+import "webtoon_viewer/rpc/v1/enum.proto";
 import "webtoon_viewer/rpc/v1/file.proto";
 
 service ProjectService {
@@ -65,10 +66,18 @@ message GetProjectRequest {
 }
 
 message ListProjectsRequest {
+    // 정렬 (쿼리)
+    ProjectSortType sort_type = 1;
+    SortDirection sort_direction = 2;
+
+    // 조회 (쿼리)
+    optional string keyword = 3;
+
     // 프로젝트 리스트 호출시 시작 인덱스 (쿼리)
-    int32 skip = 1;
+    int32 skip = 4;
     // 한번에 요청하는 프로젝트 최대 개수 (쿼리)
-    int32 limit = 2;
+    int32 limit = 5;
+
 }
 
 message ListProjectsResponse {  
