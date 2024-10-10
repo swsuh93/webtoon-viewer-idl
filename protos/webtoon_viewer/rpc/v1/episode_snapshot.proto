@@ -49,6 +49,8 @@ service EpisodeSnapshotService {
 message GetEpisodeSnapshotRequest {
     // 회차 스냅샷 ID (파라미터)
     int64 episode_snapshot_id = 1;
+    int64 episode_id = 2;
+    int64 episode_process_id = 3;
 }
 
 message UpdateEpisodeSnapshotRequest {
@@ -59,7 +61,8 @@ message UpdateEpisodeSnapshotRequest {
 }
 
 message GetEpisodeSnapshotResponse {
-    repeated EpisodePage.Snapshot episode_page_snapshots = 1;
+    EpisodeSnapshot episode_snapshot = 1;
+    repeated EpisodePage.Snapshot episode_page_snapshots = 2;
 }
 
 message CreateEpisodeSnapshotRequest {

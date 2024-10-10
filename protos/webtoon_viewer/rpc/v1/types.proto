@@ -32,6 +32,8 @@ message UserViewerSetting {
     optional bool right_panel_on = 4;
     optional bool mobile_mode_on = 5;
     optional bool page_header_on = 6;
+    optional int32 right_panel_width = 7;
+    optional bool is_new_ui = 8;
 }
 
 message Project {
@@ -63,6 +65,8 @@ message Project {
         int32 total_page_process_output_count = 8;
         // 프로젝트에 등록된 피드백 수 
         int32 total_feedback_count = 9;
+        // 프로젝트에 등록된 프로젝트 히스토리 수
+        int32 total_project_history_count = 10;
     }
 }
 
@@ -84,6 +88,11 @@ message Episode {
     optional int32 cut_count = 5;
     // 트리트먼트
     optional string treatment = 6;
+
+    message Name {
+        int64 id = 1;
+        string name = 2;
+    }
 
     message Detail {
         int64 id = 1;
@@ -448,4 +457,9 @@ message EpisodeSnapshot {
     optional int32 cut_count = 5;
     string code = 6;
     google.protobuf.Timestamp create_time = 11;
+}
+
+message FeedbackCountByStatus {
+    FeedbackStatus status = 1;
+    int32 count = 2;
 }

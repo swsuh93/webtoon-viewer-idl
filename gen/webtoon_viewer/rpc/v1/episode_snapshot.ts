@@ -14,6 +14,8 @@ import { EpisodePageSnapshot, EpisodeSnapshot } from "./types";
 export interface GetEpisodeSnapshotRequest {
   /** 회차 스냅샷 ID (파라미터) */
   episodeSnapshotId: number;
+  episodeId: number;
+  episodeProcessId: number;
 }
 
 export interface UpdateEpisodeSnapshotRequest {
@@ -24,6 +26,7 @@ export interface UpdateEpisodeSnapshotRequest {
 }
 
 export interface GetEpisodeSnapshotResponse {
+  episodeSnapshot: EpisodeSnapshot | undefined;
   episodePageSnapshots: EpisodePageSnapshot[];
 }
 
@@ -55,13 +58,19 @@ export interface GetEpisodeSnapshotOriginalInfosResponse {
 }
 
 function createBaseGetEpisodeSnapshotRequest(): GetEpisodeSnapshotRequest {
-  return { episodeSnapshotId: 0 };
+  return { episodeSnapshotId: 0, episodeId: 0, episodeProcessId: 0 };
 }
 
 export const GetEpisodeSnapshotRequest = {
   encode(message: GetEpisodeSnapshotRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
     if (message.episodeSnapshotId !== 0) {
       writer.uint32(8).int64(message.episodeSnapshotId);
+    }
+    if (message.episodeId !== 0) {
+      writer.uint32(16).int64(message.episodeId);
+    }
+    if (message.episodeProcessId !== 0) {
+      writer.uint32(24).int64(message.episodeProcessId);
     }
     return writer;
   },
@@ -80,6 +89,20 @@ export const GetEpisodeSnapshotRequest = {
 
           message.episodeSnapshotId = longToNumber(reader.int64() as Long);
           continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.episodeId = longToNumber(reader.int64() as Long);
+          continue;
+        case 3:
+          if (tag !== 24) {
+            break;
+          }
+
+          message.episodeProcessId = longToNumber(reader.int64() as Long);
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -90,13 +113,23 @@ export const GetEpisodeSnapshotRequest = {
   },
 
   fromJSON(object: any): GetEpisodeSnapshotRequest {
-    return { episodeSnapshotId: isSet(object.episodeSnapshotId) ? globalThis.Number(object.episodeSnapshotId) : 0 };
+    return {
+      episodeSnapshotId: isSet(object.episodeSnapshotId) ? globalThis.Number(object.episodeSnapshotId) : 0,
+      episodeId: isSet(object.episodeId) ? globalThis.Number(object.episodeId) : 0,
+      episodeProcessId: isSet(object.episodeProcessId) ? globalThis.Number(object.episodeProcessId) : 0,
+    };
   },
 
   toJSON(message: GetEpisodeSnapshotRequest): unknown {
     const obj: any = {};
     if (message.episodeSnapshotId !== undefined) {
       obj.episodeSnapshotId = Math.round(message.episodeSnapshotId);
+    }
+    if (message.episodeId !== undefined) {
+      obj.episodeId = Math.round(message.episodeId);
+    }
+    if (message.episodeProcessId !== undefined) {
+      obj.episodeProcessId = Math.round(message.episodeProcessId);
     }
     return obj;
   },
@@ -107,6 +140,8 @@ export const GetEpisodeSnapshotRequest = {
   fromPartial<I extends Exact<DeepPartial<GetEpisodeSnapshotRequest>, I>>(object: I): GetEpisodeSnapshotRequest {
     const message = createBaseGetEpisodeSnapshotRequest();
     message.episodeSnapshotId = object.episodeSnapshotId ?? 0;
+    message.episodeId = object.episodeId ?? 0;
+    message.episodeProcessId = object.episodeProcessId ?? 0;
     return message;
   },
 };
@@ -186,13 +221,16 @@ export const UpdateEpisodeSnapshotRequest = {
 };
 
 function createBaseGetEpisodeSnapshotResponse(): GetEpisodeSnapshotResponse {
-  return { episodePageSnapshots: [] };
+  return { episodeSnapshot: undefined, episodePageSnapshots: [] };
 }
 
 export const GetEpisodeSnapshotResponse = {
   encode(message: GetEpisodeSnapshotResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.episodeSnapshot !== undefined) {
+      EpisodeSnapshot.encode(message.episodeSnapshot, writer.uint32(10).fork()).ldelim();
+    }
     for (const v of message.episodePageSnapshots) {
-      EpisodePageSnapshot.encode(v!, writer.uint32(10).fork()).ldelim();
+      EpisodePageSnapshot.encode(v!, writer.uint32(18).fork()).ldelim();
     }
     return writer;
   },
@@ -209,6 +247,13 @@ export const GetEpisodeSnapshotResponse = {
             break;
           }
 
+          message.episodeSnapshot = EpisodeSnapshot.decode(reader, reader.uint32());
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
           message.episodePageSnapshots.push(EpisodePageSnapshot.decode(reader, reader.uint32()));
           continue;
       }
@@ -222,6 +267,7 @@ export const GetEpisodeSnapshotResponse = {
 
   fromJSON(object: any): GetEpisodeSnapshotResponse {
     return {
+      episodeSnapshot: isSet(object.episodeSnapshot) ? EpisodeSnapshot.fromJSON(object.episodeSnapshot) : undefined,
       episodePageSnapshots: globalThis.Array.isArray(object?.episodePageSnapshots)
         ? object.episodePageSnapshots.map((e: any) => EpisodePageSnapshot.fromJSON(e))
         : [],
@@ -230,6 +276,9 @@ export const GetEpisodeSnapshotResponse = {
 
   toJSON(message: GetEpisodeSnapshotResponse): unknown {
     const obj: any = {};
+    if (message.episodeSnapshot !== undefined) {
+      obj.episodeSnapshot = EpisodeSnapshot.toJSON(message.episodeSnapshot);
+    }
     if (message.episodePageSnapshots?.length) {
       obj.episodePageSnapshots = message.episodePageSnapshots.map((e) => EpisodePageSnapshot.toJSON(e));
     }
@@ -241,6 +290,9 @@ export const GetEpisodeSnapshotResponse = {
   },
   fromPartial<I extends Exact<DeepPartial<GetEpisodeSnapshotResponse>, I>>(object: I): GetEpisodeSnapshotResponse {
     const message = createBaseGetEpisodeSnapshotResponse();
+    message.episodeSnapshot = (object.episodeSnapshot !== undefined && object.episodeSnapshot !== null)
+      ? EpisodeSnapshot.fromPartial(object.episodeSnapshot)
+      : undefined;
     message.episodePageSnapshots = object.episodePageSnapshots?.map((e) => EpisodePageSnapshot.fromPartial(e)) || [];
     return message;
   },

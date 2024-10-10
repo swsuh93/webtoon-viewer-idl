@@ -25,6 +25,7 @@ import {
   EpisodeSnapshot,
   EpisodeViewHistory,
   Feedback,
+  FeedbackCountByStatus,
   Project,
 } from "./types";
 
@@ -141,6 +142,7 @@ export interface ListEpisodePageProcessOutputFeedbacksRequest {
 export interface ListEpisodePageProcessOutputFeedbacksResponse {
   /** 조회 결과 전체 Feedback 개수 */
   resultTotalCount: number;
+  feedbackCountByStatus: FeedbackCountByStatus[];
   /** 에피소드 전체 Feedback 개수 */
   episodeTotalCount: number;
   /** 에피소드 공정 전체 Feedback 개수 */
@@ -1117,7 +1119,7 @@ export const ListEpisodePageProcessOutputFeedbacksRequest = {
 };
 
 function createBaseListEpisodePageProcessOutputFeedbacksResponse(): ListEpisodePageProcessOutputFeedbacksResponse {
-  return { resultTotalCount: 0, episodeTotalCount: 0, processTotalCount: 0, feedbacks: [] };
+  return { resultTotalCount: 0, feedbackCountByStatus: [], episodeTotalCount: 0, processTotalCount: 0, feedbacks: [] };
 }
 
 export const ListEpisodePageProcessOutputFeedbacksResponse = {
@@ -1125,14 +1127,17 @@ export const ListEpisodePageProcessOutputFeedbacksResponse = {
     if (message.resultTotalCount !== 0) {
       writer.uint32(8).int32(message.resultTotalCount);
     }
+    for (const v of message.feedbackCountByStatus) {
+      FeedbackCountByStatus.encode(v!, writer.uint32(18).fork()).ldelim();
+    }
     if (message.episodeTotalCount !== 0) {
-      writer.uint32(16).int32(message.episodeTotalCount);
+      writer.uint32(24).int32(message.episodeTotalCount);
     }
     if (message.processTotalCount !== 0) {
-      writer.uint32(24).int32(message.processTotalCount);
+      writer.uint32(32).int32(message.processTotalCount);
     }
     for (const v of message.feedbacks) {
-      Feedback.encode(v!, writer.uint32(34).fork()).ldelim();
+      Feedback.encode(v!, writer.uint32(42).fork()).ldelim();
     }
     return writer;
   },
@@ -1152,21 +1157,28 @@ export const ListEpisodePageProcessOutputFeedbacksResponse = {
           message.resultTotalCount = reader.int32();
           continue;
         case 2:
-          if (tag !== 16) {
+          if (tag !== 18) {
             break;
           }
 
-          message.episodeTotalCount = reader.int32();
+          message.feedbackCountByStatus.push(FeedbackCountByStatus.decode(reader, reader.uint32()));
           continue;
         case 3:
           if (tag !== 24) {
             break;
           }
 
-          message.processTotalCount = reader.int32();
+          message.episodeTotalCount = reader.int32();
           continue;
         case 4:
-          if (tag !== 34) {
+          if (tag !== 32) {
+            break;
+          }
+
+          message.processTotalCount = reader.int32();
+          continue;
+        case 5:
+          if (tag !== 42) {
             break;
           }
 
@@ -1184,6 +1196,9 @@ export const ListEpisodePageProcessOutputFeedbacksResponse = {
   fromJSON(object: any): ListEpisodePageProcessOutputFeedbacksResponse {
     return {
       resultTotalCount: isSet(object.resultTotalCount) ? globalThis.Number(object.resultTotalCount) : 0,
+      feedbackCountByStatus: globalThis.Array.isArray(object?.feedbackCountByStatus)
+        ? object.feedbackCountByStatus.map((e: any) => FeedbackCountByStatus.fromJSON(e))
+        : [],
       episodeTotalCount: isSet(object.episodeTotalCount) ? globalThis.Number(object.episodeTotalCount) : 0,
       processTotalCount: isSet(object.processTotalCount) ? globalThis.Number(object.processTotalCount) : 0,
       feedbacks: globalThis.Array.isArray(object?.feedbacks)
@@ -1196,6 +1211,9 @@ export const ListEpisodePageProcessOutputFeedbacksResponse = {
     const obj: any = {};
     if (message.resultTotalCount !== undefined) {
       obj.resultTotalCount = Math.round(message.resultTotalCount);
+    }
+    if (message.feedbackCountByStatus?.length) {
+      obj.feedbackCountByStatus = message.feedbackCountByStatus.map((e) => FeedbackCountByStatus.toJSON(e));
     }
     if (message.episodeTotalCount !== undefined) {
       obj.episodeTotalCount = Math.round(message.episodeTotalCount);
@@ -1219,6 +1237,8 @@ export const ListEpisodePageProcessOutputFeedbacksResponse = {
   ): ListEpisodePageProcessOutputFeedbacksResponse {
     const message = createBaseListEpisodePageProcessOutputFeedbacksResponse();
     message.resultTotalCount = object.resultTotalCount ?? 0;
+    message.feedbackCountByStatus = object.feedbackCountByStatus?.map((e) => FeedbackCountByStatus.fromPartial(e)) ||
+      [];
     message.episodeTotalCount = object.episodeTotalCount ?? 0;
     message.processTotalCount = object.processTotalCount ?? 0;
     message.feedbacks = object.feedbacks?.map((e) => Feedback.fromPartial(e)) || [];
