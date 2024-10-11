@@ -21,6 +21,12 @@ service EpisodeService {
         };
     };
 
+    rpc DeleteEpisode(GetEpisodeRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            delete: "/v1/episodes/{episode_id}"
+        };
+    };
+
     // 페이지(컷) 생성
     rpc CreateEpisodePage(CreateEpisodePageRequest) returns (EpisodePage) {
         option (google.api.http) = {
