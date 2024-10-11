@@ -69,6 +69,7 @@ export interface UserViewerSetting {
   mobileModeOn?: boolean | undefined;
   pageHeaderOn?: boolean | undefined;
   rightPanelWidth?: number | undefined;
+  isNewUi?: boolean | undefined;
 }
 
 export interface Project {
@@ -742,6 +743,7 @@ function createBaseUserViewerSetting(): UserViewerSetting {
     mobileModeOn: undefined,
     pageHeaderOn: undefined,
     rightPanelWidth: undefined,
+    isNewUi: undefined,
   };
 }
 
@@ -767,6 +769,9 @@ export const UserViewerSetting = {
     }
     if (message.rightPanelWidth !== undefined) {
       writer.uint32(56).int32(message.rightPanelWidth);
+    }
+    if (message.isNewUi !== undefined) {
+      writer.uint32(64).bool(message.isNewUi);
     }
     return writer;
   },
@@ -827,6 +832,13 @@ export const UserViewerSetting = {
 
           message.rightPanelWidth = reader.int32();
           continue;
+        case 8:
+          if (tag !== 64) {
+            break;
+          }
+
+          message.isNewUi = reader.bool();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -845,6 +857,7 @@ export const UserViewerSetting = {
       mobileModeOn: isSet(object.mobileModeOn) ? globalThis.Boolean(object.mobileModeOn) : undefined,
       pageHeaderOn: isSet(object.pageHeaderOn) ? globalThis.Boolean(object.pageHeaderOn) : undefined,
       rightPanelWidth: isSet(object.rightPanelWidth) ? globalThis.Number(object.rightPanelWidth) : undefined,
+      isNewUi: isSet(object.isNewUi) ? globalThis.Boolean(object.isNewUi) : undefined,
     };
   },
 
@@ -871,6 +884,9 @@ export const UserViewerSetting = {
     if (message.rightPanelWidth !== undefined) {
       obj.rightPanelWidth = Math.round(message.rightPanelWidth);
     }
+    if (message.isNewUi !== undefined) {
+      obj.isNewUi = message.isNewUi;
+    }
     return obj;
   },
 
@@ -886,6 +902,7 @@ export const UserViewerSetting = {
     message.mobileModeOn = object.mobileModeOn ?? undefined;
     message.pageHeaderOn = object.pageHeaderOn ?? undefined;
     message.rightPanelWidth = object.rightPanelWidth ?? undefined;
+    message.isNewUi = object.isNewUi ?? undefined;
     return message;
   },
 };
