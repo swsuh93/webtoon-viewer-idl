@@ -73,6 +73,14 @@ export interface CreateEpisodeRequest {
   rating?:
     | number
     | undefined;
+  /** 맨 앞 */
+  isFirst?:
+    | boolean
+    | undefined;
+  /** 특정 회차 뒤 */
+  beforeEpisodeId?:
+    | number
+    | undefined;
   /** 제목 */
   name?:
     | string
@@ -494,6 +502,8 @@ function createBaseCreateEpisodeRequest(): CreateEpisodeRequest {
     projectId: 0,
     isSpecial: false,
     rating: undefined,
+    isFirst: undefined,
+    beforeEpisodeId: undefined,
     name: undefined,
     useEpisodeCutCount: false,
     cutCount: undefined,
@@ -513,20 +523,26 @@ export const CreateEpisodeRequest = {
     if (message.rating !== undefined) {
       writer.uint32(24).int32(message.rating);
     }
+    if (message.isFirst !== undefined) {
+      writer.uint32(32).bool(message.isFirst);
+    }
+    if (message.beforeEpisodeId !== undefined) {
+      writer.uint32(40).int64(message.beforeEpisodeId);
+    }
     if (message.name !== undefined) {
-      writer.uint32(34).string(message.name);
+      writer.uint32(50).string(message.name);
     }
     if (message.useEpisodeCutCount !== false) {
-      writer.uint32(40).bool(message.useEpisodeCutCount);
+      writer.uint32(56).bool(message.useEpisodeCutCount);
     }
     if (message.cutCount !== undefined) {
-      writer.uint32(48).int32(message.cutCount);
+      writer.uint32(64).int32(message.cutCount);
     }
     if (message.treatment !== undefined) {
-      writer.uint32(58).string(message.treatment);
+      writer.uint32(74).string(message.treatment);
     }
     if (message.thumbnail !== undefined) {
-      File.encode(message.thumbnail, writer.uint32(66).fork()).ldelim();
+      File.encode(message.thumbnail, writer.uint32(82).fork()).ldelim();
     }
     return writer;
   },
@@ -560,35 +576,49 @@ export const CreateEpisodeRequest = {
           message.rating = reader.int32();
           continue;
         case 4:
-          if (tag !== 34) {
+          if (tag !== 32) {
             break;
           }
 
-          message.name = reader.string();
+          message.isFirst = reader.bool();
           continue;
         case 5:
           if (tag !== 40) {
             break;
           }
 
-          message.useEpisodeCutCount = reader.bool();
+          message.beforeEpisodeId = longToNumber(reader.int64() as Long);
           continue;
         case 6:
-          if (tag !== 48) {
+          if (tag !== 50) {
+            break;
+          }
+
+          message.name = reader.string();
+          continue;
+        case 7:
+          if (tag !== 56) {
+            break;
+          }
+
+          message.useEpisodeCutCount = reader.bool();
+          continue;
+        case 8:
+          if (tag !== 64) {
             break;
           }
 
           message.cutCount = reader.int32();
           continue;
-        case 7:
-          if (tag !== 58) {
+        case 9:
+          if (tag !== 74) {
             break;
           }
 
           message.treatment = reader.string();
           continue;
-        case 8:
-          if (tag !== 66) {
+        case 10:
+          if (tag !== 82) {
             break;
           }
 
@@ -608,6 +638,8 @@ export const CreateEpisodeRequest = {
       projectId: isSet(object.projectId) ? globalThis.Number(object.projectId) : 0,
       isSpecial: isSet(object.isSpecial) ? globalThis.Boolean(object.isSpecial) : false,
       rating: isSet(object.rating) ? globalThis.Number(object.rating) : undefined,
+      isFirst: isSet(object.isFirst) ? globalThis.Boolean(object.isFirst) : undefined,
+      beforeEpisodeId: isSet(object.beforeEpisodeId) ? globalThis.Number(object.beforeEpisodeId) : undefined,
       name: isSet(object.name) ? globalThis.String(object.name) : undefined,
       useEpisodeCutCount: isSet(object.useEpisodeCutCount) ? globalThis.Boolean(object.useEpisodeCutCount) : false,
       cutCount: isSet(object.cutCount) ? globalThis.Number(object.cutCount) : undefined,
@@ -626,6 +658,12 @@ export const CreateEpisodeRequest = {
     }
     if (message.rating !== undefined) {
       obj.rating = Math.round(message.rating);
+    }
+    if (message.isFirst !== undefined) {
+      obj.isFirst = message.isFirst;
+    }
+    if (message.beforeEpisodeId !== undefined) {
+      obj.beforeEpisodeId = Math.round(message.beforeEpisodeId);
     }
     if (message.name !== undefined) {
       obj.name = message.name;
@@ -653,6 +691,8 @@ export const CreateEpisodeRequest = {
     message.projectId = object.projectId ?? 0;
     message.isSpecial = object.isSpecial ?? false;
     message.rating = object.rating ?? undefined;
+    message.isFirst = object.isFirst ?? undefined;
+    message.beforeEpisodeId = object.beforeEpisodeId ?? undefined;
     message.name = object.name ?? undefined;
     message.useEpisodeCutCount = object.useEpisodeCutCount ?? false;
     message.cutCount = object.cutCount ?? undefined;

@@ -16,7 +16,7 @@ service EpisodeService {
         };
     };
 
-    rpc UpdateEpisode(UpdateEpisodeRequest) returns (UpdateEpisodeResponse) {
+    rpc UpdateEpisode(UpdateEpisodeRequest) returns (Episode) {
         option (google.api.http) = {
             patch: "/v1/episodes/{episode_id}"
             body : "*"
@@ -73,33 +73,25 @@ message GetEpisodeRequest {
 message UpdateEpisodeRequest {
     // 회차 ID (파라미터)
     int64 episode_id = 1;
-    // 회차 이름
-    string name = 2;
-    // 회차 컷 수 사용 여부
-    bool use_episode_cut_count = 3;
-    // 회차 컷 수 
-    optional int32 cut_count = 4;
-    // 트리트먼트
-    optional string treatment = 5;
-}
-
-message UpdateEpisodeResponse {
-    // 프로젝트 ID (파라미터)
-    int64 episode_id = 1;
 
     // 순번
-    optional int32 rating = 3;
-    // 제목
-    optional string name = 4;
+	optional int32 rating = 3;
+    // 맨 앞
+    optional bool is_first = 4;
+    // 특정 회차 뒤
+    optional int64 before_episode_id = 5;
+	// 제목
+	optional string name = 6;
+
 
     // 회차 컷 수 사용 여부
-    bool use_episode_cut_count = 5;
+    bool use_episode_cut_count = 7;
     // 회차 컷 수 
-    optional int32 cut_count = 6;
+    optional int32 cut_count = 8;
     // 트리트먼트
-    optional string treatment = 7;
-
-    optional File thumbnail = 8;
+    optional string treatment = 9;
+    
+    optional File thumbnail = 10;
 }
 
 message GetEpisodeResponse {
