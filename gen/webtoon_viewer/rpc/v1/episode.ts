@@ -19,6 +19,7 @@ import {
   sortDirectionFromJSON,
   sortDirectionToJSON,
 } from "./enum";
+import { File } from "./file";
 import {
   EpisodeDetail,
   EpisodePage,
@@ -51,10 +52,16 @@ export interface UpdateEpisodeRequest {
 }
 
 export interface UpdateEpisodeResponse {
-  /** 회차 ID (파라미터) */
+  /** 프로젝트 ID (파라미터) */
   episodeId: number;
-  /** 회차 이름 */
-  name: string;
+  /** 순번 */
+  rating?:
+    | number
+    | undefined;
+  /** 제목 */
+  name?:
+    | string
+    | undefined;
   /** 회차 컷 수 사용 여부 */
   useEpisodeCutCount: boolean;
   /** 회차 컷 수 */
@@ -63,6 +70,7 @@ export interface UpdateEpisodeResponse {
     | undefined;
   /** 트리트먼트 */
   treatment?: string | undefined;
+  thumbnail?: File | undefined;
 }
 
 export interface GetEpisodeResponse {
@@ -342,7 +350,15 @@ export const UpdateEpisodeRequest = {
 };
 
 function createBaseUpdateEpisodeResponse(): UpdateEpisodeResponse {
-  return { episodeId: 0, name: "", useEpisodeCutCount: false, cutCount: undefined, treatment: undefined };
+  return {
+    episodeId: 0,
+    rating: undefined,
+    name: undefined,
+    useEpisodeCutCount: false,
+    cutCount: undefined,
+    treatment: undefined,
+    thumbnail: undefined,
+  };
 }
 
 export const UpdateEpisodeResponse = {
@@ -350,17 +366,23 @@ export const UpdateEpisodeResponse = {
     if (message.episodeId !== 0) {
       writer.uint32(8).int64(message.episodeId);
     }
-    if (message.name !== "") {
-      writer.uint32(18).string(message.name);
+    if (message.rating !== undefined) {
+      writer.uint32(24).int32(message.rating);
+    }
+    if (message.name !== undefined) {
+      writer.uint32(34).string(message.name);
     }
     if (message.useEpisodeCutCount !== false) {
-      writer.uint32(24).bool(message.useEpisodeCutCount);
+      writer.uint32(40).bool(message.useEpisodeCutCount);
     }
     if (message.cutCount !== undefined) {
-      writer.uint32(32).int32(message.cutCount);
+      writer.uint32(48).int32(message.cutCount);
     }
     if (message.treatment !== undefined) {
-      writer.uint32(42).string(message.treatment);
+      writer.uint32(58).string(message.treatment);
+    }
+    if (message.thumbnail !== undefined) {
+      File.encode(message.thumbnail, writer.uint32(66).fork()).ldelim();
     }
     return writer;
   },
@@ -379,33 +401,47 @@ export const UpdateEpisodeResponse = {
 
           message.episodeId = longToNumber(reader.int64() as Long);
           continue;
-        case 2:
-          if (tag !== 18) {
-            break;
-          }
-
-          message.name = reader.string();
-          continue;
         case 3:
           if (tag !== 24) {
             break;
           }
 
-          message.useEpisodeCutCount = reader.bool();
+          message.rating = reader.int32();
           continue;
         case 4:
-          if (tag !== 32) {
+          if (tag !== 34) {
+            break;
+          }
+
+          message.name = reader.string();
+          continue;
+        case 5:
+          if (tag !== 40) {
+            break;
+          }
+
+          message.useEpisodeCutCount = reader.bool();
+          continue;
+        case 6:
+          if (tag !== 48) {
             break;
           }
 
           message.cutCount = reader.int32();
           continue;
-        case 5:
-          if (tag !== 42) {
+        case 7:
+          if (tag !== 58) {
             break;
           }
 
           message.treatment = reader.string();
+          continue;
+        case 8:
+          if (tag !== 66) {
+            break;
+          }
+
+          message.thumbnail = File.decode(reader, reader.uint32());
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -419,10 +455,12 @@ export const UpdateEpisodeResponse = {
   fromJSON(object: any): UpdateEpisodeResponse {
     return {
       episodeId: isSet(object.episodeId) ? globalThis.Number(object.episodeId) : 0,
-      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      rating: isSet(object.rating) ? globalThis.Number(object.rating) : undefined,
+      name: isSet(object.name) ? globalThis.String(object.name) : undefined,
       useEpisodeCutCount: isSet(object.useEpisodeCutCount) ? globalThis.Boolean(object.useEpisodeCutCount) : false,
       cutCount: isSet(object.cutCount) ? globalThis.Number(object.cutCount) : undefined,
       treatment: isSet(object.treatment) ? globalThis.String(object.treatment) : undefined,
+      thumbnail: isSet(object.thumbnail) ? File.fromJSON(object.thumbnail) : undefined,
     };
   },
 
@@ -430,6 +468,9 @@ export const UpdateEpisodeResponse = {
     const obj: any = {};
     if (message.episodeId !== undefined) {
       obj.episodeId = Math.round(message.episodeId);
+    }
+    if (message.rating !== undefined) {
+      obj.rating = Math.round(message.rating);
     }
     if (message.name !== undefined) {
       obj.name = message.name;
@@ -443,6 +484,9 @@ export const UpdateEpisodeResponse = {
     if (message.treatment !== undefined) {
       obj.treatment = message.treatment;
     }
+    if (message.thumbnail !== undefined) {
+      obj.thumbnail = File.toJSON(message.thumbnail);
+    }
     return obj;
   },
 
@@ -452,10 +496,14 @@ export const UpdateEpisodeResponse = {
   fromPartial<I extends Exact<DeepPartial<UpdateEpisodeResponse>, I>>(object: I): UpdateEpisodeResponse {
     const message = createBaseUpdateEpisodeResponse();
     message.episodeId = object.episodeId ?? 0;
-    message.name = object.name ?? "";
+    message.rating = object.rating ?? undefined;
+    message.name = object.name ?? undefined;
     message.useEpisodeCutCount = object.useEpisodeCutCount ?? false;
     message.cutCount = object.cutCount ?? undefined;
     message.treatment = object.treatment ?? undefined;
+    message.thumbnail = (object.thumbnail !== undefined && object.thumbnail !== null)
+      ? File.fromPartial(object.thumbnail)
+      : undefined;
     return message;
   },
 };

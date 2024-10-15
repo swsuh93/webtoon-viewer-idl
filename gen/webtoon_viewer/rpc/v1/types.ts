@@ -117,26 +117,9 @@ export interface ProjectProcess {
 
 export interface Episode {
   id: number;
-  name: string;
-  status: Status;
-  /** 회차 컷 수 사용 여부 */
-  useEpisodeCutCount: boolean;
-  /** 회차 컷 수 */
-  cutCount?:
-    | number
-    | undefined;
-  /** 트리트먼트 */
-  treatment?: string | undefined;
-}
-
-export interface EpisodeName {
-  id: number;
-  name: string;
-}
-
-export interface EpisodeDetail {
-  id: number;
-  name: string;
+  isSpecial: boolean;
+  rating?: number | undefined;
+  name?: string | undefined;
   status: Status;
   /** 회차 컷 수 사용 여부 */
   useEpisodeCutCount: boolean;
@@ -148,6 +131,35 @@ export interface EpisodeDetail {
   treatment?:
     | string
     | undefined;
+  /** 썸네일 */
+  episodeThumbnails: EpisodeThumbnail[];
+}
+
+export interface EpisodeName {
+  id: number;
+  isSpecial: boolean;
+  rating?: number | undefined;
+  name?: string | undefined;
+}
+
+export interface EpisodeDetail {
+  id: number;
+  isSpecial: boolean;
+  rating?: number | undefined;
+  name?: string | undefined;
+  status: Status;
+  /** 회차 컷 수 사용 여부 */
+  useEpisodeCutCount: boolean;
+  /** 회차 컷 수 */
+  cutCount?:
+    | number
+    | undefined;
+  /** 트리트먼트 */
+  treatment?:
+    | string
+    | undefined;
+  /** 썸네일 */
+  episodeThumbnails: EpisodeThumbnail[];
   /** 회차 페이지내 컷 수 합 */
   totalCutCount: number;
   /** 회차 완료 시간(완료 된 경우) */
@@ -162,6 +174,12 @@ export interface EpisodeDetail {
   totalPageProcessOutputCount: number;
   /** 회차에 등록된 피드백 수 */
   totalFeedbackCount: number;
+}
+
+export interface EpisodeThumbnail {
+  id: number;
+  uploadFile: UploadFile | undefined;
+  compressedFile: UploadFile | undefined;
 }
 
 export interface EpisodeProcess {
@@ -1301,7 +1319,17 @@ export const ProjectProcess = {
 };
 
 function createBaseEpisode(): Episode {
-  return { id: 0, name: "", status: 0, useEpisodeCutCount: false, cutCount: undefined, treatment: undefined };
+  return {
+    id: 0,
+    isSpecial: false,
+    rating: undefined,
+    name: undefined,
+    status: 0,
+    useEpisodeCutCount: false,
+    cutCount: undefined,
+    treatment: undefined,
+    episodeThumbnails: [],
+  };
 }
 
 export const Episode = {
@@ -1309,20 +1337,29 @@ export const Episode = {
     if (message.id !== 0) {
       writer.uint32(8).int64(message.id);
     }
-    if (message.name !== "") {
-      writer.uint32(18).string(message.name);
+    if (message.isSpecial !== false) {
+      writer.uint32(16).bool(message.isSpecial);
+    }
+    if (message.rating !== undefined) {
+      writer.uint32(24).int32(message.rating);
+    }
+    if (message.name !== undefined) {
+      writer.uint32(34).string(message.name);
     }
     if (message.status !== 0) {
-      writer.uint32(24).int32(message.status);
+      writer.uint32(40).int32(message.status);
     }
     if (message.useEpisodeCutCount !== false) {
-      writer.uint32(32).bool(message.useEpisodeCutCount);
+      writer.uint32(48).bool(message.useEpisodeCutCount);
     }
     if (message.cutCount !== undefined) {
-      writer.uint32(40).int32(message.cutCount);
+      writer.uint32(56).int32(message.cutCount);
     }
     if (message.treatment !== undefined) {
-      writer.uint32(50).string(message.treatment);
+      writer.uint32(66).string(message.treatment);
+    }
+    for (const v of message.episodeThumbnails) {
+      EpisodeThumbnail.encode(v!, writer.uint32(74).fork()).ldelim();
     }
     return writer;
   },
@@ -1342,39 +1379,60 @@ export const Episode = {
           message.id = longToNumber(reader.int64() as Long);
           continue;
         case 2:
-          if (tag !== 18) {
+          if (tag !== 16) {
             break;
           }
 
-          message.name = reader.string();
+          message.isSpecial = reader.bool();
           continue;
         case 3:
           if (tag !== 24) {
             break;
           }
 
-          message.status = reader.int32() as any;
+          message.rating = reader.int32();
           continue;
         case 4:
-          if (tag !== 32) {
+          if (tag !== 34) {
             break;
           }
 
-          message.useEpisodeCutCount = reader.bool();
+          message.name = reader.string();
           continue;
         case 5:
           if (tag !== 40) {
             break;
           }
 
-          message.cutCount = reader.int32();
+          message.status = reader.int32() as any;
           continue;
         case 6:
-          if (tag !== 50) {
+          if (tag !== 48) {
+            break;
+          }
+
+          message.useEpisodeCutCount = reader.bool();
+          continue;
+        case 7:
+          if (tag !== 56) {
+            break;
+          }
+
+          message.cutCount = reader.int32();
+          continue;
+        case 8:
+          if (tag !== 66) {
             break;
           }
 
           message.treatment = reader.string();
+          continue;
+        case 9:
+          if (tag !== 74) {
+            break;
+          }
+
+          message.episodeThumbnails.push(EpisodeThumbnail.decode(reader, reader.uint32()));
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -1388,11 +1446,16 @@ export const Episode = {
   fromJSON(object: any): Episode {
     return {
       id: isSet(object.id) ? globalThis.Number(object.id) : 0,
-      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      isSpecial: isSet(object.isSpecial) ? globalThis.Boolean(object.isSpecial) : false,
+      rating: isSet(object.rating) ? globalThis.Number(object.rating) : undefined,
+      name: isSet(object.name) ? globalThis.String(object.name) : undefined,
       status: isSet(object.status) ? statusFromJSON(object.status) : 0,
       useEpisodeCutCount: isSet(object.useEpisodeCutCount) ? globalThis.Boolean(object.useEpisodeCutCount) : false,
       cutCount: isSet(object.cutCount) ? globalThis.Number(object.cutCount) : undefined,
       treatment: isSet(object.treatment) ? globalThis.String(object.treatment) : undefined,
+      episodeThumbnails: globalThis.Array.isArray(object?.episodeThumbnails)
+        ? object.episodeThumbnails.map((e: any) => EpisodeThumbnail.fromJSON(e))
+        : [],
     };
   },
 
@@ -1400,6 +1463,12 @@ export const Episode = {
     const obj: any = {};
     if (message.id !== undefined) {
       obj.id = Math.round(message.id);
+    }
+    if (message.isSpecial !== undefined) {
+      obj.isSpecial = message.isSpecial;
+    }
+    if (message.rating !== undefined) {
+      obj.rating = Math.round(message.rating);
     }
     if (message.name !== undefined) {
       obj.name = message.name;
@@ -1416,6 +1485,9 @@ export const Episode = {
     if (message.treatment !== undefined) {
       obj.treatment = message.treatment;
     }
+    if (message.episodeThumbnails?.length) {
+      obj.episodeThumbnails = message.episodeThumbnails.map((e) => EpisodeThumbnail.toJSON(e));
+    }
     return obj;
   },
 
@@ -1425,17 +1497,20 @@ export const Episode = {
   fromPartial<I extends Exact<DeepPartial<Episode>, I>>(object: I): Episode {
     const message = createBaseEpisode();
     message.id = object.id ?? 0;
-    message.name = object.name ?? "";
+    message.isSpecial = object.isSpecial ?? false;
+    message.rating = object.rating ?? undefined;
+    message.name = object.name ?? undefined;
     message.status = object.status ?? 0;
     message.useEpisodeCutCount = object.useEpisodeCutCount ?? false;
     message.cutCount = object.cutCount ?? undefined;
     message.treatment = object.treatment ?? undefined;
+    message.episodeThumbnails = object.episodeThumbnails?.map((e) => EpisodeThumbnail.fromPartial(e)) || [];
     return message;
   },
 };
 
 function createBaseEpisodeName(): EpisodeName {
-  return { id: 0, name: "" };
+  return { id: 0, isSpecial: false, rating: undefined, name: undefined };
 }
 
 export const EpisodeName = {
@@ -1443,8 +1518,14 @@ export const EpisodeName = {
     if (message.id !== 0) {
       writer.uint32(8).int64(message.id);
     }
-    if (message.name !== "") {
-      writer.uint32(18).string(message.name);
+    if (message.isSpecial !== false) {
+      writer.uint32(16).bool(message.isSpecial);
+    }
+    if (message.rating !== undefined) {
+      writer.uint32(24).int32(message.rating);
+    }
+    if (message.name !== undefined) {
+      writer.uint32(34).string(message.name);
     }
     return writer;
   },
@@ -1464,7 +1545,21 @@ export const EpisodeName = {
           message.id = longToNumber(reader.int64() as Long);
           continue;
         case 2:
-          if (tag !== 18) {
+          if (tag !== 16) {
+            break;
+          }
+
+          message.isSpecial = reader.bool();
+          continue;
+        case 3:
+          if (tag !== 24) {
+            break;
+          }
+
+          message.rating = reader.int32();
+          continue;
+        case 4:
+          if (tag !== 34) {
             break;
           }
 
@@ -1482,7 +1577,9 @@ export const EpisodeName = {
   fromJSON(object: any): EpisodeName {
     return {
       id: isSet(object.id) ? globalThis.Number(object.id) : 0,
-      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      isSpecial: isSet(object.isSpecial) ? globalThis.Boolean(object.isSpecial) : false,
+      rating: isSet(object.rating) ? globalThis.Number(object.rating) : undefined,
+      name: isSet(object.name) ? globalThis.String(object.name) : undefined,
     };
   },
 
@@ -1490,6 +1587,12 @@ export const EpisodeName = {
     const obj: any = {};
     if (message.id !== undefined) {
       obj.id = Math.round(message.id);
+    }
+    if (message.isSpecial !== undefined) {
+      obj.isSpecial = message.isSpecial;
+    }
+    if (message.rating !== undefined) {
+      obj.rating = Math.round(message.rating);
     }
     if (message.name !== undefined) {
       obj.name = message.name;
@@ -1503,7 +1606,9 @@ export const EpisodeName = {
   fromPartial<I extends Exact<DeepPartial<EpisodeName>, I>>(object: I): EpisodeName {
     const message = createBaseEpisodeName();
     message.id = object.id ?? 0;
-    message.name = object.name ?? "";
+    message.isSpecial = object.isSpecial ?? false;
+    message.rating = object.rating ?? undefined;
+    message.name = object.name ?? undefined;
     return message;
   },
 };
@@ -1511,11 +1616,14 @@ export const EpisodeName = {
 function createBaseEpisodeDetail(): EpisodeDetail {
   return {
     id: 0,
-    name: "",
+    isSpecial: false,
+    rating: undefined,
+    name: undefined,
     status: 0,
     useEpisodeCutCount: false,
     cutCount: undefined,
     treatment: undefined,
+    episodeThumbnails: [],
     totalCutCount: 0,
     completeTime: undefined,
     episodeProcesses: [],
@@ -1530,38 +1638,47 @@ export const EpisodeDetail = {
     if (message.id !== 0) {
       writer.uint32(8).int64(message.id);
     }
-    if (message.name !== "") {
-      writer.uint32(18).string(message.name);
+    if (message.isSpecial !== false) {
+      writer.uint32(16).bool(message.isSpecial);
+    }
+    if (message.rating !== undefined) {
+      writer.uint32(24).int32(message.rating);
+    }
+    if (message.name !== undefined) {
+      writer.uint32(34).string(message.name);
     }
     if (message.status !== 0) {
-      writer.uint32(24).int32(message.status);
+      writer.uint32(40).int32(message.status);
     }
     if (message.useEpisodeCutCount !== false) {
-      writer.uint32(32).bool(message.useEpisodeCutCount);
+      writer.uint32(48).bool(message.useEpisodeCutCount);
     }
     if (message.cutCount !== undefined) {
-      writer.uint32(40).int32(message.cutCount);
+      writer.uint32(56).int32(message.cutCount);
     }
     if (message.treatment !== undefined) {
-      writer.uint32(50).string(message.treatment);
+      writer.uint32(66).string(message.treatment);
+    }
+    for (const v of message.episodeThumbnails) {
+      EpisodeThumbnail.encode(v!, writer.uint32(74).fork()).ldelim();
     }
     if (message.totalCutCount !== 0) {
-      writer.uint32(56).int32(message.totalCutCount);
+      writer.uint32(80).int32(message.totalCutCount);
     }
     if (message.completeTime !== undefined) {
-      Timestamp.encode(toTimestamp(message.completeTime), writer.uint32(66).fork()).ldelim();
+      Timestamp.encode(toTimestamp(message.completeTime), writer.uint32(90).fork()).ldelim();
     }
     for (const v of message.episodeProcesses) {
-      EpisodeProcessStatus.encode(v!, writer.uint32(74).fork()).ldelim();
+      EpisodeProcessStatus.encode(v!, writer.uint32(98).fork()).ldelim();
     }
     if (message.totalPageCount !== 0) {
-      writer.uint32(80).int32(message.totalPageCount);
+      writer.uint32(104).int32(message.totalPageCount);
     }
     if (message.totalPageProcessOutputCount !== 0) {
-      writer.uint32(88).int32(message.totalPageProcessOutputCount);
+      writer.uint32(112).int32(message.totalPageProcessOutputCount);
     }
     if (message.totalFeedbackCount !== 0) {
-      writer.uint32(96).int32(message.totalFeedbackCount);
+      writer.uint32(120).int32(message.totalFeedbackCount);
     }
     return writer;
   },
@@ -1581,77 +1698,98 @@ export const EpisodeDetail = {
           message.id = longToNumber(reader.int64() as Long);
           continue;
         case 2:
-          if (tag !== 18) {
+          if (tag !== 16) {
             break;
           }
 
-          message.name = reader.string();
+          message.isSpecial = reader.bool();
           continue;
         case 3:
           if (tag !== 24) {
             break;
           }
 
-          message.status = reader.int32() as any;
+          message.rating = reader.int32();
           continue;
         case 4:
-          if (tag !== 32) {
+          if (tag !== 34) {
             break;
           }
 
-          message.useEpisodeCutCount = reader.bool();
+          message.name = reader.string();
           continue;
         case 5:
           if (tag !== 40) {
             break;
           }
 
-          message.cutCount = reader.int32();
+          message.status = reader.int32() as any;
           continue;
         case 6:
-          if (tag !== 50) {
+          if (tag !== 48) {
             break;
           }
 
-          message.treatment = reader.string();
+          message.useEpisodeCutCount = reader.bool();
           continue;
         case 7:
           if (tag !== 56) {
             break;
           }
 
-          message.totalCutCount = reader.int32();
+          message.cutCount = reader.int32();
           continue;
         case 8:
           if (tag !== 66) {
             break;
           }
 
-          message.completeTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+          message.treatment = reader.string();
           continue;
         case 9:
           if (tag !== 74) {
             break;
           }
 
-          message.episodeProcesses.push(EpisodeProcessStatus.decode(reader, reader.uint32()));
+          message.episodeThumbnails.push(EpisodeThumbnail.decode(reader, reader.uint32()));
           continue;
         case 10:
           if (tag !== 80) {
             break;
           }
 
-          message.totalPageCount = reader.int32();
+          message.totalCutCount = reader.int32();
           continue;
         case 11:
-          if (tag !== 88) {
+          if (tag !== 90) {
+            break;
+          }
+
+          message.completeTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+          continue;
+        case 12:
+          if (tag !== 98) {
+            break;
+          }
+
+          message.episodeProcesses.push(EpisodeProcessStatus.decode(reader, reader.uint32()));
+          continue;
+        case 13:
+          if (tag !== 104) {
+            break;
+          }
+
+          message.totalPageCount = reader.int32();
+          continue;
+        case 14:
+          if (tag !== 112) {
             break;
           }
 
           message.totalPageProcessOutputCount = reader.int32();
           continue;
-        case 12:
-          if (tag !== 96) {
+        case 15:
+          if (tag !== 120) {
             break;
           }
 
@@ -1669,11 +1807,16 @@ export const EpisodeDetail = {
   fromJSON(object: any): EpisodeDetail {
     return {
       id: isSet(object.id) ? globalThis.Number(object.id) : 0,
-      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      isSpecial: isSet(object.isSpecial) ? globalThis.Boolean(object.isSpecial) : false,
+      rating: isSet(object.rating) ? globalThis.Number(object.rating) : undefined,
+      name: isSet(object.name) ? globalThis.String(object.name) : undefined,
       status: isSet(object.status) ? statusFromJSON(object.status) : 0,
       useEpisodeCutCount: isSet(object.useEpisodeCutCount) ? globalThis.Boolean(object.useEpisodeCutCount) : false,
       cutCount: isSet(object.cutCount) ? globalThis.Number(object.cutCount) : undefined,
       treatment: isSet(object.treatment) ? globalThis.String(object.treatment) : undefined,
+      episodeThumbnails: globalThis.Array.isArray(object?.episodeThumbnails)
+        ? object.episodeThumbnails.map((e: any) => EpisodeThumbnail.fromJSON(e))
+        : [],
       totalCutCount: isSet(object.totalCutCount) ? globalThis.Number(object.totalCutCount) : 0,
       completeTime: isSet(object.completeTime) ? fromJsonTimestamp(object.completeTime) : undefined,
       episodeProcesses: globalThis.Array.isArray(object?.episodeProcesses)
@@ -1692,6 +1835,12 @@ export const EpisodeDetail = {
     if (message.id !== undefined) {
       obj.id = Math.round(message.id);
     }
+    if (message.isSpecial !== undefined) {
+      obj.isSpecial = message.isSpecial;
+    }
+    if (message.rating !== undefined) {
+      obj.rating = Math.round(message.rating);
+    }
     if (message.name !== undefined) {
       obj.name = message.name;
     }
@@ -1706,6 +1855,9 @@ export const EpisodeDetail = {
     }
     if (message.treatment !== undefined) {
       obj.treatment = message.treatment;
+    }
+    if (message.episodeThumbnails?.length) {
+      obj.episodeThumbnails = message.episodeThumbnails.map((e) => EpisodeThumbnail.toJSON(e));
     }
     if (message.totalCutCount !== undefined) {
       obj.totalCutCount = Math.round(message.totalCutCount);
@@ -1734,17 +1886,113 @@ export const EpisodeDetail = {
   fromPartial<I extends Exact<DeepPartial<EpisodeDetail>, I>>(object: I): EpisodeDetail {
     const message = createBaseEpisodeDetail();
     message.id = object.id ?? 0;
-    message.name = object.name ?? "";
+    message.isSpecial = object.isSpecial ?? false;
+    message.rating = object.rating ?? undefined;
+    message.name = object.name ?? undefined;
     message.status = object.status ?? 0;
     message.useEpisodeCutCount = object.useEpisodeCutCount ?? false;
     message.cutCount = object.cutCount ?? undefined;
     message.treatment = object.treatment ?? undefined;
+    message.episodeThumbnails = object.episodeThumbnails?.map((e) => EpisodeThumbnail.fromPartial(e)) || [];
     message.totalCutCount = object.totalCutCount ?? 0;
     message.completeTime = object.completeTime ?? undefined;
     message.episodeProcesses = object.episodeProcesses?.map((e) => EpisodeProcessStatus.fromPartial(e)) || [];
     message.totalPageCount = object.totalPageCount ?? 0;
     message.totalPageProcessOutputCount = object.totalPageProcessOutputCount ?? 0;
     message.totalFeedbackCount = object.totalFeedbackCount ?? 0;
+    return message;
+  },
+};
+
+function createBaseEpisodeThumbnail(): EpisodeThumbnail {
+  return { id: 0, uploadFile: undefined, compressedFile: undefined };
+}
+
+export const EpisodeThumbnail = {
+  encode(message: EpisodeThumbnail, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.id !== 0) {
+      writer.uint32(8).int64(message.id);
+    }
+    if (message.uploadFile !== undefined) {
+      UploadFile.encode(message.uploadFile, writer.uint32(50).fork()).ldelim();
+    }
+    if (message.compressedFile !== undefined) {
+      UploadFile.encode(message.compressedFile, writer.uint32(58).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): EpisodeThumbnail {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseEpisodeThumbnail();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.id = longToNumber(reader.int64() as Long);
+          continue;
+        case 6:
+          if (tag !== 50) {
+            break;
+          }
+
+          message.uploadFile = UploadFile.decode(reader, reader.uint32());
+          continue;
+        case 7:
+          if (tag !== 58) {
+            break;
+          }
+
+          message.compressedFile = UploadFile.decode(reader, reader.uint32());
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): EpisodeThumbnail {
+    return {
+      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
+      uploadFile: isSet(object.uploadFile) ? UploadFile.fromJSON(object.uploadFile) : undefined,
+      compressedFile: isSet(object.compressedFile) ? UploadFile.fromJSON(object.compressedFile) : undefined,
+    };
+  },
+
+  toJSON(message: EpisodeThumbnail): unknown {
+    const obj: any = {};
+    if (message.id !== undefined) {
+      obj.id = Math.round(message.id);
+    }
+    if (message.uploadFile !== undefined) {
+      obj.uploadFile = UploadFile.toJSON(message.uploadFile);
+    }
+    if (message.compressedFile !== undefined) {
+      obj.compressedFile = UploadFile.toJSON(message.compressedFile);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<EpisodeThumbnail>, I>>(base?: I): EpisodeThumbnail {
+    return EpisodeThumbnail.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<EpisodeThumbnail>, I>>(object: I): EpisodeThumbnail {
+    const message = createBaseEpisodeThumbnail();
+    message.id = object.id ?? 0;
+    message.uploadFile = (object.uploadFile !== undefined && object.uploadFile !== null)
+      ? UploadFile.fromPartial(object.uploadFile)
+      : undefined;
+    message.compressedFile = (object.compressedFile !== undefined && object.compressedFile !== null)
+      ? UploadFile.fromPartial(object.compressedFile)
+      : undefined;
     return message;
   },
 };
