@@ -78,3 +78,9 @@ enum FunctionLocation {
     FUNCTION_LOCATION_RIGHT = 1;
     FUNCTION_LOCATION_BOTTOM = 2;
 }
+
+enum ProjectSortType {
+    USER_ACTION = 0;
+    PROJECT_ACTION = 1;
+    PROJECT_CREATE_TIME = 2;
+}

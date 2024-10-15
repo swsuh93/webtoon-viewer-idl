@@ -515,3 +515,42 @@ export function functionLocationToJSON(object: FunctionLocation): number {
       return -1;
   }
 }
+
+export enum ProjectSortType {
+  USER_ACTION = 0,
+  PROJECT_ACTION = 1,
+  PROJECT_CREATE_TIME = 2,
+  UNRECOGNIZED = -1,
+}
+
+export function projectSortTypeFromJSON(object: any): ProjectSortType {
+  switch (object) {
+    case 0:
+    case "USER_ACTION":
+      return ProjectSortType.USER_ACTION;
+    case 1:
+    case "PROJECT_ACTION":
+      return ProjectSortType.PROJECT_ACTION;
+    case 2:
+    case "PROJECT_CREATE_TIME":
+      return ProjectSortType.PROJECT_CREATE_TIME;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return ProjectSortType.UNRECOGNIZED;
+  }
+}
+
+export function projectSortTypeToJSON(object: ProjectSortType): number {
+  switch (object) {
+    case ProjectSortType.USER_ACTION:
+      return 0;
+    case ProjectSortType.PROJECT_ACTION:
+      return 1;
+    case ProjectSortType.PROJECT_CREATE_TIME:
+      return 2;
+    case ProjectSortType.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}
