@@ -7,6 +7,7 @@
 /* eslint-disable */
 import Long from "long";
 import _m0 from "protobufjs/minimal";
+import { Empty } from "../../../google/protobuf/empty";
 import {
   FeedbackSortType,
   feedbackSortTypeFromJSON,
@@ -1423,6 +1424,7 @@ export interface EpisodeService {
   /** 회차 정보 조회 */
   GetEpisode(request: GetEpisodeRequest): Promise<GetEpisodeResponse>;
   UpdateEpisode(request: UpdateEpisodeRequest): Promise<UpdateEpisodeResponse>;
+  DeleteEpisode(request: GetEpisodeRequest): Promise<Empty>;
   /** 페이지(컷) 생성 */
   CreateEpisodePage(request: CreateEpisodePageRequest): Promise<EpisodePage>;
   /** 회차 전체 네비게이션 용 조회 */
@@ -1445,6 +1447,7 @@ export class EpisodeServiceClientImpl implements EpisodeService {
     this.rpc = rpc;
     this.GetEpisode = this.GetEpisode.bind(this);
     this.UpdateEpisode = this.UpdateEpisode.bind(this);
+    this.DeleteEpisode = this.DeleteEpisode.bind(this);
     this.CreateEpisodePage = this.CreateEpisodePage.bind(this);
     this.ListEpisodePages = this.ListEpisodePages.bind(this);
     this.ListViewHistories = this.ListViewHistories.bind(this);
@@ -1461,6 +1464,12 @@ export class EpisodeServiceClientImpl implements EpisodeService {
     const data = UpdateEpisodeRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "UpdateEpisode", data);
     return promise.then((data) => UpdateEpisodeResponse.decode(_m0.Reader.create(data)));
+  }
+
+  DeleteEpisode(request: GetEpisodeRequest): Promise<Empty> {
+    const data = GetEpisodeRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "DeleteEpisode", data);
+    return promise.then((data) => Empty.decode(_m0.Reader.create(data)));
   }
 
   CreateEpisodePage(request: CreateEpisodePageRequest): Promise<EpisodePage> {

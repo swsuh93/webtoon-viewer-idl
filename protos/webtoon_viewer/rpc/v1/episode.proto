@@ -2,6 +2,7 @@ syntax = "proto3";
 package webtoon_viewer.rpc.v1;
 
 import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
 
 import "webtoon_viewer/rpc/v1/enum.proto";
 import "webtoon_viewer/rpc/v1/types.proto";
@@ -18,6 +19,12 @@ service EpisodeService {
         option (google.api.http) = {
             patch: "/v1/episodes/{episode_id}"
             body : "*"
+        };
+    };
+
+    rpc DeleteEpisode(GetEpisodeRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            delete: "/v1/episodes/{episode_id}"
         };
     };
 

@@ -7,6 +7,14 @@
 /* eslint-disable */
 import Long from "long";
 import _m0 from "protobufjs/minimal";
+import {
+  ProjectSortType,
+  projectSortTypeFromJSON,
+  projectSortTypeToJSON,
+  SortDirection,
+  sortDirectionFromJSON,
+  sortDirectionToJSON,
+} from "./enum";
 import { File } from "./file";
 import { Episode, EpisodeDetail, EpisodeName, Project, ProjectDetail, ProjectHistory } from "./types";
 
@@ -16,6 +24,13 @@ export interface GetProjectRequest {
 }
 
 export interface ListProjectsRequest {
+  /** 정렬 (쿼리) */
+  sortType: ProjectSortType;
+  sortDirection: SortDirection;
+  /** 조회 (쿼리) */
+  keyword?:
+    | string
+    | undefined;
   /** 프로젝트 리스트 호출시 시작 인덱스 (쿼리) */
   skip: number;
   /** 한번에 요청하는 프로젝트 최대 개수 (쿼리) */
@@ -178,16 +193,25 @@ export const GetProjectRequest = {
 };
 
 function createBaseListProjectsRequest(): ListProjectsRequest {
-  return { skip: 0, limit: 0 };
+  return { sortType: 0, sortDirection: 0, keyword: undefined, skip: 0, limit: 0 };
 }
 
 export const ListProjectsRequest = {
   encode(message: ListProjectsRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.sortType !== 0) {
+      writer.uint32(8).int32(message.sortType);
+    }
+    if (message.sortDirection !== 0) {
+      writer.uint32(16).int32(message.sortDirection);
+    }
+    if (message.keyword !== undefined) {
+      writer.uint32(26).string(message.keyword);
+    }
     if (message.skip !== 0) {
-      writer.uint32(8).int32(message.skip);
+      writer.uint32(32).int32(message.skip);
     }
     if (message.limit !== 0) {
-      writer.uint32(16).int32(message.limit);
+      writer.uint32(40).int32(message.limit);
     }
     return writer;
   },
@@ -204,10 +228,31 @@ export const ListProjectsRequest = {
             break;
           }
 
-          message.skip = reader.int32();
+          message.sortType = reader.int32() as any;
           continue;
         case 2:
           if (tag !== 16) {
+            break;
+          }
+
+          message.sortDirection = reader.int32() as any;
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.keyword = reader.string();
+          continue;
+        case 4:
+          if (tag !== 32) {
+            break;
+          }
+
+          message.skip = reader.int32();
+          continue;
+        case 5:
+          if (tag !== 40) {
             break;
           }
 
@@ -224,6 +269,9 @@ export const ListProjectsRequest = {
 
   fromJSON(object: any): ListProjectsRequest {
     return {
+      sortType: isSet(object.sortType) ? projectSortTypeFromJSON(object.sortType) : 0,
+      sortDirection: isSet(object.sortDirection) ? sortDirectionFromJSON(object.sortDirection) : 0,
+      keyword: isSet(object.keyword) ? globalThis.String(object.keyword) : undefined,
       skip: isSet(object.skip) ? globalThis.Number(object.skip) : 0,
       limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
     };
@@ -231,6 +279,15 @@ export const ListProjectsRequest = {
 
   toJSON(message: ListProjectsRequest): unknown {
     const obj: any = {};
+    if (message.sortType !== undefined) {
+      obj.sortType = projectSortTypeToJSON(message.sortType);
+    }
+    if (message.sortDirection !== undefined) {
+      obj.sortDirection = sortDirectionToJSON(message.sortDirection);
+    }
+    if (message.keyword !== undefined) {
+      obj.keyword = message.keyword;
+    }
     if (message.skip !== undefined) {
       obj.skip = Math.round(message.skip);
     }
@@ -245,6 +302,9 @@ export const ListProjectsRequest = {
   },
   fromPartial<I extends Exact<DeepPartial<ListProjectsRequest>, I>>(object: I): ListProjectsRequest {
     const message = createBaseListProjectsRequest();
+    message.sortType = object.sortType ?? 0;
+    message.sortDirection = object.sortDirection ?? 0;
+    message.keyword = object.keyword ?? undefined;
     message.skip = object.skip ?? 0;
     message.limit = object.limit ?? 0;
     return message;
