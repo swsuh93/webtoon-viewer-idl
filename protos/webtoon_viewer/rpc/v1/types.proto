@@ -80,43 +80,63 @@ message ProjectProcess {
 message Episode {
 
     int64 id = 1;
-    string name = 2;
-    Status status = 3;
+    bool is_special = 2;
+	optional int32 rating = 3;
+	optional string name = 4;
+   
+    Status status = 5;
     // 회차 컷 수 사용 여부
-    bool use_episode_cut_count = 4;
+    bool use_episode_cut_count = 6;
     // 회차 컷 수 
-    optional int32 cut_count = 5;
+    optional int32 cut_count = 7;
     // 트리트먼트
-    optional string treatment = 6;
+    optional string treatment = 8;
+    // 썸네일
+    repeated EpisodeThumbnail episode_thumbnails = 9;
 
     message Name {
         int64 id = 1;
-        string name = 2;
+	    bool is_special = 2;
+		optional int32 rating = 3;
+		optional string name = 4;
     }
 
     message Detail {
         int64 id = 1;
-        string name = 2;
-        Status status = 3;
+		bool is_special = 2;
+		optional int32 rating = 3;
+		optional string name = 4;
+				
+        Status status = 5;
         // 회차 컷 수 사용 여부
-        bool use_episode_cut_count = 4;
+        bool use_episode_cut_count = 6;
         // 회차 컷 수 
-        optional int32 cut_count = 5;
+        optional int32 cut_count = 7;
         // 트리트먼트
-        optional string treatment = 6;
+        optional string treatment = 8;
+        
+        // 썸네일
+		repeated EpisodeThumbnail episode_thumbnails = 9;
+        
         // 회차 페이지내 컷 수 합
-        int32 total_cut_count = 7;
+        int32 total_cut_count = 10;
         // 회차 완료 시간(완료 된 경우)
-        optional google.protobuf.Timestamp complete_time = 8;
+        optional google.protobuf.Timestamp complete_time = 11;
         // 회차에 등록 된 공정 별 진행 상황(완료 기준)
-        repeated EpisodeProcessStatus episode_processes = 9;
+        repeated EpisodeProcessStatus episode_processes = 12;
         // 회차 페이지 수 합
-        int32 total_page_count = 10;
+        int32 total_page_count = 13;
         // 회차에 등록된 결과물 수 
-        int32 total_page_process_output_count = 11;
+        int32 total_page_process_output_count = 14;
         // 회차에 등록된 피드백 수 
-        int32 total_feedback_count = 12;
+        int32 total_feedback_count = 15;
     }
+}
+
+message EpisodeThumbnail {
+    int64 id = 1;
+	UploadFile upload_file = 6;
+	UploadFile compressed_file = 7;
 }
 
 message EpisodeProcess {
