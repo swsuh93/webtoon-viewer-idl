@@ -1,0 +1,113 @@
+syntax = "proto3";
+package webtoon_viewer.rpc.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+
+import "webtoon_viewer/rpc/v1/types.proto";
+import "webtoon_viewer/rpc/v1/enum.proto";
+import "webtoon_viewer/rpc/v1/file.proto";
+
+service StudioService {
+    rpc GetStudio(GetStudioRequest) returns (Studio) {
+        option (google.api.http) = {
+            get: "/v1/studios/{studio_id}"
+        };
+    };
+
+    rpc ListStudios(ListStudiosRequest) returns (ListStudiosResponse) {
+        option (google.api.http) = {
+            get: "/v1/studios"
+        };
+    };
+
+    rpc CreateStudio(CreateStudioRequest) returns (Studio) {
+        option (google.api.http) = {
+            post: "/v1/studios"
+            body: "*"
+        };
+    };
+
+    rpc UpdateStudio(UpdateStudioRequest) returns (Studio) {
+        option (google.api.http) = {
+            patch: "/v1/studios/{studio_id}"
+            body: "*"
+        };
+    };
+
+    rpc DeleteStudio(DeleteStudioRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            delete: "/v1/studios/{studio_id}"
+        };
+    };
+
+    // 회차 구성원 리스트 조회
+    rpc ListStudioUsers(ListStudioUsersRequest) returns (ListStudioUsersResponse) {
+        option (google.api.http) = {
+            get: "/v1/studios/{studio_id}/users"
+        };
+    };
+
+}
+
+
+
+message GetStudioRequest {
+    // 스튜디오 ID (파라미터)
+    int64 studio_id = 1;
+}
+
+message ListStudiosRequest {
+    optional int64 user_id = 1;
+
+    // 스튜디오 리스트 호출시 시작 인덱스 (쿼리)
+    int32 skip = 11;
+    // 한번에 요청하는 스튜디오 최대 개수 (쿼리)
+    int32 limit = 12;
+}
+
+message ListStudiosResponse {  
+    int32 total_count = 1;
+    // 스튜디오 배열
+    repeated Studio studios = 2;
+}
+
+message CreateStudioRequest {
+    // 스튜디오 이름
+    string name = 1;
+    // 스튜디오 연락처
+    string contact_number = 2;
+    int64 creator = 3;
+
+    File thumbnail_file = 11;
+}
+
+message UpdateStudioRequest {
+    // 스튜디오 ID (파라미터)
+    int64 studio_id = 1;
+
+    optional string name = 2;
+    optional string contact_number = 3;
+
+    optional File thumbnail_file = 11;
+}
+
+message DeleteStudioRequest {
+    // 스튜디오 ID (파라미터)
+    int64 studio_id = 1;
+}
+
+message ListStudioUsersRequest {
+    // 파라미터
+    int64 studio_id = 1;
+
+    // 리스트 호출시 시작 인덱스 (파라미터)
+    int32 skip = 11;
+    // 한번에 요청하는 최대 개수 (파라미터)
+    int32 limit = 12;
+}
+
+message ListStudioUsersResponse {
+    int32 total_count = 1;
+    repeated StudioUser studio_users = 2;
+}

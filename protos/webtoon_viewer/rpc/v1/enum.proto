@@ -84,3 +84,16 @@ enum ProjectSortType {
     PROJECT_ACTION = 1;
     PROJECT_CREATE_TIME = 2;
 }
+
+enum UserStatus {
+    USER_STATUS_UNSPECIFIED = 0;
+    USER_STATUS_PENDING = 1;
+    USER_STATUS_COMPLETED = 2;
+    USER_STATUS_INVITE_FAILED = 3;
+}
+
+enum RoleTarget {
+    ROLE_TARGET_UNSPECIFIED = 0;
+    ROLE_TARGET_STUDIO = 1;
+    ROLE_TARGET_PROJECT = 2;
+}

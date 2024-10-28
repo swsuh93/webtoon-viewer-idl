@@ -40,9 +40,15 @@ import {
   ReactionType,
   reactionTypeFromJSON,
   reactionTypeToJSON,
+  RoleTarget,
+  roleTargetFromJSON,
+  roleTargetToJSON,
   Status,
   statusFromJSON,
   statusToJSON,
+  UserStatus,
+  userStatusFromJSON,
+  userStatusToJSON,
 } from "./enum";
 
 export interface User {
@@ -80,7 +86,11 @@ export interface Project {
   /** 프로젝트 약어 */
   abbreviation: string;
   /** 프로젝트 썸네일 */
-  uploadFile: UploadFile | undefined;
+  uploadFile:
+    | UploadFile
+    | undefined;
+  /** 스튜디오 */
+  studio: Studio | undefined;
 }
 
 export interface ProjectDetail {
@@ -106,6 +116,8 @@ export interface ProjectDetail {
   totalFeedbackCount: number;
   /** 프로젝트에 등록된 프로젝트 히스토리 수 */
   totalProjectHistoryCount: number;
+  /** 스튜디오 */
+  studio: Studio | undefined;
 }
 
 export interface ProjectProcess {
@@ -551,6 +563,38 @@ export interface FeedbackCountByStatus {
   count: number;
 }
 
+export interface Studio {
+  id: number;
+  createTime: Date | undefined;
+  name: string;
+  contactNumber: string;
+  thumbnailFile: UploadFile | undefined;
+  compressedFile: UploadFile | undefined;
+  managerProjectDefaultRole: Role | undefined;
+  memberProjectDefaultRole: Role | undefined;
+  owner: User | undefined;
+  userCount: number;
+  me?: StudioUser | undefined;
+}
+
+export interface Role {
+  id: number;
+  createTime: Date | undefined;
+  name: string;
+  target: RoleTarget;
+  targetId: number;
+  isDefault: boolean;
+}
+
+export interface StudioUser {
+  id: number;
+  createTime: Date | undefined;
+  completeTime?: Date | undefined;
+  user: User | undefined;
+  role: Role | undefined;
+  userStatus: UserStatus;
+}
+
 function createBaseUser(): User {
   return { id: 0, email: "", nickname: "", thumbnailFile: undefined, userSetting: undefined };
 }
@@ -926,7 +970,7 @@ export const UserViewerSetting = {
 };
 
 function createBaseProject(): Project {
-  return { id: 0, name: "", abbreviation: "", uploadFile: undefined };
+  return { id: 0, name: "", abbreviation: "", uploadFile: undefined, studio: undefined };
 }
 
 export const Project = {
@@ -942,6 +986,9 @@ export const Project = {
     }
     if (message.uploadFile !== undefined) {
       UploadFile.encode(message.uploadFile, writer.uint32(34).fork()).ldelim();
+    }
+    if (message.studio !== undefined) {
+      Studio.encode(message.studio, writer.uint32(170).fork()).ldelim();
     }
     return writer;
   },
@@ -981,6 +1028,13 @@ export const Project = {
 
           message.uploadFile = UploadFile.decode(reader, reader.uint32());
           continue;
+        case 21:
+          if (tag !== 170) {
+            break;
+          }
+
+          message.studio = Studio.decode(reader, reader.uint32());
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -996,6 +1050,7 @@ export const Project = {
       name: isSet(object.name) ? globalThis.String(object.name) : "",
       abbreviation: isSet(object.abbreviation) ? globalThis.String(object.abbreviation) : "",
       uploadFile: isSet(object.uploadFile) ? UploadFile.fromJSON(object.uploadFile) : undefined,
+      studio: isSet(object.studio) ? Studio.fromJSON(object.studio) : undefined,
     };
   },
 
@@ -1013,6 +1068,9 @@ export const Project = {
     if (message.uploadFile !== undefined) {
       obj.uploadFile = UploadFile.toJSON(message.uploadFile);
     }
+    if (message.studio !== undefined) {
+      obj.studio = Studio.toJSON(message.studio);
+    }
     return obj;
   },
 
@@ -1026,6 +1084,9 @@ export const Project = {
     message.abbreviation = object.abbreviation ?? "";
     message.uploadFile = (object.uploadFile !== undefined && object.uploadFile !== null)
       ? UploadFile.fromPartial(object.uploadFile)
+      : undefined;
+    message.studio = (object.studio !== undefined && object.studio !== null)
+      ? Studio.fromPartial(object.studio)
       : undefined;
     return message;
   },
@@ -1043,6 +1104,7 @@ function createBaseProjectDetail(): ProjectDetail {
     totalPageProcessOutputCount: 0,
     totalFeedbackCount: 0,
     totalProjectHistoryCount: 0,
+    studio: undefined,
   };
 }
 
@@ -1077,6 +1139,9 @@ export const ProjectDetail = {
     }
     if (message.totalProjectHistoryCount !== 0) {
       writer.uint32(80).int32(message.totalProjectHistoryCount);
+    }
+    if (message.studio !== undefined) {
+      Studio.encode(message.studio, writer.uint32(170).fork()).ldelim();
     }
     return writer;
   },
@@ -1158,6 +1223,13 @@ export const ProjectDetail = {
 
           message.totalProjectHistoryCount = reader.int32();
           continue;
+        case 21:
+          if (tag !== 170) {
+            break;
+          }
+
+          message.studio = Studio.decode(reader, reader.uint32());
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -1185,6 +1257,7 @@ export const ProjectDetail = {
       totalProjectHistoryCount: isSet(object.totalProjectHistoryCount)
         ? globalThis.Number(object.totalProjectHistoryCount)
         : 0,
+      studio: isSet(object.studio) ? Studio.fromJSON(object.studio) : undefined,
     };
   },
 
@@ -1220,6 +1293,9 @@ export const ProjectDetail = {
     if (message.totalProjectHistoryCount !== undefined) {
       obj.totalProjectHistoryCount = Math.round(message.totalProjectHistoryCount);
     }
+    if (message.studio !== undefined) {
+      obj.studio = Studio.toJSON(message.studio);
+    }
     return obj;
   },
 
@@ -1240,6 +1316,9 @@ export const ProjectDetail = {
     message.totalPageProcessOutputCount = object.totalPageProcessOutputCount ?? 0;
     message.totalFeedbackCount = object.totalFeedbackCount ?? 0;
     message.totalProjectHistoryCount = object.totalProjectHistoryCount ?? 0;
+    message.studio = (object.studio !== undefined && object.studio !== null)
+      ? Studio.fromPartial(object.studio)
+      : undefined;
     return message;
   },
 };
@@ -6070,6 +6149,509 @@ export const FeedbackCountByStatus = {
     const message = createBaseFeedbackCountByStatus();
     message.status = object.status ?? 0;
     message.count = object.count ?? 0;
+    return message;
+  },
+};
+
+function createBaseStudio(): Studio {
+  return {
+    id: 0,
+    createTime: undefined,
+    name: "",
+    contactNumber: "",
+    thumbnailFile: undefined,
+    compressedFile: undefined,
+    managerProjectDefaultRole: undefined,
+    memberProjectDefaultRole: undefined,
+    owner: undefined,
+    userCount: 0,
+    me: undefined,
+  };
+}
+
+export const Studio = {
+  encode(message: Studio, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.id !== 0) {
+      writer.uint32(8).int64(message.id);
+    }
+    if (message.createTime !== undefined) {
+      Timestamp.encode(toTimestamp(message.createTime), writer.uint32(18).fork()).ldelim();
+    }
+    if (message.name !== "") {
+      writer.uint32(26).string(message.name);
+    }
+    if (message.contactNumber !== "") {
+      writer.uint32(34).string(message.contactNumber);
+    }
+    if (message.thumbnailFile !== undefined) {
+      UploadFile.encode(message.thumbnailFile, writer.uint32(42).fork()).ldelim();
+    }
+    if (message.compressedFile !== undefined) {
+      UploadFile.encode(message.compressedFile, writer.uint32(50).fork()).ldelim();
+    }
+    if (message.managerProjectDefaultRole !== undefined) {
+      Role.encode(message.managerProjectDefaultRole, writer.uint32(58).fork()).ldelim();
+    }
+    if (message.memberProjectDefaultRole !== undefined) {
+      Role.encode(message.memberProjectDefaultRole, writer.uint32(66).fork()).ldelim();
+    }
+    if (message.owner !== undefined) {
+      User.encode(message.owner, writer.uint32(74).fork()).ldelim();
+    }
+    if (message.userCount !== 0) {
+      writer.uint32(80).int32(message.userCount);
+    }
+    if (message.me !== undefined) {
+      StudioUser.encode(message.me, writer.uint32(90).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): Studio {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseStudio();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.id = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.createTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.name = reader.string();
+          continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.contactNumber = reader.string();
+          continue;
+        case 5:
+          if (tag !== 42) {
+            break;
+          }
+
+          message.thumbnailFile = UploadFile.decode(reader, reader.uint32());
+          continue;
+        case 6:
+          if (tag !== 50) {
+            break;
+          }
+
+          message.compressedFile = UploadFile.decode(reader, reader.uint32());
+          continue;
+        case 7:
+          if (tag !== 58) {
+            break;
+          }
+
+          message.managerProjectDefaultRole = Role.decode(reader, reader.uint32());
+          continue;
+        case 8:
+          if (tag !== 66) {
+            break;
+          }
+
+          message.memberProjectDefaultRole = Role.decode(reader, reader.uint32());
+          continue;
+        case 9:
+          if (tag !== 74) {
+            break;
+          }
+
+          message.owner = User.decode(reader, reader.uint32());
+          continue;
+        case 10:
+          if (tag !== 80) {
+            break;
+          }
+
+          message.userCount = reader.int32();
+          continue;
+        case 11:
+          if (tag !== 90) {
+            break;
+          }
+
+          message.me = StudioUser.decode(reader, reader.uint32());
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): Studio {
+    return {
+      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
+      createTime: isSet(object.createTime) ? fromJsonTimestamp(object.createTime) : undefined,
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      contactNumber: isSet(object.contactNumber) ? globalThis.String(object.contactNumber) : "",
+      thumbnailFile: isSet(object.thumbnailFile) ? UploadFile.fromJSON(object.thumbnailFile) : undefined,
+      compressedFile: isSet(object.compressedFile) ? UploadFile.fromJSON(object.compressedFile) : undefined,
+      managerProjectDefaultRole: isSet(object.managerProjectDefaultRole)
+        ? Role.fromJSON(object.managerProjectDefaultRole)
+        : undefined,
+      memberProjectDefaultRole: isSet(object.memberProjectDefaultRole)
+        ? Role.fromJSON(object.memberProjectDefaultRole)
+        : undefined,
+      owner: isSet(object.owner) ? User.fromJSON(object.owner) : undefined,
+      userCount: isSet(object.userCount) ? globalThis.Number(object.userCount) : 0,
+      me: isSet(object.me) ? StudioUser.fromJSON(object.me) : undefined,
+    };
+  },
+
+  toJSON(message: Studio): unknown {
+    const obj: any = {};
+    if (message.id !== undefined) {
+      obj.id = Math.round(message.id);
+    }
+    if (message.createTime !== undefined) {
+      obj.createTime = message.createTime.toISOString();
+    }
+    if (message.name !== undefined) {
+      obj.name = message.name;
+    }
+    if (message.contactNumber !== undefined) {
+      obj.contactNumber = message.contactNumber;
+    }
+    if (message.thumbnailFile !== undefined) {
+      obj.thumbnailFile = UploadFile.toJSON(message.thumbnailFile);
+    }
+    if (message.compressedFile !== undefined) {
+      obj.compressedFile = UploadFile.toJSON(message.compressedFile);
+    }
+    if (message.managerProjectDefaultRole !== undefined) {
+      obj.managerProjectDefaultRole = Role.toJSON(message.managerProjectDefaultRole);
+    }
+    if (message.memberProjectDefaultRole !== undefined) {
+      obj.memberProjectDefaultRole = Role.toJSON(message.memberProjectDefaultRole);
+    }
+    if (message.owner !== undefined) {
+      obj.owner = User.toJSON(message.owner);
+    }
+    if (message.userCount !== undefined) {
+      obj.userCount = Math.round(message.userCount);
+    }
+    if (message.me !== undefined) {
+      obj.me = StudioUser.toJSON(message.me);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<Studio>, I>>(base?: I): Studio {
+    return Studio.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<Studio>, I>>(object: I): Studio {
+    const message = createBaseStudio();
+    message.id = object.id ?? 0;
+    message.createTime = object.createTime ?? undefined;
+    message.name = object.name ?? "";
+    message.contactNumber = object.contactNumber ?? "";
+    message.thumbnailFile = (object.thumbnailFile !== undefined && object.thumbnailFile !== null)
+      ? UploadFile.fromPartial(object.thumbnailFile)
+      : undefined;
+    message.compressedFile = (object.compressedFile !== undefined && object.compressedFile !== null)
+      ? UploadFile.fromPartial(object.compressedFile)
+      : undefined;
+    message.managerProjectDefaultRole =
+      (object.managerProjectDefaultRole !== undefined && object.managerProjectDefaultRole !== null)
+        ? Role.fromPartial(object.managerProjectDefaultRole)
+        : undefined;
+    message.memberProjectDefaultRole =
+      (object.memberProjectDefaultRole !== undefined && object.memberProjectDefaultRole !== null)
+        ? Role.fromPartial(object.memberProjectDefaultRole)
+        : undefined;
+    message.owner = (object.owner !== undefined && object.owner !== null) ? User.fromPartial(object.owner) : undefined;
+    message.userCount = object.userCount ?? 0;
+    message.me = (object.me !== undefined && object.me !== null) ? StudioUser.fromPartial(object.me) : undefined;
+    return message;
+  },
+};
+
+function createBaseRole(): Role {
+  return { id: 0, createTime: undefined, name: "", target: 0, targetId: 0, isDefault: false };
+}
+
+export const Role = {
+  encode(message: Role, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.id !== 0) {
+      writer.uint32(8).int64(message.id);
+    }
+    if (message.createTime !== undefined) {
+      Timestamp.encode(toTimestamp(message.createTime), writer.uint32(18).fork()).ldelim();
+    }
+    if (message.name !== "") {
+      writer.uint32(26).string(message.name);
+    }
+    if (message.target !== 0) {
+      writer.uint32(32).int32(message.target);
+    }
+    if (message.targetId !== 0) {
+      writer.uint32(40).int64(message.targetId);
+    }
+    if (message.isDefault !== false) {
+      writer.uint32(48).bool(message.isDefault);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): Role {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseRole();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.id = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.createTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.name = reader.string();
+          continue;
+        case 4:
+          if (tag !== 32) {
+            break;
+          }
+
+          message.target = reader.int32() as any;
+          continue;
+        case 5:
+          if (tag !== 40) {
+            break;
+          }
+
+          message.targetId = longToNumber(reader.int64() as Long);
+          continue;
+        case 6:
+          if (tag !== 48) {
+            break;
+          }
+
+          message.isDefault = reader.bool();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): Role {
+    return {
+      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
+      createTime: isSet(object.createTime) ? fromJsonTimestamp(object.createTime) : undefined,
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      target: isSet(object.target) ? roleTargetFromJSON(object.target) : 0,
+      targetId: isSet(object.targetId) ? globalThis.Number(object.targetId) : 0,
+      isDefault: isSet(object.isDefault) ? globalThis.Boolean(object.isDefault) : false,
+    };
+  },
+
+  toJSON(message: Role): unknown {
+    const obj: any = {};
+    if (message.id !== undefined) {
+      obj.id = Math.round(message.id);
+    }
+    if (message.createTime !== undefined) {
+      obj.createTime = message.createTime.toISOString();
+    }
+    if (message.name !== undefined) {
+      obj.name = message.name;
+    }
+    if (message.target !== undefined) {
+      obj.target = roleTargetToJSON(message.target);
+    }
+    if (message.targetId !== undefined) {
+      obj.targetId = Math.round(message.targetId);
+    }
+    if (message.isDefault !== undefined) {
+      obj.isDefault = message.isDefault;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<Role>, I>>(base?: I): Role {
+    return Role.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<Role>, I>>(object: I): Role {
+    const message = createBaseRole();
+    message.id = object.id ?? 0;
+    message.createTime = object.createTime ?? undefined;
+    message.name = object.name ?? "";
+    message.target = object.target ?? 0;
+    message.targetId = object.targetId ?? 0;
+    message.isDefault = object.isDefault ?? false;
+    return message;
+  },
+};
+
+function createBaseStudioUser(): StudioUser {
+  return { id: 0, createTime: undefined, completeTime: undefined, user: undefined, role: undefined, userStatus: 0 };
+}
+
+export const StudioUser = {
+  encode(message: StudioUser, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.id !== 0) {
+      writer.uint32(8).int64(message.id);
+    }
+    if (message.createTime !== undefined) {
+      Timestamp.encode(toTimestamp(message.createTime), writer.uint32(18).fork()).ldelim();
+    }
+    if (message.completeTime !== undefined) {
+      Timestamp.encode(toTimestamp(message.completeTime), writer.uint32(26).fork()).ldelim();
+    }
+    if (message.user !== undefined) {
+      User.encode(message.user, writer.uint32(34).fork()).ldelim();
+    }
+    if (message.role !== undefined) {
+      Role.encode(message.role, writer.uint32(42).fork()).ldelim();
+    }
+    if (message.userStatus !== 0) {
+      writer.uint32(48).int32(message.userStatus);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): StudioUser {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseStudioUser();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.id = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.createTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.completeTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+          continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.user = User.decode(reader, reader.uint32());
+          continue;
+        case 5:
+          if (tag !== 42) {
+            break;
+          }
+
+          message.role = Role.decode(reader, reader.uint32());
+          continue;
+        case 6:
+          if (tag !== 48) {
+            break;
+          }
+
+          message.userStatus = reader.int32() as any;
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): StudioUser {
+    return {
+      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
+      createTime: isSet(object.createTime) ? fromJsonTimestamp(object.createTime) : undefined,
+      completeTime: isSet(object.completeTime) ? fromJsonTimestamp(object.completeTime) : undefined,
+      user: isSet(object.user) ? User.fromJSON(object.user) : undefined,
+      role: isSet(object.role) ? Role.fromJSON(object.role) : undefined,
+      userStatus: isSet(object.userStatus) ? userStatusFromJSON(object.userStatus) : 0,
+    };
+  },
+
+  toJSON(message: StudioUser): unknown {
+    const obj: any = {};
+    if (message.id !== undefined) {
+      obj.id = Math.round(message.id);
+    }
+    if (message.createTime !== undefined) {
+      obj.createTime = message.createTime.toISOString();
+    }
+    if (message.completeTime !== undefined) {
+      obj.completeTime = message.completeTime.toISOString();
+    }
+    if (message.user !== undefined) {
+      obj.user = User.toJSON(message.user);
+    }
+    if (message.role !== undefined) {
+      obj.role = Role.toJSON(message.role);
+    }
+    if (message.userStatus !== undefined) {
+      obj.userStatus = userStatusToJSON(message.userStatus);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<StudioUser>, I>>(base?: I): StudioUser {
+    return StudioUser.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<StudioUser>, I>>(object: I): StudioUser {
+    const message = createBaseStudioUser();
+    message.id = object.id ?? 0;
+    message.createTime = object.createTime ?? undefined;
+    message.completeTime = object.completeTime ?? undefined;
+    message.user = (object.user !== undefined && object.user !== null) ? User.fromPartial(object.user) : undefined;
+    message.role = (object.role !== undefined && object.role !== null) ? Role.fromPartial(object.role) : undefined;
+    message.userStatus = object.userStatus ?? 0;
     return message;
   },
 };

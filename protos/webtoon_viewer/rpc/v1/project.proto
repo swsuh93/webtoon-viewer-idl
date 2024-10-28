@@ -2,6 +2,7 @@ syntax = "proto3";
 package webtoon_viewer.rpc.v1;
 
 import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
 
 import "webtoon_viewer/rpc/v1/types.proto";
 import "webtoon_viewer/rpc/v1/enum.proto";
@@ -26,6 +27,22 @@ service ProjectService {
     rpc CreateProject(CreateProjectRequest) returns (Project) {
         option (google.api.http) = {
             post: "/v1/projects"
+            body: "*"
+        };
+    };
+
+    // 프로젝트 수정
+    rpc UpdateProject(UpdateProjectRequest) returns (Project) {
+        option (google.api.http) = {
+            patch: "/v1/projects"
+            body: "*"
+        };
+    };
+
+    // 프로젝트 삭제
+    rpc DeleteProject(DeleteProjectRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            patch: "/v1/projects"
             body: "*"
         };
     };
@@ -72,11 +89,12 @@ message ListProjectsRequest {
 
     // 조회 (쿼리)
     optional string keyword = 3;
+    repeated int64 studio_ids = 4;
 
     // 프로젝트 리스트 호출시 시작 인덱스 (쿼리)
-    int32 skip = 4;
+    int32 skip = 11;
     // 한번에 요청하는 프로젝트 최대 개수 (쿼리)
-    int32 limit = 5;
+    int32 limit = 12;
 
 }
 
@@ -101,6 +119,26 @@ message CreateProjectRequest {
     string name = 2;
     // 프로젝트 약어
     string abbreviation = 3;
+
+    optional int64 studio_id = 4;
+}
+
+message UpdateProjectRequest {
+    // 프로젝트 ID (파라미터)
+    int64 project_id = 1;
+    // Thumbnail(이미지)의 경우 multi/form-data를 통해 전송
+    optional File image = 2;
+    // 프로젝트 이름
+    optional string name = 3;
+    // 프로젝트 약어
+    optional string abbreviation = 4;
+
+    optional int64 studio_id = 5;
+}
+
+message DeleteProjectRequest {
+    // 프로젝트 ID (파라미터)
+    int64 project_id = 1;
 }
 
 message CreateEpisodeRequest {

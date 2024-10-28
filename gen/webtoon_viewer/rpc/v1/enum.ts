@@ -554,3 +554,87 @@ export function projectSortTypeToJSON(object: ProjectSortType): number {
       return -1;
   }
 }
+
+export enum UserStatus {
+  USER_STATUS_UNSPECIFIED = 0,
+  USER_STATUS_PENDING = 1,
+  USER_STATUS_COMPLETED = 2,
+  USER_STATUS_INVITE_FAILED = 3,
+  UNRECOGNIZED = -1,
+}
+
+export function userStatusFromJSON(object: any): UserStatus {
+  switch (object) {
+    case 0:
+    case "USER_STATUS_UNSPECIFIED":
+      return UserStatus.USER_STATUS_UNSPECIFIED;
+    case 1:
+    case "USER_STATUS_PENDING":
+      return UserStatus.USER_STATUS_PENDING;
+    case 2:
+    case "USER_STATUS_COMPLETED":
+      return UserStatus.USER_STATUS_COMPLETED;
+    case 3:
+    case "USER_STATUS_INVITE_FAILED":
+      return UserStatus.USER_STATUS_INVITE_FAILED;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return UserStatus.UNRECOGNIZED;
+  }
+}
+
+export function userStatusToJSON(object: UserStatus): number {
+  switch (object) {
+    case UserStatus.USER_STATUS_UNSPECIFIED:
+      return 0;
+    case UserStatus.USER_STATUS_PENDING:
+      return 1;
+    case UserStatus.USER_STATUS_COMPLETED:
+      return 2;
+    case UserStatus.USER_STATUS_INVITE_FAILED:
+      return 3;
+    case UserStatus.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}
+
+export enum RoleTarget {
+  ROLE_TARGET_UNSPECIFIED = 0,
+  ROLE_TARGET_STUDIO = 1,
+  ROLE_TARGET_PROJECT = 2,
+  UNRECOGNIZED = -1,
+}
+
+export function roleTargetFromJSON(object: any): RoleTarget {
+  switch (object) {
+    case 0:
+    case "ROLE_TARGET_UNSPECIFIED":
+      return RoleTarget.ROLE_TARGET_UNSPECIFIED;
+    case 1:
+    case "ROLE_TARGET_STUDIO":
+      return RoleTarget.ROLE_TARGET_STUDIO;
+    case 2:
+    case "ROLE_TARGET_PROJECT":
+      return RoleTarget.ROLE_TARGET_PROJECT;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return RoleTarget.UNRECOGNIZED;
+  }
+}
+
+export function roleTargetToJSON(object: RoleTarget): number {
+  switch (object) {
+    case RoleTarget.ROLE_TARGET_UNSPECIFIED:
+      return 0;
+    case RoleTarget.ROLE_TARGET_STUDIO:
+      return 1;
+    case RoleTarget.ROLE_TARGET_PROJECT:
+      return 2;
+    case RoleTarget.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}

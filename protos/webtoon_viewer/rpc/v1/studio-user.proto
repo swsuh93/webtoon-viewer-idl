@@ -1,0 +1,68 @@
+syntax = "proto3";
+package webtoon_viewer.rpc.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+
+import "webtoon_viewer/rpc/v1/types.proto";
+import "webtoon_viewer/rpc/v1/enum.proto";
+import "webtoon_viewer/rpc/v1/file.proto";
+
+service StudioUserService {
+    rpc GetStudioUser(GetStudioUserRequest) returns (StudioUser) {
+        option (google.api.http) = {
+            get: "/v1/studio-users/{studio_user_id}"
+        };
+    };
+
+    rpc CreateStudioUser(CreateStudioUserRequest) returns (StudioUser) {
+        option (google.api.http) = {
+            post: "/v1/studio-users"
+            body: "*"
+        };
+    };
+
+    rpc UpdateStudioUser(UpdateStudioUserRequest) returns (StudioUser) {
+        option (google.api.http) = {
+            patch: "/v1/studio-users/{studio_user_id}"
+            body: "*"
+        };
+    };
+
+    rpc DeleteStudioUser(DeleteStudioUserRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            delete: "/v1/studio-users/{studio_user_id}"
+        };
+    };
+
+}
+
+message GetStudioUserRequest {
+    // 스튜디오 유저 ID (파라미터)
+    int64 studio_user_id = 1;
+}
+
+message CreateStudioUserRequest {
+    int64 studio_id = 1;
+    repeated string emails = 2;
+    int64 role_id = 3;
+}
+
+message CreateStudioUserResponse {
+    int32 success_count = 1;
+    int32 failed_count = 2;
+    repeated string failed_emails = 3;
+}
+
+message UpdateStudioUserRequest {
+    // 스튜디오 유저 ID (파라미터
+    int64 studio_user_id = 1;
+
+    optional Role role = 2;
+    optional UserStatus user_status = 3;
+}
+
+message DeleteStudioUserRequest {
+    // 스튜디오 유저 ID (파라미터)
+    int64 studio_user_id = 1;
+}

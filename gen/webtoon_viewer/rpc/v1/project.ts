@@ -7,6 +7,7 @@
 /* eslint-disable */
 import Long from "long";
 import _m0 from "protobufjs/minimal";
+import { Empty } from "../../../google/protobuf/empty";
 import {
   ProjectSortType,
   projectSortTypeFromJSON,
@@ -28,9 +29,8 @@ export interface ListProjectsRequest {
   sortType: ProjectSortType;
   sortDirection: SortDirection;
   /** 조회 (쿼리) */
-  keyword?:
-    | string
-    | undefined;
+  keyword?: string | undefined;
+  studioIds: number[];
   /** 프로젝트 리스트 호출시 시작 인덱스 (쿼리) */
   skip: number;
   /** 한번에 요청하는 프로젝트 최대 개수 (쿼리) */
@@ -62,6 +62,28 @@ export interface CreateProjectRequest {
   name: string;
   /** 프로젝트 약어 */
   abbreviation: string;
+  studioId?: number | undefined;
+}
+
+export interface UpdateProjectRequest {
+  /** 프로젝트 ID (파라미터) */
+  projectId: number;
+  /** Thumbnail(이미지)의 경우 multi/form-data를 통해 전송 */
+  image?:
+    | File
+    | undefined;
+  /** 프로젝트 이름 */
+  name?:
+    | string
+    | undefined;
+  /** 프로젝트 약어 */
+  abbreviation?: string | undefined;
+  studioId?: number | undefined;
+}
+
+export interface DeleteProjectRequest {
+  /** 프로젝트 ID (파라미터) */
+  projectId: number;
 }
 
 export interface CreateEpisodeRequest {
@@ -216,7 +238,7 @@ export const GetProjectRequest = {
 };
 
 function createBaseListProjectsRequest(): ListProjectsRequest {
-  return { sortType: 0, sortDirection: 0, keyword: undefined, skip: 0, limit: 0 };
+  return { sortType: 0, sortDirection: 0, keyword: undefined, studioIds: [], skip: 0, limit: 0 };
 }
 
 export const ListProjectsRequest = {
@@ -230,11 +252,16 @@ export const ListProjectsRequest = {
     if (message.keyword !== undefined) {
       writer.uint32(26).string(message.keyword);
     }
+    writer.uint32(34).fork();
+    for (const v of message.studioIds) {
+      writer.int64(v);
+    }
+    writer.ldelim();
     if (message.skip !== 0) {
-      writer.uint32(32).int32(message.skip);
+      writer.uint32(88).int32(message.skip);
     }
     if (message.limit !== 0) {
-      writer.uint32(40).int32(message.limit);
+      writer.uint32(96).int32(message.limit);
     }
     return writer;
   },
@@ -268,14 +295,31 @@ export const ListProjectsRequest = {
           message.keyword = reader.string();
           continue;
         case 4:
-          if (tag !== 32) {
+          if (tag === 32) {
+            message.studioIds.push(longToNumber(reader.int64() as Long));
+
+            continue;
+          }
+
+          if (tag === 34) {
+            const end2 = reader.uint32() + reader.pos;
+            while (reader.pos < end2) {
+              message.studioIds.push(longToNumber(reader.int64() as Long));
+            }
+
+            continue;
+          }
+
+          break;
+        case 11:
+          if (tag !== 88) {
             break;
           }
 
           message.skip = reader.int32();
           continue;
-        case 5:
-          if (tag !== 40) {
+        case 12:
+          if (tag !== 96) {
             break;
           }
 
@@ -295,6 +339,9 @@ export const ListProjectsRequest = {
       sortType: isSet(object.sortType) ? projectSortTypeFromJSON(object.sortType) : 0,
       sortDirection: isSet(object.sortDirection) ? sortDirectionFromJSON(object.sortDirection) : 0,
       keyword: isSet(object.keyword) ? globalThis.String(object.keyword) : undefined,
+      studioIds: globalThis.Array.isArray(object?.studioIds)
+        ? object.studioIds.map((e: any) => globalThis.Number(e))
+        : [],
       skip: isSet(object.skip) ? globalThis.Number(object.skip) : 0,
       limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
     };
@@ -310,6 +357,9 @@ export const ListProjectsRequest = {
     }
     if (message.keyword !== undefined) {
       obj.keyword = message.keyword;
+    }
+    if (message.studioIds?.length) {
+      obj.studioIds = message.studioIds.map((e) => Math.round(e));
     }
     if (message.skip !== undefined) {
       obj.skip = Math.round(message.skip);
@@ -328,6 +378,7 @@ export const ListProjectsRequest = {
     message.sortType = object.sortType ?? 0;
     message.sortDirection = object.sortDirection ?? 0;
     message.keyword = object.keyword ?? undefined;
+    message.studioIds = object.studioIds?.map((e) => e) || [];
     message.skip = object.skip ?? 0;
     message.limit = object.limit ?? 0;
     return message;
@@ -409,7 +460,7 @@ export const ListProjectsResponse = {
 };
 
 function createBaseCreateProjectRequest(): CreateProjectRequest {
-  return { image: undefined, name: "", abbreviation: "" };
+  return { image: undefined, name: "", abbreviation: "", studioId: undefined };
 }
 
 export const CreateProjectRequest = {
@@ -422,6 +473,9 @@ export const CreateProjectRequest = {
     }
     if (message.abbreviation !== "") {
       writer.uint32(26).string(message.abbreviation);
+    }
+    if (message.studioId !== undefined) {
+      writer.uint32(32).int64(message.studioId);
     }
     return writer;
   },
@@ -454,6 +508,13 @@ export const CreateProjectRequest = {
 
           message.abbreviation = reader.string();
           continue;
+        case 4:
+          if (tag !== 32) {
+            break;
+          }
+
+          message.studioId = longToNumber(reader.int64() as Long);
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -468,6 +529,7 @@ export const CreateProjectRequest = {
       image: isSet(object.image) ? File.fromJSON(object.image) : undefined,
       name: isSet(object.name) ? globalThis.String(object.name) : "",
       abbreviation: isSet(object.abbreviation) ? globalThis.String(object.abbreviation) : "",
+      studioId: isSet(object.studioId) ? globalThis.Number(object.studioId) : undefined,
     };
   },
 
@@ -482,6 +544,9 @@ export const CreateProjectRequest = {
     if (message.abbreviation !== undefined) {
       obj.abbreviation = message.abbreviation;
     }
+    if (message.studioId !== undefined) {
+      obj.studioId = Math.round(message.studioId);
+    }
     return obj;
   },
 
@@ -493,6 +558,183 @@ export const CreateProjectRequest = {
     message.image = (object.image !== undefined && object.image !== null) ? File.fromPartial(object.image) : undefined;
     message.name = object.name ?? "";
     message.abbreviation = object.abbreviation ?? "";
+    message.studioId = object.studioId ?? undefined;
+    return message;
+  },
+};
+
+function createBaseUpdateProjectRequest(): UpdateProjectRequest {
+  return { projectId: 0, image: undefined, name: undefined, abbreviation: undefined, studioId: undefined };
+}
+
+export const UpdateProjectRequest = {
+  encode(message: UpdateProjectRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.projectId !== 0) {
+      writer.uint32(8).int64(message.projectId);
+    }
+    if (message.image !== undefined) {
+      File.encode(message.image, writer.uint32(18).fork()).ldelim();
+    }
+    if (message.name !== undefined) {
+      writer.uint32(26).string(message.name);
+    }
+    if (message.abbreviation !== undefined) {
+      writer.uint32(34).string(message.abbreviation);
+    }
+    if (message.studioId !== undefined) {
+      writer.uint32(40).int64(message.studioId);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): UpdateProjectRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseUpdateProjectRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.projectId = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.image = File.decode(reader, reader.uint32());
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.name = reader.string();
+          continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.abbreviation = reader.string();
+          continue;
+        case 5:
+          if (tag !== 40) {
+            break;
+          }
+
+          message.studioId = longToNumber(reader.int64() as Long);
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): UpdateProjectRequest {
+    return {
+      projectId: isSet(object.projectId) ? globalThis.Number(object.projectId) : 0,
+      image: isSet(object.image) ? File.fromJSON(object.image) : undefined,
+      name: isSet(object.name) ? globalThis.String(object.name) : undefined,
+      abbreviation: isSet(object.abbreviation) ? globalThis.String(object.abbreviation) : undefined,
+      studioId: isSet(object.studioId) ? globalThis.Number(object.studioId) : undefined,
+    };
+  },
+
+  toJSON(message: UpdateProjectRequest): unknown {
+    const obj: any = {};
+    if (message.projectId !== undefined) {
+      obj.projectId = Math.round(message.projectId);
+    }
+    if (message.image !== undefined) {
+      obj.image = File.toJSON(message.image);
+    }
+    if (message.name !== undefined) {
+      obj.name = message.name;
+    }
+    if (message.abbreviation !== undefined) {
+      obj.abbreviation = message.abbreviation;
+    }
+    if (message.studioId !== undefined) {
+      obj.studioId = Math.round(message.studioId);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<UpdateProjectRequest>, I>>(base?: I): UpdateProjectRequest {
+    return UpdateProjectRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<UpdateProjectRequest>, I>>(object: I): UpdateProjectRequest {
+    const message = createBaseUpdateProjectRequest();
+    message.projectId = object.projectId ?? 0;
+    message.image = (object.image !== undefined && object.image !== null) ? File.fromPartial(object.image) : undefined;
+    message.name = object.name ?? undefined;
+    message.abbreviation = object.abbreviation ?? undefined;
+    message.studioId = object.studioId ?? undefined;
+    return message;
+  },
+};
+
+function createBaseDeleteProjectRequest(): DeleteProjectRequest {
+  return { projectId: 0 };
+}
+
+export const DeleteProjectRequest = {
+  encode(message: DeleteProjectRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.projectId !== 0) {
+      writer.uint32(8).int64(message.projectId);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): DeleteProjectRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseDeleteProjectRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.projectId = longToNumber(reader.int64() as Long);
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): DeleteProjectRequest {
+    return { projectId: isSet(object.projectId) ? globalThis.Number(object.projectId) : 0 };
+  },
+
+  toJSON(message: DeleteProjectRequest): unknown {
+    const obj: any = {};
+    if (message.projectId !== undefined) {
+      obj.projectId = Math.round(message.projectId);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<DeleteProjectRequest>, I>>(base?: I): DeleteProjectRequest {
+    return DeleteProjectRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<DeleteProjectRequest>, I>>(object: I): DeleteProjectRequest {
+    const message = createBaseDeleteProjectRequest();
+    message.projectId = object.projectId ?? 0;
     return message;
   },
 };
@@ -1266,6 +1508,10 @@ export interface ProjectService {
   ListProjects(request: ListProjectsRequest): Promise<ListProjectsResponse>;
   /** 프로젝트 생성 */
   CreateProject(request: CreateProjectRequest): Promise<Project>;
+  /** 프로젝트 수정 */
+  UpdateProject(request: UpdateProjectRequest): Promise<Project>;
+  /** 프로젝트 삭제 */
+  DeleteProject(request: DeleteProjectRequest): Promise<Empty>;
   /** 회차 생성 */
   CreateEpisode(request: CreateEpisodeRequest): Promise<Episode>;
   /** 회차 리스트 조회 */
@@ -1284,6 +1530,8 @@ export class ProjectServiceClientImpl implements ProjectService {
     this.GetProject = this.GetProject.bind(this);
     this.ListProjects = this.ListProjects.bind(this);
     this.CreateProject = this.CreateProject.bind(this);
+    this.UpdateProject = this.UpdateProject.bind(this);
+    this.DeleteProject = this.DeleteProject.bind(this);
     this.CreateEpisode = this.CreateEpisode.bind(this);
     this.ListEpisodes = this.ListEpisodes.bind(this);
     this.ListEpisodeNames = this.ListEpisodeNames.bind(this);
@@ -1305,6 +1553,18 @@ export class ProjectServiceClientImpl implements ProjectService {
     const data = CreateProjectRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "CreateProject", data);
     return promise.then((data) => Project.decode(_m0.Reader.create(data)));
+  }
+
+  UpdateProject(request: UpdateProjectRequest): Promise<Project> {
+    const data = UpdateProjectRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "UpdateProject", data);
+    return promise.then((data) => Project.decode(_m0.Reader.create(data)));
+  }
+
+  DeleteProject(request: DeleteProjectRequest): Promise<Empty> {
+    const data = DeleteProjectRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "DeleteProject", data);
+    return promise.then((data) => Empty.decode(_m0.Reader.create(data)));
   }
 
   CreateEpisode(request: CreateEpisodeRequest): Promise<Episode> {
