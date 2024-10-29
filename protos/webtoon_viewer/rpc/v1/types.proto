@@ -518,4 +518,5 @@ message StudioUser {
     User user = 4;
     Role role = 5;
     UserStatus user_status = 6;
+    int32 user_studio_rating = 7;
 }

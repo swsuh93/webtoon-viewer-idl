@@ -18,8 +18,13 @@ export interface GetStudioUserRequest {
 
 export interface CreateStudioUserRequest {
   studioId: number;
-  emails: string[];
+  userInfos: CreateStudioUser[];
   roleId: number;
+}
+
+export interface CreateStudioUser {
+  userId?: number | undefined;
+  email?: string | undefined;
 }
 
 export interface CreateStudioUserResponse {
@@ -29,7 +34,7 @@ export interface CreateStudioUserResponse {
 }
 
 export interface UpdateStudioUserRequest {
-  /** 스튜디오 유저 ID (파라미터 */
+  /** 스튜디오 유저 ID (파라미터) */
   studioUserId: number;
   role?: Role | undefined;
   userStatus?: UserStatus | undefined;
@@ -38,6 +43,12 @@ export interface UpdateStudioUserRequest {
 export interface DeleteStudioUserRequest {
   /** 스튜디오 유저 ID (파라미터) */
   studioUserId: number;
+}
+
+export interface UpdasteStudioUserRatingRequest {
+  /** 유저 ID (파라미터) */
+  userId: number;
+  rating: number;
 }
 
 function createBaseGetStudioUserRequest(): GetStudioUserRequest {
@@ -98,7 +109,7 @@ export const GetStudioUserRequest = {
 };
 
 function createBaseCreateStudioUserRequest(): CreateStudioUserRequest {
-  return { studioId: 0, emails: [], roleId: 0 };
+  return { studioId: 0, userInfos: [], roleId: 0 };
 }
 
 export const CreateStudioUserRequest = {
@@ -106,8 +117,8 @@ export const CreateStudioUserRequest = {
     if (message.studioId !== 0) {
       writer.uint32(8).int64(message.studioId);
     }
-    for (const v of message.emails) {
-      writer.uint32(18).string(v!);
+    for (const v of message.userInfos) {
+      CreateStudioUser.encode(v!, writer.uint32(18).fork()).ldelim();
     }
     if (message.roleId !== 0) {
       writer.uint32(24).int64(message.roleId);
@@ -134,7 +145,7 @@ export const CreateStudioUserRequest = {
             break;
           }
 
-          message.emails.push(reader.string());
+          message.userInfos.push(CreateStudioUser.decode(reader, reader.uint32()));
           continue;
         case 3:
           if (tag !== 24) {
@@ -155,7 +166,9 @@ export const CreateStudioUserRequest = {
   fromJSON(object: any): CreateStudioUserRequest {
     return {
       studioId: isSet(object.studioId) ? globalThis.Number(object.studioId) : 0,
-      emails: globalThis.Array.isArray(object?.emails) ? object.emails.map((e: any) => globalThis.String(e)) : [],
+      userInfos: globalThis.Array.isArray(object?.userInfos)
+        ? object.userInfos.map((e: any) => CreateStudioUser.fromJSON(e))
+        : [],
       roleId: isSet(object.roleId) ? globalThis.Number(object.roleId) : 0,
     };
   },
@@ -165,8 +178,8 @@ export const CreateStudioUserRequest = {
     if (message.studioId !== undefined) {
       obj.studioId = Math.round(message.studioId);
     }
-    if (message.emails?.length) {
-      obj.emails = message.emails;
+    if (message.userInfos?.length) {
+      obj.userInfos = message.userInfos.map((e) => CreateStudioUser.toJSON(e));
     }
     if (message.roleId !== undefined) {
       obj.roleId = Math.round(message.roleId);
@@ -180,8 +193,82 @@ export const CreateStudioUserRequest = {
   fromPartial<I extends Exact<DeepPartial<CreateStudioUserRequest>, I>>(object: I): CreateStudioUserRequest {
     const message = createBaseCreateStudioUserRequest();
     message.studioId = object.studioId ?? 0;
-    message.emails = object.emails?.map((e) => e) || [];
+    message.userInfos = object.userInfos?.map((e) => CreateStudioUser.fromPartial(e)) || [];
     message.roleId = object.roleId ?? 0;
+    return message;
+  },
+};
+
+function createBaseCreateStudioUser(): CreateStudioUser {
+  return { userId: undefined, email: undefined };
+}
+
+export const CreateStudioUser = {
+  encode(message: CreateStudioUser, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.userId !== undefined) {
+      writer.uint32(8).int64(message.userId);
+    }
+    if (message.email !== undefined) {
+      writer.uint32(18).string(message.email);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): CreateStudioUser {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseCreateStudioUser();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.userId = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.email = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): CreateStudioUser {
+    return {
+      userId: isSet(object.userId) ? globalThis.Number(object.userId) : undefined,
+      email: isSet(object.email) ? globalThis.String(object.email) : undefined,
+    };
+  },
+
+  toJSON(message: CreateStudioUser): unknown {
+    const obj: any = {};
+    if (message.userId !== undefined) {
+      obj.userId = Math.round(message.userId);
+    }
+    if (message.email !== undefined) {
+      obj.email = message.email;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<CreateStudioUser>, I>>(base?: I): CreateStudioUser {
+    return CreateStudioUser.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<CreateStudioUser>, I>>(object: I): CreateStudioUser {
+    const message = createBaseCreateStudioUser();
+    message.userId = object.userId ?? undefined;
+    message.email = object.email ?? undefined;
     return message;
   },
 };
@@ -423,11 +510,88 @@ export const DeleteStudioUserRequest = {
   },
 };
 
+function createBaseUpdasteStudioUserRatingRequest(): UpdasteStudioUserRatingRequest {
+  return { userId: 0, rating: 0 };
+}
+
+export const UpdasteStudioUserRatingRequest = {
+  encode(message: UpdasteStudioUserRatingRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.userId !== 0) {
+      writer.uint32(8).int64(message.userId);
+    }
+    if (message.rating !== 0) {
+      writer.uint32(16).int32(message.rating);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): UpdasteStudioUserRatingRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseUpdasteStudioUserRatingRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.userId = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.rating = reader.int32();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): UpdasteStudioUserRatingRequest {
+    return {
+      userId: isSet(object.userId) ? globalThis.Number(object.userId) : 0,
+      rating: isSet(object.rating) ? globalThis.Number(object.rating) : 0,
+    };
+  },
+
+  toJSON(message: UpdasteStudioUserRatingRequest): unknown {
+    const obj: any = {};
+    if (message.userId !== undefined) {
+      obj.userId = Math.round(message.userId);
+    }
+    if (message.rating !== undefined) {
+      obj.rating = Math.round(message.rating);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<UpdasteStudioUserRatingRequest>, I>>(base?: I): UpdasteStudioUserRatingRequest {
+    return UpdasteStudioUserRatingRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<UpdasteStudioUserRatingRequest>, I>>(
+    object: I,
+  ): UpdasteStudioUserRatingRequest {
+    const message = createBaseUpdasteStudioUserRatingRequest();
+    message.userId = object.userId ?? 0;
+    message.rating = object.rating ?? 0;
+    return message;
+  },
+};
+
 export interface StudioUserService {
   GetStudioUser(request: GetStudioUserRequest): Promise<StudioUser>;
   CreateStudioUser(request: CreateStudioUserRequest): Promise<StudioUser>;
   UpdateStudioUser(request: UpdateStudioUserRequest): Promise<StudioUser>;
   DeleteStudioUser(request: DeleteStudioUserRequest): Promise<Empty>;
+  UpdateStudioUserRating(request: UpdasteStudioUserRatingRequest): Promise<StudioUser>;
 }
 
 export const StudioUserServiceServiceName = "webtoon_viewer.rpc.v1.StudioUserService";
@@ -441,6 +605,7 @@ export class StudioUserServiceClientImpl implements StudioUserService {
     this.CreateStudioUser = this.CreateStudioUser.bind(this);
     this.UpdateStudioUser = this.UpdateStudioUser.bind(this);
     this.DeleteStudioUser = this.DeleteStudioUser.bind(this);
+    this.UpdateStudioUserRating = this.UpdateStudioUserRating.bind(this);
   }
   GetStudioUser(request: GetStudioUserRequest): Promise<StudioUser> {
     const data = GetStudioUserRequest.encode(request).finish();
@@ -464,6 +629,12 @@ export class StudioUserServiceClientImpl implements StudioUserService {
     const data = DeleteStudioUserRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "DeleteStudioUser", data);
     return promise.then((data) => Empty.decode(_m0.Reader.create(data)));
+  }
+
+  UpdateStudioUserRating(request: UpdasteStudioUserRatingRequest): Promise<StudioUser> {
+    const data = UpdasteStudioUserRatingRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "UpdateStudioUserRating", data);
+    return promise.then((data) => StudioUser.decode(_m0.Reader.create(data)));
   }
 }
 

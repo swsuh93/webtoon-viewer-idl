@@ -593,6 +593,7 @@ export interface StudioUser {
   user: User | undefined;
   role: Role | undefined;
   userStatus: UserStatus;
+  userStudioRating: number;
 }
 
 function createBaseUser(): User {
@@ -6523,7 +6524,15 @@ export const Role = {
 };
 
 function createBaseStudioUser(): StudioUser {
-  return { id: 0, createTime: undefined, completeTime: undefined, user: undefined, role: undefined, userStatus: 0 };
+  return {
+    id: 0,
+    createTime: undefined,
+    completeTime: undefined,
+    user: undefined,
+    role: undefined,
+    userStatus: 0,
+    userStudioRating: 0,
+  };
 }
 
 export const StudioUser = {
@@ -6545,6 +6554,9 @@ export const StudioUser = {
     }
     if (message.userStatus !== 0) {
       writer.uint32(48).int32(message.userStatus);
+    }
+    if (message.userStudioRating !== 0) {
+      writer.uint32(56).int32(message.userStudioRating);
     }
     return writer;
   },
@@ -6598,6 +6610,13 @@ export const StudioUser = {
 
           message.userStatus = reader.int32() as any;
           continue;
+        case 7:
+          if (tag !== 56) {
+            break;
+          }
+
+          message.userStudioRating = reader.int32();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -6615,6 +6634,7 @@ export const StudioUser = {
       user: isSet(object.user) ? User.fromJSON(object.user) : undefined,
       role: isSet(object.role) ? Role.fromJSON(object.role) : undefined,
       userStatus: isSet(object.userStatus) ? userStatusFromJSON(object.userStatus) : 0,
+      userStudioRating: isSet(object.userStudioRating) ? globalThis.Number(object.userStudioRating) : 0,
     };
   },
 
@@ -6638,6 +6658,9 @@ export const StudioUser = {
     if (message.userStatus !== undefined) {
       obj.userStatus = userStatusToJSON(message.userStatus);
     }
+    if (message.userStudioRating !== undefined) {
+      obj.userStudioRating = Math.round(message.userStudioRating);
+    }
     return obj;
   },
 
@@ -6652,6 +6675,7 @@ export const StudioUser = {
     message.user = (object.user !== undefined && object.user !== null) ? User.fromPartial(object.user) : undefined;
     message.role = (object.role !== undefined && object.role !== null) ? Role.fromPartial(object.role) : undefined;
     message.userStatus = object.userStatus ?? 0;
+    message.userStudioRating = object.userStudioRating ?? 0;
     return message;
   },
 };

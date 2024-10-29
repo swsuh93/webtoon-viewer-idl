@@ -35,6 +35,13 @@ service StudioUserService {
         };
     };
 
+    rpc UpdateStudioUserRating(UpdasteStudioUserRatingRequest) returns (StudioUser) {
+        option (google.api.http) = {
+            patch: "/v1/studio-users/{user_id}/rating"
+            body: "*"
+        };
+    };
+
 }
 
 message GetStudioUserRequest {
@@ -44,8 +51,15 @@ message GetStudioUserRequest {
 
 message CreateStudioUserRequest {
     int64 studio_id = 1;
-    repeated string emails = 2;
+    repeated CreateStudioUser user_infos = 2;
     int64 role_id = 3;
+}
+
+message CreateStudioUser {
+    oneof user_oneof {
+        int64 user_id = 1;
+        string email = 2;
+    }
 }
 
 message CreateStudioUserResponse {
@@ -55,7 +69,7 @@ message CreateStudioUserResponse {
 }
 
 message UpdateStudioUserRequest {
-    // 스튜디오 유저 ID (파라미터
+    // 스튜디오 유저 ID (파라미터)
     int64 studio_user_id = 1;
 
     optional Role role = 2;
@@ -65,4 +79,10 @@ message UpdateStudioUserRequest {
 message DeleteStudioUserRequest {
     // 스튜디오 유저 ID (파라미터)
     int64 studio_user_id = 1;
+}
+
+message UpdasteStudioUserRatingRequest {
+    // 유저 ID (파라미터)
+    int64 user_id = 1;
+    int32 rating = 2;
 }
