@@ -46,6 +46,8 @@ export interface UpdateStudioRequest {
   studioId: number;
   name?: string | undefined;
   contactNumber?: string | undefined;
+  managerProjectDefaultRoleId?: number | undefined;
+  memberProjectDefaultRoleId?: number | undefined;
   thumbnailFile?: File | undefined;
 }
 
@@ -395,7 +397,14 @@ export const CreateStudioRequest = {
 };
 
 function createBaseUpdateStudioRequest(): UpdateStudioRequest {
-  return { studioId: 0, name: undefined, contactNumber: undefined, thumbnailFile: undefined };
+  return {
+    studioId: 0,
+    name: undefined,
+    contactNumber: undefined,
+    managerProjectDefaultRoleId: undefined,
+    memberProjectDefaultRoleId: undefined,
+    thumbnailFile: undefined,
+  };
 }
 
 export const UpdateStudioRequest = {
@@ -408,6 +417,12 @@ export const UpdateStudioRequest = {
     }
     if (message.contactNumber !== undefined) {
       writer.uint32(26).string(message.contactNumber);
+    }
+    if (message.managerProjectDefaultRoleId !== undefined) {
+      writer.uint32(32).int64(message.managerProjectDefaultRoleId);
+    }
+    if (message.memberProjectDefaultRoleId !== undefined) {
+      writer.uint32(40).int64(message.memberProjectDefaultRoleId);
     }
     if (message.thumbnailFile !== undefined) {
       File.encode(message.thumbnailFile, writer.uint32(90).fork()).ldelim();
@@ -443,6 +458,20 @@ export const UpdateStudioRequest = {
 
           message.contactNumber = reader.string();
           continue;
+        case 4:
+          if (tag !== 32) {
+            break;
+          }
+
+          message.managerProjectDefaultRoleId = longToNumber(reader.int64() as Long);
+          continue;
+        case 5:
+          if (tag !== 40) {
+            break;
+          }
+
+          message.memberProjectDefaultRoleId = longToNumber(reader.int64() as Long);
+          continue;
         case 11:
           if (tag !== 90) {
             break;
@@ -464,6 +493,12 @@ export const UpdateStudioRequest = {
       studioId: isSet(object.studioId) ? globalThis.Number(object.studioId) : 0,
       name: isSet(object.name) ? globalThis.String(object.name) : undefined,
       contactNumber: isSet(object.contactNumber) ? globalThis.String(object.contactNumber) : undefined,
+      managerProjectDefaultRoleId: isSet(object.managerProjectDefaultRoleId)
+        ? globalThis.Number(object.managerProjectDefaultRoleId)
+        : undefined,
+      memberProjectDefaultRoleId: isSet(object.memberProjectDefaultRoleId)
+        ? globalThis.Number(object.memberProjectDefaultRoleId)
+        : undefined,
       thumbnailFile: isSet(object.thumbnailFile) ? File.fromJSON(object.thumbnailFile) : undefined,
     };
   },
@@ -479,6 +514,12 @@ export const UpdateStudioRequest = {
     if (message.contactNumber !== undefined) {
       obj.contactNumber = message.contactNumber;
     }
+    if (message.managerProjectDefaultRoleId !== undefined) {
+      obj.managerProjectDefaultRoleId = Math.round(message.managerProjectDefaultRoleId);
+    }
+    if (message.memberProjectDefaultRoleId !== undefined) {
+      obj.memberProjectDefaultRoleId = Math.round(message.memberProjectDefaultRoleId);
+    }
     if (message.thumbnailFile !== undefined) {
       obj.thumbnailFile = File.toJSON(message.thumbnailFile);
     }
@@ -493,6 +534,8 @@ export const UpdateStudioRequest = {
     message.studioId = object.studioId ?? 0;
     message.name = object.name ?? undefined;
     message.contactNumber = object.contactNumber ?? undefined;
+    message.managerProjectDefaultRoleId = object.managerProjectDefaultRoleId ?? undefined;
+    message.memberProjectDefaultRoleId = object.memberProjectDefaultRoleId ?? undefined;
     message.thumbnailFile = (object.thumbnailFile !== undefined && object.thumbnailFile !== null)
       ? File.fromPartial(object.thumbnailFile)
       : undefined;

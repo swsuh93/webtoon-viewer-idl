@@ -90,7 +90,7 @@ export interface Project {
     | UploadFile
     | undefined;
   /** 스튜디오 */
-  studio: Studio | undefined;
+  studio: StudioSimple | undefined;
 }
 
 export interface ProjectDetail {
@@ -117,7 +117,7 @@ export interface ProjectDetail {
   /** 프로젝트에 등록된 프로젝트 히스토리 수 */
   totalProjectHistoryCount: number;
   /** 스튜디오 */
-  studio: Studio | undefined;
+  studio: StudioSimple | undefined;
 }
 
 export interface ProjectProcess {
@@ -577,6 +577,14 @@ export interface Studio {
   me?: StudioUser | undefined;
 }
 
+export interface StudioSimple {
+  id: number;
+  createTime: Date | undefined;
+  name: string;
+  compressedFile: UploadFile | undefined;
+  me?: StudioUser | undefined;
+}
+
 export interface Role {
   id: number;
   createTime: Date | undefined;
@@ -990,7 +998,7 @@ export const Project = {
       UploadFile.encode(message.uploadFile, writer.uint32(34).fork()).ldelim();
     }
     if (message.studio !== undefined) {
-      Studio.encode(message.studio, writer.uint32(170).fork()).ldelim();
+      StudioSimple.encode(message.studio, writer.uint32(170).fork()).ldelim();
     }
     return writer;
   },
@@ -1035,7 +1043,7 @@ export const Project = {
             break;
           }
 
-          message.studio = Studio.decode(reader, reader.uint32());
+          message.studio = StudioSimple.decode(reader, reader.uint32());
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -1052,7 +1060,7 @@ export const Project = {
       name: isSet(object.name) ? globalThis.String(object.name) : "",
       abbreviation: isSet(object.abbreviation) ? globalThis.String(object.abbreviation) : "",
       uploadFile: isSet(object.uploadFile) ? UploadFile.fromJSON(object.uploadFile) : undefined,
-      studio: isSet(object.studio) ? Studio.fromJSON(object.studio) : undefined,
+      studio: isSet(object.studio) ? StudioSimple.fromJSON(object.studio) : undefined,
     };
   },
 
@@ -1071,7 +1079,7 @@ export const Project = {
       obj.uploadFile = UploadFile.toJSON(message.uploadFile);
     }
     if (message.studio !== undefined) {
-      obj.studio = Studio.toJSON(message.studio);
+      obj.studio = StudioSimple.toJSON(message.studio);
     }
     return obj;
   },
@@ -1088,7 +1096,7 @@ export const Project = {
       ? UploadFile.fromPartial(object.uploadFile)
       : undefined;
     message.studio = (object.studio !== undefined && object.studio !== null)
-      ? Studio.fromPartial(object.studio)
+      ? StudioSimple.fromPartial(object.studio)
       : undefined;
     return message;
   },
@@ -1143,7 +1151,7 @@ export const ProjectDetail = {
       writer.uint32(80).int32(message.totalProjectHistoryCount);
     }
     if (message.studio !== undefined) {
-      Studio.encode(message.studio, writer.uint32(170).fork()).ldelim();
+      StudioSimple.encode(message.studio, writer.uint32(170).fork()).ldelim();
     }
     return writer;
   },
@@ -1230,7 +1238,7 @@ export const ProjectDetail = {
             break;
           }
 
-          message.studio = Studio.decode(reader, reader.uint32());
+          message.studio = StudioSimple.decode(reader, reader.uint32());
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -1259,7 +1267,7 @@ export const ProjectDetail = {
       totalProjectHistoryCount: isSet(object.totalProjectHistoryCount)
         ? globalThis.Number(object.totalProjectHistoryCount)
         : 0,
-      studio: isSet(object.studio) ? Studio.fromJSON(object.studio) : undefined,
+      studio: isSet(object.studio) ? StudioSimple.fromJSON(object.studio) : undefined,
     };
   },
 
@@ -1296,7 +1304,7 @@ export const ProjectDetail = {
       obj.totalProjectHistoryCount = Math.round(message.totalProjectHistoryCount);
     }
     if (message.studio !== undefined) {
-      obj.studio = Studio.toJSON(message.studio);
+      obj.studio = StudioSimple.toJSON(message.studio);
     }
     return obj;
   },
@@ -1319,7 +1327,7 @@ export const ProjectDetail = {
     message.totalFeedbackCount = object.totalFeedbackCount ?? 0;
     message.totalProjectHistoryCount = object.totalProjectHistoryCount ?? 0;
     message.studio = (object.studio !== undefined && object.studio !== null)
-      ? Studio.fromPartial(object.studio)
+      ? StudioSimple.fromPartial(object.studio)
       : undefined;
     return message;
   },
@@ -6385,6 +6393,127 @@ export const Studio = {
         : undefined;
     message.owner = (object.owner !== undefined && object.owner !== null) ? User.fromPartial(object.owner) : undefined;
     message.userCount = object.userCount ?? 0;
+    message.me = (object.me !== undefined && object.me !== null) ? StudioUser.fromPartial(object.me) : undefined;
+    return message;
+  },
+};
+
+function createBaseStudioSimple(): StudioSimple {
+  return { id: 0, createTime: undefined, name: "", compressedFile: undefined, me: undefined };
+}
+
+export const StudioSimple = {
+  encode(message: StudioSimple, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.id !== 0) {
+      writer.uint32(8).int64(message.id);
+    }
+    if (message.createTime !== undefined) {
+      Timestamp.encode(toTimestamp(message.createTime), writer.uint32(18).fork()).ldelim();
+    }
+    if (message.name !== "") {
+      writer.uint32(26).string(message.name);
+    }
+    if (message.compressedFile !== undefined) {
+      UploadFile.encode(message.compressedFile, writer.uint32(34).fork()).ldelim();
+    }
+    if (message.me !== undefined) {
+      StudioUser.encode(message.me, writer.uint32(42).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): StudioSimple {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseStudioSimple();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.id = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.createTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.name = reader.string();
+          continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.compressedFile = UploadFile.decode(reader, reader.uint32());
+          continue;
+        case 5:
+          if (tag !== 42) {
+            break;
+          }
+
+          message.me = StudioUser.decode(reader, reader.uint32());
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): StudioSimple {
+    return {
+      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
+      createTime: isSet(object.createTime) ? fromJsonTimestamp(object.createTime) : undefined,
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      compressedFile: isSet(object.compressedFile) ? UploadFile.fromJSON(object.compressedFile) : undefined,
+      me: isSet(object.me) ? StudioUser.fromJSON(object.me) : undefined,
+    };
+  },
+
+  toJSON(message: StudioSimple): unknown {
+    const obj: any = {};
+    if (message.id !== undefined) {
+      obj.id = Math.round(message.id);
+    }
+    if (message.createTime !== undefined) {
+      obj.createTime = message.createTime.toISOString();
+    }
+    if (message.name !== undefined) {
+      obj.name = message.name;
+    }
+    if (message.compressedFile !== undefined) {
+      obj.compressedFile = UploadFile.toJSON(message.compressedFile);
+    }
+    if (message.me !== undefined) {
+      obj.me = StudioUser.toJSON(message.me);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<StudioSimple>, I>>(base?: I): StudioSimple {
+    return StudioSimple.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<StudioSimple>, I>>(object: I): StudioSimple {
+    const message = createBaseStudioSimple();
+    message.id = object.id ?? 0;
+    message.createTime = object.createTime ?? undefined;
+    message.name = object.name ?? "";
+    message.compressedFile = (object.compressedFile !== undefined && object.compressedFile !== null)
+      ? UploadFile.fromPartial(object.compressedFile)
+      : undefined;
     message.me = (object.me !== undefined && object.me !== null) ? StudioUser.fromPartial(object.me) : undefined;
     return message;
   },
