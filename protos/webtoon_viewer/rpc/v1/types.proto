@@ -508,7 +508,8 @@ message Role {
     string name = 3;
     RoleTarget target = 4;
     int64 target_id = 5;
-    bool is_default = 6;    
+    bool is_default = 6;
+    int32 target_rank = 7;
 }
 
 message StudioUser {

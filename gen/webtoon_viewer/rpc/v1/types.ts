@@ -584,6 +584,7 @@ export interface Role {
   target: RoleTarget;
   targetId: number;
   isDefault: boolean;
+  targetRank: number;
 }
 
 export interface StudioUser {
@@ -6390,7 +6391,7 @@ export const Studio = {
 };
 
 function createBaseRole(): Role {
-  return { id: 0, createTime: undefined, name: "", target: 0, targetId: 0, isDefault: false };
+  return { id: 0, createTime: undefined, name: "", target: 0, targetId: 0, isDefault: false, targetRank: 0 };
 }
 
 export const Role = {
@@ -6412,6 +6413,9 @@ export const Role = {
     }
     if (message.isDefault !== false) {
       writer.uint32(48).bool(message.isDefault);
+    }
+    if (message.targetRank !== 0) {
+      writer.uint32(56).int32(message.targetRank);
     }
     return writer;
   },
@@ -6465,6 +6469,13 @@ export const Role = {
 
           message.isDefault = reader.bool();
           continue;
+        case 7:
+          if (tag !== 56) {
+            break;
+          }
+
+          message.targetRank = reader.int32();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -6482,6 +6493,7 @@ export const Role = {
       target: isSet(object.target) ? roleTargetFromJSON(object.target) : 0,
       targetId: isSet(object.targetId) ? globalThis.Number(object.targetId) : 0,
       isDefault: isSet(object.isDefault) ? globalThis.Boolean(object.isDefault) : false,
+      targetRank: isSet(object.targetRank) ? globalThis.Number(object.targetRank) : 0,
     };
   },
 
@@ -6505,6 +6517,9 @@ export const Role = {
     if (message.isDefault !== undefined) {
       obj.isDefault = message.isDefault;
     }
+    if (message.targetRank !== undefined) {
+      obj.targetRank = Math.round(message.targetRank);
+    }
     return obj;
   },
 
@@ -6519,6 +6534,7 @@ export const Role = {
     message.target = object.target ?? 0;
     message.targetId = object.targetId ?? 0;
     message.isDefault = object.isDefault ?? false;
+    message.targetRank = object.targetRank ?? 0;
     return message;
   },
 };
