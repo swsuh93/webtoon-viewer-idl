@@ -511,12 +511,11 @@ message Studio {
 
 message Role {
     int64 id = 1;
-    google.protobuf.Timestamp create_time = 2;
-    string name = 3;
-    RoleTarget target = 4;
-    int64 target_id = 5;
-    bool is_default = 6;
-    int32 target_rank = 7;
+    string name = 2;
+    RoleTarget target = 3;
+    int64 target_id = 4;
+    bool is_default = 5;
+    int32 target_rank = 6;
 }
 
 message StudioUser {

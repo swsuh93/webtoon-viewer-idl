@@ -586,7 +586,6 @@ export interface StudioSimple {
 
 export interface Role {
   id: number;
-  createTime: Date | undefined;
   name: string;
   target: RoleTarget;
   targetId: number;
@@ -6501,7 +6500,7 @@ export const StudioSimple = {
 };
 
 function createBaseRole(): Role {
-  return { id: 0, createTime: undefined, name: "", target: 0, targetId: 0, isDefault: false, targetRank: 0 };
+  return { id: 0, name: "", target: 0, targetId: 0, isDefault: false, targetRank: 0 };
 }
 
 export const Role = {
@@ -6509,23 +6508,20 @@ export const Role = {
     if (message.id !== 0) {
       writer.uint32(8).int64(message.id);
     }
-    if (message.createTime !== undefined) {
-      Timestamp.encode(toTimestamp(message.createTime), writer.uint32(18).fork()).ldelim();
-    }
     if (message.name !== "") {
-      writer.uint32(26).string(message.name);
+      writer.uint32(18).string(message.name);
     }
     if (message.target !== 0) {
-      writer.uint32(32).int32(message.target);
+      writer.uint32(24).int32(message.target);
     }
     if (message.targetId !== 0) {
-      writer.uint32(40).int64(message.targetId);
+      writer.uint32(32).int64(message.targetId);
     }
     if (message.isDefault !== false) {
-      writer.uint32(48).bool(message.isDefault);
+      writer.uint32(40).bool(message.isDefault);
     }
     if (message.targetRank !== 0) {
-      writer.uint32(56).int32(message.targetRank);
+      writer.uint32(48).int32(message.targetRank);
     }
     return writer;
   },
@@ -6549,38 +6545,31 @@ export const Role = {
             break;
           }
 
-          message.createTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+          message.name = reader.string();
           continue;
         case 3:
-          if (tag !== 26) {
+          if (tag !== 24) {
             break;
           }
 
-          message.name = reader.string();
+          message.target = reader.int32() as any;
           continue;
         case 4:
           if (tag !== 32) {
             break;
           }
 
-          message.target = reader.int32() as any;
+          message.targetId = longToNumber(reader.int64() as Long);
           continue;
         case 5:
           if (tag !== 40) {
             break;
           }
 
-          message.targetId = longToNumber(reader.int64() as Long);
+          message.isDefault = reader.bool();
           continue;
         case 6:
           if (tag !== 48) {
-            break;
-          }
-
-          message.isDefault = reader.bool();
-          continue;
-        case 7:
-          if (tag !== 56) {
             break;
           }
 
@@ -6598,7 +6587,6 @@ export const Role = {
   fromJSON(object: any): Role {
     return {
       id: isSet(object.id) ? globalThis.Number(object.id) : 0,
-      createTime: isSet(object.createTime) ? fromJsonTimestamp(object.createTime) : undefined,
       name: isSet(object.name) ? globalThis.String(object.name) : "",
       target: isSet(object.target) ? roleTargetFromJSON(object.target) : 0,
       targetId: isSet(object.targetId) ? globalThis.Number(object.targetId) : 0,
@@ -6611,9 +6599,6 @@ export const Role = {
     const obj: any = {};
     if (message.id !== undefined) {
       obj.id = Math.round(message.id);
-    }
-    if (message.createTime !== undefined) {
-      obj.createTime = message.createTime.toISOString();
     }
     if (message.name !== undefined) {
       obj.name = message.name;
@@ -6639,7 +6624,6 @@ export const Role = {
   fromPartial<I extends Exact<DeepPartial<Role>, I>>(object: I): Role {
     const message = createBaseRole();
     message.id = object.id ?? 0;
-    message.createTime = object.createTime ?? undefined;
     message.name = object.name ?? "";
     message.target = object.target ?? 0;
     message.targetId = object.targetId ?? 0;
