@@ -46,8 +46,8 @@ export interface DeleteStudioUserRequest {
 }
 
 export interface UpdasteStudioUserRatingRequest {
-  /** 유저 ID (파라미터) */
-  userId: number;
+  /** 스튜디오 유저 ID (파라미터) */
+  studioUserId: number;
   rating: number;
 }
 
@@ -511,13 +511,13 @@ export const DeleteStudioUserRequest = {
 };
 
 function createBaseUpdasteStudioUserRatingRequest(): UpdasteStudioUserRatingRequest {
-  return { userId: 0, rating: 0 };
+  return { studioUserId: 0, rating: 0 };
 }
 
 export const UpdasteStudioUserRatingRequest = {
   encode(message: UpdasteStudioUserRatingRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.userId !== 0) {
-      writer.uint32(8).int64(message.userId);
+    if (message.studioUserId !== 0) {
+      writer.uint32(8).int64(message.studioUserId);
     }
     if (message.rating !== 0) {
       writer.uint32(16).int32(message.rating);
@@ -537,7 +537,7 @@ export const UpdasteStudioUserRatingRequest = {
             break;
           }
 
-          message.userId = longToNumber(reader.int64() as Long);
+          message.studioUserId = longToNumber(reader.int64() as Long);
           continue;
         case 2:
           if (tag !== 16) {
@@ -557,15 +557,15 @@ export const UpdasteStudioUserRatingRequest = {
 
   fromJSON(object: any): UpdasteStudioUserRatingRequest {
     return {
-      userId: isSet(object.userId) ? globalThis.Number(object.userId) : 0,
+      studioUserId: isSet(object.studioUserId) ? globalThis.Number(object.studioUserId) : 0,
       rating: isSet(object.rating) ? globalThis.Number(object.rating) : 0,
     };
   },
 
   toJSON(message: UpdasteStudioUserRatingRequest): unknown {
     const obj: any = {};
-    if (message.userId !== undefined) {
-      obj.userId = Math.round(message.userId);
+    if (message.studioUserId !== undefined) {
+      obj.studioUserId = Math.round(message.studioUserId);
     }
     if (message.rating !== undefined) {
       obj.rating = Math.round(message.rating);
@@ -580,7 +580,7 @@ export const UpdasteStudioUserRatingRequest = {
     object: I,
   ): UpdasteStudioUserRatingRequest {
     const message = createBaseUpdasteStudioUserRatingRequest();
-    message.userId = object.userId ?? 0;
+    message.studioUserId = object.studioUserId ?? 0;
     message.rating = object.rating ?? 0;
     return message;
   },

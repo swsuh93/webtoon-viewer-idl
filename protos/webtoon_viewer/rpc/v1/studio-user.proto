@@ -82,7 +82,7 @@ message DeleteStudioUserRequest {
 }
 
 message UpdasteStudioUserRatingRequest {
-    // 유저 ID (파라미터)
-    int64 user_id = 1;
+    // 스튜디오 유저 ID (파라미터)
+    int64 studio_user_id = 1;
     int32 rating = 2;
 }
