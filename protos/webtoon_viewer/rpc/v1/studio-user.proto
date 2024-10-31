@@ -72,7 +72,7 @@ message UpdateStudioUserRequest {
     // 스튜디오 유저 ID (파라미터)
     int64 studio_user_id = 1;
 
-    optional Role role = 2;
+    optional int64 role_id = 2;
     optional UserStatus user_status = 3;
 }
 

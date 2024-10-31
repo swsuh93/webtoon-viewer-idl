@@ -9,7 +9,7 @@ import Long from "long";
 import _m0 from "protobufjs/minimal";
 import { Empty } from "../../../google/protobuf/empty";
 import { UserStatus, userStatusFromJSON, userStatusToJSON } from "./enum";
-import { Role, StudioUser } from "./types";
+import { StudioUser } from "./types";
 
 export interface GetStudioUserRequest {
   /** 스튜디오 유저 ID (파라미터) */
@@ -36,7 +36,7 @@ export interface CreateStudioUserResponse {
 export interface UpdateStudioUserRequest {
   /** 스튜디오 유저 ID (파라미터) */
   studioUserId: number;
-  role?: Role | undefined;
+  roleId?: number | undefined;
   userStatus?: UserStatus | undefined;
 }
 
@@ -365,7 +365,7 @@ export const CreateStudioUserResponse = {
 };
 
 function createBaseUpdateStudioUserRequest(): UpdateStudioUserRequest {
-  return { studioUserId: 0, role: undefined, userStatus: undefined };
+  return { studioUserId: 0, roleId: undefined, userStatus: undefined };
 }
 
 export const UpdateStudioUserRequest = {
@@ -373,8 +373,8 @@ export const UpdateStudioUserRequest = {
     if (message.studioUserId !== 0) {
       writer.uint32(8).int64(message.studioUserId);
     }
-    if (message.role !== undefined) {
-      Role.encode(message.role, writer.uint32(18).fork()).ldelim();
+    if (message.roleId !== undefined) {
+      writer.uint32(16).int64(message.roleId);
     }
     if (message.userStatus !== undefined) {
       writer.uint32(24).int32(message.userStatus);
@@ -397,11 +397,11 @@ export const UpdateStudioUserRequest = {
           message.studioUserId = longToNumber(reader.int64() as Long);
           continue;
         case 2:
-          if (tag !== 18) {
+          if (tag !== 16) {
             break;
           }
 
-          message.role = Role.decode(reader, reader.uint32());
+          message.roleId = longToNumber(reader.int64() as Long);
           continue;
         case 3:
           if (tag !== 24) {
@@ -422,7 +422,7 @@ export const UpdateStudioUserRequest = {
   fromJSON(object: any): UpdateStudioUserRequest {
     return {
       studioUserId: isSet(object.studioUserId) ? globalThis.Number(object.studioUserId) : 0,
-      role: isSet(object.role) ? Role.fromJSON(object.role) : undefined,
+      roleId: isSet(object.roleId) ? globalThis.Number(object.roleId) : undefined,
       userStatus: isSet(object.userStatus) ? userStatusFromJSON(object.userStatus) : undefined,
     };
   },
@@ -432,8 +432,8 @@ export const UpdateStudioUserRequest = {
     if (message.studioUserId !== undefined) {
       obj.studioUserId = Math.round(message.studioUserId);
     }
-    if (message.role !== undefined) {
-      obj.role = Role.toJSON(message.role);
+    if (message.roleId !== undefined) {
+      obj.roleId = Math.round(message.roleId);
     }
     if (message.userStatus !== undefined) {
       obj.userStatus = userStatusToJSON(message.userStatus);
@@ -447,7 +447,7 @@ export const UpdateStudioUserRequest = {
   fromPartial<I extends Exact<DeepPartial<UpdateStudioUserRequest>, I>>(object: I): UpdateStudioUserRequest {
     const message = createBaseUpdateStudioUserRequest();
     message.studioUserId = object.studioUserId ?? 0;
-    message.role = (object.role !== undefined && object.role !== null) ? Role.fromPartial(object.role) : undefined;
+    message.roleId = object.roleId ?? undefined;
     message.userStatus = object.userStatus ?? undefined;
     return message;
   },
