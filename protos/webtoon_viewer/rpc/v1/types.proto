@@ -494,18 +494,17 @@ message Studio {
     string name = 3;
     string contact_number = 4;
     UploadFile thumbnail_file = 5;
-    UploadFile compressed_file = 6;
-    Role manager_project_default_role = 7;
-    Role member_project_default_role = 8;
-    User owner = 9;
-    int32 user_count = 10;
-    optional StudioUser me = 11;
+    Role manager_project_default_role = 6;
+    Role member_project_default_role = 7;
+    User owner = 8;
+    int32 user_count = 9;
+    optional StudioUser me = 10;
 
     message Simple {
         int64 id = 1;
         google.protobuf.Timestamp create_time = 2;
         string name = 3;
-        UploadFile compressed_file = 4;
+        UploadFile thumbnail_file = 4;
         optional StudioUser me = 5;
     }
 }

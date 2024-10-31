@@ -569,7 +569,6 @@ export interface Studio {
   name: string;
   contactNumber: string;
   thumbnailFile: UploadFile | undefined;
-  compressedFile: UploadFile | undefined;
   managerProjectDefaultRole: Role | undefined;
   memberProjectDefaultRole: Role | undefined;
   owner: User | undefined;
@@ -581,7 +580,7 @@ export interface StudioSimple {
   id: number;
   createTime: Date | undefined;
   name: string;
-  compressedFile: UploadFile | undefined;
+  thumbnailFile: UploadFile | undefined;
   me?: StudioUser | undefined;
 }
 
@@ -6170,7 +6169,6 @@ function createBaseStudio(): Studio {
     name: "",
     contactNumber: "",
     thumbnailFile: undefined,
-    compressedFile: undefined,
     managerProjectDefaultRole: undefined,
     memberProjectDefaultRole: undefined,
     owner: undefined,
@@ -6196,23 +6194,20 @@ export const Studio = {
     if (message.thumbnailFile !== undefined) {
       UploadFile.encode(message.thumbnailFile, writer.uint32(42).fork()).ldelim();
     }
-    if (message.compressedFile !== undefined) {
-      UploadFile.encode(message.compressedFile, writer.uint32(50).fork()).ldelim();
-    }
     if (message.managerProjectDefaultRole !== undefined) {
-      Role.encode(message.managerProjectDefaultRole, writer.uint32(58).fork()).ldelim();
+      Role.encode(message.managerProjectDefaultRole, writer.uint32(50).fork()).ldelim();
     }
     if (message.memberProjectDefaultRole !== undefined) {
-      Role.encode(message.memberProjectDefaultRole, writer.uint32(66).fork()).ldelim();
+      Role.encode(message.memberProjectDefaultRole, writer.uint32(58).fork()).ldelim();
     }
     if (message.owner !== undefined) {
-      User.encode(message.owner, writer.uint32(74).fork()).ldelim();
+      User.encode(message.owner, writer.uint32(66).fork()).ldelim();
     }
     if (message.userCount !== 0) {
-      writer.uint32(80).int32(message.userCount);
+      writer.uint32(72).int32(message.userCount);
     }
     if (message.me !== undefined) {
-      StudioUser.encode(message.me, writer.uint32(90).fork()).ldelim();
+      StudioUser.encode(message.me, writer.uint32(82).fork()).ldelim();
     }
     return writer;
   },
@@ -6264,38 +6259,31 @@ export const Studio = {
             break;
           }
 
-          message.compressedFile = UploadFile.decode(reader, reader.uint32());
+          message.managerProjectDefaultRole = Role.decode(reader, reader.uint32());
           continue;
         case 7:
           if (tag !== 58) {
             break;
           }
 
-          message.managerProjectDefaultRole = Role.decode(reader, reader.uint32());
+          message.memberProjectDefaultRole = Role.decode(reader, reader.uint32());
           continue;
         case 8:
           if (tag !== 66) {
             break;
           }
 
-          message.memberProjectDefaultRole = Role.decode(reader, reader.uint32());
-          continue;
-        case 9:
-          if (tag !== 74) {
-            break;
-          }
-
           message.owner = User.decode(reader, reader.uint32());
           continue;
-        case 10:
-          if (tag !== 80) {
+        case 9:
+          if (tag !== 72) {
             break;
           }
 
           message.userCount = reader.int32();
           continue;
-        case 11:
-          if (tag !== 90) {
+        case 10:
+          if (tag !== 82) {
             break;
           }
 
@@ -6317,7 +6305,6 @@ export const Studio = {
       name: isSet(object.name) ? globalThis.String(object.name) : "",
       contactNumber: isSet(object.contactNumber) ? globalThis.String(object.contactNumber) : "",
       thumbnailFile: isSet(object.thumbnailFile) ? UploadFile.fromJSON(object.thumbnailFile) : undefined,
-      compressedFile: isSet(object.compressedFile) ? UploadFile.fromJSON(object.compressedFile) : undefined,
       managerProjectDefaultRole: isSet(object.managerProjectDefaultRole)
         ? Role.fromJSON(object.managerProjectDefaultRole)
         : undefined,
@@ -6346,9 +6333,6 @@ export const Studio = {
     }
     if (message.thumbnailFile !== undefined) {
       obj.thumbnailFile = UploadFile.toJSON(message.thumbnailFile);
-    }
-    if (message.compressedFile !== undefined) {
-      obj.compressedFile = UploadFile.toJSON(message.compressedFile);
     }
     if (message.managerProjectDefaultRole !== undefined) {
       obj.managerProjectDefaultRole = Role.toJSON(message.managerProjectDefaultRole);
@@ -6380,9 +6364,6 @@ export const Studio = {
     message.thumbnailFile = (object.thumbnailFile !== undefined && object.thumbnailFile !== null)
       ? UploadFile.fromPartial(object.thumbnailFile)
       : undefined;
-    message.compressedFile = (object.compressedFile !== undefined && object.compressedFile !== null)
-      ? UploadFile.fromPartial(object.compressedFile)
-      : undefined;
     message.managerProjectDefaultRole =
       (object.managerProjectDefaultRole !== undefined && object.managerProjectDefaultRole !== null)
         ? Role.fromPartial(object.managerProjectDefaultRole)
@@ -6399,7 +6380,7 @@ export const Studio = {
 };
 
 function createBaseStudioSimple(): StudioSimple {
-  return { id: 0, createTime: undefined, name: "", compressedFile: undefined, me: undefined };
+  return { id: 0, createTime: undefined, name: "", thumbnailFile: undefined, me: undefined };
 }
 
 export const StudioSimple = {
@@ -6413,8 +6394,8 @@ export const StudioSimple = {
     if (message.name !== "") {
       writer.uint32(26).string(message.name);
     }
-    if (message.compressedFile !== undefined) {
-      UploadFile.encode(message.compressedFile, writer.uint32(34).fork()).ldelim();
+    if (message.thumbnailFile !== undefined) {
+      UploadFile.encode(message.thumbnailFile, writer.uint32(34).fork()).ldelim();
     }
     if (message.me !== undefined) {
       StudioUser.encode(message.me, writer.uint32(42).fork()).ldelim();
@@ -6455,7 +6436,7 @@ export const StudioSimple = {
             break;
           }
 
-          message.compressedFile = UploadFile.decode(reader, reader.uint32());
+          message.thumbnailFile = UploadFile.decode(reader, reader.uint32());
           continue;
         case 5:
           if (tag !== 42) {
@@ -6478,7 +6459,7 @@ export const StudioSimple = {
       id: isSet(object.id) ? globalThis.Number(object.id) : 0,
       createTime: isSet(object.createTime) ? fromJsonTimestamp(object.createTime) : undefined,
       name: isSet(object.name) ? globalThis.String(object.name) : "",
-      compressedFile: isSet(object.compressedFile) ? UploadFile.fromJSON(object.compressedFile) : undefined,
+      thumbnailFile: isSet(object.thumbnailFile) ? UploadFile.fromJSON(object.thumbnailFile) : undefined,
       me: isSet(object.me) ? StudioUser.fromJSON(object.me) : undefined,
     };
   },
@@ -6494,8 +6475,8 @@ export const StudioSimple = {
     if (message.name !== undefined) {
       obj.name = message.name;
     }
-    if (message.compressedFile !== undefined) {
-      obj.compressedFile = UploadFile.toJSON(message.compressedFile);
+    if (message.thumbnailFile !== undefined) {
+      obj.thumbnailFile = UploadFile.toJSON(message.thumbnailFile);
     }
     if (message.me !== undefined) {
       obj.me = StudioUser.toJSON(message.me);
@@ -6511,8 +6492,8 @@ export const StudioSimple = {
     message.id = object.id ?? 0;
     message.createTime = object.createTime ?? undefined;
     message.name = object.name ?? "";
-    message.compressedFile = (object.compressedFile !== undefined && object.compressedFile !== null)
-      ? UploadFile.fromPartial(object.compressedFile)
+    message.thumbnailFile = (object.thumbnailFile !== undefined && object.thumbnailFile !== null)
+      ? UploadFile.fromPartial(object.thumbnailFile)
       : undefined;
     message.me = (object.me !== undefined && object.me !== null) ? StudioUser.fromPartial(object.me) : undefined;
     return message;
