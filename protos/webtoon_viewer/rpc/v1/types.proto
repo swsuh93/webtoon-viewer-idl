@@ -496,7 +496,6 @@ message Studio {
     UploadFile thumbnail_file = 5;
     Role manager_project_default_role = 6;
     Role member_project_default_role = 7;
-    User owner = 8;
     int32 user_count = 9;
     optional StudioUser me = 10;
 

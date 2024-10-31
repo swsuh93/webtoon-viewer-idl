@@ -571,7 +571,6 @@ export interface Studio {
   thumbnailFile: UploadFile | undefined;
   managerProjectDefaultRole: Role | undefined;
   memberProjectDefaultRole: Role | undefined;
-  owner: User | undefined;
   userCount: number;
   me?: StudioUser | undefined;
 }
@@ -6170,7 +6169,6 @@ function createBaseStudio(): Studio {
     thumbnailFile: undefined,
     managerProjectDefaultRole: undefined,
     memberProjectDefaultRole: undefined,
-    owner: undefined,
     userCount: 0,
     me: undefined,
   };
@@ -6198,9 +6196,6 @@ export const Studio = {
     }
     if (message.memberProjectDefaultRole !== undefined) {
       Role.encode(message.memberProjectDefaultRole, writer.uint32(58).fork()).ldelim();
-    }
-    if (message.owner !== undefined) {
-      User.encode(message.owner, writer.uint32(66).fork()).ldelim();
     }
     if (message.userCount !== 0) {
       writer.uint32(72).int32(message.userCount);
@@ -6267,13 +6262,6 @@ export const Studio = {
 
           message.memberProjectDefaultRole = Role.decode(reader, reader.uint32());
           continue;
-        case 8:
-          if (tag !== 66) {
-            break;
-          }
-
-          message.owner = User.decode(reader, reader.uint32());
-          continue;
         case 9:
           if (tag !== 72) {
             break;
@@ -6310,7 +6298,6 @@ export const Studio = {
       memberProjectDefaultRole: isSet(object.memberProjectDefaultRole)
         ? Role.fromJSON(object.memberProjectDefaultRole)
         : undefined,
-      owner: isSet(object.owner) ? User.fromJSON(object.owner) : undefined,
       userCount: isSet(object.userCount) ? globalThis.Number(object.userCount) : 0,
       me: isSet(object.me) ? StudioUser.fromJSON(object.me) : undefined,
     };
@@ -6338,9 +6325,6 @@ export const Studio = {
     }
     if (message.memberProjectDefaultRole !== undefined) {
       obj.memberProjectDefaultRole = Role.toJSON(message.memberProjectDefaultRole);
-    }
-    if (message.owner !== undefined) {
-      obj.owner = User.toJSON(message.owner);
     }
     if (message.userCount !== undefined) {
       obj.userCount = Math.round(message.userCount);
@@ -6371,7 +6355,6 @@ export const Studio = {
       (object.memberProjectDefaultRole !== undefined && object.memberProjectDefaultRole !== null)
         ? Role.fromPartial(object.memberProjectDefaultRole)
         : undefined;
-    message.owner = (object.owner !== undefined && object.owner !== null) ? User.fromPartial(object.owner) : undefined;
     message.userCount = object.userCount ?? 0;
     message.me = (object.me !== undefined && object.me !== null) ? StudioUser.fromPartial(object.me) : undefined;
     return message;
