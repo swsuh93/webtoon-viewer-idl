@@ -45,7 +45,7 @@ export interface DeleteStudioUserRequest {
   studioUserId: number;
 }
 
-export interface UpdasteStudioUserRatingRequest {
+export interface UpdateStudioUserRatingRequest {
   /** 스튜디오 유저 ID (파라미터) */
   studioUserId: number;
   rating: number;
@@ -510,12 +510,12 @@ export const DeleteStudioUserRequest = {
   },
 };
 
-function createBaseUpdasteStudioUserRatingRequest(): UpdasteStudioUserRatingRequest {
+function createBaseUpdateStudioUserRatingRequest(): UpdateStudioUserRatingRequest {
   return { studioUserId: 0, rating: 0 };
 }
 
-export const UpdasteStudioUserRatingRequest = {
-  encode(message: UpdasteStudioUserRatingRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+export const UpdateStudioUserRatingRequest = {
+  encode(message: UpdateStudioUserRatingRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
     if (message.studioUserId !== 0) {
       writer.uint32(8).int64(message.studioUserId);
     }
@@ -525,10 +525,10 @@ export const UpdasteStudioUserRatingRequest = {
     return writer;
   },
 
-  decode(input: _m0.Reader | Uint8Array, length?: number): UpdasteStudioUserRatingRequest {
+  decode(input: _m0.Reader | Uint8Array, length?: number): UpdateStudioUserRatingRequest {
     const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
     let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseUpdasteStudioUserRatingRequest();
+    const message = createBaseUpdateStudioUserRatingRequest();
     while (reader.pos < end) {
       const tag = reader.uint32();
       switch (tag >>> 3) {
@@ -555,14 +555,14 @@ export const UpdasteStudioUserRatingRequest = {
     return message;
   },
 
-  fromJSON(object: any): UpdasteStudioUserRatingRequest {
+  fromJSON(object: any): UpdateStudioUserRatingRequest {
     return {
       studioUserId: isSet(object.studioUserId) ? globalThis.Number(object.studioUserId) : 0,
       rating: isSet(object.rating) ? globalThis.Number(object.rating) : 0,
     };
   },
 
-  toJSON(message: UpdasteStudioUserRatingRequest): unknown {
+  toJSON(message: UpdateStudioUserRatingRequest): unknown {
     const obj: any = {};
     if (message.studioUserId !== undefined) {
       obj.studioUserId = Math.round(message.studioUserId);
@@ -573,13 +573,13 @@ export const UpdasteStudioUserRatingRequest = {
     return obj;
   },
 
-  create<I extends Exact<DeepPartial<UpdasteStudioUserRatingRequest>, I>>(base?: I): UpdasteStudioUserRatingRequest {
-    return UpdasteStudioUserRatingRequest.fromPartial(base ?? ({} as any));
+  create<I extends Exact<DeepPartial<UpdateStudioUserRatingRequest>, I>>(base?: I): UpdateStudioUserRatingRequest {
+    return UpdateStudioUserRatingRequest.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<UpdasteStudioUserRatingRequest>, I>>(
+  fromPartial<I extends Exact<DeepPartial<UpdateStudioUserRatingRequest>, I>>(
     object: I,
-  ): UpdasteStudioUserRatingRequest {
-    const message = createBaseUpdasteStudioUserRatingRequest();
+  ): UpdateStudioUserRatingRequest {
+    const message = createBaseUpdateStudioUserRatingRequest();
     message.studioUserId = object.studioUserId ?? 0;
     message.rating = object.rating ?? 0;
     return message;
@@ -591,7 +591,7 @@ export interface StudioUserService {
   CreateStudioUser(request: CreateStudioUserRequest): Promise<StudioUser>;
   UpdateStudioUser(request: UpdateStudioUserRequest): Promise<StudioUser>;
   DeleteStudioUser(request: DeleteStudioUserRequest): Promise<Empty>;
-  UpdateStudioUserRating(request: UpdasteStudioUserRatingRequest): Promise<StudioUser>;
+  UpdateStudioUserRating(request: UpdateStudioUserRatingRequest): Promise<StudioUser>;
 }
 
 export const StudioUserServiceServiceName = "webtoon_viewer.rpc.v1.StudioUserService";
@@ -631,8 +631,8 @@ export class StudioUserServiceClientImpl implements StudioUserService {
     return promise.then((data) => Empty.decode(_m0.Reader.create(data)));
   }
 
-  UpdateStudioUserRating(request: UpdasteStudioUserRatingRequest): Promise<StudioUser> {
-    const data = UpdasteStudioUserRatingRequest.encode(request).finish();
+  UpdateStudioUserRating(request: UpdateStudioUserRatingRequest): Promise<StudioUser> {
+    const data = UpdateStudioUserRatingRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "UpdateStudioUserRating", data);
     return promise.then((data) => StudioUser.decode(_m0.Reader.create(data)));
   }

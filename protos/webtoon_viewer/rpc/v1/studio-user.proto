@@ -35,7 +35,7 @@ service StudioUserService {
         };
     };
 
-    rpc UpdateStudioUserRating(UpdasteStudioUserRatingRequest) returns (StudioUser) {
+    rpc UpdateStudioUserRating(UpdateStudioUserRatingRequest) returns (StudioUser) {
         option (google.api.http) = {
             patch: "/v1/studio-users/{user_id}/rating"
             body: "*"
@@ -81,7 +81,7 @@ message DeleteStudioUserRequest {
     int64 studio_user_id = 1;
 }
 
-message UpdasteStudioUserRatingRequest {
+message UpdateStudioUserRatingRequest {
     // 스튜디오 유저 ID (파라미터)
     int64 studio_user_id = 1;
     int32 rating = 2;
