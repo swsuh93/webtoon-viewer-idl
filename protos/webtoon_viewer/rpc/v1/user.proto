@@ -54,6 +54,12 @@ service UserService {
             body: "*"
         };
     }
+
+    rpc ListUserByEmail(ListUserByEmailRequest) returns (ListUserByEmailResponse) {
+        option (google.api.http) = {
+            get: "/v1/users/"
+        };
+    }
 }
 
 message CreateUserRequest {
@@ -105,4 +111,18 @@ message RefreshAccessTokenResponse {
 message UpdateUserSettingRequest {
     int64 user_id = 1;
     optional UserViewerSetting user_viewer_setting = 2;
+}
+
+message ListUserByEmailRequest {
+    string email = 1;
+
+    // 리스트 호출시 시작 인덱스 (파라미터)
+    int32 skip = 11;
+    // 한번에 요청하는 최대 개수 (파라미터)
+    int32 limit = 12;
+}
+
+message ListUserByEmailResponse {
+    int32 total_count = 1;
+    repeated User users = 2;
 }
