@@ -15,7 +15,7 @@ service StudioUserService {
         };
     };
 
-    rpc CreateStudioUser(CreateStudioUserRequest) returns (StudioUser) {
+    rpc CreateStudioUser(CreateStudioUserRequest) returns (CreateStudioUserResponse) {
         option (google.api.http) = {
             post: "/v1/studio-users"
             body: "*"

@@ -588,7 +588,7 @@ export const UpdateStudioUserRatingRequest = {
 
 export interface StudioUserService {
   GetStudioUser(request: GetStudioUserRequest): Promise<StudioUser>;
-  CreateStudioUser(request: CreateStudioUserRequest): Promise<StudioUser>;
+  CreateStudioUser(request: CreateStudioUserRequest): Promise<CreateStudioUserResponse>;
   UpdateStudioUser(request: UpdateStudioUserRequest): Promise<StudioUser>;
   DeleteStudioUser(request: DeleteStudioUserRequest): Promise<Empty>;
   UpdateStudioUserRating(request: UpdateStudioUserRatingRequest): Promise<StudioUser>;
@@ -613,10 +613,10 @@ export class StudioUserServiceClientImpl implements StudioUserService {
     return promise.then((data) => StudioUser.decode(_m0.Reader.create(data)));
   }
 
-  CreateStudioUser(request: CreateStudioUserRequest): Promise<StudioUser> {
+  CreateStudioUser(request: CreateStudioUserRequest): Promise<CreateStudioUserResponse> {
     const data = CreateStudioUserRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "CreateStudioUser", data);
-    return promise.then((data) => StudioUser.decode(_m0.Reader.create(data)));
+    return promise.then((data) => CreateStudioUserResponse.decode(_m0.Reader.create(data)));
   }
 
   UpdateStudioUser(request: UpdateStudioUserRequest): Promise<StudioUser> {
