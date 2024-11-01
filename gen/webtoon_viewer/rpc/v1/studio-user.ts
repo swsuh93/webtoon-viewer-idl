@@ -23,8 +23,8 @@ export interface CreateStudioUserRequest {
 }
 
 export interface CreateStudioUser {
+  email: string;
   userId?: number | undefined;
-  email?: string | undefined;
 }
 
 export interface CreateStudioUserResponse {
@@ -200,16 +200,16 @@ export const CreateStudioUserRequest = {
 };
 
 function createBaseCreateStudioUser(): CreateStudioUser {
-  return { userId: undefined, email: undefined };
+  return { email: "", userId: undefined };
 }
 
 export const CreateStudioUser = {
   encode(message: CreateStudioUser, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.userId !== undefined) {
-      writer.uint32(8).int64(message.userId);
+    if (message.email !== "") {
+      writer.uint32(10).string(message.email);
     }
-    if (message.email !== undefined) {
-      writer.uint32(18).string(message.email);
+    if (message.userId !== undefined) {
+      writer.uint32(16).int64(message.userId);
     }
     return writer;
   },
@@ -222,18 +222,18 @@ export const CreateStudioUser = {
       const tag = reader.uint32();
       switch (tag >>> 3) {
         case 1:
-          if (tag !== 8) {
-            break;
-          }
-
-          message.userId = longToNumber(reader.int64() as Long);
-          continue;
-        case 2:
-          if (tag !== 18) {
+          if (tag !== 10) {
             break;
           }
 
           message.email = reader.string();
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.userId = longToNumber(reader.int64() as Long);
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -246,18 +246,18 @@ export const CreateStudioUser = {
 
   fromJSON(object: any): CreateStudioUser {
     return {
+      email: isSet(object.email) ? globalThis.String(object.email) : "",
       userId: isSet(object.userId) ? globalThis.Number(object.userId) : undefined,
-      email: isSet(object.email) ? globalThis.String(object.email) : undefined,
     };
   },
 
   toJSON(message: CreateStudioUser): unknown {
     const obj: any = {};
-    if (message.userId !== undefined) {
-      obj.userId = Math.round(message.userId);
-    }
     if (message.email !== undefined) {
       obj.email = message.email;
+    }
+    if (message.userId !== undefined) {
+      obj.userId = Math.round(message.userId);
     }
     return obj;
   },
@@ -267,8 +267,8 @@ export const CreateStudioUser = {
   },
   fromPartial<I extends Exact<DeepPartial<CreateStudioUser>, I>>(object: I): CreateStudioUser {
     const message = createBaseCreateStudioUser();
+    message.email = object.email ?? "";
     message.userId = object.userId ?? undefined;
-    message.email = object.email ?? undefined;
     return message;
   },
 };

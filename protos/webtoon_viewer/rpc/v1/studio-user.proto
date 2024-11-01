@@ -56,10 +56,8 @@ message CreateStudioUserRequest {
 }
 
 message CreateStudioUser {
-    oneof user_oneof {
-        int64 user_id = 1;
-        string email = 2;
-    }
+    string email = 1;
+    optional int64 user_id = 2;
 }
 
 message CreateStudioUserResponse {
