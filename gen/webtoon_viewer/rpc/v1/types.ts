@@ -90,7 +90,7 @@ export interface Project {
     | UploadFile
     | undefined;
   /** 스튜디오 */
-  studio: StudioSimple | undefined;
+  studio?: StudioSimple | undefined;
 }
 
 export interface ProjectDetail {
@@ -117,7 +117,7 @@ export interface ProjectDetail {
   /** 프로젝트에 등록된 프로젝트 히스토리 수 */
   totalProjectHistoryCount: number;
   /** 스튜디오 */
-  studio: StudioSimple | undefined;
+  studio?: StudioSimple | undefined;
 }
 
 export interface ProjectProcess {

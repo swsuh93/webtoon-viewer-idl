@@ -46,7 +46,7 @@ message Project {
     // 프로젝트 썸네일
     UploadFile upload_file = 4;
     // 스튜디오
-    Studio.Simple studio = 21;
+    optional Studio.Simple studio = 21;
 
     message Detail {
         // 프로젝트 ID
@@ -70,7 +70,7 @@ message Project {
         // 프로젝트에 등록된 프로젝트 히스토리 수
         int32 total_project_history_count = 10;
         // 스튜디오
-        Studio.Simple studio = 21;
+        optional Studio.Simple studio = 21;
     }
 }
 
