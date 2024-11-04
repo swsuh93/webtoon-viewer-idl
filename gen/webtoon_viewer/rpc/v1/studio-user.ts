@@ -19,12 +19,12 @@ export interface GetStudioUserRequest {
 export interface CreateStudioUserRequest {
   studioId: number;
   userInfos: CreateStudioUser[];
-  roleId: number;
 }
 
 export interface CreateStudioUser {
   email: string;
   userId?: number | undefined;
+  roleId: number;
 }
 
 export interface CreateStudioUserResponse {
@@ -109,7 +109,7 @@ export const GetStudioUserRequest = {
 };
 
 function createBaseCreateStudioUserRequest(): CreateStudioUserRequest {
-  return { studioId: 0, userInfos: [], roleId: 0 };
+  return { studioId: 0, userInfos: [] };
 }
 
 export const CreateStudioUserRequest = {
@@ -119,9 +119,6 @@ export const CreateStudioUserRequest = {
     }
     for (const v of message.userInfos) {
       CreateStudioUser.encode(v!, writer.uint32(18).fork()).ldelim();
-    }
-    if (message.roleId !== 0) {
-      writer.uint32(24).int64(message.roleId);
     }
     return writer;
   },
@@ -147,13 +144,6 @@ export const CreateStudioUserRequest = {
 
           message.userInfos.push(CreateStudioUser.decode(reader, reader.uint32()));
           continue;
-        case 3:
-          if (tag !== 24) {
-            break;
-          }
-
-          message.roleId = longToNumber(reader.int64() as Long);
-          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -169,7 +159,6 @@ export const CreateStudioUserRequest = {
       userInfos: globalThis.Array.isArray(object?.userInfos)
         ? object.userInfos.map((e: any) => CreateStudioUser.fromJSON(e))
         : [],
-      roleId: isSet(object.roleId) ? globalThis.Number(object.roleId) : 0,
     };
   },
 
@@ -181,9 +170,6 @@ export const CreateStudioUserRequest = {
     if (message.userInfos?.length) {
       obj.userInfos = message.userInfos.map((e) => CreateStudioUser.toJSON(e));
     }
-    if (message.roleId !== undefined) {
-      obj.roleId = Math.round(message.roleId);
-    }
     return obj;
   },
 
@@ -194,13 +180,12 @@ export const CreateStudioUserRequest = {
     const message = createBaseCreateStudioUserRequest();
     message.studioId = object.studioId ?? 0;
     message.userInfos = object.userInfos?.map((e) => CreateStudioUser.fromPartial(e)) || [];
-    message.roleId = object.roleId ?? 0;
     return message;
   },
 };
 
 function createBaseCreateStudioUser(): CreateStudioUser {
-  return { email: "", userId: undefined };
+  return { email: "", userId: undefined, roleId: 0 };
 }
 
 export const CreateStudioUser = {
@@ -210,6 +195,9 @@ export const CreateStudioUser = {
     }
     if (message.userId !== undefined) {
       writer.uint32(16).int64(message.userId);
+    }
+    if (message.roleId !== 0) {
+      writer.uint32(24).int64(message.roleId);
     }
     return writer;
   },
@@ -235,6 +223,13 @@ export const CreateStudioUser = {
 
           message.userId = longToNumber(reader.int64() as Long);
           continue;
+        case 3:
+          if (tag !== 24) {
+            break;
+          }
+
+          message.roleId = longToNumber(reader.int64() as Long);
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -248,6 +243,7 @@ export const CreateStudioUser = {
     return {
       email: isSet(object.email) ? globalThis.String(object.email) : "",
       userId: isSet(object.userId) ? globalThis.Number(object.userId) : undefined,
+      roleId: isSet(object.roleId) ? globalThis.Number(object.roleId) : 0,
     };
   },
 
@@ -259,6 +255,9 @@ export const CreateStudioUser = {
     if (message.userId !== undefined) {
       obj.userId = Math.round(message.userId);
     }
+    if (message.roleId !== undefined) {
+      obj.roleId = Math.round(message.roleId);
+    }
     return obj;
   },
 
@@ -269,6 +268,7 @@ export const CreateStudioUser = {
     const message = createBaseCreateStudioUser();
     message.email = object.email ?? "";
     message.userId = object.userId ?? undefined;
+    message.roleId = object.roleId ?? 0;
     return message;
   },
 };
