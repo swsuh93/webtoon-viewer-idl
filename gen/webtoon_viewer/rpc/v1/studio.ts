@@ -61,6 +61,7 @@ export interface DeleteStudioRequest {
 export interface ListStudioUsersRequest {
   /** 파라미터 */
   studioId: number;
+  isComplete: boolean;
   /** 리스트 호출시 시작 인덱스 (파라미터) */
   skip: number;
   /** 한번에 요청하는 최대 개수 (파라미터) */
@@ -644,13 +645,16 @@ export const DeleteStudioRequest = {
 };
 
 function createBaseListStudioUsersRequest(): ListStudioUsersRequest {
-  return { studioId: 0, skip: 0, limit: 0 };
+  return { studioId: 0, isComplete: false, skip: 0, limit: 0 };
 }
 
 export const ListStudioUsersRequest = {
   encode(message: ListStudioUsersRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
     if (message.studioId !== 0) {
       writer.uint32(8).int64(message.studioId);
+    }
+    if (message.isComplete !== false) {
+      writer.uint32(16).bool(message.isComplete);
     }
     if (message.skip !== 0) {
       writer.uint32(88).int32(message.skip);
@@ -674,6 +678,13 @@ export const ListStudioUsersRequest = {
           }
 
           message.studioId = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.isComplete = reader.bool();
           continue;
         case 11:
           if (tag !== 88) {
@@ -701,6 +712,7 @@ export const ListStudioUsersRequest = {
   fromJSON(object: any): ListStudioUsersRequest {
     return {
       studioId: isSet(object.studioId) ? globalThis.Number(object.studioId) : 0,
+      isComplete: isSet(object.isComplete) ? globalThis.Boolean(object.isComplete) : false,
       skip: isSet(object.skip) ? globalThis.Number(object.skip) : 0,
       limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
     };
@@ -710,6 +722,9 @@ export const ListStudioUsersRequest = {
     const obj: any = {};
     if (message.studioId !== undefined) {
       obj.studioId = Math.round(message.studioId);
+    }
+    if (message.isComplete !== undefined) {
+      obj.isComplete = message.isComplete;
     }
     if (message.skip !== undefined) {
       obj.skip = Math.round(message.skip);
@@ -726,6 +741,7 @@ export const ListStudioUsersRequest = {
   fromPartial<I extends Exact<DeepPartial<ListStudioUsersRequest>, I>>(object: I): ListStudioUsersRequest {
     const message = createBaseListStudioUsersRequest();
     message.studioId = object.studioId ?? 0;
+    message.isComplete = object.isComplete ?? false;
     message.skip = object.skip ?? 0;
     message.limit = object.limit ?? 0;
     return message;

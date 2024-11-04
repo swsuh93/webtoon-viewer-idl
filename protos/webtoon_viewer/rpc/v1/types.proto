@@ -521,7 +521,7 @@ message StudioUser {
     int64 id = 1;
     google.protobuf.Timestamp create_time = 2;
     optional google.protobuf.Timestamp complete_time = 3;
-    User user = 4;
+    optional User user = 4;
     Role role = 5;
     UserStatus user_status = 6;
     int32 user_studio_rating = 7;

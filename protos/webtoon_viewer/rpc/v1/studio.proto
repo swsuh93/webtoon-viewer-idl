@@ -106,6 +106,7 @@ message DeleteStudioRequest {
 message ListStudioUsersRequest {
     // 파라미터
     int64 studio_id = 1;
+    bool is_complete = 2;
 
     // 리스트 호출시 시작 인덱스 (파라미터)
     int32 skip = 11;

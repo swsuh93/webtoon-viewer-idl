@@ -596,7 +596,7 @@ export interface StudioUser {
   id: number;
   createTime: Date | undefined;
   completeTime?: Date | undefined;
-  user: User | undefined;
+  user?: User | undefined;
   role: Role | undefined;
   userStatus: UserStatus;
   userStudioRating: number;
