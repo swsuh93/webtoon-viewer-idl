@@ -604,6 +604,8 @@ export enum RoleTarget {
   ROLE_TARGET_UNSPECIFIED = 0,
   ROLE_TARGET_STUDIO = 1,
   ROLE_TARGET_PROJECT = 2,
+  ROLE_TARGET_PROJECT_PROCESS = 3,
+  ROLE_TARGET_EPISODE_PROCESS = 4,
   UNRECOGNIZED = -1,
 }
 
@@ -618,6 +620,12 @@ export function roleTargetFromJSON(object: any): RoleTarget {
     case 2:
     case "ROLE_TARGET_PROJECT":
       return RoleTarget.ROLE_TARGET_PROJECT;
+    case 3:
+    case "ROLE_TARGET_PROJECT_PROCESS":
+      return RoleTarget.ROLE_TARGET_PROJECT_PROCESS;
+    case 4:
+    case "ROLE_TARGET_EPISODE_PROCESS":
+      return RoleTarget.ROLE_TARGET_EPISODE_PROCESS;
     case -1:
     case "UNRECOGNIZED":
     default:
@@ -633,6 +641,10 @@ export function roleTargetToJSON(object: RoleTarget): number {
       return 1;
     case RoleTarget.ROLE_TARGET_PROJECT:
       return 2;
+    case RoleTarget.ROLE_TARGET_PROJECT_PROCESS:
+      return 3;
+    case RoleTarget.ROLE_TARGET_EPISODE_PROCESS:
+      return 4;
     case RoleTarget.UNRECOGNIZED:
     default:
       return -1;
