@@ -307,6 +307,7 @@ export enum ProjectHistoryTarget {
   PROJECT_HISTORY_TARGET_PAGE_PROCESS_OUTPUT = 6,
   PROJECT_HISTORY_TARGET_FEEDBACK = 7,
   PROJECT_HISTORY_TARGET_EPISODE_SNAPSHOT = 8,
+  PROJECT_HISTORY_TARGET_PROJECT_USER = 9,
   UNRECOGNIZED = -1,
 }
 
@@ -339,6 +340,9 @@ export function projectHistoryTargetFromJSON(object: any): ProjectHistoryTarget 
     case 8:
     case "PROJECT_HISTORY_TARGET_EPISODE_SNAPSHOT":
       return ProjectHistoryTarget.PROJECT_HISTORY_TARGET_EPISODE_SNAPSHOT;
+    case 9:
+    case "PROJECT_HISTORY_TARGET_PROJECT_USER":
+      return ProjectHistoryTarget.PROJECT_HISTORY_TARGET_PROJECT_USER;
     case -1:
     case "UNRECOGNIZED":
     default:
@@ -366,6 +370,8 @@ export function projectHistoryTargetToJSON(object: ProjectHistoryTarget): number
       return 7;
     case ProjectHistoryTarget.PROJECT_HISTORY_TARGET_EPISODE_SNAPSHOT:
       return 8;
+    case ProjectHistoryTarget.PROJECT_HISTORY_TARGET_PROJECT_USER:
+      return 9;
     case ProjectHistoryTarget.UNRECOGNIZED:
     default:
       return -1;
