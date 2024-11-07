@@ -51,10 +51,11 @@ export interface DeleteProjectUserRequest {
   projectUserId: number;
 }
 
-export interface UpdateProjectUserRatingRequest {
-  /** 프로젝트 유저 ID (파라미터) */
+export interface UpdateProjectProcessUserRequest {
   projectUserId: number;
-  rating: number;
+  projectProcessId: number;
+  /** 존재하지 않으면 해당 공정 권한 제거 */
+  roleId?: number | undefined;
 }
 
 function createBaseGetProjectUserRequest(): GetProjectUserRequest {
@@ -607,25 +608,28 @@ export const DeleteProjectUserRequest = {
   },
 };
 
-function createBaseUpdateProjectUserRatingRequest(): UpdateProjectUserRatingRequest {
-  return { projectUserId: 0, rating: 0 };
+function createBaseUpdateProjectProcessUserRequest(): UpdateProjectProcessUserRequest {
+  return { projectUserId: 0, projectProcessId: 0, roleId: undefined };
 }
 
-export const UpdateProjectUserRatingRequest = {
-  encode(message: UpdateProjectUserRatingRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+export const UpdateProjectProcessUserRequest = {
+  encode(message: UpdateProjectProcessUserRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
     if (message.projectUserId !== 0) {
       writer.uint32(8).int64(message.projectUserId);
     }
-    if (message.rating !== 0) {
-      writer.uint32(16).int32(message.rating);
+    if (message.projectProcessId !== 0) {
+      writer.uint32(16).int64(message.projectProcessId);
+    }
+    if (message.roleId !== undefined) {
+      writer.uint32(24).int64(message.roleId);
     }
     return writer;
   },
 
-  decode(input: _m0.Reader | Uint8Array, length?: number): UpdateProjectUserRatingRequest {
+  decode(input: _m0.Reader | Uint8Array, length?: number): UpdateProjectProcessUserRequest {
     const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
     let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseUpdateProjectUserRatingRequest();
+    const message = createBaseUpdateProjectProcessUserRequest();
     while (reader.pos < end) {
       const tag = reader.uint32();
       switch (tag >>> 3) {
@@ -641,7 +645,14 @@ export const UpdateProjectUserRatingRequest = {
             break;
           }
 
-          message.rating = reader.int32();
+          message.projectProcessId = longToNumber(reader.int64() as Long);
+          continue;
+        case 3:
+          if (tag !== 24) {
+            break;
+          }
+
+          message.roleId = longToNumber(reader.int64() as Long);
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -652,33 +663,38 @@ export const UpdateProjectUserRatingRequest = {
     return message;
   },
 
-  fromJSON(object: any): UpdateProjectUserRatingRequest {
+  fromJSON(object: any): UpdateProjectProcessUserRequest {
     return {
       projectUserId: isSet(object.projectUserId) ? globalThis.Number(object.projectUserId) : 0,
-      rating: isSet(object.rating) ? globalThis.Number(object.rating) : 0,
+      projectProcessId: isSet(object.projectProcessId) ? globalThis.Number(object.projectProcessId) : 0,
+      roleId: isSet(object.roleId) ? globalThis.Number(object.roleId) : undefined,
     };
   },
 
-  toJSON(message: UpdateProjectUserRatingRequest): unknown {
+  toJSON(message: UpdateProjectProcessUserRequest): unknown {
     const obj: any = {};
     if (message.projectUserId !== undefined) {
       obj.projectUserId = Math.round(message.projectUserId);
     }
-    if (message.rating !== undefined) {
-      obj.rating = Math.round(message.rating);
+    if (message.projectProcessId !== undefined) {
+      obj.projectProcessId = Math.round(message.projectProcessId);
+    }
+    if (message.roleId !== undefined) {
+      obj.roleId = Math.round(message.roleId);
     }
     return obj;
   },
 
-  create<I extends Exact<DeepPartial<UpdateProjectUserRatingRequest>, I>>(base?: I): UpdateProjectUserRatingRequest {
-    return UpdateProjectUserRatingRequest.fromPartial(base ?? ({} as any));
+  create<I extends Exact<DeepPartial<UpdateProjectProcessUserRequest>, I>>(base?: I): UpdateProjectProcessUserRequest {
+    return UpdateProjectProcessUserRequest.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<UpdateProjectUserRatingRequest>, I>>(
+  fromPartial<I extends Exact<DeepPartial<UpdateProjectProcessUserRequest>, I>>(
     object: I,
-  ): UpdateProjectUserRatingRequest {
-    const message = createBaseUpdateProjectUserRatingRequest();
+  ): UpdateProjectProcessUserRequest {
+    const message = createBaseUpdateProjectProcessUserRequest();
     message.projectUserId = object.projectUserId ?? 0;
-    message.rating = object.rating ?? 0;
+    message.projectProcessId = object.projectProcessId ?? 0;
+    message.roleId = object.roleId ?? undefined;
     return message;
   },
 };
@@ -687,8 +703,8 @@ export interface ProjectUserService {
   GetProjectUser(request: GetProjectUserRequest): Promise<ProjectUser>;
   CreateProjectUser(request: CreateProjectUserRequest): Promise<CreateProjectUserResponse>;
   UpdateProjectUser(request: UpdateProjectUserRequest): Promise<ProjectUser>;
+  UpdateProjectPrceessUser(request: UpdateProjectProcessUserRequest): Promise<ProjectUser>;
   DeleteProjectUser(request: DeleteProjectUserRequest): Promise<Empty>;
-  UpdateProjectUserRating(request: UpdateProjectUserRatingRequest): Promise<ProjectUser>;
 }
 
 export const ProjectUserServiceServiceName = "webtoon_viewer.rpc.v1.ProjectUserService";
@@ -701,8 +717,8 @@ export class ProjectUserServiceClientImpl implements ProjectUserService {
     this.GetProjectUser = this.GetProjectUser.bind(this);
     this.CreateProjectUser = this.CreateProjectUser.bind(this);
     this.UpdateProjectUser = this.UpdateProjectUser.bind(this);
+    this.UpdateProjectPrceessUser = this.UpdateProjectPrceessUser.bind(this);
     this.DeleteProjectUser = this.DeleteProjectUser.bind(this);
-    this.UpdateProjectUserRating = this.UpdateProjectUserRating.bind(this);
   }
   GetProjectUser(request: GetProjectUserRequest): Promise<ProjectUser> {
     const data = GetProjectUserRequest.encode(request).finish();
@@ -722,16 +738,16 @@ export class ProjectUserServiceClientImpl implements ProjectUserService {
     return promise.then((data) => ProjectUser.decode(_m0.Reader.create(data)));
   }
 
+  UpdateProjectPrceessUser(request: UpdateProjectProcessUserRequest): Promise<ProjectUser> {
+    const data = UpdateProjectProcessUserRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "UpdateProjectPrceessUser", data);
+    return promise.then((data) => ProjectUser.decode(_m0.Reader.create(data)));
+  }
+
   DeleteProjectUser(request: DeleteProjectUserRequest): Promise<Empty> {
     const data = DeleteProjectUserRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "DeleteProjectUser", data);
     return promise.then((data) => Empty.decode(_m0.Reader.create(data)));
-  }
-
-  UpdateProjectUserRating(request: UpdateProjectUserRatingRequest): Promise<ProjectUser> {
-    const data = UpdateProjectUserRatingRequest.encode(request).finish();
-    const promise = this.rpc.request(this.service, "UpdateProjectUserRating", data);
-    return promise.then((data) => ProjectUser.decode(_m0.Reader.create(data)));
   }
 }
 

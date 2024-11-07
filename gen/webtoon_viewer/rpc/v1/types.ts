@@ -624,6 +624,7 @@ export interface ProjectProcessUser {
   id: number;
   createTime: Date | undefined;
   projectUserId: number;
+  projectProcessId: number;
   role: Role | undefined;
 }
 
@@ -6989,7 +6990,7 @@ export const ProjectUser = {
 };
 
 function createBaseProjectProcessUser(): ProjectProcessUser {
-  return { id: 0, createTime: undefined, projectUserId: 0, role: undefined };
+  return { id: 0, createTime: undefined, projectUserId: 0, projectProcessId: 0, role: undefined };
 }
 
 export const ProjectProcessUser = {
@@ -7003,8 +7004,11 @@ export const ProjectProcessUser = {
     if (message.projectUserId !== 0) {
       writer.uint32(24).int64(message.projectUserId);
     }
+    if (message.projectProcessId !== 0) {
+      writer.uint32(32).int64(message.projectProcessId);
+    }
     if (message.role !== undefined) {
-      Role.encode(message.role, writer.uint32(34).fork()).ldelim();
+      Role.encode(message.role, writer.uint32(42).fork()).ldelim();
     }
     return writer;
   },
@@ -7038,7 +7042,14 @@ export const ProjectProcessUser = {
           message.projectUserId = longToNumber(reader.int64() as Long);
           continue;
         case 4:
-          if (tag !== 34) {
+          if (tag !== 32) {
+            break;
+          }
+
+          message.projectProcessId = longToNumber(reader.int64() as Long);
+          continue;
+        case 5:
+          if (tag !== 42) {
             break;
           }
 
@@ -7058,6 +7069,7 @@ export const ProjectProcessUser = {
       id: isSet(object.id) ? globalThis.Number(object.id) : 0,
       createTime: isSet(object.createTime) ? fromJsonTimestamp(object.createTime) : undefined,
       projectUserId: isSet(object.projectUserId) ? globalThis.Number(object.projectUserId) : 0,
+      projectProcessId: isSet(object.projectProcessId) ? globalThis.Number(object.projectProcessId) : 0,
       role: isSet(object.role) ? Role.fromJSON(object.role) : undefined,
     };
   },
@@ -7073,6 +7085,9 @@ export const ProjectProcessUser = {
     if (message.projectUserId !== undefined) {
       obj.projectUserId = Math.round(message.projectUserId);
     }
+    if (message.projectProcessId !== undefined) {
+      obj.projectProcessId = Math.round(message.projectProcessId);
+    }
     if (message.role !== undefined) {
       obj.role = Role.toJSON(message.role);
     }
@@ -7087,6 +7102,7 @@ export const ProjectProcessUser = {
     message.id = object.id ?? 0;
     message.createTime = object.createTime ?? undefined;
     message.projectUserId = object.projectUserId ?? 0;
+    message.projectProcessId = object.projectProcessId ?? 0;
     message.role = (object.role !== undefined && object.role !== null) ? Role.fromPartial(object.role) : undefined;
     return message;
   },

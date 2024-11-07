@@ -29,16 +29,16 @@ service ProjectUserService {
         };
     };
 
+    rpc UpdateProjectPrceessUser(UpdateProjectProcessUserRequest) returns (ProjectUser) {
+        option (google.api.http) = {
+            patch: "/v1/project-users/{project_user_id}/project-process"
+            body: "*"
+        };
+    };
+    
     rpc DeleteProjectUser(DeleteProjectUserRequest) returns (google.protobuf.Empty) {
         option (google.api.http) = {
             delete: "/v1/project-users/{project_user_id}"
-        };
-    };
-
-    rpc UpdateProjectUserRating(UpdateProjectUserRatingRequest) returns (ProjectUser) {
-        option (google.api.http) = {
-            patch: "/v1/project-users/{user_id}/rating"
-            body: "*"
         };
     };
 
@@ -86,8 +86,10 @@ message DeleteProjectUserRequest {
     int64 project_user_id = 1;
 }
 
-message UpdateProjectUserRatingRequest {
-    // 프로젝트 유저 ID (파라미터)
-    int64 project_user_id = 1;
-    int32 rating = 2;
+message UpdateProjectProcessUserRequest {
+    int64 project_user_id = 1; 
+    int64 project_process_id = 2;
+    // 존재하지 않으면 해당 공정 권한 제거
+    optional int64 role_id = 3;
 }
+

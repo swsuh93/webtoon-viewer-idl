@@ -548,5 +548,6 @@ message ProjectProcessUser {
     int64 id = 1;
     google.protobuf.Timestamp create_time = 2;
     int64 project_user_id = 3;
-    Role role = 4;
+    int64 project_process_id = 4;
+    Role role = 5;
 }
