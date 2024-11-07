@@ -9,7 +9,7 @@ import Long from "long";
 import _m0 from "protobufjs/minimal";
 import { Empty } from "../../../google/protobuf/empty";
 import { File } from "./file";
-import { Studio, StudioUser } from "./types";
+import { Project, Studio, StudioUser } from "./types";
 
 export interface GetStudioRequest {
   /** 스튜디오 ID (파라미터) */
@@ -71,6 +71,21 @@ export interface ListStudioUsersRequest {
 export interface ListStudioUsersResponse {
   totalCount: number;
   studioUsers: StudioUser[];
+}
+
+export interface ListStudioUserProjectsRequest {
+  /** 파라미터 */
+  studioId: number;
+  userId: number;
+  /** 리스트 호출시 시작 인덱스 (파라미터) */
+  skip: number;
+  /** 한번에 요청하는 최대 개수 (파라미터) */
+  limit: number;
+}
+
+export interface ListStudioUserProjectsResponse {
+  totalCount: number;
+  projects: Project[];
 }
 
 function createBaseGetStudioRequest(): GetStudioRequest {
@@ -824,6 +839,188 @@ export const ListStudioUsersResponse = {
   },
 };
 
+function createBaseListStudioUserProjectsRequest(): ListStudioUserProjectsRequest {
+  return { studioId: 0, userId: 0, skip: 0, limit: 0 };
+}
+
+export const ListStudioUserProjectsRequest = {
+  encode(message: ListStudioUserProjectsRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.studioId !== 0) {
+      writer.uint32(8).int64(message.studioId);
+    }
+    if (message.userId !== 0) {
+      writer.uint32(16).int64(message.userId);
+    }
+    if (message.skip !== 0) {
+      writer.uint32(88).int32(message.skip);
+    }
+    if (message.limit !== 0) {
+      writer.uint32(96).int32(message.limit);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): ListStudioUserProjectsRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseListStudioUserProjectsRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.studioId = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.userId = longToNumber(reader.int64() as Long);
+          continue;
+        case 11:
+          if (tag !== 88) {
+            break;
+          }
+
+          message.skip = reader.int32();
+          continue;
+        case 12:
+          if (tag !== 96) {
+            break;
+          }
+
+          message.limit = reader.int32();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ListStudioUserProjectsRequest {
+    return {
+      studioId: isSet(object.studioId) ? globalThis.Number(object.studioId) : 0,
+      userId: isSet(object.userId) ? globalThis.Number(object.userId) : 0,
+      skip: isSet(object.skip) ? globalThis.Number(object.skip) : 0,
+      limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
+    };
+  },
+
+  toJSON(message: ListStudioUserProjectsRequest): unknown {
+    const obj: any = {};
+    if (message.studioId !== undefined) {
+      obj.studioId = Math.round(message.studioId);
+    }
+    if (message.userId !== undefined) {
+      obj.userId = Math.round(message.userId);
+    }
+    if (message.skip !== undefined) {
+      obj.skip = Math.round(message.skip);
+    }
+    if (message.limit !== undefined) {
+      obj.limit = Math.round(message.limit);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ListStudioUserProjectsRequest>, I>>(base?: I): ListStudioUserProjectsRequest {
+    return ListStudioUserProjectsRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ListStudioUserProjectsRequest>, I>>(
+    object: I,
+  ): ListStudioUserProjectsRequest {
+    const message = createBaseListStudioUserProjectsRequest();
+    message.studioId = object.studioId ?? 0;
+    message.userId = object.userId ?? 0;
+    message.skip = object.skip ?? 0;
+    message.limit = object.limit ?? 0;
+    return message;
+  },
+};
+
+function createBaseListStudioUserProjectsResponse(): ListStudioUserProjectsResponse {
+  return { totalCount: 0, projects: [] };
+}
+
+export const ListStudioUserProjectsResponse = {
+  encode(message: ListStudioUserProjectsResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.totalCount !== 0) {
+      writer.uint32(8).int32(message.totalCount);
+    }
+    for (const v of message.projects) {
+      Project.encode(v!, writer.uint32(18).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): ListStudioUserProjectsResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseListStudioUserProjectsResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.totalCount = reader.int32();
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.projects.push(Project.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ListStudioUserProjectsResponse {
+    return {
+      totalCount: isSet(object.totalCount) ? globalThis.Number(object.totalCount) : 0,
+      projects: globalThis.Array.isArray(object?.projects) ? object.projects.map((e: any) => Project.fromJSON(e)) : [],
+    };
+  },
+
+  toJSON(message: ListStudioUserProjectsResponse): unknown {
+    const obj: any = {};
+    if (message.totalCount !== undefined) {
+      obj.totalCount = Math.round(message.totalCount);
+    }
+    if (message.projects?.length) {
+      obj.projects = message.projects.map((e) => Project.toJSON(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ListStudioUserProjectsResponse>, I>>(base?: I): ListStudioUserProjectsResponse {
+    return ListStudioUserProjectsResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ListStudioUserProjectsResponse>, I>>(
+    object: I,
+  ): ListStudioUserProjectsResponse {
+    const message = createBaseListStudioUserProjectsResponse();
+    message.totalCount = object.totalCount ?? 0;
+    message.projects = object.projects?.map((e) => Project.fromPartial(e)) || [];
+    return message;
+  },
+};
+
 export interface StudioService {
   GetStudio(request: GetStudioRequest): Promise<Studio>;
   ListStudios(request: ListStudiosRequest): Promise<ListStudiosResponse>;
@@ -832,6 +1029,7 @@ export interface StudioService {
   DeleteStudio(request: DeleteStudioRequest): Promise<Empty>;
   /** 구성원 리스트 조회 */
   ListStudioUsers(request: ListStudioUsersRequest): Promise<ListStudioUsersResponse>;
+  ListStudioUserProjects(request: ListStudioUserProjectsRequest): Promise<ListStudioUserProjectsResponse>;
 }
 
 export const StudioServiceServiceName = "webtoon_viewer.rpc.v1.StudioService";
@@ -847,6 +1045,7 @@ export class StudioServiceClientImpl implements StudioService {
     this.UpdateStudio = this.UpdateStudio.bind(this);
     this.DeleteStudio = this.DeleteStudio.bind(this);
     this.ListStudioUsers = this.ListStudioUsers.bind(this);
+    this.ListStudioUserProjects = this.ListStudioUserProjects.bind(this);
   }
   GetStudio(request: GetStudioRequest): Promise<Studio> {
     const data = GetStudioRequest.encode(request).finish();
@@ -882,6 +1081,12 @@ export class StudioServiceClientImpl implements StudioService {
     const data = ListStudioUsersRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "ListStudioUsers", data);
     return promise.then((data) => ListStudioUsersResponse.decode(_m0.Reader.create(data)));
+  }
+
+  ListStudioUserProjects(request: ListStudioUserProjectsRequest): Promise<ListStudioUserProjectsResponse> {
+    const data = ListStudioUserProjectsRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "ListStudioUserProjects", data);
+    return promise.then((data) => ListStudioUserProjectsResponse.decode(_m0.Reader.create(data)));
   }
 }
 

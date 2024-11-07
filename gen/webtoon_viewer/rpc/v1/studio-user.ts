@@ -36,11 +36,13 @@ export interface UpdateStudioUserRequest {
   /** 스튜디오 유저 ID (파라미터) */
   studioUserId: number;
   roleId?: number | undefined;
+  syncProjectRole?: boolean | undefined;
 }
 
 export interface DeleteStudioUserRequest {
   /** 스튜디오 유저 ID (파라미터) */
   studioUserId: number;
+  syncProjectRole: boolean;
 }
 
 export interface UpdateStudioUserRatingRequest {
@@ -363,7 +365,7 @@ export const CreateStudioUserResponse = {
 };
 
 function createBaseUpdateStudioUserRequest(): UpdateStudioUserRequest {
-  return { studioUserId: 0, roleId: undefined };
+  return { studioUserId: 0, roleId: undefined, syncProjectRole: undefined };
 }
 
 export const UpdateStudioUserRequest = {
@@ -373,6 +375,9 @@ export const UpdateStudioUserRequest = {
     }
     if (message.roleId !== undefined) {
       writer.uint32(16).int64(message.roleId);
+    }
+    if (message.syncProjectRole !== undefined) {
+      writer.uint32(24).bool(message.syncProjectRole);
     }
     return writer;
   },
@@ -398,6 +403,13 @@ export const UpdateStudioUserRequest = {
 
           message.roleId = longToNumber(reader.int64() as Long);
           continue;
+        case 3:
+          if (tag !== 24) {
+            break;
+          }
+
+          message.syncProjectRole = reader.bool();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -411,6 +423,7 @@ export const UpdateStudioUserRequest = {
     return {
       studioUserId: isSet(object.studioUserId) ? globalThis.Number(object.studioUserId) : 0,
       roleId: isSet(object.roleId) ? globalThis.Number(object.roleId) : undefined,
+      syncProjectRole: isSet(object.syncProjectRole) ? globalThis.Boolean(object.syncProjectRole) : undefined,
     };
   },
 
@@ -422,6 +435,9 @@ export const UpdateStudioUserRequest = {
     if (message.roleId !== undefined) {
       obj.roleId = Math.round(message.roleId);
     }
+    if (message.syncProjectRole !== undefined) {
+      obj.syncProjectRole = message.syncProjectRole;
+    }
     return obj;
   },
 
@@ -432,18 +448,22 @@ export const UpdateStudioUserRequest = {
     const message = createBaseUpdateStudioUserRequest();
     message.studioUserId = object.studioUserId ?? 0;
     message.roleId = object.roleId ?? undefined;
+    message.syncProjectRole = object.syncProjectRole ?? undefined;
     return message;
   },
 };
 
 function createBaseDeleteStudioUserRequest(): DeleteStudioUserRequest {
-  return { studioUserId: 0 };
+  return { studioUserId: 0, syncProjectRole: false };
 }
 
 export const DeleteStudioUserRequest = {
   encode(message: DeleteStudioUserRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
     if (message.studioUserId !== 0) {
       writer.uint32(8).int64(message.studioUserId);
+    }
+    if (message.syncProjectRole !== false) {
+      writer.uint32(16).bool(message.syncProjectRole);
     }
     return writer;
   },
@@ -462,6 +482,13 @@ export const DeleteStudioUserRequest = {
 
           message.studioUserId = longToNumber(reader.int64() as Long);
           continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.syncProjectRole = reader.bool();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -472,13 +499,19 @@ export const DeleteStudioUserRequest = {
   },
 
   fromJSON(object: any): DeleteStudioUserRequest {
-    return { studioUserId: isSet(object.studioUserId) ? globalThis.Number(object.studioUserId) : 0 };
+    return {
+      studioUserId: isSet(object.studioUserId) ? globalThis.Number(object.studioUserId) : 0,
+      syncProjectRole: isSet(object.syncProjectRole) ? globalThis.Boolean(object.syncProjectRole) : false,
+    };
   },
 
   toJSON(message: DeleteStudioUserRequest): unknown {
     const obj: any = {};
     if (message.studioUserId !== undefined) {
       obj.studioUserId = Math.round(message.studioUserId);
+    }
+    if (message.syncProjectRole !== undefined) {
+      obj.syncProjectRole = message.syncProjectRole;
     }
     return obj;
   },
@@ -489,6 +522,7 @@ export const DeleteStudioUserRequest = {
   fromPartial<I extends Exact<DeepPartial<DeleteStudioUserRequest>, I>>(object: I): DeleteStudioUserRequest {
     const message = createBaseDeleteStudioUserRequest();
     message.studioUserId = object.studioUserId ?? 0;
+    message.syncProjectRole = object.syncProjectRole ?? false;
     return message;
   },
 };

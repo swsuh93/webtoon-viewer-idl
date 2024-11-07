@@ -71,11 +71,13 @@ message UpdateStudioUserRequest {
     int64 studio_user_id = 1;
 
     optional int64 role_id = 2;
+    optional bool sync_project_role = 3;
 }
 
 message DeleteStudioUserRequest {
     // 스튜디오 유저 ID (파라미터)
     int64 studio_user_id = 1;
+    bool sync_project_role = 2;
 }
 
 message UpdateStudioUserRatingRequest {
