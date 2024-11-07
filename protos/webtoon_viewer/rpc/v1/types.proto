@@ -45,6 +45,9 @@ message Project {
     string abbreviation = 3;
     // 프로젝트 썸네일
     UploadFile upload_file = 4;
+
+    // me 
+    optional ProjectUser me = 20;
     // 스튜디오
     optional Studio.Simple studio = 21;
 
@@ -69,6 +72,9 @@ message Project {
         int32 total_feedback_count = 9;
         // 프로젝트에 등록된 프로젝트 히스토리 수
         int32 total_project_history_count = 10;
+
+        // me 
+        optional ProjectUser me = 20;
         // 스튜디오
         optional Studio.Simple studio = 21;
     }
@@ -525,4 +531,22 @@ message StudioUser {
     Role role = 5;
     UserStatus user_status = 6;
     int32 user_studio_rating = 7;
+}
+
+message ProjectUser {
+    int64 id = 1;
+    google.protobuf.Timestamp create_time = 2;
+    optional google.protobuf.Timestamp complete_time = 3;
+    optional User user = 4;
+    Role role = 5;
+    UserStatus user_status = 6;
+
+    repeated ProjectProcessUser project_process_users = 7;
+}
+
+message ProjectProcessUser {
+    int64 id = 1;
+    google.protobuf.Timestamp create_time = 2;
+    int64 project_user_id = 3;
+    Role role = 4;
 }

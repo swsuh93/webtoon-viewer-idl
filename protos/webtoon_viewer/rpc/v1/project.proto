@@ -72,7 +72,14 @@ service ProjectService {
         option (google.api.http) = {
             get: "/v1/projects/{project_id}/histories"
         };
-    }
+    };
+
+    // 구성원 리스트 조회
+    rpc ListProjectUsers(ListProjectUsersRequest) returns (ListProjectUsersResponse) {
+        option (google.api.http) = {
+            get: "/v1/projects/{project_id}/users"
+        };
+    };
 }
 
 
@@ -220,4 +227,20 @@ message ListProjectHistoriesRequest {
 message ListProjectHistoriesResponse {
 	int32 total_count = 1;
 	repeated ProjectHistory project_histories = 2;
+}
+
+message ListProjectUsersRequest {
+    // 파라미터
+    int64 project_id = 1;
+    bool is_complete_only = 2;
+
+    // 리스트 호출시 시작 인덱스 (파라미터)
+    int32 skip = 11;
+    // 한번에 요청하는 최대 개수 (파라미터)
+    int32 limit = 12;
+}
+
+message ListProjectUsersResponse {
+    int32 total_count = 1;
+    repeated ProjectUser project_users = 2;
 }

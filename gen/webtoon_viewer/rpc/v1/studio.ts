@@ -830,7 +830,7 @@ export interface StudioService {
   CreateStudio(request: CreateStudioRequest): Promise<Studio>;
   UpdateStudio(request: UpdateStudioRequest): Promise<Studio>;
   DeleteStudio(request: DeleteStudioRequest): Promise<Empty>;
-  /** 회차 구성원 리스트 조회 */
+  /** 구성원 리스트 조회 */
   ListStudioUsers(request: ListStudioUsersRequest): Promise<ListStudioUsersResponse>;
 }
 

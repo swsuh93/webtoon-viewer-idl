@@ -17,7 +17,7 @@ import {
   sortDirectionToJSON,
 } from "./enum";
 import { File } from "./file";
-import { Episode, EpisodeDetail, EpisodeName, Project, ProjectDetail, ProjectHistory } from "./types";
+import { Episode, EpisodeDetail, EpisodeName, Project, ProjectDetail, ProjectHistory, ProjectUser } from "./types";
 
 export interface GetProjectRequest {
   /** 프로젝트 ID (파라미터) */
@@ -178,6 +178,21 @@ export interface ListProjectHistoriesRequest {
 export interface ListProjectHistoriesResponse {
   totalCount: number;
   projectHistories: ProjectHistory[];
+}
+
+export interface ListProjectUsersRequest {
+  /** 파라미터 */
+  projectId: number;
+  isCompleteOnly: boolean;
+  /** 리스트 호출시 시작 인덱스 (파라미터) */
+  skip: number;
+  /** 한번에 요청하는 최대 개수 (파라미터) */
+  limit: number;
+}
+
+export interface ListProjectUsersResponse {
+  totalCount: number;
+  projectUsers: ProjectUser[];
 }
 
 function createBaseGetProjectRequest(): GetProjectRequest {
@@ -1501,6 +1516,186 @@ export const ListProjectHistoriesResponse = {
   },
 };
 
+function createBaseListProjectUsersRequest(): ListProjectUsersRequest {
+  return { projectId: 0, isCompleteOnly: false, skip: 0, limit: 0 };
+}
+
+export const ListProjectUsersRequest = {
+  encode(message: ListProjectUsersRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.projectId !== 0) {
+      writer.uint32(8).int64(message.projectId);
+    }
+    if (message.isCompleteOnly !== false) {
+      writer.uint32(16).bool(message.isCompleteOnly);
+    }
+    if (message.skip !== 0) {
+      writer.uint32(88).int32(message.skip);
+    }
+    if (message.limit !== 0) {
+      writer.uint32(96).int32(message.limit);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): ListProjectUsersRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseListProjectUsersRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.projectId = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.isCompleteOnly = reader.bool();
+          continue;
+        case 11:
+          if (tag !== 88) {
+            break;
+          }
+
+          message.skip = reader.int32();
+          continue;
+        case 12:
+          if (tag !== 96) {
+            break;
+          }
+
+          message.limit = reader.int32();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ListProjectUsersRequest {
+    return {
+      projectId: isSet(object.projectId) ? globalThis.Number(object.projectId) : 0,
+      isCompleteOnly: isSet(object.isCompleteOnly) ? globalThis.Boolean(object.isCompleteOnly) : false,
+      skip: isSet(object.skip) ? globalThis.Number(object.skip) : 0,
+      limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
+    };
+  },
+
+  toJSON(message: ListProjectUsersRequest): unknown {
+    const obj: any = {};
+    if (message.projectId !== undefined) {
+      obj.projectId = Math.round(message.projectId);
+    }
+    if (message.isCompleteOnly !== undefined) {
+      obj.isCompleteOnly = message.isCompleteOnly;
+    }
+    if (message.skip !== undefined) {
+      obj.skip = Math.round(message.skip);
+    }
+    if (message.limit !== undefined) {
+      obj.limit = Math.round(message.limit);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ListProjectUsersRequest>, I>>(base?: I): ListProjectUsersRequest {
+    return ListProjectUsersRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ListProjectUsersRequest>, I>>(object: I): ListProjectUsersRequest {
+    const message = createBaseListProjectUsersRequest();
+    message.projectId = object.projectId ?? 0;
+    message.isCompleteOnly = object.isCompleteOnly ?? false;
+    message.skip = object.skip ?? 0;
+    message.limit = object.limit ?? 0;
+    return message;
+  },
+};
+
+function createBaseListProjectUsersResponse(): ListProjectUsersResponse {
+  return { totalCount: 0, projectUsers: [] };
+}
+
+export const ListProjectUsersResponse = {
+  encode(message: ListProjectUsersResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.totalCount !== 0) {
+      writer.uint32(8).int32(message.totalCount);
+    }
+    for (const v of message.projectUsers) {
+      ProjectUser.encode(v!, writer.uint32(18).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): ListProjectUsersResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseListProjectUsersResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.totalCount = reader.int32();
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.projectUsers.push(ProjectUser.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ListProjectUsersResponse {
+    return {
+      totalCount: isSet(object.totalCount) ? globalThis.Number(object.totalCount) : 0,
+      projectUsers: globalThis.Array.isArray(object?.projectUsers)
+        ? object.projectUsers.map((e: any) => ProjectUser.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: ListProjectUsersResponse): unknown {
+    const obj: any = {};
+    if (message.totalCount !== undefined) {
+      obj.totalCount = Math.round(message.totalCount);
+    }
+    if (message.projectUsers?.length) {
+      obj.projectUsers = message.projectUsers.map((e) => ProjectUser.toJSON(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ListProjectUsersResponse>, I>>(base?: I): ListProjectUsersResponse {
+    return ListProjectUsersResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ListProjectUsersResponse>, I>>(object: I): ListProjectUsersResponse {
+    const message = createBaseListProjectUsersResponse();
+    message.totalCount = object.totalCount ?? 0;
+    message.projectUsers = object.projectUsers?.map((e) => ProjectUser.fromPartial(e)) || [];
+    return message;
+  },
+};
+
 export interface ProjectService {
   /** 프로젝트 상세 정보 조회 */
   GetProject(request: GetProjectRequest): Promise<ProjectDetail>;
@@ -1518,6 +1713,8 @@ export interface ProjectService {
   ListEpisodes(request: ListEpisodesRequest): Promise<ListEpisodesResponse>;
   ListEpisodeNames(request: ListEpisodeNamesRequest): Promise<ListEpisodeNamesResponse>;
   ListProjectHistories(request: ListProjectHistoriesRequest): Promise<ListProjectHistoriesResponse>;
+  /** 구성원 리스트 조회 */
+  ListProjectUsers(request: ListProjectUsersRequest): Promise<ListProjectUsersResponse>;
 }
 
 export const ProjectServiceServiceName = "webtoon_viewer.rpc.v1.ProjectService";
@@ -1536,6 +1733,7 @@ export class ProjectServiceClientImpl implements ProjectService {
     this.ListEpisodes = this.ListEpisodes.bind(this);
     this.ListEpisodeNames = this.ListEpisodeNames.bind(this);
     this.ListProjectHistories = this.ListProjectHistories.bind(this);
+    this.ListProjectUsers = this.ListProjectUsers.bind(this);
   }
   GetProject(request: GetProjectRequest): Promise<ProjectDetail> {
     const data = GetProjectRequest.encode(request).finish();
@@ -1589,6 +1787,12 @@ export class ProjectServiceClientImpl implements ProjectService {
     const data = ListProjectHistoriesRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "ListProjectHistories", data);
     return promise.then((data) => ListProjectHistoriesResponse.decode(_m0.Reader.create(data)));
+  }
+
+  ListProjectUsers(request: ListProjectUsersRequest): Promise<ListProjectUsersResponse> {
+    const data = ListProjectUsersRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "ListProjectUsers", data);
+    return promise.then((data) => ListProjectUsersResponse.decode(_m0.Reader.create(data)));
   }
 }
 
