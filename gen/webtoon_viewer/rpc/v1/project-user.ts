@@ -8,7 +8,6 @@
 import Long from "long";
 import _m0 from "protobufjs/minimal";
 import { Empty } from "../../../google/protobuf/empty";
-import { UserStatus, userStatusFromJSON, userStatusToJSON } from "./enum";
 import { ProjectUser } from "./types";
 
 export interface GetProjectUserRequest {
@@ -43,7 +42,6 @@ export interface UpdateProjectUserRequest {
   /** 프로젝트 유저 ID (파라미터) */
   projectUserId: number;
   roleId?: number | undefined;
-  userStatus?: UserStatus | undefined;
 }
 
 export interface DeleteProjectUserRequest {
@@ -463,7 +461,7 @@ export const CreateProjectUserResponse = {
 };
 
 function createBaseUpdateProjectUserRequest(): UpdateProjectUserRequest {
-  return { projectUserId: 0, roleId: undefined, userStatus: undefined };
+  return { projectUserId: 0, roleId: undefined };
 }
 
 export const UpdateProjectUserRequest = {
@@ -473,9 +471,6 @@ export const UpdateProjectUserRequest = {
     }
     if (message.roleId !== undefined) {
       writer.uint32(16).int64(message.roleId);
-    }
-    if (message.userStatus !== undefined) {
-      writer.uint32(24).int32(message.userStatus);
     }
     return writer;
   },
@@ -501,13 +496,6 @@ export const UpdateProjectUserRequest = {
 
           message.roleId = longToNumber(reader.int64() as Long);
           continue;
-        case 3:
-          if (tag !== 24) {
-            break;
-          }
-
-          message.userStatus = reader.int32() as any;
-          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -521,7 +509,6 @@ export const UpdateProjectUserRequest = {
     return {
       projectUserId: isSet(object.projectUserId) ? globalThis.Number(object.projectUserId) : 0,
       roleId: isSet(object.roleId) ? globalThis.Number(object.roleId) : undefined,
-      userStatus: isSet(object.userStatus) ? userStatusFromJSON(object.userStatus) : undefined,
     };
   },
 
@@ -533,9 +520,6 @@ export const UpdateProjectUserRequest = {
     if (message.roleId !== undefined) {
       obj.roleId = Math.round(message.roleId);
     }
-    if (message.userStatus !== undefined) {
-      obj.userStatus = userStatusToJSON(message.userStatus);
-    }
     return obj;
   },
 
@@ -546,7 +530,6 @@ export const UpdateProjectUserRequest = {
     const message = createBaseUpdateProjectUserRequest();
     message.projectUserId = object.projectUserId ?? 0;
     message.roleId = object.roleId ?? undefined;
-    message.userStatus = object.userStatus ?? undefined;
     return message;
   },
 };

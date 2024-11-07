@@ -71,7 +71,6 @@ message UpdateStudioUserRequest {
     int64 studio_user_id = 1;
 
     optional int64 role_id = 2;
-    optional UserStatus user_status = 3;
 }
 
 message DeleteStudioUserRequest {

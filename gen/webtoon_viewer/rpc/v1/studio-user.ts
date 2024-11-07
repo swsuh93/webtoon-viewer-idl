@@ -8,7 +8,6 @@
 import Long from "long";
 import _m0 from "protobufjs/minimal";
 import { Empty } from "../../../google/protobuf/empty";
-import { UserStatus, userStatusFromJSON, userStatusToJSON } from "./enum";
 import { StudioUser } from "./types";
 
 export interface GetStudioUserRequest {
@@ -37,7 +36,6 @@ export interface UpdateStudioUserRequest {
   /** 스튜디오 유저 ID (파라미터) */
   studioUserId: number;
   roleId?: number | undefined;
-  userStatus?: UserStatus | undefined;
 }
 
 export interface DeleteStudioUserRequest {
@@ -365,7 +363,7 @@ export const CreateStudioUserResponse = {
 };
 
 function createBaseUpdateStudioUserRequest(): UpdateStudioUserRequest {
-  return { studioUserId: 0, roleId: undefined, userStatus: undefined };
+  return { studioUserId: 0, roleId: undefined };
 }
 
 export const UpdateStudioUserRequest = {
@@ -375,9 +373,6 @@ export const UpdateStudioUserRequest = {
     }
     if (message.roleId !== undefined) {
       writer.uint32(16).int64(message.roleId);
-    }
-    if (message.userStatus !== undefined) {
-      writer.uint32(24).int32(message.userStatus);
     }
     return writer;
   },
@@ -403,13 +398,6 @@ export const UpdateStudioUserRequest = {
 
           message.roleId = longToNumber(reader.int64() as Long);
           continue;
-        case 3:
-          if (tag !== 24) {
-            break;
-          }
-
-          message.userStatus = reader.int32() as any;
-          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -423,7 +411,6 @@ export const UpdateStudioUserRequest = {
     return {
       studioUserId: isSet(object.studioUserId) ? globalThis.Number(object.studioUserId) : 0,
       roleId: isSet(object.roleId) ? globalThis.Number(object.roleId) : undefined,
-      userStatus: isSet(object.userStatus) ? userStatusFromJSON(object.userStatus) : undefined,
     };
   },
 
@@ -435,9 +422,6 @@ export const UpdateStudioUserRequest = {
     if (message.roleId !== undefined) {
       obj.roleId = Math.round(message.roleId);
     }
-    if (message.userStatus !== undefined) {
-      obj.userStatus = userStatusToJSON(message.userStatus);
-    }
     return obj;
   },
 
@@ -448,7 +432,6 @@ export const UpdateStudioUserRequest = {
     const message = createBaseUpdateStudioUserRequest();
     message.studioUserId = object.studioUserId ?? 0;
     message.roleId = object.roleId ?? undefined;
-    message.userStatus = object.userStatus ?? undefined;
     return message;
   },
 };
