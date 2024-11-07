@@ -703,7 +703,7 @@ export interface ProjectUserService {
   GetProjectUser(request: GetProjectUserRequest): Promise<ProjectUser>;
   CreateProjectUser(request: CreateProjectUserRequest): Promise<CreateProjectUserResponse>;
   UpdateProjectUser(request: UpdateProjectUserRequest): Promise<ProjectUser>;
-  UpdateProjectPrceessUser(request: UpdateProjectProcessUserRequest): Promise<ProjectUser>;
+  UpdateProjectProcessUser(request: UpdateProjectProcessUserRequest): Promise<ProjectUser>;
   DeleteProjectUser(request: DeleteProjectUserRequest): Promise<Empty>;
 }
 
@@ -717,7 +717,7 @@ export class ProjectUserServiceClientImpl implements ProjectUserService {
     this.GetProjectUser = this.GetProjectUser.bind(this);
     this.CreateProjectUser = this.CreateProjectUser.bind(this);
     this.UpdateProjectUser = this.UpdateProjectUser.bind(this);
-    this.UpdateProjectPrceessUser = this.UpdateProjectPrceessUser.bind(this);
+    this.UpdateProjectProcessUser = this.UpdateProjectProcessUser.bind(this);
     this.DeleteProjectUser = this.DeleteProjectUser.bind(this);
   }
   GetProjectUser(request: GetProjectUserRequest): Promise<ProjectUser> {
@@ -738,9 +738,9 @@ export class ProjectUserServiceClientImpl implements ProjectUserService {
     return promise.then((data) => ProjectUser.decode(_m0.Reader.create(data)));
   }
 
-  UpdateProjectPrceessUser(request: UpdateProjectProcessUserRequest): Promise<ProjectUser> {
+  UpdateProjectProcessUser(request: UpdateProjectProcessUserRequest): Promise<ProjectUser> {
     const data = UpdateProjectProcessUserRequest.encode(request).finish();
-    const promise = this.rpc.request(this.service, "UpdateProjectPrceessUser", data);
+    const promise = this.rpc.request(this.service, "UpdateProjectProcessUser", data);
     return promise.then((data) => ProjectUser.decode(_m0.Reader.create(data)));
   }
 

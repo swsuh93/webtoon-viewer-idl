@@ -29,7 +29,7 @@ service ProjectUserService {
         };
     };
 
-    rpc UpdateProjectPrceessUser(UpdateProjectProcessUserRequest) returns (ProjectUser) {
+    rpc UpdateProjectProcessUser(UpdateProjectProcessUserRequest) returns (ProjectUser) {
         option (google.api.http) = {
             patch: "/v1/project-users/{project_user_id}/project-process"
             body: "*"
