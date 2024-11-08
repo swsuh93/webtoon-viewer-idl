@@ -604,6 +604,7 @@ export interface StudioUser {
   id: number;
   createTime: Date | undefined;
   completeTime?: Date | undefined;
+  expireTime?: Date | undefined;
   user?: User | undefined;
   role: Role | undefined;
   userStatus: UserStatus;
@@ -614,6 +615,7 @@ export interface ProjectUser {
   id: number;
   createTime: Date | undefined;
   completeTime?: Date | undefined;
+  expireTime?: Date | undefined;
   user?: User | undefined;
   role: Role | undefined;
   userStatus: UserStatus;
@@ -6678,6 +6680,7 @@ function createBaseStudioUser(): StudioUser {
     id: 0,
     createTime: undefined,
     completeTime: undefined,
+    expireTime: undefined,
     user: undefined,
     role: undefined,
     userStatus: 0,
@@ -6696,17 +6699,20 @@ export const StudioUser = {
     if (message.completeTime !== undefined) {
       Timestamp.encode(toTimestamp(message.completeTime), writer.uint32(26).fork()).ldelim();
     }
+    if (message.expireTime !== undefined) {
+      Timestamp.encode(toTimestamp(message.expireTime), writer.uint32(34).fork()).ldelim();
+    }
     if (message.user !== undefined) {
-      User.encode(message.user, writer.uint32(34).fork()).ldelim();
+      User.encode(message.user, writer.uint32(42).fork()).ldelim();
     }
     if (message.role !== undefined) {
-      Role.encode(message.role, writer.uint32(42).fork()).ldelim();
+      Role.encode(message.role, writer.uint32(50).fork()).ldelim();
     }
     if (message.userStatus !== 0) {
-      writer.uint32(48).int32(message.userStatus);
+      writer.uint32(56).int32(message.userStatus);
     }
     if (message.userStudioRating !== 0) {
-      writer.uint32(56).int32(message.userStudioRating);
+      writer.uint32(64).int32(message.userStudioRating);
     }
     return writer;
   },
@@ -6744,24 +6750,31 @@ export const StudioUser = {
             break;
           }
 
-          message.user = User.decode(reader, reader.uint32());
+          message.expireTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
           continue;
         case 5:
           if (tag !== 42) {
             break;
           }
 
-          message.role = Role.decode(reader, reader.uint32());
+          message.user = User.decode(reader, reader.uint32());
           continue;
         case 6:
-          if (tag !== 48) {
+          if (tag !== 50) {
+            break;
+          }
+
+          message.role = Role.decode(reader, reader.uint32());
+          continue;
+        case 7:
+          if (tag !== 56) {
             break;
           }
 
           message.userStatus = reader.int32() as any;
           continue;
-        case 7:
-          if (tag !== 56) {
+        case 8:
+          if (tag !== 64) {
             break;
           }
 
@@ -6781,6 +6794,7 @@ export const StudioUser = {
       id: isSet(object.id) ? globalThis.Number(object.id) : 0,
       createTime: isSet(object.createTime) ? fromJsonTimestamp(object.createTime) : undefined,
       completeTime: isSet(object.completeTime) ? fromJsonTimestamp(object.completeTime) : undefined,
+      expireTime: isSet(object.expireTime) ? fromJsonTimestamp(object.expireTime) : undefined,
       user: isSet(object.user) ? User.fromJSON(object.user) : undefined,
       role: isSet(object.role) ? Role.fromJSON(object.role) : undefined,
       userStatus: isSet(object.userStatus) ? userStatusFromJSON(object.userStatus) : 0,
@@ -6798,6 +6812,9 @@ export const StudioUser = {
     }
     if (message.completeTime !== undefined) {
       obj.completeTime = message.completeTime.toISOString();
+    }
+    if (message.expireTime !== undefined) {
+      obj.expireTime = message.expireTime.toISOString();
     }
     if (message.user !== undefined) {
       obj.user = User.toJSON(message.user);
@@ -6822,6 +6839,7 @@ export const StudioUser = {
     message.id = object.id ?? 0;
     message.createTime = object.createTime ?? undefined;
     message.completeTime = object.completeTime ?? undefined;
+    message.expireTime = object.expireTime ?? undefined;
     message.user = (object.user !== undefined && object.user !== null) ? User.fromPartial(object.user) : undefined;
     message.role = (object.role !== undefined && object.role !== null) ? Role.fromPartial(object.role) : undefined;
     message.userStatus = object.userStatus ?? 0;
@@ -6835,6 +6853,7 @@ function createBaseProjectUser(): ProjectUser {
     id: 0,
     createTime: undefined,
     completeTime: undefined,
+    expireTime: undefined,
     user: undefined,
     role: undefined,
     userStatus: 0,
@@ -6853,17 +6872,20 @@ export const ProjectUser = {
     if (message.completeTime !== undefined) {
       Timestamp.encode(toTimestamp(message.completeTime), writer.uint32(26).fork()).ldelim();
     }
+    if (message.expireTime !== undefined) {
+      Timestamp.encode(toTimestamp(message.expireTime), writer.uint32(34).fork()).ldelim();
+    }
     if (message.user !== undefined) {
-      User.encode(message.user, writer.uint32(34).fork()).ldelim();
+      User.encode(message.user, writer.uint32(42).fork()).ldelim();
     }
     if (message.role !== undefined) {
-      Role.encode(message.role, writer.uint32(42).fork()).ldelim();
+      Role.encode(message.role, writer.uint32(50).fork()).ldelim();
     }
     if (message.userStatus !== 0) {
-      writer.uint32(48).int32(message.userStatus);
+      writer.uint32(56).int32(message.userStatus);
     }
     for (const v of message.projectProcessUsers) {
-      ProjectProcessUser.encode(v!, writer.uint32(58).fork()).ldelim();
+      ProjectProcessUser.encode(v!, writer.uint32(66).fork()).ldelim();
     }
     return writer;
   },
@@ -6901,24 +6923,31 @@ export const ProjectUser = {
             break;
           }
 
-          message.user = User.decode(reader, reader.uint32());
+          message.expireTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
           continue;
         case 5:
           if (tag !== 42) {
             break;
           }
 
-          message.role = Role.decode(reader, reader.uint32());
+          message.user = User.decode(reader, reader.uint32());
           continue;
         case 6:
-          if (tag !== 48) {
+          if (tag !== 50) {
+            break;
+          }
+
+          message.role = Role.decode(reader, reader.uint32());
+          continue;
+        case 7:
+          if (tag !== 56) {
             break;
           }
 
           message.userStatus = reader.int32() as any;
           continue;
-        case 7:
-          if (tag !== 58) {
+        case 8:
+          if (tag !== 66) {
             break;
           }
 
@@ -6938,6 +6967,7 @@ export const ProjectUser = {
       id: isSet(object.id) ? globalThis.Number(object.id) : 0,
       createTime: isSet(object.createTime) ? fromJsonTimestamp(object.createTime) : undefined,
       completeTime: isSet(object.completeTime) ? fromJsonTimestamp(object.completeTime) : undefined,
+      expireTime: isSet(object.expireTime) ? fromJsonTimestamp(object.expireTime) : undefined,
       user: isSet(object.user) ? User.fromJSON(object.user) : undefined,
       role: isSet(object.role) ? Role.fromJSON(object.role) : undefined,
       userStatus: isSet(object.userStatus) ? userStatusFromJSON(object.userStatus) : 0,
@@ -6957,6 +6987,9 @@ export const ProjectUser = {
     }
     if (message.completeTime !== undefined) {
       obj.completeTime = message.completeTime.toISOString();
+    }
+    if (message.expireTime !== undefined) {
+      obj.expireTime = message.expireTime.toISOString();
     }
     if (message.user !== undefined) {
       obj.user = User.toJSON(message.user);
@@ -6981,6 +7014,7 @@ export const ProjectUser = {
     message.id = object.id ?? 0;
     message.createTime = object.createTime ?? undefined;
     message.completeTime = object.completeTime ?? undefined;
+    message.expireTime = object.expireTime ?? undefined;
     message.user = (object.user !== undefined && object.user !== null) ? User.fromPartial(object.user) : undefined;
     message.role = (object.role !== undefined && object.role !== null) ? Role.fromPartial(object.role) : undefined;
     message.userStatus = object.userStatus ?? 0;
