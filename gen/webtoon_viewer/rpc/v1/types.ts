@@ -108,10 +108,23 @@ export interface ProjectDetail {
   uploadFile:
     | UploadFile
     | undefined;
-  /** 프로젝트에 등록 된 회차 수 */
-  totalEpisodeCount: number;
   /** 프로젝트에 등록 된 공정 별 진행 상황(완료) */
   projectProcesses: ProjectProcess[];
+  /** 프로젝트 활동 요약 */
+  projectActivitySummary?:
+    | ProjectActivitySummary
+    | undefined;
+  /** me */
+  me?:
+    | ProjectUser
+    | undefined;
+  /** 스튜디오 */
+  studio?: StudioSimple | undefined;
+}
+
+export interface ProjectActivitySummary {
+  /** 프로젝트에 등록 된 회차 수 */
+  totalEpisodeCount: number;
   /** 프로젝트에 등록된 페이지 수 */
   totalEpisodePageCount: number;
   /** 프로젝트에 등록된 결과물 수 */
@@ -120,12 +133,6 @@ export interface ProjectDetail {
   totalFeedbackCount: number;
   /** 프로젝트에 등록된 프로젝트 히스토리 수 */
   totalProjectHistoryCount: number;
-  /** me */
-  me?:
-    | ProjectUser
-    | undefined;
-  /** 스튜디오 */
-  studio?: StudioSimple | undefined;
 }
 
 export interface ProjectProcess {
@@ -1148,12 +1155,8 @@ function createBaseProjectDetail(): ProjectDetail {
     name: "",
     abbreviation: "",
     uploadFile: undefined,
-    totalEpisodeCount: 0,
     projectProcesses: [],
-    totalEpisodePageCount: 0,
-    totalPageProcessOutputCount: 0,
-    totalFeedbackCount: 0,
-    totalProjectHistoryCount: 0,
+    projectActivitySummary: undefined,
     me: undefined,
     studio: undefined,
   };
@@ -1173,23 +1176,11 @@ export const ProjectDetail = {
     if (message.uploadFile !== undefined) {
       UploadFile.encode(message.uploadFile, writer.uint32(34).fork()).ldelim();
     }
-    if (message.totalEpisodeCount !== 0) {
-      writer.uint32(40).int32(message.totalEpisodeCount);
-    }
     for (const v of message.projectProcesses) {
-      ProjectProcess.encode(v!, writer.uint32(50).fork()).ldelim();
+      ProjectProcess.encode(v!, writer.uint32(42).fork()).ldelim();
     }
-    if (message.totalEpisodePageCount !== 0) {
-      writer.uint32(56).int32(message.totalEpisodePageCount);
-    }
-    if (message.totalPageProcessOutputCount !== 0) {
-      writer.uint32(64).int32(message.totalPageProcessOutputCount);
-    }
-    if (message.totalFeedbackCount !== 0) {
-      writer.uint32(72).int32(message.totalFeedbackCount);
-    }
-    if (message.totalProjectHistoryCount !== 0) {
-      writer.uint32(80).int32(message.totalProjectHistoryCount);
+    if (message.projectActivitySummary !== undefined) {
+      ProjectActivitySummary.encode(message.projectActivitySummary, writer.uint32(50).fork()).ldelim();
     }
     if (message.me !== undefined) {
       ProjectUser.encode(message.me, writer.uint32(162).fork()).ldelim();
@@ -1236,46 +1227,18 @@ export const ProjectDetail = {
           message.uploadFile = UploadFile.decode(reader, reader.uint32());
           continue;
         case 5:
-          if (tag !== 40) {
+          if (tag !== 42) {
             break;
           }
 
-          message.totalEpisodeCount = reader.int32();
+          message.projectProcesses.push(ProjectProcess.decode(reader, reader.uint32()));
           continue;
         case 6:
           if (tag !== 50) {
             break;
           }
 
-          message.projectProcesses.push(ProjectProcess.decode(reader, reader.uint32()));
-          continue;
-        case 7:
-          if (tag !== 56) {
-            break;
-          }
-
-          message.totalEpisodePageCount = reader.int32();
-          continue;
-        case 8:
-          if (tag !== 64) {
-            break;
-          }
-
-          message.totalPageProcessOutputCount = reader.int32();
-          continue;
-        case 9:
-          if (tag !== 72) {
-            break;
-          }
-
-          message.totalFeedbackCount = reader.int32();
-          continue;
-        case 10:
-          if (tag !== 80) {
-            break;
-          }
-
-          message.totalProjectHistoryCount = reader.int32();
+          message.projectActivitySummary = ProjectActivitySummary.decode(reader, reader.uint32());
           continue;
         case 20:
           if (tag !== 162) {
@@ -1306,18 +1269,12 @@ export const ProjectDetail = {
       name: isSet(object.name) ? globalThis.String(object.name) : "",
       abbreviation: isSet(object.abbreviation) ? globalThis.String(object.abbreviation) : "",
       uploadFile: isSet(object.uploadFile) ? UploadFile.fromJSON(object.uploadFile) : undefined,
-      totalEpisodeCount: isSet(object.totalEpisodeCount) ? globalThis.Number(object.totalEpisodeCount) : 0,
       projectProcesses: globalThis.Array.isArray(object?.projectProcesses)
         ? object.projectProcesses.map((e: any) => ProjectProcess.fromJSON(e))
         : [],
-      totalEpisodePageCount: isSet(object.totalEpisodePageCount) ? globalThis.Number(object.totalEpisodePageCount) : 0,
-      totalPageProcessOutputCount: isSet(object.totalPageProcessOutputCount)
-        ? globalThis.Number(object.totalPageProcessOutputCount)
-        : 0,
-      totalFeedbackCount: isSet(object.totalFeedbackCount) ? globalThis.Number(object.totalFeedbackCount) : 0,
-      totalProjectHistoryCount: isSet(object.totalProjectHistoryCount)
-        ? globalThis.Number(object.totalProjectHistoryCount)
-        : 0,
+      projectActivitySummary: isSet(object.projectActivitySummary)
+        ? ProjectActivitySummary.fromJSON(object.projectActivitySummary)
+        : undefined,
       me: isSet(object.me) ? ProjectUser.fromJSON(object.me) : undefined,
       studio: isSet(object.studio) ? StudioSimple.fromJSON(object.studio) : undefined,
     };
@@ -1337,23 +1294,11 @@ export const ProjectDetail = {
     if (message.uploadFile !== undefined) {
       obj.uploadFile = UploadFile.toJSON(message.uploadFile);
     }
-    if (message.totalEpisodeCount !== undefined) {
-      obj.totalEpisodeCount = Math.round(message.totalEpisodeCount);
-    }
     if (message.projectProcesses?.length) {
       obj.projectProcesses = message.projectProcesses.map((e) => ProjectProcess.toJSON(e));
     }
-    if (message.totalEpisodePageCount !== undefined) {
-      obj.totalEpisodePageCount = Math.round(message.totalEpisodePageCount);
-    }
-    if (message.totalPageProcessOutputCount !== undefined) {
-      obj.totalPageProcessOutputCount = Math.round(message.totalPageProcessOutputCount);
-    }
-    if (message.totalFeedbackCount !== undefined) {
-      obj.totalFeedbackCount = Math.round(message.totalFeedbackCount);
-    }
-    if (message.totalProjectHistoryCount !== undefined) {
-      obj.totalProjectHistoryCount = Math.round(message.totalProjectHistoryCount);
+    if (message.projectActivitySummary !== undefined) {
+      obj.projectActivitySummary = ProjectActivitySummary.toJSON(message.projectActivitySummary);
     }
     if (message.me !== undefined) {
       obj.me = ProjectUser.toJSON(message.me);
@@ -1375,16 +1320,144 @@ export const ProjectDetail = {
     message.uploadFile = (object.uploadFile !== undefined && object.uploadFile !== null)
       ? UploadFile.fromPartial(object.uploadFile)
       : undefined;
-    message.totalEpisodeCount = object.totalEpisodeCount ?? 0;
     message.projectProcesses = object.projectProcesses?.map((e) => ProjectProcess.fromPartial(e)) || [];
-    message.totalEpisodePageCount = object.totalEpisodePageCount ?? 0;
-    message.totalPageProcessOutputCount = object.totalPageProcessOutputCount ?? 0;
-    message.totalFeedbackCount = object.totalFeedbackCount ?? 0;
-    message.totalProjectHistoryCount = object.totalProjectHistoryCount ?? 0;
+    message.projectActivitySummary =
+      (object.projectActivitySummary !== undefined && object.projectActivitySummary !== null)
+        ? ProjectActivitySummary.fromPartial(object.projectActivitySummary)
+        : undefined;
     message.me = (object.me !== undefined && object.me !== null) ? ProjectUser.fromPartial(object.me) : undefined;
     message.studio = (object.studio !== undefined && object.studio !== null)
       ? StudioSimple.fromPartial(object.studio)
       : undefined;
+    return message;
+  },
+};
+
+function createBaseProjectActivitySummary(): ProjectActivitySummary {
+  return {
+    totalEpisodeCount: 0,
+    totalEpisodePageCount: 0,
+    totalPageProcessOutputCount: 0,
+    totalFeedbackCount: 0,
+    totalProjectHistoryCount: 0,
+  };
+}
+
+export const ProjectActivitySummary = {
+  encode(message: ProjectActivitySummary, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.totalEpisodeCount !== 0) {
+      writer.uint32(8).int32(message.totalEpisodeCount);
+    }
+    if (message.totalEpisodePageCount !== 0) {
+      writer.uint32(16).int32(message.totalEpisodePageCount);
+    }
+    if (message.totalPageProcessOutputCount !== 0) {
+      writer.uint32(24).int32(message.totalPageProcessOutputCount);
+    }
+    if (message.totalFeedbackCount !== 0) {
+      writer.uint32(32).int32(message.totalFeedbackCount);
+    }
+    if (message.totalProjectHistoryCount !== 0) {
+      writer.uint32(40).int32(message.totalProjectHistoryCount);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): ProjectActivitySummary {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseProjectActivitySummary();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.totalEpisodeCount = reader.int32();
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.totalEpisodePageCount = reader.int32();
+          continue;
+        case 3:
+          if (tag !== 24) {
+            break;
+          }
+
+          message.totalPageProcessOutputCount = reader.int32();
+          continue;
+        case 4:
+          if (tag !== 32) {
+            break;
+          }
+
+          message.totalFeedbackCount = reader.int32();
+          continue;
+        case 5:
+          if (tag !== 40) {
+            break;
+          }
+
+          message.totalProjectHistoryCount = reader.int32();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ProjectActivitySummary {
+    return {
+      totalEpisodeCount: isSet(object.totalEpisodeCount) ? globalThis.Number(object.totalEpisodeCount) : 0,
+      totalEpisodePageCount: isSet(object.totalEpisodePageCount) ? globalThis.Number(object.totalEpisodePageCount) : 0,
+      totalPageProcessOutputCount: isSet(object.totalPageProcessOutputCount)
+        ? globalThis.Number(object.totalPageProcessOutputCount)
+        : 0,
+      totalFeedbackCount: isSet(object.totalFeedbackCount) ? globalThis.Number(object.totalFeedbackCount) : 0,
+      totalProjectHistoryCount: isSet(object.totalProjectHistoryCount)
+        ? globalThis.Number(object.totalProjectHistoryCount)
+        : 0,
+    };
+  },
+
+  toJSON(message: ProjectActivitySummary): unknown {
+    const obj: any = {};
+    if (message.totalEpisodeCount !== undefined) {
+      obj.totalEpisodeCount = Math.round(message.totalEpisodeCount);
+    }
+    if (message.totalEpisodePageCount !== undefined) {
+      obj.totalEpisodePageCount = Math.round(message.totalEpisodePageCount);
+    }
+    if (message.totalPageProcessOutputCount !== undefined) {
+      obj.totalPageProcessOutputCount = Math.round(message.totalPageProcessOutputCount);
+    }
+    if (message.totalFeedbackCount !== undefined) {
+      obj.totalFeedbackCount = Math.round(message.totalFeedbackCount);
+    }
+    if (message.totalProjectHistoryCount !== undefined) {
+      obj.totalProjectHistoryCount = Math.round(message.totalProjectHistoryCount);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ProjectActivitySummary>, I>>(base?: I): ProjectActivitySummary {
+    return ProjectActivitySummary.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ProjectActivitySummary>, I>>(object: I): ProjectActivitySummary {
+    const message = createBaseProjectActivitySummary();
+    message.totalEpisodeCount = object.totalEpisodeCount ?? 0;
+    message.totalEpisodePageCount = object.totalEpisodePageCount ?? 0;
+    message.totalPageProcessOutputCount = object.totalPageProcessOutputCount ?? 0;
+    message.totalFeedbackCount = object.totalFeedbackCount ?? 0;
+    message.totalProjectHistoryCount = object.totalProjectHistoryCount ?? 0;
     return message;
   },
 };

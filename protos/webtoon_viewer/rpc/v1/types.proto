@@ -60,24 +60,30 @@ message Project {
         string abbreviation = 3;
         // 프로젝트 썸네일
         UploadFile upload_file = 4;
-        // 프로젝트에 등록 된 회차 수
-        int32 total_episode_count = 5;
         // 프로젝트에 등록 된 공정 별 진행 상황(완료)
-        repeated ProjectProcess project_processes = 6;
-        // 프로젝트에 등록된 페이지 수
-        int32 total_episode_page_count = 7;
-        // 프로젝트에 등록된 결과물 수 
-        int32 total_page_process_output_count = 8;
-        // 프로젝트에 등록된 피드백 수 
-        int32 total_feedback_count = 9;
-        // 프로젝트에 등록된 프로젝트 히스토리 수
-        int32 total_project_history_count = 10;
+        repeated ProjectProcess project_processes = 5;
+        // 프로젝트 활동 요약
+        optional ProjectActivitySummary project_activity_summary = 6;
 
         // me 
         optional ProjectUser me = 20;
         // 스튜디오
         optional Studio.Simple studio = 21;
     }
+}
+
+message ProjectActivitySummary {
+    // 프로젝트에 등록 된 회차 수
+    int32 total_episode_count = 1;
+    // 프로젝트에 등록된 페이지 수
+    int32 total_episode_page_count = 2;
+    // 프로젝트에 등록된 결과물 수 
+    int32 total_page_process_output_count = 3;
+    // 프로젝트에 등록된 피드백 수 
+    int32 total_feedback_count = 4;
+    // 프로젝트에 등록된 프로젝트 히스토리 수
+    int32 total_project_history_count = 5;
+
 }
 
 message ProjectProcess {
