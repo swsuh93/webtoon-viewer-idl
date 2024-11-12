@@ -86,12 +86,12 @@ message ProjectActivitySummary {
 
 }
 
-message ProjectProcess {
-    // 공정 이름
-    string name = 1;
-    // 완료된 공정 개수
-    int32 complete_count = 2;
-}
+// message ProjectProcess {
+//     // 공정 이름
+//     string name = 1;
+//     // 완료된 공정 개수
+//     int32 complete_count = 2;
+// }
 
 message Episode {
 
@@ -155,11 +155,11 @@ message EpisodeThumbnail {
 	UploadFile compressed_file = 7;
 }
 
-message EpisodeProcess {
-    int64 episode_process_id = 1;
-    // 공정 이름
-    string name = 2;
-}
+// message EpisodeProcess {
+//     int64 episode_process_id = 1;
+//     // 공정 이름
+//     string name = 2;
+// }
 
 message EpisodeProcessStatus {
     int64 episode_process_id = 1;
@@ -559,3 +559,41 @@ message ProjectProcessUser {
     int64 project_process_id = 4;
     Role role = 5;
 }
+
+message Process {
+	int64 id = 1;
+	string name = 2;
+	optional string description = 3;
+}
+
+message ProjectProcess {
+	int64 id = 1;
+	Process process = 2;
+	int32 rating = 3;
+	bool is_active = 4;
+    // 완료된 회차 개수
+    optional int32 completed_episode_count = 5;
+}
+
+message EpisodeProcess {
+	int64 id = 1;
+    string name = 2;
+	ProjectProcess projectProcess = 3;
+	bool is_active = 4;
+    Status status = 5;
+}
+
+message ProcessTemplate {
+	int64 id = 1;
+	string name = 2;
+	ProcessTemplateTarget target = 3;
+	bool is_default = 4;
+	repeated ProcessTemplateData processTemplateDatas = 5;
+}
+
+message ProcessTemplateData {
+	int64 id = 1;
+	Process process = 2;
+	int32 rating = 3;
+}
+

@@ -656,3 +656,48 @@ export function roleTargetToJSON(object: RoleTarget): number {
       return -1;
   }
 }
+
+export enum ProcessTemplateTarget {
+  PROCESS_TEMPLATE_TARGET_UNSPECIFIED = 0,
+  PROCESS_TEMPLATE_TARGET_ALL = 1,
+  PROCESS_TEMPLATE_TARGET_STUDIO = 2,
+  PROCESS_TEMPLATE_TARGET_USER = 3,
+  UNRECOGNIZED = -1,
+}
+
+export function processTemplateTargetFromJSON(object: any): ProcessTemplateTarget {
+  switch (object) {
+    case 0:
+    case "PROCESS_TEMPLATE_TARGET_UNSPECIFIED":
+      return ProcessTemplateTarget.PROCESS_TEMPLATE_TARGET_UNSPECIFIED;
+    case 1:
+    case "PROCESS_TEMPLATE_TARGET_ALL":
+      return ProcessTemplateTarget.PROCESS_TEMPLATE_TARGET_ALL;
+    case 2:
+    case "PROCESS_TEMPLATE_TARGET_STUDIO":
+      return ProcessTemplateTarget.PROCESS_TEMPLATE_TARGET_STUDIO;
+    case 3:
+    case "PROCESS_TEMPLATE_TARGET_USER":
+      return ProcessTemplateTarget.PROCESS_TEMPLATE_TARGET_USER;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return ProcessTemplateTarget.UNRECOGNIZED;
+  }
+}
+
+export function processTemplateTargetToJSON(object: ProcessTemplateTarget): number {
+  switch (object) {
+    case ProcessTemplateTarget.PROCESS_TEMPLATE_TARGET_UNSPECIFIED:
+      return 0;
+    case ProcessTemplateTarget.PROCESS_TEMPLATE_TARGET_ALL:
+      return 1;
+    case ProcessTemplateTarget.PROCESS_TEMPLATE_TARGET_STUDIO:
+      return 2;
+    case ProcessTemplateTarget.PROCESS_TEMPLATE_TARGET_USER:
+      return 3;
+    case ProcessTemplateTarget.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}
