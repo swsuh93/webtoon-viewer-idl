@@ -399,7 +399,8 @@ message UpdateEpisodeProcessActiveRequest {
 
 message UpdateEpisodeProcessActiveBatchRequest {
     int64 project_id = 1;
-    bool is_active = 2;
+    int64 project_process_id = 2;
+    bool is_active = 3;
 }
 
 message UpdateEpisodeProcessActiveBatchResponse {

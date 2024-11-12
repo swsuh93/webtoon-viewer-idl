@@ -278,6 +278,7 @@ export interface UpdateEpisodeProcessActiveRequest {
 
 export interface UpdateEpisodeProcessActiveBatchRequest {
   projectId: number;
+  projectProcessId: number;
   isActive: boolean;
 }
 
@@ -2817,7 +2818,7 @@ export const UpdateEpisodeProcessActiveRequest = {
 };
 
 function createBaseUpdateEpisodeProcessActiveBatchRequest(): UpdateEpisodeProcessActiveBatchRequest {
-  return { projectId: 0, isActive: false };
+  return { projectId: 0, projectProcessId: 0, isActive: false };
 }
 
 export const UpdateEpisodeProcessActiveBatchRequest = {
@@ -2825,8 +2826,11 @@ export const UpdateEpisodeProcessActiveBatchRequest = {
     if (message.projectId !== 0) {
       writer.uint32(8).int64(message.projectId);
     }
+    if (message.projectProcessId !== 0) {
+      writer.uint32(16).int64(message.projectProcessId);
+    }
     if (message.isActive !== false) {
-      writer.uint32(16).bool(message.isActive);
+      writer.uint32(24).bool(message.isActive);
     }
     return writer;
   },
@@ -2850,6 +2854,13 @@ export const UpdateEpisodeProcessActiveBatchRequest = {
             break;
           }
 
+          message.projectProcessId = longToNumber(reader.int64() as Long);
+          continue;
+        case 3:
+          if (tag !== 24) {
+            break;
+          }
+
           message.isActive = reader.bool();
           continue;
       }
@@ -2864,6 +2875,7 @@ export const UpdateEpisodeProcessActiveBatchRequest = {
   fromJSON(object: any): UpdateEpisodeProcessActiveBatchRequest {
     return {
       projectId: isSet(object.projectId) ? globalThis.Number(object.projectId) : 0,
+      projectProcessId: isSet(object.projectProcessId) ? globalThis.Number(object.projectProcessId) : 0,
       isActive: isSet(object.isActive) ? globalThis.Boolean(object.isActive) : false,
     };
   },
@@ -2872,6 +2884,9 @@ export const UpdateEpisodeProcessActiveBatchRequest = {
     const obj: any = {};
     if (message.projectId !== undefined) {
       obj.projectId = Math.round(message.projectId);
+    }
+    if (message.projectProcessId !== undefined) {
+      obj.projectProcessId = Math.round(message.projectProcessId);
     }
     if (message.isActive !== undefined) {
       obj.isActive = message.isActive;
@@ -2889,6 +2904,7 @@ export const UpdateEpisodeProcessActiveBatchRequest = {
   ): UpdateEpisodeProcessActiveBatchRequest {
     const message = createBaseUpdateEpisodeProcessActiveBatchRequest();
     message.projectId = object.projectId ?? 0;
+    message.projectProcessId = object.projectProcessId ?? 0;
     message.isActive = object.isActive ?? false;
     return message;
   },
