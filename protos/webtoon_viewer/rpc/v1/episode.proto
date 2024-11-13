@@ -180,5 +180,7 @@ message ListEpisodeProcessSnapshotRequest {
 }
 
 message ListEpisodeProcessSnapshotResponse {
-	repeated EpisodeSnapshot episode_snapshots = 1;
+    int32 result_total_count = 1;
+    int32 episode_total_count = 2;
+	repeated EpisodeSnapshot episode_snapshots = 3;
 }

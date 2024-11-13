@@ -164,6 +164,8 @@ export interface ListEpisodeProcessSnapshotRequest {
 }
 
 export interface ListEpisodeProcessSnapshotResponse {
+  resultTotalCount: number;
+  episodeTotalCount: number;
   episodeSnapshots: EpisodeSnapshot[];
 }
 
@@ -1311,13 +1313,19 @@ export const ListEpisodeProcessSnapshotRequest = {
 };
 
 function createBaseListEpisodeProcessSnapshotResponse(): ListEpisodeProcessSnapshotResponse {
-  return { episodeSnapshots: [] };
+  return { resultTotalCount: 0, episodeTotalCount: 0, episodeSnapshots: [] };
 }
 
 export const ListEpisodeProcessSnapshotResponse = {
   encode(message: ListEpisodeProcessSnapshotResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.resultTotalCount !== 0) {
+      writer.uint32(8).int32(message.resultTotalCount);
+    }
+    if (message.episodeTotalCount !== 0) {
+      writer.uint32(16).int32(message.episodeTotalCount);
+    }
     for (const v of message.episodeSnapshots) {
-      EpisodeSnapshot.encode(v!, writer.uint32(10).fork()).ldelim();
+      EpisodeSnapshot.encode(v!, writer.uint32(26).fork()).ldelim();
     }
     return writer;
   },
@@ -1330,7 +1338,21 @@ export const ListEpisodeProcessSnapshotResponse = {
       const tag = reader.uint32();
       switch (tag >>> 3) {
         case 1:
-          if (tag !== 10) {
+          if (tag !== 8) {
+            break;
+          }
+
+          message.resultTotalCount = reader.int32();
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.episodeTotalCount = reader.int32();
+          continue;
+        case 3:
+          if (tag !== 26) {
             break;
           }
 
@@ -1347,6 +1369,8 @@ export const ListEpisodeProcessSnapshotResponse = {
 
   fromJSON(object: any): ListEpisodeProcessSnapshotResponse {
     return {
+      resultTotalCount: isSet(object.resultTotalCount) ? globalThis.Number(object.resultTotalCount) : 0,
+      episodeTotalCount: isSet(object.episodeTotalCount) ? globalThis.Number(object.episodeTotalCount) : 0,
       episodeSnapshots: globalThis.Array.isArray(object?.episodeSnapshots)
         ? object.episodeSnapshots.map((e: any) => EpisodeSnapshot.fromJSON(e))
         : [],
@@ -1355,6 +1379,12 @@ export const ListEpisodeProcessSnapshotResponse = {
 
   toJSON(message: ListEpisodeProcessSnapshotResponse): unknown {
     const obj: any = {};
+    if (message.resultTotalCount !== undefined) {
+      obj.resultTotalCount = Math.round(message.resultTotalCount);
+    }
+    if (message.episodeTotalCount !== undefined) {
+      obj.episodeTotalCount = Math.round(message.episodeTotalCount);
+    }
     if (message.episodeSnapshots?.length) {
       obj.episodeSnapshots = message.episodeSnapshots.map((e) => EpisodeSnapshot.toJSON(e));
     }
@@ -1370,6 +1400,8 @@ export const ListEpisodeProcessSnapshotResponse = {
     object: I,
   ): ListEpisodeProcessSnapshotResponse {
     const message = createBaseListEpisodeProcessSnapshotResponse();
+    message.resultTotalCount = object.resultTotalCount ?? 0;
+    message.episodeTotalCount = object.episodeTotalCount ?? 0;
     message.episodeSnapshots = object.episodeSnapshots?.map((e) => EpisodeSnapshot.fromPartial(e)) || [];
     return message;
   },
