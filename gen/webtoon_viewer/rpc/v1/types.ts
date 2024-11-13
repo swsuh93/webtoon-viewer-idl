@@ -217,6 +217,7 @@ export interface EpisodeProcessStatus {
   status: Status;
   feedbackTotalCount: number;
   feedbackTodoCount: number;
+  snapshotCount: number;
 }
 
 export interface EpisodeViewHistory {
@@ -2170,7 +2171,7 @@ export const EpisodeThumbnail = {
 };
 
 function createBaseEpisodeProcessStatus(): EpisodeProcessStatus {
-  return { episodeProcessId: 0, name: "", status: 0, feedbackTotalCount: 0, feedbackTodoCount: 0 };
+  return { episodeProcessId: 0, name: "", status: 0, feedbackTotalCount: 0, feedbackTodoCount: 0, snapshotCount: 0 };
 }
 
 export const EpisodeProcessStatus = {
@@ -2189,6 +2190,9 @@ export const EpisodeProcessStatus = {
     }
     if (message.feedbackTodoCount !== 0) {
       writer.uint32(40).int32(message.feedbackTodoCount);
+    }
+    if (message.snapshotCount !== 0) {
+      writer.uint32(48).int32(message.snapshotCount);
     }
     return writer;
   },
@@ -2235,6 +2239,13 @@ export const EpisodeProcessStatus = {
 
           message.feedbackTodoCount = reader.int32();
           continue;
+        case 6:
+          if (tag !== 48) {
+            break;
+          }
+
+          message.snapshotCount = reader.int32();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -2251,6 +2262,7 @@ export const EpisodeProcessStatus = {
       status: isSet(object.status) ? statusFromJSON(object.status) : 0,
       feedbackTotalCount: isSet(object.feedbackTotalCount) ? globalThis.Number(object.feedbackTotalCount) : 0,
       feedbackTodoCount: isSet(object.feedbackTodoCount) ? globalThis.Number(object.feedbackTodoCount) : 0,
+      snapshotCount: isSet(object.snapshotCount) ? globalThis.Number(object.snapshotCount) : 0,
     };
   },
 
@@ -2271,6 +2283,9 @@ export const EpisodeProcessStatus = {
     if (message.feedbackTodoCount !== undefined) {
       obj.feedbackTodoCount = Math.round(message.feedbackTodoCount);
     }
+    if (message.snapshotCount !== undefined) {
+      obj.snapshotCount = Math.round(message.snapshotCount);
+    }
     return obj;
   },
 
@@ -2284,6 +2299,7 @@ export const EpisodeProcessStatus = {
     message.status = object.status ?? 0;
     message.feedbackTotalCount = object.feedbackTotalCount ?? 0;
     message.feedbackTodoCount = object.feedbackTodoCount ?? 0;
+    message.snapshotCount = object.snapshotCount ?? 0;
     return message;
   },
 };

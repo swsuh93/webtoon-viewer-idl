@@ -172,6 +172,7 @@ message EpisodeProcessStatus {
 
     int32 feedback_total_count = 4;
     int32 feedback_todo_count = 5;
+    int32 snapshot_count = 6;
 }
 
 message EpisodeViewHistory {
