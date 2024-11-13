@@ -113,7 +113,7 @@ service ProjectService {
     // 프로젝트 공정 순서 변경
     rpc UpdateProjectProcessRating(UpdateProjectProcessRatingRequest) returns (ProjectProcess) {
         option (google.api.http) = {
-            patch: "/v1/projects/{project_id}/project-process/{project_process_id}/active"
+            patch: "/v1/projects/{project_id}/project-process/{project_process_id}/rating"
             body: "*"
         };
     };
