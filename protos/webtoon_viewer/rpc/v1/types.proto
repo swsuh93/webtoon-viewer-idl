@@ -573,6 +573,7 @@ message ProjectProcess {
 	bool is_active = 4;
     // 완료된 회차 개수
     optional int32 completed_episode_count = 5;
+    optional int32 total_episode_count = 6;
 }
 
 message EpisodeProcess {

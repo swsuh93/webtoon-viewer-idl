@@ -640,6 +640,7 @@ export interface ProjectProcess {
   isActive: boolean;
   /** 완료된 회차 개수 */
   completedEpisodeCount?: number | undefined;
+  totalEpisodeCount?: number | undefined;
 }
 
 export interface EpisodeProcess {
@@ -7184,7 +7185,14 @@ export const Process = {
 };
 
 function createBaseProjectProcess(): ProjectProcess {
-  return { id: 0, process: undefined, rating: 0, isActive: false, completedEpisodeCount: undefined };
+  return {
+    id: 0,
+    process: undefined,
+    rating: 0,
+    isActive: false,
+    completedEpisodeCount: undefined,
+    totalEpisodeCount: undefined,
+  };
 }
 
 export const ProjectProcess = {
@@ -7203,6 +7211,9 @@ export const ProjectProcess = {
     }
     if (message.completedEpisodeCount !== undefined) {
       writer.uint32(40).int32(message.completedEpisodeCount);
+    }
+    if (message.totalEpisodeCount !== undefined) {
+      writer.uint32(48).int32(message.totalEpisodeCount);
     }
     return writer;
   },
@@ -7249,6 +7260,13 @@ export const ProjectProcess = {
 
           message.completedEpisodeCount = reader.int32();
           continue;
+        case 6:
+          if (tag !== 48) {
+            break;
+          }
+
+          message.totalEpisodeCount = reader.int32();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -7267,6 +7285,7 @@ export const ProjectProcess = {
       completedEpisodeCount: isSet(object.completedEpisodeCount)
         ? globalThis.Number(object.completedEpisodeCount)
         : undefined,
+      totalEpisodeCount: isSet(object.totalEpisodeCount) ? globalThis.Number(object.totalEpisodeCount) : undefined,
     };
   },
 
@@ -7287,6 +7306,9 @@ export const ProjectProcess = {
     if (message.completedEpisodeCount !== undefined) {
       obj.completedEpisodeCount = Math.round(message.completedEpisodeCount);
     }
+    if (message.totalEpisodeCount !== undefined) {
+      obj.totalEpisodeCount = Math.round(message.totalEpisodeCount);
+    }
     return obj;
   },
 
@@ -7302,6 +7324,7 @@ export const ProjectProcess = {
     message.rating = object.rating ?? 0;
     message.isActive = object.isActive ?? false;
     message.completedEpisodeCount = object.completedEpisodeCount ?? undefined;
+    message.totalEpisodeCount = object.totalEpisodeCount ?? undefined;
     return message;
   },
 };
