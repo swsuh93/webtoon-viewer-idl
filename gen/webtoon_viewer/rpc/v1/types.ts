@@ -13,9 +13,6 @@ import {
   CategoryType,
   categoryTypeFromJSON,
   categoryTypeToJSON,
-  CommentTarget,
-  commentTargetFromJSON,
-  commentTargetToJSON,
   FeedbackAreaShape,
   feedbackAreaShapeFromJSON,
   feedbackAreaShapeToJSON,
@@ -25,9 +22,6 @@ import {
   FeedbackStatus,
   feedbackStatusFromJSON,
   feedbackStatusToJSON,
-  FeedbackTargetTable,
-  feedbackTargetTableFromJSON,
-  feedbackTargetTableToJSON,
   FunctionLocation,
   functionLocationFromJSON,
   functionLocationToJSON,
@@ -49,6 +43,9 @@ import {
   Status,
   statusFromJSON,
   statusToJSON,
+  TargetTable,
+  targetTableFromJSON,
+  targetTableToJSON,
   UserStatus,
   userStatusFromJSON,
   userStatusToJSON,
@@ -454,12 +451,12 @@ export interface FeedbackDrawing {
 
 /** Feedback 타겟 정보 */
 export interface FeedbackTarget {
-  targetTable: FeedbackTargetTable;
+  targetTable: TargetTable;
   targetId: number;
 }
 
 export interface FeedbackTargetDetail {
-  targetTable: FeedbackTargetTable;
+  targetTable: TargetTable;
   targetId: number;
   project?: Project | undefined;
   episode?: Episode | undefined;
@@ -510,7 +507,7 @@ export interface PostFile {
 export interface Comment {
   id: number;
   writer: User | undefined;
-  target: CommentTarget;
+  targetTable: TargetTable;
   targetId: number;
   parentCommentId?: number | undefined;
   message: string;
@@ -4551,7 +4548,7 @@ export const FeedbackTarget = {
 
   fromJSON(object: any): FeedbackTarget {
     return {
-      targetTable: isSet(object.targetTable) ? feedbackTargetTableFromJSON(object.targetTable) : 0,
+      targetTable: isSet(object.targetTable) ? targetTableFromJSON(object.targetTable) : 0,
       targetId: isSet(object.targetId) ? globalThis.Number(object.targetId) : 0,
     };
   },
@@ -4559,7 +4556,7 @@ export const FeedbackTarget = {
   toJSON(message: FeedbackTarget): unknown {
     const obj: any = {};
     if (message.targetTable !== undefined) {
-      obj.targetTable = feedbackTargetTableToJSON(message.targetTable);
+      obj.targetTable = targetTableToJSON(message.targetTable);
     }
     if (message.targetId !== undefined) {
       obj.targetId = Math.round(message.targetId);
@@ -4683,7 +4680,7 @@ export const FeedbackTargetDetail = {
 
   fromJSON(object: any): FeedbackTargetDetail {
     return {
-      targetTable: isSet(object.targetTable) ? feedbackTargetTableFromJSON(object.targetTable) : 0,
+      targetTable: isSet(object.targetTable) ? targetTableFromJSON(object.targetTable) : 0,
       targetId: isSet(object.targetId) ? globalThis.Number(object.targetId) : 0,
       project: isSet(object.project) ? Project.fromJSON(object.project) : undefined,
       episode: isSet(object.episode) ? Episode.fromJSON(object.episode) : undefined,
@@ -4698,7 +4695,7 @@ export const FeedbackTargetDetail = {
   toJSON(message: FeedbackTargetDetail): unknown {
     const obj: any = {};
     if (message.targetTable !== undefined) {
-      obj.targetTable = feedbackTargetTableToJSON(message.targetTable);
+      obj.targetTable = targetTableToJSON(message.targetTable);
     }
     if (message.targetId !== undefined) {
       obj.targetId = Math.round(message.targetId);
@@ -5289,7 +5286,7 @@ function createBaseComment(): Comment {
   return {
     id: 0,
     writer: undefined,
-    target: 0,
+    targetTable: 0,
     targetId: 0,
     parentCommentId: undefined,
     message: "",
@@ -5305,8 +5302,8 @@ export const Comment = {
     if (message.writer !== undefined) {
       User.encode(message.writer, writer.uint32(18).fork()).ldelim();
     }
-    if (message.target !== 0) {
-      writer.uint32(24).int32(message.target);
+    if (message.targetTable !== 0) {
+      writer.uint32(24).int32(message.targetTable);
     }
     if (message.targetId !== 0) {
       writer.uint32(32).int64(message.targetId);
@@ -5349,7 +5346,7 @@ export const Comment = {
             break;
           }
 
-          message.target = reader.int32() as any;
+          message.targetTable = reader.int32() as any;
           continue;
         case 4:
           if (tag !== 32) {
@@ -5392,7 +5389,7 @@ export const Comment = {
     return {
       id: isSet(object.id) ? globalThis.Number(object.id) : 0,
       writer: isSet(object.writer) ? User.fromJSON(object.writer) : undefined,
-      target: isSet(object.target) ? commentTargetFromJSON(object.target) : 0,
+      targetTable: isSet(object.targetTable) ? targetTableFromJSON(object.targetTable) : 0,
       targetId: isSet(object.targetId) ? globalThis.Number(object.targetId) : 0,
       parentCommentId: isSet(object.parentCommentId) ? globalThis.Number(object.parentCommentId) : undefined,
       message: isSet(object.message) ? globalThis.String(object.message) : "",
@@ -5408,8 +5405,8 @@ export const Comment = {
     if (message.writer !== undefined) {
       obj.writer = User.toJSON(message.writer);
     }
-    if (message.target !== undefined) {
-      obj.target = commentTargetToJSON(message.target);
+    if (message.targetTable !== undefined) {
+      obj.targetTable = targetTableToJSON(message.targetTable);
     }
     if (message.targetId !== undefined) {
       obj.targetId = Math.round(message.targetId);
@@ -5435,7 +5432,7 @@ export const Comment = {
     message.writer = (object.writer !== undefined && object.writer !== null)
       ? User.fromPartial(object.writer)
       : undefined;
-    message.target = object.target ?? 0;
+    message.targetTable = object.targetTable ?? 0;
     message.targetId = object.targetId ?? 0;
     message.parentCommentId = object.parentCommentId ?? undefined;
     message.message = object.message ?? "";

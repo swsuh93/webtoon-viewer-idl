@@ -177,28 +177,34 @@ export function feedbackDrawingTypeToJSON(object: FeedbackDrawingType): number {
   }
 }
 
-export enum FeedbackTargetTable {
-  PAGE_PROCESS_OUTPUT = 0,
+export enum TargetTable {
+  TARGET_TABLE_PAGE_PROCESS_OUTPUT = 0,
+  TARGET_TABLE_POST = 1,
   UNRECOGNIZED = -1,
 }
 
-export function feedbackTargetTableFromJSON(object: any): FeedbackTargetTable {
+export function targetTableFromJSON(object: any): TargetTable {
   switch (object) {
     case 0:
-    case "PAGE_PROCESS_OUTPUT":
-      return FeedbackTargetTable.PAGE_PROCESS_OUTPUT;
+    case "TARGET_TABLE_PAGE_PROCESS_OUTPUT":
+      return TargetTable.TARGET_TABLE_PAGE_PROCESS_OUTPUT;
+    case 1:
+    case "TARGET_TABLE_POST":
+      return TargetTable.TARGET_TABLE_POST;
     case -1:
     case "UNRECOGNIZED":
     default:
-      return FeedbackTargetTable.UNRECOGNIZED;
+      return TargetTable.UNRECOGNIZED;
   }
 }
 
-export function feedbackTargetTableToJSON(object: FeedbackTargetTable): number {
+export function targetTableToJSON(object: TargetTable): number {
   switch (object) {
-    case FeedbackTargetTable.PAGE_PROCESS_OUTPUT:
+    case TargetTable.TARGET_TABLE_PAGE_PROCESS_OUTPUT:
       return 0;
-    case FeedbackTargetTable.UNRECOGNIZED:
+    case TargetTable.TARGET_TABLE_POST:
+      return 1;
+    case TargetTable.UNRECOGNIZED:
     default:
       return -1;
   }
@@ -265,33 +271,6 @@ export function categoryTypeToJSON(object: CategoryType): number {
     case CategoryType.CATEGORY_TYPE_POST:
       return 0;
     case CategoryType.UNRECOGNIZED:
-    default:
-      return -1;
-  }
-}
-
-export enum CommentTarget {
-  COMMENT_TARGET_POST = 0,
-  UNRECOGNIZED = -1,
-}
-
-export function commentTargetFromJSON(object: any): CommentTarget {
-  switch (object) {
-    case 0:
-    case "COMMENT_TARGET_POST":
-      return CommentTarget.COMMENT_TARGET_POST;
-    case -1:
-    case "UNRECOGNIZED":
-    default:
-      return CommentTarget.UNRECOGNIZED;
-  }
-}
-
-export function commentTargetToJSON(object: CommentTarget): number {
-  switch (object) {
-    case CommentTarget.COMMENT_TARGET_POST:
-      return 0;
-    case CommentTarget.UNRECOGNIZED:
     default:
       return -1;
   }

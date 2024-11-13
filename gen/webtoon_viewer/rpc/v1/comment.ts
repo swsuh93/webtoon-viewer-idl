@@ -8,11 +8,11 @@
 import Long from "long";
 import _m0 from "protobufjs/minimal";
 import { Empty } from "../../../google/protobuf/empty";
-import { CommentTarget, commentTargetFromJSON, commentTargetToJSON } from "./enum";
+import { TargetTable, targetTableFromJSON, targetTableToJSON } from "./enum";
 import { Comment } from "./types";
 
 export interface CreateCommentRequest {
-  target: CommentTarget;
+  targetTable: TargetTable;
   targetId: number;
   parentCommentId?: number | undefined;
   message: string;
@@ -29,7 +29,7 @@ export interface UpdateCommentRequest {
 
 export interface ListCommentsRequest {
   /** Comment Target으로 조회 */
-  target: CommentTarget;
+  targetTable: TargetTable;
   /** target id */
   targetId: number;
   /** 상위 댓글아이디로 조회하는 경우, 없으면 전체 */
@@ -50,13 +50,13 @@ export interface ListCommentsResponse {
 }
 
 function createBaseCreateCommentRequest(): CreateCommentRequest {
-  return { target: 0, targetId: 0, parentCommentId: undefined, message: "" };
+  return { targetTable: 0, targetId: 0, parentCommentId: undefined, message: "" };
 }
 
 export const CreateCommentRequest = {
   encode(message: CreateCommentRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.target !== 0) {
-      writer.uint32(8).int32(message.target);
+    if (message.targetTable !== 0) {
+      writer.uint32(8).int32(message.targetTable);
     }
     if (message.targetId !== 0) {
       writer.uint32(16).int64(message.targetId);
@@ -82,7 +82,7 @@ export const CreateCommentRequest = {
             break;
           }
 
-          message.target = reader.int32() as any;
+          message.targetTable = reader.int32() as any;
           continue;
         case 2:
           if (tag !== 16) {
@@ -116,7 +116,7 @@ export const CreateCommentRequest = {
 
   fromJSON(object: any): CreateCommentRequest {
     return {
-      target: isSet(object.target) ? commentTargetFromJSON(object.target) : 0,
+      targetTable: isSet(object.targetTable) ? targetTableFromJSON(object.targetTable) : 0,
       targetId: isSet(object.targetId) ? globalThis.Number(object.targetId) : 0,
       parentCommentId: isSet(object.parentCommentId) ? globalThis.Number(object.parentCommentId) : undefined,
       message: isSet(object.message) ? globalThis.String(object.message) : "",
@@ -125,8 +125,8 @@ export const CreateCommentRequest = {
 
   toJSON(message: CreateCommentRequest): unknown {
     const obj: any = {};
-    if (message.target !== undefined) {
-      obj.target = commentTargetToJSON(message.target);
+    if (message.targetTable !== undefined) {
+      obj.targetTable = targetTableToJSON(message.targetTable);
     }
     if (message.targetId !== undefined) {
       obj.targetId = Math.round(message.targetId);
@@ -145,7 +145,7 @@ export const CreateCommentRequest = {
   },
   fromPartial<I extends Exact<DeepPartial<CreateCommentRequest>, I>>(object: I): CreateCommentRequest {
     const message = createBaseCreateCommentRequest();
-    message.target = object.target ?? 0;
+    message.targetTable = object.targetTable ?? 0;
     message.targetId = object.targetId ?? 0;
     message.parentCommentId = object.parentCommentId ?? undefined;
     message.message = object.message ?? "";
@@ -285,13 +285,13 @@ export const UpdateCommentRequest = {
 };
 
 function createBaseListCommentsRequest(): ListCommentsRequest {
-  return { target: 0, targetId: 0, parentCommentId: undefined, skip: 0, limit: 0 };
+  return { targetTable: 0, targetId: 0, parentCommentId: undefined, skip: 0, limit: 0 };
 }
 
 export const ListCommentsRequest = {
   encode(message: ListCommentsRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.target !== 0) {
-      writer.uint32(8).int32(message.target);
+    if (message.targetTable !== 0) {
+      writer.uint32(8).int32(message.targetTable);
     }
     if (message.targetId !== 0) {
       writer.uint32(16).int64(message.targetId);
@@ -320,7 +320,7 @@ export const ListCommentsRequest = {
             break;
           }
 
-          message.target = reader.int32() as any;
+          message.targetTable = reader.int32() as any;
           continue;
         case 2:
           if (tag !== 16) {
@@ -361,7 +361,7 @@ export const ListCommentsRequest = {
 
   fromJSON(object: any): ListCommentsRequest {
     return {
-      target: isSet(object.target) ? commentTargetFromJSON(object.target) : 0,
+      targetTable: isSet(object.targetTable) ? targetTableFromJSON(object.targetTable) : 0,
       targetId: isSet(object.targetId) ? globalThis.Number(object.targetId) : 0,
       parentCommentId: isSet(object.parentCommentId) ? globalThis.Number(object.parentCommentId) : undefined,
       skip: isSet(object.skip) ? globalThis.Number(object.skip) : 0,
@@ -371,8 +371,8 @@ export const ListCommentsRequest = {
 
   toJSON(message: ListCommentsRequest): unknown {
     const obj: any = {};
-    if (message.target !== undefined) {
-      obj.target = commentTargetToJSON(message.target);
+    if (message.targetTable !== undefined) {
+      obj.targetTable = targetTableToJSON(message.targetTable);
     }
     if (message.targetId !== undefined) {
       obj.targetId = Math.round(message.targetId);
@@ -394,7 +394,7 @@ export const ListCommentsRequest = {
   },
   fromPartial<I extends Exact<DeepPartial<ListCommentsRequest>, I>>(object: I): ListCommentsRequest {
     const message = createBaseListCommentsRequest();
-    message.target = object.target ?? 0;
+    message.targetTable = object.targetTable ?? 0;
     message.targetId = object.targetId ?? 0;
     message.parentCommentId = object.parentCommentId ?? undefined;
     message.skip = object.skip ?? 0;
