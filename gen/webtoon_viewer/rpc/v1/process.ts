@@ -7,6 +7,7 @@
 /* eslint-disable */
 import Long from "long";
 import _m0 from "protobufjs/minimal";
+import { ProcessTemplateTarget, processTemplateTargetFromJSON, processTemplateTargetToJSON } from "./enum";
 import { Process, ProcessTemplate } from "./types";
 
 export interface ListProcessesRequest {
@@ -31,6 +32,24 @@ export interface CreateProcessRequest {
 
 export interface GetProcessTemplateRequest {
   processTemplateId: number;
+}
+
+export interface ListProcessTemplatesRequest {
+  name?: string | undefined;
+  target?: ProcessTemplateTarget | undefined;
+  targetId?: number | undefined;
+  isDefault?:
+    | boolean
+    | undefined;
+  /** 리스트 호출시 시작 인덱스 (Parameter) */
+  skip: number;
+  /** 한번에 요청하는 최대 개수 (Parameter) */
+  limit: number;
+}
+
+export interface ListProcessTemplatesResponse {
+  totalCount: number;
+  processTemplates: ProcessTemplate[];
 }
 
 function createBaseListProcessesRequest(): ListProcessesRequest {
@@ -329,6 +348,216 @@ export const GetProcessTemplateRequest = {
   },
 };
 
+function createBaseListProcessTemplatesRequest(): ListProcessTemplatesRequest {
+  return { name: undefined, target: undefined, targetId: undefined, isDefault: undefined, skip: 0, limit: 0 };
+}
+
+export const ListProcessTemplatesRequest = {
+  encode(message: ListProcessTemplatesRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.name !== undefined) {
+      writer.uint32(10).string(message.name);
+    }
+    if (message.target !== undefined) {
+      writer.uint32(16).int32(message.target);
+    }
+    if (message.targetId !== undefined) {
+      writer.uint32(24).int64(message.targetId);
+    }
+    if (message.isDefault !== undefined) {
+      writer.uint32(32).bool(message.isDefault);
+    }
+    if (message.skip !== 0) {
+      writer.uint32(88).int32(message.skip);
+    }
+    if (message.limit !== 0) {
+      writer.uint32(96).int32(message.limit);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): ListProcessTemplatesRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseListProcessTemplatesRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.name = reader.string();
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.target = reader.int32() as any;
+          continue;
+        case 3:
+          if (tag !== 24) {
+            break;
+          }
+
+          message.targetId = longToNumber(reader.int64() as Long);
+          continue;
+        case 4:
+          if (tag !== 32) {
+            break;
+          }
+
+          message.isDefault = reader.bool();
+          continue;
+        case 11:
+          if (tag !== 88) {
+            break;
+          }
+
+          message.skip = reader.int32();
+          continue;
+        case 12:
+          if (tag !== 96) {
+            break;
+          }
+
+          message.limit = reader.int32();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ListProcessTemplatesRequest {
+    return {
+      name: isSet(object.name) ? globalThis.String(object.name) : undefined,
+      target: isSet(object.target) ? processTemplateTargetFromJSON(object.target) : undefined,
+      targetId: isSet(object.targetId) ? globalThis.Number(object.targetId) : undefined,
+      isDefault: isSet(object.isDefault) ? globalThis.Boolean(object.isDefault) : undefined,
+      skip: isSet(object.skip) ? globalThis.Number(object.skip) : 0,
+      limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
+    };
+  },
+
+  toJSON(message: ListProcessTemplatesRequest): unknown {
+    const obj: any = {};
+    if (message.name !== undefined) {
+      obj.name = message.name;
+    }
+    if (message.target !== undefined) {
+      obj.target = processTemplateTargetToJSON(message.target);
+    }
+    if (message.targetId !== undefined) {
+      obj.targetId = Math.round(message.targetId);
+    }
+    if (message.isDefault !== undefined) {
+      obj.isDefault = message.isDefault;
+    }
+    if (message.skip !== undefined) {
+      obj.skip = Math.round(message.skip);
+    }
+    if (message.limit !== undefined) {
+      obj.limit = Math.round(message.limit);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ListProcessTemplatesRequest>, I>>(base?: I): ListProcessTemplatesRequest {
+    return ListProcessTemplatesRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ListProcessTemplatesRequest>, I>>(object: I): ListProcessTemplatesRequest {
+    const message = createBaseListProcessTemplatesRequest();
+    message.name = object.name ?? undefined;
+    message.target = object.target ?? undefined;
+    message.targetId = object.targetId ?? undefined;
+    message.isDefault = object.isDefault ?? undefined;
+    message.skip = object.skip ?? 0;
+    message.limit = object.limit ?? 0;
+    return message;
+  },
+};
+
+function createBaseListProcessTemplatesResponse(): ListProcessTemplatesResponse {
+  return { totalCount: 0, processTemplates: [] };
+}
+
+export const ListProcessTemplatesResponse = {
+  encode(message: ListProcessTemplatesResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.totalCount !== 0) {
+      writer.uint32(8).int32(message.totalCount);
+    }
+    for (const v of message.processTemplates) {
+      ProcessTemplate.encode(v!, writer.uint32(18).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): ListProcessTemplatesResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseListProcessTemplatesResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.totalCount = reader.int32();
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.processTemplates.push(ProcessTemplate.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ListProcessTemplatesResponse {
+    return {
+      totalCount: isSet(object.totalCount) ? globalThis.Number(object.totalCount) : 0,
+      processTemplates: globalThis.Array.isArray(object?.processTemplates)
+        ? object.processTemplates.map((e: any) => ProcessTemplate.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: ListProcessTemplatesResponse): unknown {
+    const obj: any = {};
+    if (message.totalCount !== undefined) {
+      obj.totalCount = Math.round(message.totalCount);
+    }
+    if (message.processTemplates?.length) {
+      obj.processTemplates = message.processTemplates.map((e) => ProcessTemplate.toJSON(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ListProcessTemplatesResponse>, I>>(base?: I): ListProcessTemplatesResponse {
+    return ListProcessTemplatesResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ListProcessTemplatesResponse>, I>>(object: I): ListProcessTemplatesResponse {
+    const message = createBaseListProcessTemplatesResponse();
+    message.totalCount = object.totalCount ?? 0;
+    message.processTemplates = object.processTemplates?.map((e) => ProcessTemplate.fromPartial(e)) || [];
+    return message;
+  },
+};
+
 export interface ProcessService {
   /** Process 리스트 조회 */
   ListProcesses(request: ListProcessesRequest): Promise<ListProcessesResponse>;
@@ -336,6 +565,7 @@ export interface ProcessService {
   CreateProcess(request: CreateProcessRequest): Promise<Process>;
   /** Process Template 조회 */
   GetProcessTemplate(request: GetProcessTemplateRequest): Promise<ProcessTemplate>;
+  ListProcessTemplates(request: ListProcessTemplatesRequest): Promise<ListProcessTemplatesResponse>;
 }
 
 export const ProcessServiceServiceName = "webtoon_viewer.rpc.v1.ProcessService";
@@ -348,6 +578,7 @@ export class ProcessServiceClientImpl implements ProcessService {
     this.ListProcesses = this.ListProcesses.bind(this);
     this.CreateProcess = this.CreateProcess.bind(this);
     this.GetProcessTemplate = this.GetProcessTemplate.bind(this);
+    this.ListProcessTemplates = this.ListProcessTemplates.bind(this);
   }
   ListProcesses(request: ListProcessesRequest): Promise<ListProcessesResponse> {
     const data = ListProcessesRequest.encode(request).finish();
@@ -365,6 +596,12 @@ export class ProcessServiceClientImpl implements ProcessService {
     const data = GetProcessTemplateRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "GetProcessTemplate", data);
     return promise.then((data) => ProcessTemplate.decode(_m0.Reader.create(data)));
+  }
+
+  ListProcessTemplates(request: ListProcessTemplatesRequest): Promise<ListProcessTemplatesResponse> {
+    const data = ListProcessTemplatesRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "ListProcessTemplates", data);
+    return promise.then((data) => ListProcessTemplatesResponse.decode(_m0.Reader.create(data)));
   }
 }
 
