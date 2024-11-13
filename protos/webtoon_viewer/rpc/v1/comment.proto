@@ -41,7 +41,7 @@ service CommentService {
 }
 
 message CreateCommentRequest {
-    CommentTarget target = 1;
+    TargetTable target_table = 1;
     int64 target_id = 2;
     optional int64 parent_comment_id = 3;
     string message = 4;
@@ -58,7 +58,7 @@ message UpdateCommentRequest {
 
 message ListCommentsRequest {
     // Comment Target으로 조회
-    CommentTarget target = 1;
+    TargetTable target_table = 1;
     // target id
     int64 target_id = 2;
     // 상위 댓글아이디로 조회하는 경우, 없으면 전체

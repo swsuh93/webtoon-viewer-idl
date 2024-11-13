@@ -27,8 +27,9 @@ enum FeedbackDrawingType {
     EXCALIDRAW = 0;
 }
 
-enum FeedbackTargetTable {
-    PAGE_PROCESS_OUTPUT = 0;
+enum TargetTable {
+    TARGET_TABLE_PAGE_PROCESS_OUTPUT = 0;
+    TARGET_TABLE_POST = 1;
 }
 
 enum PostSearchTarget {
@@ -41,9 +42,6 @@ enum CategoryType {
     CATEGORY_TYPE_POST = 0;
 }
 
-enum CommentTarget {
-    COMMENT_TARGET_POST = 0;
-}
 
 enum ProjectHistoryTarget {
 	PROJECT_HISTORY_TARGET_UNSPECIFIED = 0;

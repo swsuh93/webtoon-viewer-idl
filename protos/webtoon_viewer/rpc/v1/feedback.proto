@@ -55,7 +55,7 @@ service FeedbackService {
 }
 
 message CreateFeedbackRequest {
-    FeedbackTargetTable target_table = 1;
+    TargetTable target_table = 1;
     int64 target_id = 2;
     string message = 3;
     FeedbackAreaShape shape = 4;
@@ -84,7 +84,7 @@ message UpdateFeedbackStatusRequest {
 }
 
 message ListFeedbacksByTargetRequest {
-    FeedbackTargetTable target_table = 1;
+    TargetTable target_table = 1;
     int64 target_id = 2;
     optional int64 creator_id = 3;
     optional FeedbackStatus status = 4;

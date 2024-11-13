@@ -386,11 +386,11 @@ message FeedbackDrawing {
 
 // Feedback 타겟 정보
 message FeedbackTarget {
-    FeedbackTargetTable target_table = 1;
+    TargetTable target_table = 1;
     int64 target_id = 2;
 
     message Detail {
-        FeedbackTargetTable target_table = 1;
+        TargetTable target_table = 1;
         int64 target_id = 2;
         optional Project project = 3;
         optional Episode episode = 4;
@@ -442,7 +442,7 @@ message PostFile {
 message Comment {
     int64 id = 1;
     User writer = 2;
-    CommentTarget target = 3;
+    TargetTable target_table = 3;
     int64 target_id = 4;
     optional int64 parent_comment_id = 5;
     string message = 6;
