@@ -52,7 +52,7 @@ message GetProjectUiStatusResponse {
     UiStatus update_project = 1;
     UiStatus delete_project = 2;
     UiStatus read_project_activity = 3;
-    UiStatus read_project_memeber = 4;
+    UiStatus read_project_member = 4;
     UiStatus create_project_member = 5;
     UiStatus update_project_member_role = 6;
     UiStatus create_update_episode = 7;

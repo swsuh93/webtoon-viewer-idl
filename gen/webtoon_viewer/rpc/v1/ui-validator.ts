@@ -31,7 +31,7 @@ export interface GetProjectUiStatusResponse {
   updateProject: UiStatus;
   deleteProject: UiStatus;
   readProjectActivity: UiStatus;
-  readProjectMemeber: UiStatus;
+  readProjectMember: UiStatus;
   createProjectMember: UiStatus;
   updateProjectMemberRole: UiStatus;
   createUpdateEpisode: UiStatus;
@@ -307,7 +307,7 @@ function createBaseGetProjectUiStatusResponse(): GetProjectUiStatusResponse {
     updateProject: 0,
     deleteProject: 0,
     readProjectActivity: 0,
-    readProjectMemeber: 0,
+    readProjectMember: 0,
     createProjectMember: 0,
     updateProjectMemberRole: 0,
     createUpdateEpisode: 0,
@@ -326,8 +326,8 @@ export const GetProjectUiStatusResponse = {
     if (message.readProjectActivity !== 0) {
       writer.uint32(24).int32(message.readProjectActivity);
     }
-    if (message.readProjectMemeber !== 0) {
-      writer.uint32(32).int32(message.readProjectMemeber);
+    if (message.readProjectMember !== 0) {
+      writer.uint32(32).int32(message.readProjectMember);
     }
     if (message.createProjectMember !== 0) {
       writer.uint32(40).int32(message.createProjectMember);
@@ -377,7 +377,7 @@ export const GetProjectUiStatusResponse = {
             break;
           }
 
-          message.readProjectMemeber = reader.int32() as any;
+          message.readProjectMember = reader.int32() as any;
           continue;
         case 5:
           if (tag !== 40) {
@@ -421,7 +421,7 @@ export const GetProjectUiStatusResponse = {
       updateProject: isSet(object.updateProject) ? uiStatusFromJSON(object.updateProject) : 0,
       deleteProject: isSet(object.deleteProject) ? uiStatusFromJSON(object.deleteProject) : 0,
       readProjectActivity: isSet(object.readProjectActivity) ? uiStatusFromJSON(object.readProjectActivity) : 0,
-      readProjectMemeber: isSet(object.readProjectMemeber) ? uiStatusFromJSON(object.readProjectMemeber) : 0,
+      readProjectMember: isSet(object.readProjectMember) ? uiStatusFromJSON(object.readProjectMember) : 0,
       createProjectMember: isSet(object.createProjectMember) ? uiStatusFromJSON(object.createProjectMember) : 0,
       updateProjectMemberRole: isSet(object.updateProjectMemberRole)
         ? uiStatusFromJSON(object.updateProjectMemberRole)
@@ -442,8 +442,8 @@ export const GetProjectUiStatusResponse = {
     if (message.readProjectActivity !== undefined) {
       obj.readProjectActivity = uiStatusToJSON(message.readProjectActivity);
     }
-    if (message.readProjectMemeber !== undefined) {
-      obj.readProjectMemeber = uiStatusToJSON(message.readProjectMemeber);
+    if (message.readProjectMember !== undefined) {
+      obj.readProjectMember = uiStatusToJSON(message.readProjectMember);
     }
     if (message.createProjectMember !== undefined) {
       obj.createProjectMember = uiStatusToJSON(message.createProjectMember);
@@ -468,7 +468,7 @@ export const GetProjectUiStatusResponse = {
     message.updateProject = object.updateProject ?? 0;
     message.deleteProject = object.deleteProject ?? 0;
     message.readProjectActivity = object.readProjectActivity ?? 0;
-    message.readProjectMemeber = object.readProjectMemeber ?? 0;
+    message.readProjectMember = object.readProjectMember ?? 0;
     message.createProjectMember = object.createProjectMember ?? 0;
     message.updateProjectMemberRole = object.updateProjectMemberRole ?? 0;
     message.createUpdateEpisode = object.createUpdateEpisode ?? 0;
