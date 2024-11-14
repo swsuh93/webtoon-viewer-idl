@@ -6,8 +6,8 @@ import "google/api/annotations.proto";
 import "webtoon_viewer/rpc/v1/types.proto";
 import "webtoon_viewer/rpc/v1/enum.proto";
 
-
 service UiValidatorService {
+
     // 스튜디오 UI 조회
     rpc GetStudioUiStatus(GetStudioUiStatusRequest) returns (GetStudioUiStatusResponse) {
         option (google.api.http) = {
@@ -39,8 +39,8 @@ message GetStudioUiStatusResponse {
     UiStatus update_studio = 1;
     UiStatus create_project = 2;
     UiStatus read_studio_memeber = 3;
-    UiStatus create_studio_memeber = 4;
-    UiStatus update_studio_memeber_role = 5;
+    UiStatus create_studio_member = 4;
+    UiStatus update_studio_member_role = 5;
 }
 
 message GetProjectUiStatusRequest {
@@ -53,8 +53,8 @@ message GetProjectUiStatusResponse {
     UiStatus delete_project = 2;
     UiStatus read_project_activity = 3;
     UiStatus read_project_memeber = 4;
-    UiStatus create_project_memeber = 5;
-    UiStatus update_project_memeber_role = 6;
+    UiStatus create_project_member = 5;
+    UiStatus update_project_member_role = 6;
     UiStatus create_update_episode = 7;
     UiStatus delete_episode = 8;
 }

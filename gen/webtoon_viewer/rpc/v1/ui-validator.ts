@@ -18,8 +18,8 @@ export interface GetStudioUiStatusResponse {
   updateStudio: UiStatus;
   createProject: UiStatus;
   readStudioMemeber: UiStatus;
-  createStudioMemeber: UiStatus;
-  updateStudioMemeberRole: UiStatus;
+  createStudioMember: UiStatus;
+  updateStudioMemberRole: UiStatus;
 }
 
 export interface GetProjectUiStatusRequest {
@@ -32,8 +32,8 @@ export interface GetProjectUiStatusResponse {
   deleteProject: UiStatus;
   readProjectActivity: UiStatus;
   readProjectMemeber: UiStatus;
-  createProjectMemeber: UiStatus;
-  updateProjectMemeberRole: UiStatus;
+  createProjectMember: UiStatus;
+  updateProjectMemberRole: UiStatus;
   createUpdateEpisode: UiStatus;
   deleteEpisode: UiStatus;
 }
@@ -125,13 +125,7 @@ export const GetStudioUiStatusRequest = {
 };
 
 function createBaseGetStudioUiStatusResponse(): GetStudioUiStatusResponse {
-  return {
-    updateStudio: 0,
-    createProject: 0,
-    readStudioMemeber: 0,
-    createStudioMemeber: 0,
-    updateStudioMemeberRole: 0,
-  };
+  return { updateStudio: 0, createProject: 0, readStudioMemeber: 0, createStudioMember: 0, updateStudioMemberRole: 0 };
 }
 
 export const GetStudioUiStatusResponse = {
@@ -145,11 +139,11 @@ export const GetStudioUiStatusResponse = {
     if (message.readStudioMemeber !== 0) {
       writer.uint32(24).int32(message.readStudioMemeber);
     }
-    if (message.createStudioMemeber !== 0) {
-      writer.uint32(32).int32(message.createStudioMemeber);
+    if (message.createStudioMember !== 0) {
+      writer.uint32(32).int32(message.createStudioMember);
     }
-    if (message.updateStudioMemeberRole !== 0) {
-      writer.uint32(40).int32(message.updateStudioMemeberRole);
+    if (message.updateStudioMemberRole !== 0) {
+      writer.uint32(40).int32(message.updateStudioMemberRole);
     }
     return writer;
   },
@@ -187,14 +181,14 @@ export const GetStudioUiStatusResponse = {
             break;
           }
 
-          message.createStudioMemeber = reader.int32() as any;
+          message.createStudioMember = reader.int32() as any;
           continue;
         case 5:
           if (tag !== 40) {
             break;
           }
 
-          message.updateStudioMemeberRole = reader.int32() as any;
+          message.updateStudioMemberRole = reader.int32() as any;
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -210,9 +204,9 @@ export const GetStudioUiStatusResponse = {
       updateStudio: isSet(object.updateStudio) ? uiStatusFromJSON(object.updateStudio) : 0,
       createProject: isSet(object.createProject) ? uiStatusFromJSON(object.createProject) : 0,
       readStudioMemeber: isSet(object.readStudioMemeber) ? uiStatusFromJSON(object.readStudioMemeber) : 0,
-      createStudioMemeber: isSet(object.createStudioMemeber) ? uiStatusFromJSON(object.createStudioMemeber) : 0,
-      updateStudioMemeberRole: isSet(object.updateStudioMemeberRole)
-        ? uiStatusFromJSON(object.updateStudioMemeberRole)
+      createStudioMember: isSet(object.createStudioMember) ? uiStatusFromJSON(object.createStudioMember) : 0,
+      updateStudioMemberRole: isSet(object.updateStudioMemberRole)
+        ? uiStatusFromJSON(object.updateStudioMemberRole)
         : 0,
     };
   },
@@ -228,11 +222,11 @@ export const GetStudioUiStatusResponse = {
     if (message.readStudioMemeber !== undefined) {
       obj.readStudioMemeber = uiStatusToJSON(message.readStudioMemeber);
     }
-    if (message.createStudioMemeber !== undefined) {
-      obj.createStudioMemeber = uiStatusToJSON(message.createStudioMemeber);
+    if (message.createStudioMember !== undefined) {
+      obj.createStudioMember = uiStatusToJSON(message.createStudioMember);
     }
-    if (message.updateStudioMemeberRole !== undefined) {
-      obj.updateStudioMemeberRole = uiStatusToJSON(message.updateStudioMemeberRole);
+    if (message.updateStudioMemberRole !== undefined) {
+      obj.updateStudioMemberRole = uiStatusToJSON(message.updateStudioMemberRole);
     }
     return obj;
   },
@@ -245,8 +239,8 @@ export const GetStudioUiStatusResponse = {
     message.updateStudio = object.updateStudio ?? 0;
     message.createProject = object.createProject ?? 0;
     message.readStudioMemeber = object.readStudioMemeber ?? 0;
-    message.createStudioMemeber = object.createStudioMemeber ?? 0;
-    message.updateStudioMemeberRole = object.updateStudioMemeberRole ?? 0;
+    message.createStudioMember = object.createStudioMember ?? 0;
+    message.updateStudioMemberRole = object.updateStudioMemberRole ?? 0;
     return message;
   },
 };
@@ -314,8 +308,8 @@ function createBaseGetProjectUiStatusResponse(): GetProjectUiStatusResponse {
     deleteProject: 0,
     readProjectActivity: 0,
     readProjectMemeber: 0,
-    createProjectMemeber: 0,
-    updateProjectMemeberRole: 0,
+    createProjectMember: 0,
+    updateProjectMemberRole: 0,
     createUpdateEpisode: 0,
     deleteEpisode: 0,
   };
@@ -335,11 +329,11 @@ export const GetProjectUiStatusResponse = {
     if (message.readProjectMemeber !== 0) {
       writer.uint32(32).int32(message.readProjectMemeber);
     }
-    if (message.createProjectMemeber !== 0) {
-      writer.uint32(40).int32(message.createProjectMemeber);
+    if (message.createProjectMember !== 0) {
+      writer.uint32(40).int32(message.createProjectMember);
     }
-    if (message.updateProjectMemeberRole !== 0) {
-      writer.uint32(48).int32(message.updateProjectMemeberRole);
+    if (message.updateProjectMemberRole !== 0) {
+      writer.uint32(48).int32(message.updateProjectMemberRole);
     }
     if (message.createUpdateEpisode !== 0) {
       writer.uint32(56).int32(message.createUpdateEpisode);
@@ -390,14 +384,14 @@ export const GetProjectUiStatusResponse = {
             break;
           }
 
-          message.createProjectMemeber = reader.int32() as any;
+          message.createProjectMember = reader.int32() as any;
           continue;
         case 6:
           if (tag !== 48) {
             break;
           }
 
-          message.updateProjectMemeberRole = reader.int32() as any;
+          message.updateProjectMemberRole = reader.int32() as any;
           continue;
         case 7:
           if (tag !== 56) {
@@ -428,9 +422,9 @@ export const GetProjectUiStatusResponse = {
       deleteProject: isSet(object.deleteProject) ? uiStatusFromJSON(object.deleteProject) : 0,
       readProjectActivity: isSet(object.readProjectActivity) ? uiStatusFromJSON(object.readProjectActivity) : 0,
       readProjectMemeber: isSet(object.readProjectMemeber) ? uiStatusFromJSON(object.readProjectMemeber) : 0,
-      createProjectMemeber: isSet(object.createProjectMemeber) ? uiStatusFromJSON(object.createProjectMemeber) : 0,
-      updateProjectMemeberRole: isSet(object.updateProjectMemeberRole)
-        ? uiStatusFromJSON(object.updateProjectMemeberRole)
+      createProjectMember: isSet(object.createProjectMember) ? uiStatusFromJSON(object.createProjectMember) : 0,
+      updateProjectMemberRole: isSet(object.updateProjectMemberRole)
+        ? uiStatusFromJSON(object.updateProjectMemberRole)
         : 0,
       createUpdateEpisode: isSet(object.createUpdateEpisode) ? uiStatusFromJSON(object.createUpdateEpisode) : 0,
       deleteEpisode: isSet(object.deleteEpisode) ? uiStatusFromJSON(object.deleteEpisode) : 0,
@@ -451,11 +445,11 @@ export const GetProjectUiStatusResponse = {
     if (message.readProjectMemeber !== undefined) {
       obj.readProjectMemeber = uiStatusToJSON(message.readProjectMemeber);
     }
-    if (message.createProjectMemeber !== undefined) {
-      obj.createProjectMemeber = uiStatusToJSON(message.createProjectMemeber);
+    if (message.createProjectMember !== undefined) {
+      obj.createProjectMember = uiStatusToJSON(message.createProjectMember);
     }
-    if (message.updateProjectMemeberRole !== undefined) {
-      obj.updateProjectMemeberRole = uiStatusToJSON(message.updateProjectMemeberRole);
+    if (message.updateProjectMemberRole !== undefined) {
+      obj.updateProjectMemberRole = uiStatusToJSON(message.updateProjectMemberRole);
     }
     if (message.createUpdateEpisode !== undefined) {
       obj.createUpdateEpisode = uiStatusToJSON(message.createUpdateEpisode);
@@ -475,8 +469,8 @@ export const GetProjectUiStatusResponse = {
     message.deleteProject = object.deleteProject ?? 0;
     message.readProjectActivity = object.readProjectActivity ?? 0;
     message.readProjectMemeber = object.readProjectMemeber ?? 0;
-    message.createProjectMemeber = object.createProjectMemeber ?? 0;
-    message.updateProjectMemeberRole = object.updateProjectMemeberRole ?? 0;
+    message.createProjectMember = object.createProjectMember ?? 0;
+    message.updateProjectMemberRole = object.updateProjectMemberRole ?? 0;
     message.createUpdateEpisode = object.createUpdateEpisode ?? 0;
     message.deleteEpisode = object.deleteEpisode ?? 0;
     return message;
