@@ -80,8 +80,6 @@ message ProcessUiStatus {
     UiStatus create_publish_link = 4;
     UiStatus create_snapshot = 5;
     UiStatus delete_snapshot = 6;
-    UiStatus update_snapshot_status = 7;
-    UiStatus update_page_process = 8;
     UiStatus create_delete_output = 9;
     UiStatus read_feedback = 10;
     UiStatus create_update_delete_feedback = 11;

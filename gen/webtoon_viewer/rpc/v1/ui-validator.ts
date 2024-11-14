@@ -59,8 +59,6 @@ export interface ProcessUiStatus {
   createPublishLink: UiStatus;
   createSnapshot: UiStatus;
   deleteSnapshot: UiStatus;
-  updateSnapshotStatus: UiStatus;
-  updatePageProcess: UiStatus;
   createDeleteOutput: UiStatus;
   readFeedback: UiStatus;
   createUpdateDeleteFeedback: UiStatus;
@@ -687,8 +685,6 @@ function createBaseProcessUiStatus(): ProcessUiStatus {
     createPublishLink: 0,
     createSnapshot: 0,
     deleteSnapshot: 0,
-    updateSnapshotStatus: 0,
-    updatePageProcess: 0,
     createDeleteOutput: 0,
     readFeedback: 0,
     createUpdateDeleteFeedback: 0,
@@ -715,12 +711,6 @@ export const ProcessUiStatus = {
     }
     if (message.deleteSnapshot !== 0) {
       writer.uint32(48).int32(message.deleteSnapshot);
-    }
-    if (message.updateSnapshotStatus !== 0) {
-      writer.uint32(56).int32(message.updateSnapshotStatus);
-    }
-    if (message.updatePageProcess !== 0) {
-      writer.uint32(64).int32(message.updatePageProcess);
     }
     if (message.createDeleteOutput !== 0) {
       writer.uint32(72).int32(message.createDeleteOutput);
@@ -786,20 +776,6 @@ export const ProcessUiStatus = {
 
           message.deleteSnapshot = reader.int32() as any;
           continue;
-        case 7:
-          if (tag !== 56) {
-            break;
-          }
-
-          message.updateSnapshotStatus = reader.int32() as any;
-          continue;
-        case 8:
-          if (tag !== 64) {
-            break;
-          }
-
-          message.updatePageProcess = reader.int32() as any;
-          continue;
         case 9:
           if (tag !== 72) {
             break;
@@ -845,8 +821,6 @@ export const ProcessUiStatus = {
       createPublishLink: isSet(object.createPublishLink) ? uiStatusFromJSON(object.createPublishLink) : 0,
       createSnapshot: isSet(object.createSnapshot) ? uiStatusFromJSON(object.createSnapshot) : 0,
       deleteSnapshot: isSet(object.deleteSnapshot) ? uiStatusFromJSON(object.deleteSnapshot) : 0,
-      updateSnapshotStatus: isSet(object.updateSnapshotStatus) ? uiStatusFromJSON(object.updateSnapshotStatus) : 0,
-      updatePageProcess: isSet(object.updatePageProcess) ? uiStatusFromJSON(object.updatePageProcess) : 0,
       createDeleteOutput: isSet(object.createDeleteOutput) ? uiStatusFromJSON(object.createDeleteOutput) : 0,
       readFeedback: isSet(object.readFeedback) ? uiStatusFromJSON(object.readFeedback) : 0,
       createUpdateDeleteFeedback: isSet(object.createUpdateDeleteFeedback)
@@ -876,12 +850,6 @@ export const ProcessUiStatus = {
     if (message.deleteSnapshot !== undefined) {
       obj.deleteSnapshot = uiStatusToJSON(message.deleteSnapshot);
     }
-    if (message.updateSnapshotStatus !== undefined) {
-      obj.updateSnapshotStatus = uiStatusToJSON(message.updateSnapshotStatus);
-    }
-    if (message.updatePageProcess !== undefined) {
-      obj.updatePageProcess = uiStatusToJSON(message.updatePageProcess);
-    }
     if (message.createDeleteOutput !== undefined) {
       obj.createDeleteOutput = uiStatusToJSON(message.createDeleteOutput);
     }
@@ -908,8 +876,6 @@ export const ProcessUiStatus = {
     message.createPublishLink = object.createPublishLink ?? 0;
     message.createSnapshot = object.createSnapshot ?? 0;
     message.deleteSnapshot = object.deleteSnapshot ?? 0;
-    message.updateSnapshotStatus = object.updateSnapshotStatus ?? 0;
-    message.updatePageProcess = object.updatePageProcess ?? 0;
     message.createDeleteOutput = object.createDeleteOutput ?? 0;
     message.readFeedback = object.readFeedback ?? 0;
     message.createUpdateDeleteFeedback = object.createUpdateDeleteFeedback ?? 0;
