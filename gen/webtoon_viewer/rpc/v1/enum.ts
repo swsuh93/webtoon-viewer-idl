@@ -686,3 +686,48 @@ export function processTemplateTargetToJSON(object: ProcessTemplateTarget): numb
       return -1;
   }
 }
+
+export enum UiStatus {
+  UISTATUS_UNSPECIFIED = 0,
+  UISTATUS_CAN_VIEW_ACTIVE = 1,
+  UISTATUS_CAN_VIEW_INACTIVE = 2,
+  UISTATUS_INACTIVE = 3,
+  UNRECOGNIZED = -1,
+}
+
+export function uiStatusFromJSON(object: any): UiStatus {
+  switch (object) {
+    case 0:
+    case "UISTATUS_UNSPECIFIED":
+      return UiStatus.UISTATUS_UNSPECIFIED;
+    case 1:
+    case "UISTATUS_CAN_VIEW_ACTIVE":
+      return UiStatus.UISTATUS_CAN_VIEW_ACTIVE;
+    case 2:
+    case "UISTATUS_CAN_VIEW_INACTIVE":
+      return UiStatus.UISTATUS_CAN_VIEW_INACTIVE;
+    case 3:
+    case "UISTATUS_INACTIVE":
+      return UiStatus.UISTATUS_INACTIVE;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return UiStatus.UNRECOGNIZED;
+  }
+}
+
+export function uiStatusToJSON(object: UiStatus): number {
+  switch (object) {
+    case UiStatus.UISTATUS_UNSPECIFIED:
+      return 0;
+    case UiStatus.UISTATUS_CAN_VIEW_ACTIVE:
+      return 1;
+    case UiStatus.UISTATUS_CAN_VIEW_INACTIVE:
+      return 2;
+    case UiStatus.UISTATUS_INACTIVE:
+      return 3;
+    case UiStatus.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}
