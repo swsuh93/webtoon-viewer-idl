@@ -62,17 +62,8 @@ export interface UpdateUserSettingRequest {
   userViewerSetting?: UserViewerSetting | undefined;
 }
 
-export interface ListUserByEmailRequest {
+export interface GetUserByEmailRequest {
   email: string;
-  /** 리스트 호출시 시작 인덱스 (파라미터) */
-  skip: number;
-  /** 한번에 요청하는 최대 개수 (파라미터) */
-  limit: number;
-}
-
-export interface ListUserByEmailResponse {
-  totalCount: number;
-  users: User[];
 }
 
 function createBaseCreateUserRequest(): CreateUserRequest {
@@ -667,28 +658,22 @@ export const UpdateUserSettingRequest = {
   },
 };
 
-function createBaseListUserByEmailRequest(): ListUserByEmailRequest {
-  return { email: "", skip: 0, limit: 0 };
+function createBaseGetUserByEmailRequest(): GetUserByEmailRequest {
+  return { email: "" };
 }
 
-export const ListUserByEmailRequest = {
-  encode(message: ListUserByEmailRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+export const GetUserByEmailRequest = {
+  encode(message: GetUserByEmailRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
     if (message.email !== "") {
       writer.uint32(10).string(message.email);
-    }
-    if (message.skip !== 0) {
-      writer.uint32(88).int32(message.skip);
-    }
-    if (message.limit !== 0) {
-      writer.uint32(96).int32(message.limit);
     }
     return writer;
   },
 
-  decode(input: _m0.Reader | Uint8Array, length?: number): ListUserByEmailRequest {
+  decode(input: _m0.Reader | Uint8Array, length?: number): GetUserByEmailRequest {
     const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
     let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseListUserByEmailRequest();
+    const message = createBaseGetUserByEmailRequest();
     while (reader.pos < end) {
       const tag = reader.uint32();
       switch (tag >>> 3) {
@@ -699,20 +684,6 @@ export const ListUserByEmailRequest = {
 
           message.email = reader.string();
           continue;
-        case 11:
-          if (tag !== 88) {
-            break;
-          }
-
-          message.skip = reader.int32();
-          continue;
-        case 12:
-          if (tag !== 96) {
-            break;
-          }
-
-          message.limit = reader.int32();
-          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -722,110 +693,24 @@ export const ListUserByEmailRequest = {
     return message;
   },
 
-  fromJSON(object: any): ListUserByEmailRequest {
-    return {
-      email: isSet(object.email) ? globalThis.String(object.email) : "",
-      skip: isSet(object.skip) ? globalThis.Number(object.skip) : 0,
-      limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
-    };
+  fromJSON(object: any): GetUserByEmailRequest {
+    return { email: isSet(object.email) ? globalThis.String(object.email) : "" };
   },
 
-  toJSON(message: ListUserByEmailRequest): unknown {
+  toJSON(message: GetUserByEmailRequest): unknown {
     const obj: any = {};
     if (message.email !== undefined) {
       obj.email = message.email;
     }
-    if (message.skip !== undefined) {
-      obj.skip = Math.round(message.skip);
-    }
-    if (message.limit !== undefined) {
-      obj.limit = Math.round(message.limit);
-    }
     return obj;
   },
 
-  create<I extends Exact<DeepPartial<ListUserByEmailRequest>, I>>(base?: I): ListUserByEmailRequest {
-    return ListUserByEmailRequest.fromPartial(base ?? ({} as any));
+  create<I extends Exact<DeepPartial<GetUserByEmailRequest>, I>>(base?: I): GetUserByEmailRequest {
+    return GetUserByEmailRequest.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<ListUserByEmailRequest>, I>>(object: I): ListUserByEmailRequest {
-    const message = createBaseListUserByEmailRequest();
+  fromPartial<I extends Exact<DeepPartial<GetUserByEmailRequest>, I>>(object: I): GetUserByEmailRequest {
+    const message = createBaseGetUserByEmailRequest();
     message.email = object.email ?? "";
-    message.skip = object.skip ?? 0;
-    message.limit = object.limit ?? 0;
-    return message;
-  },
-};
-
-function createBaseListUserByEmailResponse(): ListUserByEmailResponse {
-  return { totalCount: 0, users: [] };
-}
-
-export const ListUserByEmailResponse = {
-  encode(message: ListUserByEmailResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.totalCount !== 0) {
-      writer.uint32(8).int32(message.totalCount);
-    }
-    for (const v of message.users) {
-      User.encode(v!, writer.uint32(18).fork()).ldelim();
-    }
-    return writer;
-  },
-
-  decode(input: _m0.Reader | Uint8Array, length?: number): ListUserByEmailResponse {
-    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseListUserByEmailResponse();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1:
-          if (tag !== 8) {
-            break;
-          }
-
-          message.totalCount = reader.int32();
-          continue;
-        case 2:
-          if (tag !== 18) {
-            break;
-          }
-
-          message.users.push(User.decode(reader, reader.uint32()));
-          continue;
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skipType(tag & 7);
-    }
-    return message;
-  },
-
-  fromJSON(object: any): ListUserByEmailResponse {
-    return {
-      totalCount: isSet(object.totalCount) ? globalThis.Number(object.totalCount) : 0,
-      users: globalThis.Array.isArray(object?.users) ? object.users.map((e: any) => User.fromJSON(e)) : [],
-    };
-  },
-
-  toJSON(message: ListUserByEmailResponse): unknown {
-    const obj: any = {};
-    if (message.totalCount !== undefined) {
-      obj.totalCount = Math.round(message.totalCount);
-    }
-    if (message.users?.length) {
-      obj.users = message.users.map((e) => User.toJSON(e));
-    }
-    return obj;
-  },
-
-  create<I extends Exact<DeepPartial<ListUserByEmailResponse>, I>>(base?: I): ListUserByEmailResponse {
-    return ListUserByEmailResponse.fromPartial(base ?? ({} as any));
-  },
-  fromPartial<I extends Exact<DeepPartial<ListUserByEmailResponse>, I>>(object: I): ListUserByEmailResponse {
-    const message = createBaseListUserByEmailResponse();
-    message.totalCount = object.totalCount ?? 0;
-    message.users = object.users?.map((e) => User.fromPartial(e)) || [];
     return message;
   },
 };
@@ -838,7 +723,7 @@ export interface UserService {
   GetMe(request: Empty): Promise<User>;
   RefreshAccessToken(request: RefreshAccessTokenRequest): Promise<RefreshAccessTokenResponse>;
   UpdateUserSetting(request: UpdateUserSettingRequest): Promise<User>;
-  ListUserByEmail(request: ListUserByEmailRequest): Promise<ListUserByEmailResponse>;
+  GetUserByEmail(request: GetUserByEmailRequest): Promise<User>;
 }
 
 export const UserServiceServiceName = "webtoon_viewer.rpc.v1.UserService";
@@ -855,7 +740,7 @@ export class UserServiceClientImpl implements UserService {
     this.GetMe = this.GetMe.bind(this);
     this.RefreshAccessToken = this.RefreshAccessToken.bind(this);
     this.UpdateUserSetting = this.UpdateUserSetting.bind(this);
-    this.ListUserByEmail = this.ListUserByEmail.bind(this);
+    this.GetUserByEmail = this.GetUserByEmail.bind(this);
   }
   CreateUser(request: CreateUserRequest): Promise<User> {
     const data = CreateUserRequest.encode(request).finish();
@@ -899,10 +784,10 @@ export class UserServiceClientImpl implements UserService {
     return promise.then((data) => User.decode(_m0.Reader.create(data)));
   }
 
-  ListUserByEmail(request: ListUserByEmailRequest): Promise<ListUserByEmailResponse> {
-    const data = ListUserByEmailRequest.encode(request).finish();
-    const promise = this.rpc.request(this.service, "ListUserByEmail", data);
-    return promise.then((data) => ListUserByEmailResponse.decode(_m0.Reader.create(data)));
+  GetUserByEmail(request: GetUserByEmailRequest): Promise<User> {
+    const data = GetUserByEmailRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "GetUserByEmail", data);
+    return promise.then((data) => User.decode(_m0.Reader.create(data)));
   }
 }
 

@@ -61,8 +61,6 @@ message GetStudioRequest {
 }
 
 message ListStudiosRequest {
-    optional int64 user_id = 1;
-
     // 스튜디오 리스트 호출시 시작 인덱스 (쿼리)
     int32 skip = 11;
     // 한번에 요청하는 스튜디오 최대 개수 (쿼리)

@@ -17,9 +17,6 @@ export interface GetStudioRequest {
 }
 
 export interface ListStudiosRequest {
-  userId?:
-    | number
-    | undefined;
   /** 스튜디오 리스트 호출시 시작 인덱스 (쿼리) */
   skip: number;
   /** 한번에 요청하는 스튜디오 최대 개수 (쿼리) */
@@ -146,14 +143,11 @@ export const GetStudioRequest = {
 };
 
 function createBaseListStudiosRequest(): ListStudiosRequest {
-  return { userId: undefined, skip: 0, limit: 0 };
+  return { skip: 0, limit: 0 };
 }
 
 export const ListStudiosRequest = {
   encode(message: ListStudiosRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.userId !== undefined) {
-      writer.uint32(8).int64(message.userId);
-    }
     if (message.skip !== 0) {
       writer.uint32(88).int32(message.skip);
     }
@@ -170,13 +164,6 @@ export const ListStudiosRequest = {
     while (reader.pos < end) {
       const tag = reader.uint32();
       switch (tag >>> 3) {
-        case 1:
-          if (tag !== 8) {
-            break;
-          }
-
-          message.userId = longToNumber(reader.int64() as Long);
-          continue;
         case 11:
           if (tag !== 88) {
             break;
@@ -202,7 +189,6 @@ export const ListStudiosRequest = {
 
   fromJSON(object: any): ListStudiosRequest {
     return {
-      userId: isSet(object.userId) ? globalThis.Number(object.userId) : undefined,
       skip: isSet(object.skip) ? globalThis.Number(object.skip) : 0,
       limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
     };
@@ -210,9 +196,6 @@ export const ListStudiosRequest = {
 
   toJSON(message: ListStudiosRequest): unknown {
     const obj: any = {};
-    if (message.userId !== undefined) {
-      obj.userId = Math.round(message.userId);
-    }
     if (message.skip !== undefined) {
       obj.skip = Math.round(message.skip);
     }
@@ -227,7 +210,6 @@ export const ListStudiosRequest = {
   },
   fromPartial<I extends Exact<DeepPartial<ListStudiosRequest>, I>>(object: I): ListStudiosRequest {
     const message = createBaseListStudiosRequest();
-    message.userId = object.userId ?? undefined;
     message.skip = object.skip ?? 0;
     message.limit = object.limit ?? 0;
     return message;

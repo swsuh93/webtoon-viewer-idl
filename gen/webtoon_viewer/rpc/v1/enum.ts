@@ -690,7 +690,7 @@ export function processTemplateTargetToJSON(object: ProcessTemplateTarget): numb
 export enum UiStatus {
   UISTATUS_UNSPECIFIED = 0,
   UISTATUS_CAN_VIEW_ACTIVE = 1,
-  UISTATUS_CAN_VIEW_ACTIVE_SNACBAR = 2,
+  UISTATUS_CAN_VIEW_ACTIVE_SNACKBAR = 2,
   UISTATUS_CAN_VIEW_INACTIVE = 3,
   UISTATUS_INACTIVE = 10,
   UNRECOGNIZED = -1,
@@ -705,8 +705,8 @@ export function uiStatusFromJSON(object: any): UiStatus {
     case "UISTATUS_CAN_VIEW_ACTIVE":
       return UiStatus.UISTATUS_CAN_VIEW_ACTIVE;
     case 2:
-    case "UISTATUS_CAN_VIEW_ACTIVE_SNACBAR":
-      return UiStatus.UISTATUS_CAN_VIEW_ACTIVE_SNACBAR;
+    case "UISTATUS_CAN_VIEW_ACTIVE_SNACKBAR":
+      return UiStatus.UISTATUS_CAN_VIEW_ACTIVE_SNACKBAR;
     case 3:
     case "UISTATUS_CAN_VIEW_INACTIVE":
       return UiStatus.UISTATUS_CAN_VIEW_INACTIVE;
@@ -726,7 +726,7 @@ export function uiStatusToJSON(object: UiStatus): number {
       return 0;
     case UiStatus.UISTATUS_CAN_VIEW_ACTIVE:
       return 1;
-    case UiStatus.UISTATUS_CAN_VIEW_ACTIVE_SNACBAR:
+    case UiStatus.UISTATUS_CAN_VIEW_ACTIVE_SNACKBAR:
       return 2;
     case UiStatus.UISTATUS_CAN_VIEW_INACTIVE:
       return 3;
