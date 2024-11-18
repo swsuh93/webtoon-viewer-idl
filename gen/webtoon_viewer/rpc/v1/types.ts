@@ -597,6 +597,7 @@ export interface Role {
 
 export interface StudioUser {
   id: number;
+  email: string;
   createTime: Date | undefined;
   completeTime?: Date | undefined;
   expireTime?: Date | undefined;
@@ -608,6 +609,7 @@ export interface StudioUser {
 
 export interface ProjectUser {
   id: number;
+  email: string;
   createTime: Date | undefined;
   completeTime?: Date | undefined;
   expireTime?: Date | undefined;
@@ -6644,6 +6646,7 @@ export const Role = {
 function createBaseStudioUser(): StudioUser {
   return {
     id: 0,
+    email: "",
     createTime: undefined,
     completeTime: undefined,
     expireTime: undefined,
@@ -6659,26 +6662,29 @@ export const StudioUser = {
     if (message.id !== 0) {
       writer.uint32(8).int64(message.id);
     }
+    if (message.email !== "") {
+      writer.uint32(18).string(message.email);
+    }
     if (message.createTime !== undefined) {
-      Timestamp.encode(toTimestamp(message.createTime), writer.uint32(18).fork()).ldelim();
+      Timestamp.encode(toTimestamp(message.createTime), writer.uint32(26).fork()).ldelim();
     }
     if (message.completeTime !== undefined) {
-      Timestamp.encode(toTimestamp(message.completeTime), writer.uint32(26).fork()).ldelim();
+      Timestamp.encode(toTimestamp(message.completeTime), writer.uint32(34).fork()).ldelim();
     }
     if (message.expireTime !== undefined) {
-      Timestamp.encode(toTimestamp(message.expireTime), writer.uint32(34).fork()).ldelim();
+      Timestamp.encode(toTimestamp(message.expireTime), writer.uint32(42).fork()).ldelim();
     }
     if (message.user !== undefined) {
-      User.encode(message.user, writer.uint32(42).fork()).ldelim();
+      User.encode(message.user, writer.uint32(50).fork()).ldelim();
     }
     if (message.role !== undefined) {
-      Role.encode(message.role, writer.uint32(50).fork()).ldelim();
+      Role.encode(message.role, writer.uint32(58).fork()).ldelim();
     }
     if (message.userStatus !== 0) {
-      writer.uint32(56).int32(message.userStatus);
+      writer.uint32(64).int32(message.userStatus);
     }
     if (message.userStudioRating !== 0) {
-      writer.uint32(64).int32(message.userStudioRating);
+      writer.uint32(72).int32(message.userStudioRating);
     }
     return writer;
   },
@@ -6702,45 +6708,52 @@ export const StudioUser = {
             break;
           }
 
-          message.createTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+          message.email = reader.string();
           continue;
         case 3:
           if (tag !== 26) {
             break;
           }
 
-          message.completeTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+          message.createTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
           continue;
         case 4:
           if (tag !== 34) {
             break;
           }
 
-          message.expireTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+          message.completeTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
           continue;
         case 5:
           if (tag !== 42) {
             break;
           }
 
-          message.user = User.decode(reader, reader.uint32());
+          message.expireTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
           continue;
         case 6:
           if (tag !== 50) {
             break;
           }
 
-          message.role = Role.decode(reader, reader.uint32());
+          message.user = User.decode(reader, reader.uint32());
           continue;
         case 7:
-          if (tag !== 56) {
+          if (tag !== 58) {
+            break;
+          }
+
+          message.role = Role.decode(reader, reader.uint32());
+          continue;
+        case 8:
+          if (tag !== 64) {
             break;
           }
 
           message.userStatus = reader.int32() as any;
           continue;
-        case 8:
-          if (tag !== 64) {
+        case 9:
+          if (tag !== 72) {
             break;
           }
 
@@ -6758,6 +6771,7 @@ export const StudioUser = {
   fromJSON(object: any): StudioUser {
     return {
       id: isSet(object.id) ? globalThis.Number(object.id) : 0,
+      email: isSet(object.email) ? globalThis.String(object.email) : "",
       createTime: isSet(object.createTime) ? fromJsonTimestamp(object.createTime) : undefined,
       completeTime: isSet(object.completeTime) ? fromJsonTimestamp(object.completeTime) : undefined,
       expireTime: isSet(object.expireTime) ? fromJsonTimestamp(object.expireTime) : undefined,
@@ -6772,6 +6786,9 @@ export const StudioUser = {
     const obj: any = {};
     if (message.id !== undefined) {
       obj.id = Math.round(message.id);
+    }
+    if (message.email !== undefined) {
+      obj.email = message.email;
     }
     if (message.createTime !== undefined) {
       obj.createTime = message.createTime.toISOString();
@@ -6803,6 +6820,7 @@ export const StudioUser = {
   fromPartial<I extends Exact<DeepPartial<StudioUser>, I>>(object: I): StudioUser {
     const message = createBaseStudioUser();
     message.id = object.id ?? 0;
+    message.email = object.email ?? "";
     message.createTime = object.createTime ?? undefined;
     message.completeTime = object.completeTime ?? undefined;
     message.expireTime = object.expireTime ?? undefined;
@@ -6817,6 +6835,7 @@ export const StudioUser = {
 function createBaseProjectUser(): ProjectUser {
   return {
     id: 0,
+    email: "",
     createTime: undefined,
     completeTime: undefined,
     expireTime: undefined,
@@ -6832,26 +6851,29 @@ export const ProjectUser = {
     if (message.id !== 0) {
       writer.uint32(8).int64(message.id);
     }
+    if (message.email !== "") {
+      writer.uint32(18).string(message.email);
+    }
     if (message.createTime !== undefined) {
-      Timestamp.encode(toTimestamp(message.createTime), writer.uint32(18).fork()).ldelim();
+      Timestamp.encode(toTimestamp(message.createTime), writer.uint32(26).fork()).ldelim();
     }
     if (message.completeTime !== undefined) {
-      Timestamp.encode(toTimestamp(message.completeTime), writer.uint32(26).fork()).ldelim();
+      Timestamp.encode(toTimestamp(message.completeTime), writer.uint32(34).fork()).ldelim();
     }
     if (message.expireTime !== undefined) {
-      Timestamp.encode(toTimestamp(message.expireTime), writer.uint32(34).fork()).ldelim();
+      Timestamp.encode(toTimestamp(message.expireTime), writer.uint32(42).fork()).ldelim();
     }
     if (message.user !== undefined) {
-      User.encode(message.user, writer.uint32(42).fork()).ldelim();
+      User.encode(message.user, writer.uint32(50).fork()).ldelim();
     }
     if (message.role !== undefined) {
-      Role.encode(message.role, writer.uint32(50).fork()).ldelim();
+      Role.encode(message.role, writer.uint32(58).fork()).ldelim();
     }
     if (message.userStatus !== 0) {
-      writer.uint32(56).int32(message.userStatus);
+      writer.uint32(64).int32(message.userStatus);
     }
     for (const v of message.projectProcessUsers) {
-      ProjectProcessUser.encode(v!, writer.uint32(66).fork()).ldelim();
+      ProjectProcessUser.encode(v!, writer.uint32(74).fork()).ldelim();
     }
     return writer;
   },
@@ -6875,45 +6897,52 @@ export const ProjectUser = {
             break;
           }
 
-          message.createTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+          message.email = reader.string();
           continue;
         case 3:
           if (tag !== 26) {
             break;
           }
 
-          message.completeTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+          message.createTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
           continue;
         case 4:
           if (tag !== 34) {
             break;
           }
 
-          message.expireTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+          message.completeTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
           continue;
         case 5:
           if (tag !== 42) {
             break;
           }
 
-          message.user = User.decode(reader, reader.uint32());
+          message.expireTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
           continue;
         case 6:
           if (tag !== 50) {
             break;
           }
 
-          message.role = Role.decode(reader, reader.uint32());
+          message.user = User.decode(reader, reader.uint32());
           continue;
         case 7:
-          if (tag !== 56) {
+          if (tag !== 58) {
+            break;
+          }
+
+          message.role = Role.decode(reader, reader.uint32());
+          continue;
+        case 8:
+          if (tag !== 64) {
             break;
           }
 
           message.userStatus = reader.int32() as any;
           continue;
-        case 8:
-          if (tag !== 66) {
+        case 9:
+          if (tag !== 74) {
             break;
           }
 
@@ -6931,6 +6960,7 @@ export const ProjectUser = {
   fromJSON(object: any): ProjectUser {
     return {
       id: isSet(object.id) ? globalThis.Number(object.id) : 0,
+      email: isSet(object.email) ? globalThis.String(object.email) : "",
       createTime: isSet(object.createTime) ? fromJsonTimestamp(object.createTime) : undefined,
       completeTime: isSet(object.completeTime) ? fromJsonTimestamp(object.completeTime) : undefined,
       expireTime: isSet(object.expireTime) ? fromJsonTimestamp(object.expireTime) : undefined,
@@ -6947,6 +6977,9 @@ export const ProjectUser = {
     const obj: any = {};
     if (message.id !== undefined) {
       obj.id = Math.round(message.id);
+    }
+    if (message.email !== undefined) {
+      obj.email = message.email;
     }
     if (message.createTime !== undefined) {
       obj.createTime = message.createTime.toISOString();
@@ -6978,6 +7011,7 @@ export const ProjectUser = {
   fromPartial<I extends Exact<DeepPartial<ProjectUser>, I>>(object: I): ProjectUser {
     const message = createBaseProjectUser();
     message.id = object.id ?? 0;
+    message.email = object.email ?? "";
     message.createTime = object.createTime ?? undefined;
     message.completeTime = object.completeTime ?? undefined;
     message.expireTime = object.expireTime ?? undefined;

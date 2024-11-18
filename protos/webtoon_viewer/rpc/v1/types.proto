@@ -532,25 +532,27 @@ message Role {
 
 message StudioUser {
     int64 id = 1;
-    google.protobuf.Timestamp create_time = 2;
-    optional google.protobuf.Timestamp complete_time = 3;
-    optional google.protobuf.Timestamp expire_time = 4;
-    optional User user = 5;
-    Role role = 6;
-    UserStatus user_status = 7;
-    int32 user_studio_rating = 8;
+    string email = 2;
+    google.protobuf.Timestamp create_time = 3;
+    optional google.protobuf.Timestamp complete_time = 4;
+    optional google.protobuf.Timestamp expire_time = 5;
+    optional User user = 6;
+    Role role = 7;
+    UserStatus user_status = 8;
+    int32 user_studio_rating = 9;
 }
 
 message ProjectUser {
     int64 id = 1;
-    google.protobuf.Timestamp create_time = 2;
-    optional google.protobuf.Timestamp complete_time = 3;
-    optional google.protobuf.Timestamp expire_time = 4;
-    optional User user = 5;
-    Role role = 6;
-    UserStatus user_status = 7;
+    string email = 2;
+    google.protobuf.Timestamp create_time = 3;
+    optional google.protobuf.Timestamp complete_time = 4;
+    optional google.protobuf.Timestamp expire_time = 5;
+    optional User user = 6;
+    Role role = 7;
+    UserStatus user_status = 8;
 
-    repeated ProjectProcessUser project_process_users = 8;
+    repeated ProjectProcessUser project_process_users = 9;
 }
 
 message ProjectProcessUser {
