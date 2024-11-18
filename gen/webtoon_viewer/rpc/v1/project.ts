@@ -40,7 +40,9 @@ export interface ListProjectsRequest {
   sortDirection: SortDirection;
   /** 조회 (쿼리) */
   keyword?: string | undefined;
-  studioIds: number[];
+  studioIds?:
+    | string
+    | undefined;
   /** 프로젝트 리스트 호출시 시작 인덱스 (쿼리) */
   skip: number;
   /** 한번에 요청하는 프로젝트 최대 개수 (쿼리) */
@@ -344,7 +346,7 @@ export const GetProjectRequest = {
 };
 
 function createBaseListProjectsRequest(): ListProjectsRequest {
-  return { sortType: 0, sortDirection: 0, keyword: undefined, studioIds: [], skip: 0, limit: 0 };
+  return { sortType: 0, sortDirection: 0, keyword: undefined, studioIds: undefined, skip: 0, limit: 0 };
 }
 
 export const ListProjectsRequest = {
@@ -358,11 +360,9 @@ export const ListProjectsRequest = {
     if (message.keyword !== undefined) {
       writer.uint32(26).string(message.keyword);
     }
-    writer.uint32(34).fork();
-    for (const v of message.studioIds) {
-      writer.int64(v);
+    if (message.studioIds !== undefined) {
+      writer.uint32(34).string(message.studioIds);
     }
-    writer.ldelim();
     if (message.skip !== 0) {
       writer.uint32(88).int32(message.skip);
     }
@@ -401,22 +401,12 @@ export const ListProjectsRequest = {
           message.keyword = reader.string();
           continue;
         case 4:
-          if (tag === 32) {
-            message.studioIds.push(longToNumber(reader.int64() as Long));
-
-            continue;
+          if (tag !== 34) {
+            break;
           }
 
-          if (tag === 34) {
-            const end2 = reader.uint32() + reader.pos;
-            while (reader.pos < end2) {
-              message.studioIds.push(longToNumber(reader.int64() as Long));
-            }
-
-            continue;
-          }
-
-          break;
+          message.studioIds = reader.string();
+          continue;
         case 11:
           if (tag !== 88) {
             break;
@@ -445,9 +435,7 @@ export const ListProjectsRequest = {
       sortType: isSet(object.sortType) ? projectSortTypeFromJSON(object.sortType) : 0,
       sortDirection: isSet(object.sortDirection) ? sortDirectionFromJSON(object.sortDirection) : 0,
       keyword: isSet(object.keyword) ? globalThis.String(object.keyword) : undefined,
-      studioIds: globalThis.Array.isArray(object?.studioIds)
-        ? object.studioIds.map((e: any) => globalThis.Number(e))
-        : [],
+      studioIds: isSet(object.studioIds) ? globalThis.String(object.studioIds) : undefined,
       skip: isSet(object.skip) ? globalThis.Number(object.skip) : 0,
       limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
     };
@@ -464,8 +452,8 @@ export const ListProjectsRequest = {
     if (message.keyword !== undefined) {
       obj.keyword = message.keyword;
     }
-    if (message.studioIds?.length) {
-      obj.studioIds = message.studioIds.map((e) => Math.round(e));
+    if (message.studioIds !== undefined) {
+      obj.studioIds = message.studioIds;
     }
     if (message.skip !== undefined) {
       obj.skip = Math.round(message.skip);
@@ -484,7 +472,7 @@ export const ListProjectsRequest = {
     message.sortType = object.sortType ?? 0;
     message.sortDirection = object.sortDirection ?? 0;
     message.keyword = object.keyword ?? undefined;
-    message.studioIds = object.studioIds?.map((e) => e) || [];
+    message.studioIds = object.studioIds ?? undefined;
     message.skip = object.skip ?? 0;
     message.limit = object.limit ?? 0;
     return message;

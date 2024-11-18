@@ -175,7 +175,7 @@ message ListProjectsRequest {
 
     // 조회 (쿼리)
     optional string keyword = 3;
-    repeated int64 studio_ids = 4;
+    optional string studio_ids = 4;
 
     // 프로젝트 리스트 호출시 시작 인덱스 (쿼리)
     int32 skip = 11;
