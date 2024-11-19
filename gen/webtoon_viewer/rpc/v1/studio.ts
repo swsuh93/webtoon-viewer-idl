@@ -59,6 +59,9 @@ export interface ListStudioUsersRequest {
   /** 파라미터 */
   studioId: number;
   isCompleteOnly: boolean;
+  keyword?:
+    | string
+    | undefined;
   /** 리스트 호출시 시작 인덱스 (파라미터) */
   skip: number;
   /** 한번에 요청하는 최대 개수 (파라미터) */
@@ -642,7 +645,7 @@ export const DeleteStudioRequest = {
 };
 
 function createBaseListStudioUsersRequest(): ListStudioUsersRequest {
-  return { studioId: 0, isCompleteOnly: false, skip: 0, limit: 0 };
+  return { studioId: 0, isCompleteOnly: false, keyword: undefined, skip: 0, limit: 0 };
 }
 
 export const ListStudioUsersRequest = {
@@ -652,6 +655,9 @@ export const ListStudioUsersRequest = {
     }
     if (message.isCompleteOnly !== false) {
       writer.uint32(16).bool(message.isCompleteOnly);
+    }
+    if (message.keyword !== undefined) {
+      writer.uint32(26).string(message.keyword);
     }
     if (message.skip !== 0) {
       writer.uint32(88).int32(message.skip);
@@ -683,6 +689,13 @@ export const ListStudioUsersRequest = {
 
           message.isCompleteOnly = reader.bool();
           continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.keyword = reader.string();
+          continue;
         case 11:
           if (tag !== 88) {
             break;
@@ -710,6 +723,7 @@ export const ListStudioUsersRequest = {
     return {
       studioId: isSet(object.studioId) ? globalThis.Number(object.studioId) : 0,
       isCompleteOnly: isSet(object.isCompleteOnly) ? globalThis.Boolean(object.isCompleteOnly) : false,
+      keyword: isSet(object.keyword) ? globalThis.String(object.keyword) : undefined,
       skip: isSet(object.skip) ? globalThis.Number(object.skip) : 0,
       limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
     };
@@ -722,6 +736,9 @@ export const ListStudioUsersRequest = {
     }
     if (message.isCompleteOnly !== undefined) {
       obj.isCompleteOnly = message.isCompleteOnly;
+    }
+    if (message.keyword !== undefined) {
+      obj.keyword = message.keyword;
     }
     if (message.skip !== undefined) {
       obj.skip = Math.round(message.skip);
@@ -739,6 +756,7 @@ export const ListStudioUsersRequest = {
     const message = createBaseListStudioUsersRequest();
     message.studioId = object.studioId ?? 0;
     message.isCompleteOnly = object.isCompleteOnly ?? false;
+    message.keyword = object.keyword ?? undefined;
     message.skip = object.skip ?? 0;
     message.limit = object.limit ?? 0;
     return message;
