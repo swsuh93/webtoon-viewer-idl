@@ -31,7 +31,7 @@ service ProjectUserService {
 
     rpc UpdateProjectProcessUser(UpdateProjectProcessUserRequest) returns (ProjectUser) {
         option (google.api.http) = {
-            patch: "/v1/project-users/{project_user_id}/project-process"
+            patch: "/v1/project-users/{project_user_id}/project-processes"
             body: "*"
         };
     };

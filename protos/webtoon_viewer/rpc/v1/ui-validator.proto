@@ -11,21 +11,21 @@ service UiValidatorService {
     // 스튜디오 UI 조회
     rpc GetStudioUiStatus(GetStudioUiStatusRequest) returns (GetStudioUiStatusResponse) {
         option (google.api.http) = {
-            get: "/v1/ui-validator/studio/{studio_id}"
+            get: "/v1/ui-validator/studios/{studio_id}"
         };
     };
 
     // 프로젝트 UI 조회
     rpc GetProjectUiStatus(GetProjectUiStatusRequest) returns (GetProjectUiStatusResponse) {
         option (google.api.http) = {
-            get: "/v1/ui-validator/project/{project_id}"
+            get: "/v1/ui-validator/projects/{project_id}"
         };
     };
 
     // 에피소드 UI 조회
     rpc GetEpisodeUiStatus(GetEpisodeUiStatusRequest) returns (GetEpisodeUiStatusResponse) {
         option (google.api.http) = {
-            get: "/v1/ui-validator/episode/{episode_id}"
+            get: "/v1/ui-validator/episodes/{episode_id}"
         };
     };
 }
