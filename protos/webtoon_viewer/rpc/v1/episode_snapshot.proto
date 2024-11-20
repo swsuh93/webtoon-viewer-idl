@@ -104,7 +104,7 @@ message GetEpisodeSnapshotOriginalInfosResponse {
 message CreateEpisodeSnapshotSlicedOutputsRequest {
     int64 episode_snapshot_id = 1;
     int32 width = 2;
-    int32 slice_height = 3;
+    optional int32 slice_height = 3;
     string file_prefix = 4;
     string extension = 5;
     bool is_include_thumbnail = 6;

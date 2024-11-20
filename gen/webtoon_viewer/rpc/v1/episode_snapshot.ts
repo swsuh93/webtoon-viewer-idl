@@ -60,7 +60,7 @@ export interface GetEpisodeSnapshotOriginalInfosResponse {
 export interface CreateEpisodeSnapshotSlicedOutputsRequest {
   episodeSnapshotId: number;
   width: number;
-  sliceHeight: number;
+  sliceHeight?: number | undefined;
   filePrefix: string;
   extension: string;
   isIncludeThumbnail: boolean;
@@ -717,7 +717,14 @@ export const GetEpisodeSnapshotOriginalInfosResponse = {
 };
 
 function createBaseCreateEpisodeSnapshotSlicedOutputsRequest(): CreateEpisodeSnapshotSlicedOutputsRequest {
-  return { episodeSnapshotId: 0, width: 0, sliceHeight: 0, filePrefix: "", extension: "", isIncludeThumbnail: false };
+  return {
+    episodeSnapshotId: 0,
+    width: 0,
+    sliceHeight: undefined,
+    filePrefix: "",
+    extension: "",
+    isIncludeThumbnail: false,
+  };
 }
 
 export const CreateEpisodeSnapshotSlicedOutputsRequest = {
@@ -728,7 +735,7 @@ export const CreateEpisodeSnapshotSlicedOutputsRequest = {
     if (message.width !== 0) {
       writer.uint32(16).int32(message.width);
     }
-    if (message.sliceHeight !== 0) {
+    if (message.sliceHeight !== undefined) {
       writer.uint32(24).int32(message.sliceHeight);
     }
     if (message.filePrefix !== "") {
@@ -805,7 +812,7 @@ export const CreateEpisodeSnapshotSlicedOutputsRequest = {
     return {
       episodeSnapshotId: isSet(object.episodeSnapshotId) ? globalThis.Number(object.episodeSnapshotId) : 0,
       width: isSet(object.width) ? globalThis.Number(object.width) : 0,
-      sliceHeight: isSet(object.sliceHeight) ? globalThis.Number(object.sliceHeight) : 0,
+      sliceHeight: isSet(object.sliceHeight) ? globalThis.Number(object.sliceHeight) : undefined,
       filePrefix: isSet(object.filePrefix) ? globalThis.String(object.filePrefix) : "",
       extension: isSet(object.extension) ? globalThis.String(object.extension) : "",
       isIncludeThumbnail: isSet(object.isIncludeThumbnail) ? globalThis.Boolean(object.isIncludeThumbnail) : false,
@@ -846,7 +853,7 @@ export const CreateEpisodeSnapshotSlicedOutputsRequest = {
     const message = createBaseCreateEpisodeSnapshotSlicedOutputsRequest();
     message.episodeSnapshotId = object.episodeSnapshotId ?? 0;
     message.width = object.width ?? 0;
-    message.sliceHeight = object.sliceHeight ?? 0;
+    message.sliceHeight = object.sliceHeight ?? undefined;
     message.filePrefix = object.filePrefix ?? "";
     message.extension = object.extension ?? "";
     message.isIncludeThumbnail = object.isIncludeThumbnail ?? false;
