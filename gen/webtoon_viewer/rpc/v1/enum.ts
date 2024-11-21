@@ -642,6 +642,252 @@ export function roleTargetToJSON(object: RoleTarget): number {
   }
 }
 
+export enum RoleStudio {
+  STUDIO_ROLE_UNSPECIFIED = 0,
+  STUDIO_OWNER = 1,
+  STUDIO_MANAGER = 2,
+  STUDIO_MEMBER = 3,
+  STUDIO_GUEST = 4,
+  UNRECOGNIZED = -1,
+}
+
+export function roleStudioFromJSON(object: any): RoleStudio {
+  switch (object) {
+    case 0:
+    case "STUDIO_ROLE_UNSPECIFIED":
+      return RoleStudio.STUDIO_ROLE_UNSPECIFIED;
+    case 1:
+    case "STUDIO_OWNER":
+      return RoleStudio.STUDIO_OWNER;
+    case 2:
+    case "STUDIO_MANAGER":
+      return RoleStudio.STUDIO_MANAGER;
+    case 3:
+    case "STUDIO_MEMBER":
+      return RoleStudio.STUDIO_MEMBER;
+    case 4:
+    case "STUDIO_GUEST":
+      return RoleStudio.STUDIO_GUEST;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return RoleStudio.UNRECOGNIZED;
+  }
+}
+
+export function roleStudioToJSON(object: RoleStudio): number {
+  switch (object) {
+    case RoleStudio.STUDIO_ROLE_UNSPECIFIED:
+      return 0;
+    case RoleStudio.STUDIO_OWNER:
+      return 1;
+    case RoleStudio.STUDIO_MANAGER:
+      return 2;
+    case RoleStudio.STUDIO_MEMBER:
+      return 3;
+    case RoleStudio.STUDIO_GUEST:
+      return 4;
+    case RoleStudio.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}
+
+export enum RoleProject {
+  PROJECT_ROLE_UNSPECIFIED = 0,
+  PROJECT_FULL_ACCESS = 1,
+  PROJECT_CAN_MANAGE = 2,
+  PROJECT_CAN_EDIT = 3,
+  PROJECT_CAN_RESTRICTED_EDIT = 4,
+  PROJECT_CAN_COMMENT = 5,
+  PROJECT_CAN_VIEW = 6,
+  PROJECT_CAN_ACCESS = 7,
+  UNRECOGNIZED = -1,
+}
+
+export function roleProjectFromJSON(object: any): RoleProject {
+  switch (object) {
+    case 0:
+    case "PROJECT_ROLE_UNSPECIFIED":
+      return RoleProject.PROJECT_ROLE_UNSPECIFIED;
+    case 1:
+    case "PROJECT_FULL_ACCESS":
+      return RoleProject.PROJECT_FULL_ACCESS;
+    case 2:
+    case "PROJECT_CAN_MANAGE":
+      return RoleProject.PROJECT_CAN_MANAGE;
+    case 3:
+    case "PROJECT_CAN_EDIT":
+      return RoleProject.PROJECT_CAN_EDIT;
+    case 4:
+    case "PROJECT_CAN_RESTRICTED_EDIT":
+      return RoleProject.PROJECT_CAN_RESTRICTED_EDIT;
+    case 5:
+    case "PROJECT_CAN_COMMENT":
+      return RoleProject.PROJECT_CAN_COMMENT;
+    case 6:
+    case "PROJECT_CAN_VIEW":
+      return RoleProject.PROJECT_CAN_VIEW;
+    case 7:
+    case "PROJECT_CAN_ACCESS":
+      return RoleProject.PROJECT_CAN_ACCESS;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return RoleProject.UNRECOGNIZED;
+  }
+}
+
+export function roleProjectToJSON(object: RoleProject): number {
+  switch (object) {
+    case RoleProject.PROJECT_ROLE_UNSPECIFIED:
+      return 0;
+    case RoleProject.PROJECT_FULL_ACCESS:
+      return 1;
+    case RoleProject.PROJECT_CAN_MANAGE:
+      return 2;
+    case RoleProject.PROJECT_CAN_EDIT:
+      return 3;
+    case RoleProject.PROJECT_CAN_RESTRICTED_EDIT:
+      return 4;
+    case RoleProject.PROJECT_CAN_COMMENT:
+      return 5;
+    case RoleProject.PROJECT_CAN_VIEW:
+      return 6;
+    case RoleProject.PROJECT_CAN_ACCESS:
+      return 7;
+    case RoleProject.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}
+
+export enum RoleProjectProcess {
+  PROJECT_PROCESS_ROLE_UNSPECIFIED = 0,
+  PROJECT_PROCESS_CAN_MANAGE = 1,
+  PROJECT_PROCESS_CAN_EDIT = 2,
+  PROJECT_PROCESS_CAN_RESTRICTED_EDIT = 3,
+  PROJECT_PROCESS_CAN_COMMENT = 4,
+  PROJECT_PROCESS_CAN_VIEW = 5,
+  PROJECT_PROCESS_CANNOT_ACCESS = 6,
+  UNRECOGNIZED = -1,
+}
+
+export function roleProjectProcessFromJSON(object: any): RoleProjectProcess {
+  switch (object) {
+    case 0:
+    case "PROJECT_PROCESS_ROLE_UNSPECIFIED":
+      return RoleProjectProcess.PROJECT_PROCESS_ROLE_UNSPECIFIED;
+    case 1:
+    case "PROJECT_PROCESS_CAN_MANAGE":
+      return RoleProjectProcess.PROJECT_PROCESS_CAN_MANAGE;
+    case 2:
+    case "PROJECT_PROCESS_CAN_EDIT":
+      return RoleProjectProcess.PROJECT_PROCESS_CAN_EDIT;
+    case 3:
+    case "PROJECT_PROCESS_CAN_RESTRICTED_EDIT":
+      return RoleProjectProcess.PROJECT_PROCESS_CAN_RESTRICTED_EDIT;
+    case 4:
+    case "PROJECT_PROCESS_CAN_COMMENT":
+      return RoleProjectProcess.PROJECT_PROCESS_CAN_COMMENT;
+    case 5:
+    case "PROJECT_PROCESS_CAN_VIEW":
+      return RoleProjectProcess.PROJECT_PROCESS_CAN_VIEW;
+    case 6:
+    case "PROJECT_PROCESS_CANNOT_ACCESS":
+      return RoleProjectProcess.PROJECT_PROCESS_CANNOT_ACCESS;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return RoleProjectProcess.UNRECOGNIZED;
+  }
+}
+
+export function roleProjectProcessToJSON(object: RoleProjectProcess): number {
+  switch (object) {
+    case RoleProjectProcess.PROJECT_PROCESS_ROLE_UNSPECIFIED:
+      return 0;
+    case RoleProjectProcess.PROJECT_PROCESS_CAN_MANAGE:
+      return 1;
+    case RoleProjectProcess.PROJECT_PROCESS_CAN_EDIT:
+      return 2;
+    case RoleProjectProcess.PROJECT_PROCESS_CAN_RESTRICTED_EDIT:
+      return 3;
+    case RoleProjectProcess.PROJECT_PROCESS_CAN_COMMENT:
+      return 4;
+    case RoleProjectProcess.PROJECT_PROCESS_CAN_VIEW:
+      return 5;
+    case RoleProjectProcess.PROJECT_PROCESS_CANNOT_ACCESS:
+      return 6;
+    case RoleProjectProcess.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}
+
+export enum RoleEpisodeProcess {
+  EPISODE_PROCESS_ROLE_UNSPECIFIED = 0,
+  EPISODE_PROCESS_CAN_MANAGE = 1,
+  EPISODE_PROCESS_CAN_EDIT = 2,
+  EPISODE_PROCESS_CAN_RESTRICTED_EDIT = 3,
+  EPISODE_PROCESS_CAN_COMMENT = 4,
+  EPISODE_PROCESS_CAN_VIEW = 5,
+  EPISODE_PROCESS_CANNOT_ACCESS = 6,
+  UNRECOGNIZED = -1,
+}
+
+export function roleEpisodeProcessFromJSON(object: any): RoleEpisodeProcess {
+  switch (object) {
+    case 0:
+    case "EPISODE_PROCESS_ROLE_UNSPECIFIED":
+      return RoleEpisodeProcess.EPISODE_PROCESS_ROLE_UNSPECIFIED;
+    case 1:
+    case "EPISODE_PROCESS_CAN_MANAGE":
+      return RoleEpisodeProcess.EPISODE_PROCESS_CAN_MANAGE;
+    case 2:
+    case "EPISODE_PROCESS_CAN_EDIT":
+      return RoleEpisodeProcess.EPISODE_PROCESS_CAN_EDIT;
+    case 3:
+    case "EPISODE_PROCESS_CAN_RESTRICTED_EDIT":
+      return RoleEpisodeProcess.EPISODE_PROCESS_CAN_RESTRICTED_EDIT;
+    case 4:
+    case "EPISODE_PROCESS_CAN_COMMENT":
+      return RoleEpisodeProcess.EPISODE_PROCESS_CAN_COMMENT;
+    case 5:
+    case "EPISODE_PROCESS_CAN_VIEW":
+      return RoleEpisodeProcess.EPISODE_PROCESS_CAN_VIEW;
+    case 6:
+    case "EPISODE_PROCESS_CANNOT_ACCESS":
+      return RoleEpisodeProcess.EPISODE_PROCESS_CANNOT_ACCESS;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return RoleEpisodeProcess.UNRECOGNIZED;
+  }
+}
+
+export function roleEpisodeProcessToJSON(object: RoleEpisodeProcess): number {
+  switch (object) {
+    case RoleEpisodeProcess.EPISODE_PROCESS_ROLE_UNSPECIFIED:
+      return 0;
+    case RoleEpisodeProcess.EPISODE_PROCESS_CAN_MANAGE:
+      return 1;
+    case RoleEpisodeProcess.EPISODE_PROCESS_CAN_EDIT:
+      return 2;
+    case RoleEpisodeProcess.EPISODE_PROCESS_CAN_RESTRICTED_EDIT:
+      return 3;
+    case RoleEpisodeProcess.EPISODE_PROCESS_CAN_COMMENT:
+      return 4;
+    case RoleEpisodeProcess.EPISODE_PROCESS_CAN_VIEW:
+      return 5;
+    case RoleEpisodeProcess.EPISODE_PROCESS_CANNOT_ACCESS:
+      return 6;
+    case RoleEpisodeProcess.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}
+
 export enum ProcessTemplateTarget {
   PROCESS_TEMPLATE_TARGET_UNSPECIFIED = 0,
   PROCESS_TEMPLATE_TARGET_ALL = 1,
