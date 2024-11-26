@@ -200,7 +200,7 @@ message CreateProjectRequest {
             abbreviation: "프로젝트 약어"
         }
     */
-    File image = 1;
+    optional File image = 1;
     // 프로젝트 이름
     string name = 2;
     // 프로젝트 약어

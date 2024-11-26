@@ -67,7 +67,7 @@ export interface CreateProjectRequest {
    * abbreviation: "프로젝트 약어"
    * }
    */
-  image:
+  image?:
     | File
     | undefined;
   /** 프로젝트 이름 */
