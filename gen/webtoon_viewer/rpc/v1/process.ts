@@ -10,6 +10,10 @@ import _m0 from "protobufjs/minimal";
 import { ProcessTemplateTarget, processTemplateTargetFromJSON, processTemplateTargetToJSON } from "./enum";
 import { Process, ProcessTemplate } from "./types";
 
+export interface GetProcessByNameRequest {
+  name: string;
+}
+
 export interface ListProcessesRequest {
   name?:
     | string
@@ -51,6 +55,63 @@ export interface ListProcessTemplatesResponse {
   totalCount: number;
   processTemplates: ProcessTemplate[];
 }
+
+function createBaseGetProcessByNameRequest(): GetProcessByNameRequest {
+  return { name: "" };
+}
+
+export const GetProcessByNameRequest = {
+  encode(message: GetProcessByNameRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.name !== "") {
+      writer.uint32(10).string(message.name);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): GetProcessByNameRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseGetProcessByNameRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.name = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): GetProcessByNameRequest {
+    return { name: isSet(object.name) ? globalThis.String(object.name) : "" };
+  },
+
+  toJSON(message: GetProcessByNameRequest): unknown {
+    const obj: any = {};
+    if (message.name !== undefined) {
+      obj.name = message.name;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<GetProcessByNameRequest>, I>>(base?: I): GetProcessByNameRequest {
+    return GetProcessByNameRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<GetProcessByNameRequest>, I>>(object: I): GetProcessByNameRequest {
+    const message = createBaseGetProcessByNameRequest();
+    message.name = object.name ?? "";
+    return message;
+  },
+};
 
 function createBaseListProcessesRequest(): ListProcessesRequest {
   return { name: undefined, skip: 0, limit: 0 };
@@ -559,6 +620,7 @@ export const ListProcessTemplatesResponse = {
 };
 
 export interface ProcessService {
+  GetProcessByName(request: GetProcessByNameRequest): Promise<Process>;
   /** Process 리스트 조회 */
   ListProcesses(request: ListProcessesRequest): Promise<ListProcessesResponse>;
   /** Process 생성 */
@@ -575,11 +637,18 @@ export class ProcessServiceClientImpl implements ProcessService {
   constructor(rpc: Rpc, opts?: { service?: string }) {
     this.service = opts?.service || ProcessServiceServiceName;
     this.rpc = rpc;
+    this.GetProcessByName = this.GetProcessByName.bind(this);
     this.ListProcesses = this.ListProcesses.bind(this);
     this.CreateProcess = this.CreateProcess.bind(this);
     this.GetProcessTemplate = this.GetProcessTemplate.bind(this);
     this.ListProcessTemplates = this.ListProcessTemplates.bind(this);
   }
+  GetProcessByName(request: GetProcessByNameRequest): Promise<Process> {
+    const data = GetProcessByNameRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "GetProcessByName", data);
+    return promise.then((data) => Process.decode(_m0.Reader.create(data)));
+  }
+
   ListProcesses(request: ListProcessesRequest): Promise<ListProcessesResponse> {
     const data = ListProcessesRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "ListProcesses", data);

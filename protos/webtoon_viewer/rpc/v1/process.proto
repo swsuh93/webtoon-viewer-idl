@@ -8,6 +8,11 @@ import "webtoon_viewer/rpc/v1/enum.proto";
 
 
 service ProcessService {
+    rpc GetProcessByName(GetProcessByNameRequest) returns (Process) {
+        option (google.api.http) = {
+            get: "/v1/processes/name"
+        };
+    }
     // Process 리스트 조회
     rpc ListProcesses(ListProcessesRequest) returns (ListProcessesResponse) {
         option (google.api.http) = {
@@ -35,6 +40,10 @@ service ProcessService {
             get: "/v1/processes/template/"
         };
     };
+}
+
+message GetProcessByNameRequest {
+    string name = 1;
 }
 
 message ListProcessesRequest {
