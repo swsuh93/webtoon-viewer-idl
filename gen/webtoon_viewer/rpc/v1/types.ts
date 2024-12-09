@@ -583,6 +583,7 @@ export interface StudioSimple {
   createTime: Date | undefined;
   name: string;
   thumbnailFile: UploadFile | undefined;
+  owner: StudioOwner | undefined;
   me?: StudioUser | undefined;
 }
 
@@ -605,6 +606,12 @@ export interface StudioUser {
   role: Role | undefined;
   userStatus: UserStatus;
   userStudioRating: number;
+}
+
+export interface StudioOwner {
+  email: string;
+  nickname: string;
+  thumbnailFile: UploadFile | undefined;
 }
 
 export interface ProjectUser {
@@ -6389,7 +6396,7 @@ export const Studio = {
 };
 
 function createBaseStudioSimple(): StudioSimple {
-  return { id: 0, createTime: undefined, name: "", thumbnailFile: undefined, me: undefined };
+  return { id: 0, createTime: undefined, name: "", thumbnailFile: undefined, owner: undefined, me: undefined };
 }
 
 export const StudioSimple = {
@@ -6406,8 +6413,11 @@ export const StudioSimple = {
     if (message.thumbnailFile !== undefined) {
       UploadFile.encode(message.thumbnailFile, writer.uint32(34).fork()).ldelim();
     }
+    if (message.owner !== undefined) {
+      StudioOwner.encode(message.owner, writer.uint32(42).fork()).ldelim();
+    }
     if (message.me !== undefined) {
-      StudioUser.encode(message.me, writer.uint32(42).fork()).ldelim();
+      StudioUser.encode(message.me, writer.uint32(50).fork()).ldelim();
     }
     return writer;
   },
@@ -6452,6 +6462,13 @@ export const StudioSimple = {
             break;
           }
 
+          message.owner = StudioOwner.decode(reader, reader.uint32());
+          continue;
+        case 6:
+          if (tag !== 50) {
+            break;
+          }
+
           message.me = StudioUser.decode(reader, reader.uint32());
           continue;
       }
@@ -6469,6 +6486,7 @@ export const StudioSimple = {
       createTime: isSet(object.createTime) ? fromJsonTimestamp(object.createTime) : undefined,
       name: isSet(object.name) ? globalThis.String(object.name) : "",
       thumbnailFile: isSet(object.thumbnailFile) ? UploadFile.fromJSON(object.thumbnailFile) : undefined,
+      owner: isSet(object.owner) ? StudioOwner.fromJSON(object.owner) : undefined,
       me: isSet(object.me) ? StudioUser.fromJSON(object.me) : undefined,
     };
   },
@@ -6487,6 +6505,9 @@ export const StudioSimple = {
     if (message.thumbnailFile !== undefined) {
       obj.thumbnailFile = UploadFile.toJSON(message.thumbnailFile);
     }
+    if (message.owner !== undefined) {
+      obj.owner = StudioOwner.toJSON(message.owner);
+    }
     if (message.me !== undefined) {
       obj.me = StudioUser.toJSON(message.me);
     }
@@ -6503,6 +6524,9 @@ export const StudioSimple = {
     message.name = object.name ?? "";
     message.thumbnailFile = (object.thumbnailFile !== undefined && object.thumbnailFile !== null)
       ? UploadFile.fromPartial(object.thumbnailFile)
+      : undefined;
+    message.owner = (object.owner !== undefined && object.owner !== null)
+      ? StudioOwner.fromPartial(object.owner)
       : undefined;
     message.me = (object.me !== undefined && object.me !== null) ? StudioUser.fromPartial(object.me) : undefined;
     return message;
@@ -6828,6 +6852,97 @@ export const StudioUser = {
     message.role = (object.role !== undefined && object.role !== null) ? Role.fromPartial(object.role) : undefined;
     message.userStatus = object.userStatus ?? 0;
     message.userStudioRating = object.userStudioRating ?? 0;
+    return message;
+  },
+};
+
+function createBaseStudioOwner(): StudioOwner {
+  return { email: "", nickname: "", thumbnailFile: undefined };
+}
+
+export const StudioOwner = {
+  encode(message: StudioOwner, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.email !== "") {
+      writer.uint32(10).string(message.email);
+    }
+    if (message.nickname !== "") {
+      writer.uint32(18).string(message.nickname);
+    }
+    if (message.thumbnailFile !== undefined) {
+      UploadFile.encode(message.thumbnailFile, writer.uint32(26).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): StudioOwner {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseStudioOwner();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.email = reader.string();
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.nickname = reader.string();
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.thumbnailFile = UploadFile.decode(reader, reader.uint32());
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): StudioOwner {
+    return {
+      email: isSet(object.email) ? globalThis.String(object.email) : "",
+      nickname: isSet(object.nickname) ? globalThis.String(object.nickname) : "",
+      thumbnailFile: isSet(object.thumbnailFile) ? UploadFile.fromJSON(object.thumbnailFile) : undefined,
+    };
+  },
+
+  toJSON(message: StudioOwner): unknown {
+    const obj: any = {};
+    if (message.email !== undefined) {
+      obj.email = message.email;
+    }
+    if (message.nickname !== undefined) {
+      obj.nickname = message.nickname;
+    }
+    if (message.thumbnailFile !== undefined) {
+      obj.thumbnailFile = UploadFile.toJSON(message.thumbnailFile);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<StudioOwner>, I>>(base?: I): StudioOwner {
+    return StudioOwner.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<StudioOwner>, I>>(object: I): StudioOwner {
+    const message = createBaseStudioOwner();
+    message.email = object.email ?? "";
+    message.nickname = object.nickname ?? "";
+    message.thumbnailFile = (object.thumbnailFile !== undefined && object.thumbnailFile !== null)
+      ? UploadFile.fromPartial(object.thumbnailFile)
+      : undefined;
     return message;
   },
 };
