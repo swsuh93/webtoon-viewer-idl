@@ -9,7 +9,7 @@ import Long from "long";
 import _m0 from "protobufjs/minimal";
 import { Empty } from "../../../google/protobuf/empty";
 import { Status, statusFromJSON, statusToJSON } from "./enum";
-import { EpisodePageSnapshot, EpisodeSnapshot } from "./types";
+import { EpisodePageSnapshot, EpisodeSnapshot, UploadFile } from "./types";
 
 export interface GetEpisodeSnapshotRequest {
   /** 회차 스냅샷 ID (파라미터) */
@@ -55,6 +55,20 @@ export interface GetEpisodeSnapshotOriginalInfosRequest {
 
 export interface GetEpisodeSnapshotOriginalInfosResponse {
   info: EpisodeSnapshotInfo[];
+}
+
+export interface CreateEpisodeSnapshotSlicedOutputsRequest {
+  episodeSnapshotId: number;
+  width: number;
+  sliceHeight?: number | undefined;
+  filePrefix: string;
+  extension: string;
+  isIncludeThumbnail: boolean;
+}
+
+export interface CreateEpisodeSnapshotSlicedOutputsResponse {
+  zipFile: UploadFile | undefined;
+  thumbnail?: UploadFile | undefined;
 }
 
 function createBaseGetEpisodeSnapshotRequest(): GetEpisodeSnapshotRequest {
@@ -702,6 +716,233 @@ export const GetEpisodeSnapshotOriginalInfosResponse = {
   },
 };
 
+function createBaseCreateEpisodeSnapshotSlicedOutputsRequest(): CreateEpisodeSnapshotSlicedOutputsRequest {
+  return {
+    episodeSnapshotId: 0,
+    width: 0,
+    sliceHeight: undefined,
+    filePrefix: "",
+    extension: "",
+    isIncludeThumbnail: false,
+  };
+}
+
+export const CreateEpisodeSnapshotSlicedOutputsRequest = {
+  encode(message: CreateEpisodeSnapshotSlicedOutputsRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.episodeSnapshotId !== 0) {
+      writer.uint32(8).int64(message.episodeSnapshotId);
+    }
+    if (message.width !== 0) {
+      writer.uint32(16).int32(message.width);
+    }
+    if (message.sliceHeight !== undefined) {
+      writer.uint32(24).int32(message.sliceHeight);
+    }
+    if (message.filePrefix !== "") {
+      writer.uint32(34).string(message.filePrefix);
+    }
+    if (message.extension !== "") {
+      writer.uint32(42).string(message.extension);
+    }
+    if (message.isIncludeThumbnail !== false) {
+      writer.uint32(48).bool(message.isIncludeThumbnail);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): CreateEpisodeSnapshotSlicedOutputsRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseCreateEpisodeSnapshotSlicedOutputsRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.episodeSnapshotId = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.width = reader.int32();
+          continue;
+        case 3:
+          if (tag !== 24) {
+            break;
+          }
+
+          message.sliceHeight = reader.int32();
+          continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.filePrefix = reader.string();
+          continue;
+        case 5:
+          if (tag !== 42) {
+            break;
+          }
+
+          message.extension = reader.string();
+          continue;
+        case 6:
+          if (tag !== 48) {
+            break;
+          }
+
+          message.isIncludeThumbnail = reader.bool();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): CreateEpisodeSnapshotSlicedOutputsRequest {
+    return {
+      episodeSnapshotId: isSet(object.episodeSnapshotId) ? globalThis.Number(object.episodeSnapshotId) : 0,
+      width: isSet(object.width) ? globalThis.Number(object.width) : 0,
+      sliceHeight: isSet(object.sliceHeight) ? globalThis.Number(object.sliceHeight) : undefined,
+      filePrefix: isSet(object.filePrefix) ? globalThis.String(object.filePrefix) : "",
+      extension: isSet(object.extension) ? globalThis.String(object.extension) : "",
+      isIncludeThumbnail: isSet(object.isIncludeThumbnail) ? globalThis.Boolean(object.isIncludeThumbnail) : false,
+    };
+  },
+
+  toJSON(message: CreateEpisodeSnapshotSlicedOutputsRequest): unknown {
+    const obj: any = {};
+    if (message.episodeSnapshotId !== undefined) {
+      obj.episodeSnapshotId = Math.round(message.episodeSnapshotId);
+    }
+    if (message.width !== undefined) {
+      obj.width = Math.round(message.width);
+    }
+    if (message.sliceHeight !== undefined) {
+      obj.sliceHeight = Math.round(message.sliceHeight);
+    }
+    if (message.filePrefix !== undefined) {
+      obj.filePrefix = message.filePrefix;
+    }
+    if (message.extension !== undefined) {
+      obj.extension = message.extension;
+    }
+    if (message.isIncludeThumbnail !== undefined) {
+      obj.isIncludeThumbnail = message.isIncludeThumbnail;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<CreateEpisodeSnapshotSlicedOutputsRequest>, I>>(
+    base?: I,
+  ): CreateEpisodeSnapshotSlicedOutputsRequest {
+    return CreateEpisodeSnapshotSlicedOutputsRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<CreateEpisodeSnapshotSlicedOutputsRequest>, I>>(
+    object: I,
+  ): CreateEpisodeSnapshotSlicedOutputsRequest {
+    const message = createBaseCreateEpisodeSnapshotSlicedOutputsRequest();
+    message.episodeSnapshotId = object.episodeSnapshotId ?? 0;
+    message.width = object.width ?? 0;
+    message.sliceHeight = object.sliceHeight ?? undefined;
+    message.filePrefix = object.filePrefix ?? "";
+    message.extension = object.extension ?? "";
+    message.isIncludeThumbnail = object.isIncludeThumbnail ?? false;
+    return message;
+  },
+};
+
+function createBaseCreateEpisodeSnapshotSlicedOutputsResponse(): CreateEpisodeSnapshotSlicedOutputsResponse {
+  return { zipFile: undefined, thumbnail: undefined };
+}
+
+export const CreateEpisodeSnapshotSlicedOutputsResponse = {
+  encode(message: CreateEpisodeSnapshotSlicedOutputsResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.zipFile !== undefined) {
+      UploadFile.encode(message.zipFile, writer.uint32(10).fork()).ldelim();
+    }
+    if (message.thumbnail !== undefined) {
+      UploadFile.encode(message.thumbnail, writer.uint32(18).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): CreateEpisodeSnapshotSlicedOutputsResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseCreateEpisodeSnapshotSlicedOutputsResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.zipFile = UploadFile.decode(reader, reader.uint32());
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.thumbnail = UploadFile.decode(reader, reader.uint32());
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): CreateEpisodeSnapshotSlicedOutputsResponse {
+    return {
+      zipFile: isSet(object.zipFile) ? UploadFile.fromJSON(object.zipFile) : undefined,
+      thumbnail: isSet(object.thumbnail) ? UploadFile.fromJSON(object.thumbnail) : undefined,
+    };
+  },
+
+  toJSON(message: CreateEpisodeSnapshotSlicedOutputsResponse): unknown {
+    const obj: any = {};
+    if (message.zipFile !== undefined) {
+      obj.zipFile = UploadFile.toJSON(message.zipFile);
+    }
+    if (message.thumbnail !== undefined) {
+      obj.thumbnail = UploadFile.toJSON(message.thumbnail);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<CreateEpisodeSnapshotSlicedOutputsResponse>, I>>(
+    base?: I,
+  ): CreateEpisodeSnapshotSlicedOutputsResponse {
+    return CreateEpisodeSnapshotSlicedOutputsResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<CreateEpisodeSnapshotSlicedOutputsResponse>, I>>(
+    object: I,
+  ): CreateEpisodeSnapshotSlicedOutputsResponse {
+    const message = createBaseCreateEpisodeSnapshotSlicedOutputsResponse();
+    message.zipFile = (object.zipFile !== undefined && object.zipFile !== null)
+      ? UploadFile.fromPartial(object.zipFile)
+      : undefined;
+    message.thumbnail = (object.thumbnail !== undefined && object.thumbnail !== null)
+      ? UploadFile.fromPartial(object.thumbnail)
+      : undefined;
+    return message;
+  },
+};
+
 export interface EpisodeSnapshotService {
   /** 스냅샷 상세 호출 */
   GetEpisodeSnapshot(request: GetEpisodeSnapshotRequest): Promise<GetEpisodeSnapshotResponse>;
@@ -715,6 +956,10 @@ export interface EpisodeSnapshotService {
   GetEpisodeSnapshotOriginalInfos(
     request: GetEpisodeSnapshotOriginalInfosRequest,
   ): Promise<GetEpisodeSnapshotOriginalInfosResponse>;
+  /** 스냅샷에 포함된 결과물 추출 */
+  CreateEpisodeSnapshotSlicedOutputs(
+    request: CreateEpisodeSnapshotSlicedOutputsRequest,
+  ): Promise<CreateEpisodeSnapshotSlicedOutputsResponse>;
 }
 
 export const EpisodeSnapshotServiceServiceName = "webtoon_viewer.rpc.v1.EpisodeSnapshotService";
@@ -729,6 +974,7 @@ export class EpisodeSnapshotServiceClientImpl implements EpisodeSnapshotService 
     this.CreateEpisodeSnapshot = this.CreateEpisodeSnapshot.bind(this);
     this.DeleteEpisodeSnapshot = this.DeleteEpisodeSnapshot.bind(this);
     this.GetEpisodeSnapshotOriginalInfos = this.GetEpisodeSnapshotOriginalInfos.bind(this);
+    this.CreateEpisodeSnapshotSlicedOutputs = this.CreateEpisodeSnapshotSlicedOutputs.bind(this);
   }
   GetEpisodeSnapshot(request: GetEpisodeSnapshotRequest): Promise<GetEpisodeSnapshotResponse> {
     const data = GetEpisodeSnapshotRequest.encode(request).finish();
@@ -760,6 +1006,14 @@ export class EpisodeSnapshotServiceClientImpl implements EpisodeSnapshotService 
     const data = GetEpisodeSnapshotOriginalInfosRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "GetEpisodeSnapshotOriginalInfos", data);
     return promise.then((data) => GetEpisodeSnapshotOriginalInfosResponse.decode(_m0.Reader.create(data)));
+  }
+
+  CreateEpisodeSnapshotSlicedOutputs(
+    request: CreateEpisodeSnapshotSlicedOutputsRequest,
+  ): Promise<CreateEpisodeSnapshotSlicedOutputsResponse> {
+    const data = CreateEpisodeSnapshotSlicedOutputsRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "CreateEpisodeSnapshotSlicedOutputs", data);
+    return promise.then((data) => CreateEpisodeSnapshotSlicedOutputsResponse.decode(_m0.Reader.create(data)));
   }
 }
 

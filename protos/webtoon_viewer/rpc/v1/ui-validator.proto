@@ -1,0 +1,88 @@
+syntax = "proto3";
+package webtoon_viewer.rpc.v1;
+
+import "google/api/annotations.proto";
+
+import "webtoon_viewer/rpc/v1/types.proto";
+import "webtoon_viewer/rpc/v1/enum.proto";
+
+service UiValidatorService {
+
+    // 스튜디오 UI 조회
+    rpc GetStudioUiStatus(GetStudioUiStatusRequest) returns (GetStudioUiStatusResponse) {
+        option (google.api.http) = {
+            get: "/v1/ui-validator/studios/{studio_id}"
+        };
+    };
+
+    // 프로젝트 UI 조회
+    rpc GetProjectUiStatus(GetProjectUiStatusRequest) returns (GetProjectUiStatusResponse) {
+        option (google.api.http) = {
+            get: "/v1/ui-validator/projects/{project_id}"
+        };
+    };
+
+    // 에피소드 UI 조회
+    rpc GetEpisodeUiStatus(GetEpisodeUiStatusRequest) returns (GetEpisodeUiStatusResponse) {
+        option (google.api.http) = {
+            get: "/v1/ui-validator/episodes/{episode_id}"
+        };
+    };
+}
+
+message GetStudioUiStatusRequest {
+    // 파라미터
+    int64 studio_id = 1;
+}
+
+message GetStudioUiStatusResponse {  
+    UiStatus update_studio = 1;
+    UiStatus create_project = 2;
+    UiStatus read_studio_memeber = 3;
+    UiStatus create_studio_member = 4;
+    UiStatus update_studio_member_role = 5;
+}
+
+message GetProjectUiStatusRequest {
+    // 파라미터
+    int64 project_id = 1;
+}
+
+message GetProjectUiStatusResponse {  
+    UiStatus update_project = 1;
+    UiStatus delete_project = 2;
+    UiStatus read_project_activity = 3;
+    UiStatus read_project_member = 4;
+    UiStatus create_project_member = 5;
+    UiStatus update_project_member_role = 6;
+    UiStatus create_update_episode = 7;
+    UiStatus delete_episode = 8;
+}
+
+message GetEpisodeUiStatusRequest {
+    // 파라미터
+    int64 episode_id = 1;
+}
+
+message GetEpisodeUiStatusResponse {  
+    UiStatus update_episode = 1;
+    UiStatus delete_episode = 2;
+    UiStatus read_viewer_history = 3;
+    UiStatus read_treatment = 4;
+    UiStatus create_update_delete_episode_page = 5;
+    repeated ProcessUiStatus process_ui_statuses = 6;
+}
+
+message ProcessUiStatus {
+    int64 episode_process_id = 1;
+    UiStatus read_episode_process = 2;
+    UiStatus download_outputs = 3;
+    UiStatus create_publish_link = 4;
+    UiStatus create_snapshot = 5;
+    UiStatus delete_snapshot = 6;
+    UiStatus create_delete_output = 9;
+    UiStatus read_feedback = 10;
+    UiStatus create_update_delete_feedback = 11;
+    UiStatus update_feedback_status = 12;
+
+}

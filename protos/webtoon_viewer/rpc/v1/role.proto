@@ -1,0 +1,32 @@
+syntax = "proto3";
+package webtoon_viewer.rpc.v1;
+
+import "google/api/annotations.proto";
+
+import "webtoon_viewer/rpc/v1/types.proto";
+import "webtoon_viewer/rpc/v1/enum.proto";
+
+
+service RoleService {
+    // Role 리스트 조회
+    rpc ListRoles(ListRolesRequest) returns (ListRolesResponse) {
+        option (google.api.http) = {
+            get: "/v1/roles"
+        };
+    };
+}
+
+message ListRolesRequest {
+    RoleTarget target = 1;
+    optional int64 target_id = 2;
+    
+    // 리스트 호출시 시작 인덱스 (Parameter)
+    int32 skip = 11;
+    // 한번에 요청하는 최대 개수 (Parameter)
+    int32 limit = 12;
+}
+
+message ListRolesResponse {  
+    int32 total_count = 1;
+    repeated Role roles = 2;
+}

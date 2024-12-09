@@ -1,0 +1,94 @@
+syntax = "proto3";
+package webtoon_viewer.rpc.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+
+import "webtoon_viewer/rpc/v1/types.proto";
+import "webtoon_viewer/rpc/v1/enum.proto";
+import "webtoon_viewer/rpc/v1/file.proto";
+
+service ProjectUserService {
+    rpc GetProjectUser(GetProjectUserRequest) returns (ProjectUser) {
+        option (google.api.http) = {
+            get: "/v1/project-users/{project_user_id}"
+        };
+    };
+
+    rpc CreateProjectUser(CreateProjectUserRequest) returns (CreateProjectUserResponse) {
+        option (google.api.http) = {
+            post: "/v1/project-users"
+            body: "*"
+        };
+    };
+
+    rpc UpdateProjectUser(UpdateProjectUserRequest) returns (ProjectUser) {
+        option (google.api.http) = {
+            patch: "/v1/project-users/{project_user_id}"
+            body: "*"
+        };
+    };
+
+    rpc UpdateProjectProcessUser(UpdateProjectProcessUserRequest) returns (ProjectUser) {
+        option (google.api.http) = {
+            patch: "/v1/project-users/{project_user_id}/project-processes"
+            body: "*"
+        };
+    };
+    
+    rpc DeleteProjectUser(DeleteProjectUserRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            delete: "/v1/project-users/{project_user_id}"
+        };
+    };
+
+}
+
+message GetProjectUserRequest {
+    // 프로젝트 유저 ID (파라미터)
+    int64 project_user_id = 1;
+}
+
+message CreateProjectUserRequest {
+    int64 project_id = 1;
+    repeated CreateProjectUser user_infos = 2;
+}
+
+message CreateProjectUser {
+    string email = 1;
+    optional int64 user_id = 2;
+    int64 role_id = 3;
+
+    repeated ProjectProcessRole project_process_roles = 4;
+}
+
+message ProjectProcessRole {
+    int64 project_process_id = 1;
+    int64 role_id = 2;
+}
+
+message CreateProjectUserResponse {
+    int32 success_count = 1;
+    int32 failed_count = 2;
+    repeated string failed_emails = 3;
+}
+
+message UpdateProjectUserRequest {
+    // 프로젝트 유저 ID (파라미터)
+    int64 project_user_id = 1;
+
+    optional int64 role_id = 2;
+}
+
+message DeleteProjectUserRequest {
+    // 프로젝트 유저 ID (파라미터)
+    int64 project_user_id = 1;
+}
+
+message UpdateProjectProcessUserRequest {
+    int64 project_user_id = 1; 
+    int64 project_process_id = 2;
+    // 존재하지 않으면 해당 공정 권한 제거
+    optional int64 role_id = 3;
+}
+

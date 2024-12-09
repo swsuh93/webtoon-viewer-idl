@@ -164,7 +164,17 @@ export interface ListEpisodeProcessSnapshotRequest {
 }
 
 export interface ListEpisodeProcessSnapshotResponse {
+  resultTotalCount: number;
+  episodeTotalCount: number;
   episodeSnapshots: EpisodeSnapshot[];
+}
+
+export interface GetProjectIdRequest {
+  episodeId: number;
+}
+
+export interface GetProjectIdResponse {
+  projectId: number;
 }
 
 function createBaseGetEpisodeRequest(): GetEpisodeRequest {
@@ -1311,13 +1321,19 @@ export const ListEpisodeProcessSnapshotRequest = {
 };
 
 function createBaseListEpisodeProcessSnapshotResponse(): ListEpisodeProcessSnapshotResponse {
-  return { episodeSnapshots: [] };
+  return { resultTotalCount: 0, episodeTotalCount: 0, episodeSnapshots: [] };
 }
 
 export const ListEpisodeProcessSnapshotResponse = {
   encode(message: ListEpisodeProcessSnapshotResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.resultTotalCount !== 0) {
+      writer.uint32(8).int32(message.resultTotalCount);
+    }
+    if (message.episodeTotalCount !== 0) {
+      writer.uint32(16).int32(message.episodeTotalCount);
+    }
     for (const v of message.episodeSnapshots) {
-      EpisodeSnapshot.encode(v!, writer.uint32(10).fork()).ldelim();
+      EpisodeSnapshot.encode(v!, writer.uint32(26).fork()).ldelim();
     }
     return writer;
   },
@@ -1330,7 +1346,21 @@ export const ListEpisodeProcessSnapshotResponse = {
       const tag = reader.uint32();
       switch (tag >>> 3) {
         case 1:
-          if (tag !== 10) {
+          if (tag !== 8) {
+            break;
+          }
+
+          message.resultTotalCount = reader.int32();
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.episodeTotalCount = reader.int32();
+          continue;
+        case 3:
+          if (tag !== 26) {
             break;
           }
 
@@ -1347,6 +1377,8 @@ export const ListEpisodeProcessSnapshotResponse = {
 
   fromJSON(object: any): ListEpisodeProcessSnapshotResponse {
     return {
+      resultTotalCount: isSet(object.resultTotalCount) ? globalThis.Number(object.resultTotalCount) : 0,
+      episodeTotalCount: isSet(object.episodeTotalCount) ? globalThis.Number(object.episodeTotalCount) : 0,
       episodeSnapshots: globalThis.Array.isArray(object?.episodeSnapshots)
         ? object.episodeSnapshots.map((e: any) => EpisodeSnapshot.fromJSON(e))
         : [],
@@ -1355,6 +1387,12 @@ export const ListEpisodeProcessSnapshotResponse = {
 
   toJSON(message: ListEpisodeProcessSnapshotResponse): unknown {
     const obj: any = {};
+    if (message.resultTotalCount !== undefined) {
+      obj.resultTotalCount = Math.round(message.resultTotalCount);
+    }
+    if (message.episodeTotalCount !== undefined) {
+      obj.episodeTotalCount = Math.round(message.episodeTotalCount);
+    }
     if (message.episodeSnapshots?.length) {
       obj.episodeSnapshots = message.episodeSnapshots.map((e) => EpisodeSnapshot.toJSON(e));
     }
@@ -1370,7 +1408,123 @@ export const ListEpisodeProcessSnapshotResponse = {
     object: I,
   ): ListEpisodeProcessSnapshotResponse {
     const message = createBaseListEpisodeProcessSnapshotResponse();
+    message.resultTotalCount = object.resultTotalCount ?? 0;
+    message.episodeTotalCount = object.episodeTotalCount ?? 0;
     message.episodeSnapshots = object.episodeSnapshots?.map((e) => EpisodeSnapshot.fromPartial(e)) || [];
+    return message;
+  },
+};
+
+function createBaseGetProjectIdRequest(): GetProjectIdRequest {
+  return { episodeId: 0 };
+}
+
+export const GetProjectIdRequest = {
+  encode(message: GetProjectIdRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.episodeId !== 0) {
+      writer.uint32(8).int64(message.episodeId);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): GetProjectIdRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseGetProjectIdRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.episodeId = longToNumber(reader.int64() as Long);
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): GetProjectIdRequest {
+    return { episodeId: isSet(object.episodeId) ? globalThis.Number(object.episodeId) : 0 };
+  },
+
+  toJSON(message: GetProjectIdRequest): unknown {
+    const obj: any = {};
+    if (message.episodeId !== undefined) {
+      obj.episodeId = Math.round(message.episodeId);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<GetProjectIdRequest>, I>>(base?: I): GetProjectIdRequest {
+    return GetProjectIdRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<GetProjectIdRequest>, I>>(object: I): GetProjectIdRequest {
+    const message = createBaseGetProjectIdRequest();
+    message.episodeId = object.episodeId ?? 0;
+    return message;
+  },
+};
+
+function createBaseGetProjectIdResponse(): GetProjectIdResponse {
+  return { projectId: 0 };
+}
+
+export const GetProjectIdResponse = {
+  encode(message: GetProjectIdResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.projectId !== 0) {
+      writer.uint32(8).int64(message.projectId);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): GetProjectIdResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseGetProjectIdResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.projectId = longToNumber(reader.int64() as Long);
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): GetProjectIdResponse {
+    return { projectId: isSet(object.projectId) ? globalThis.Number(object.projectId) : 0 };
+  },
+
+  toJSON(message: GetProjectIdResponse): unknown {
+    const obj: any = {};
+    if (message.projectId !== undefined) {
+      obj.projectId = Math.round(message.projectId);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<GetProjectIdResponse>, I>>(base?: I): GetProjectIdResponse {
+    return GetProjectIdResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<GetProjectIdResponse>, I>>(object: I): GetProjectIdResponse {
+    const message = createBaseGetProjectIdResponse();
+    message.projectId = object.projectId ?? 0;
     return message;
   },
 };
@@ -1391,6 +1545,7 @@ export interface EpisodeService {
     request: ListEpisodePageProcessOutputFeedbacksRequest,
   ): Promise<ListEpisodePageProcessOutputFeedbacksResponse>;
   ListEpisodeProcessSnapshot(request: ListEpisodeProcessSnapshotRequest): Promise<ListEpisodeProcessSnapshotResponse>;
+  GetProjectId(request: GetProjectIdRequest): Promise<GetProjectIdResponse>;
 }
 
 export const EpisodeServiceServiceName = "webtoon_viewer.rpc.v1.EpisodeService";
@@ -1408,6 +1563,7 @@ export class EpisodeServiceClientImpl implements EpisodeService {
     this.ListViewHistories = this.ListViewHistories.bind(this);
     this.ListEpisodePageProcessOutputFeedbacks = this.ListEpisodePageProcessOutputFeedbacks.bind(this);
     this.ListEpisodeProcessSnapshot = this.ListEpisodeProcessSnapshot.bind(this);
+    this.GetProjectId = this.GetProjectId.bind(this);
   }
   GetEpisode(request: GetEpisodeRequest): Promise<GetEpisodeResponse> {
     const data = GetEpisodeRequest.encode(request).finish();
@@ -1457,6 +1613,12 @@ export class EpisodeServiceClientImpl implements EpisodeService {
     const data = ListEpisodeProcessSnapshotRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "ListEpisodeProcessSnapshot", data);
     return promise.then((data) => ListEpisodeProcessSnapshotResponse.decode(_m0.Reader.create(data)));
+  }
+
+  GetProjectId(request: GetProjectIdRequest): Promise<GetProjectIdResponse> {
+    const data = GetProjectIdRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "GetProjectId", data);
+    return promise.then((data) => GetProjectIdResponse.decode(_m0.Reader.create(data)));
   }
 }
 

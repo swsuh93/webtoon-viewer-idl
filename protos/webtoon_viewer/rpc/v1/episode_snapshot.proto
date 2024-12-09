@@ -44,6 +44,14 @@ service EpisodeSnapshotService {
             get: "/v1/episode-snapshots/{episode_snapshot_id}/original-info"
         };
     }
+
+    // 스냅샷에 포함된 결과물 추출
+    rpc CreateEpisodeSnapshotSlicedOutputs(CreateEpisodeSnapshotSlicedOutputsRequest) returns (CreateEpisodeSnapshotSlicedOutputsResponse) {
+        option (google.api.http) = {
+            post: "/v1/episode-snapshots/{episode_snapshot_id}/sliced-outputs"
+            body: "*"
+        };
+    }
 }
 
 message GetEpisodeSnapshotRequest {
@@ -91,4 +99,18 @@ message GetEpisodeSnapshotOriginalInfosRequest {
 
 message GetEpisodeSnapshotOriginalInfosResponse {
     repeated EpisodeSnapshotInfo info = 1;
+}
+
+message CreateEpisodeSnapshotSlicedOutputsRequest {
+    int64 episode_snapshot_id = 1;
+    int32 width = 2;
+    optional int32 slice_height = 3;
+    string file_prefix = 4;
+    string extension = 5;
+    bool is_include_thumbnail = 6;
+}
+
+message CreateEpisodeSnapshotSlicedOutputsResponse {
+    UploadFile zip_file = 1;
+    optional UploadFile thumbnail = 2;
 }
