@@ -583,7 +583,7 @@ export interface StudioSimple {
   createTime: Date | undefined;
   name: string;
   thumbnailFile: UploadFile | undefined;
-  owner: StudioOwner | undefined;
+  owner?: StudioOwner | undefined;
   me?: StudioUser | undefined;
 }
 

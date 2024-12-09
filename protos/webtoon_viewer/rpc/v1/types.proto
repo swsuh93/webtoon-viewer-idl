@@ -517,7 +517,7 @@ message Studio {
         google.protobuf.Timestamp create_time = 2;
         string name = 3;
         UploadFile thumbnail_file = 4;
-        StudioOwner owner = 5;
+        optional StudioOwner owner = 5;
         optional StudioUser me = 6;
     }
 }
