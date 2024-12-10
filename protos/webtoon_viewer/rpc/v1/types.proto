@@ -64,6 +64,7 @@ message Project {
         repeated ProjectProcess project_processes = 5;
         // 프로젝트 활동 요약
         optional ProjectActivitySummary project_activity_summary = 6;
+        google.protobuf.Timestamp create_time = 7;
 
         // me 
         optional ProjectUser me = 20;
@@ -517,7 +518,8 @@ message Studio {
         google.protobuf.Timestamp create_time = 2;
         string name = 3;
         UploadFile thumbnail_file = 4;
-        optional StudioUser me = 5;
+        optional StudioOwner owner = 5;
+        optional StudioUser me = 6;
     }
 }
 
@@ -540,6 +542,12 @@ message StudioUser {
     Role role = 7;
     UserStatus user_status = 8;
     int32 user_studio_rating = 9;
+}
+
+message StudioOwner {
+    string email = 1;
+    string nickname = 2;
+    UploadFile thumbnail_file = 3;
 }
 
 message ProjectUser {
