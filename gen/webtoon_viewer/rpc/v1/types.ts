@@ -111,8 +111,9 @@ export interface ProjectDetail {
   /** 프로젝트에 등록 된 공정 별 진행 상황(완료) */
   projectProcesses: ProjectProcess[];
   /** 프로젝트 활동 요약 */
-  projectActivitySummary?:
-    | ProjectActivitySummary
+  projectActivitySummary?: ProjectActivitySummary | undefined;
+  createTime:
+    | Date
     | undefined;
   /** me */
   me?:
@@ -1192,6 +1193,7 @@ function createBaseProjectDetail(): ProjectDetail {
     uploadFile: undefined,
     projectProcesses: [],
     projectActivitySummary: undefined,
+    createTime: undefined,
     me: undefined,
     studio: undefined,
   };
@@ -1216,6 +1218,9 @@ export const ProjectDetail = {
     }
     if (message.projectActivitySummary !== undefined) {
       ProjectActivitySummary.encode(message.projectActivitySummary, writer.uint32(50).fork()).ldelim();
+    }
+    if (message.createTime !== undefined) {
+      Timestamp.encode(toTimestamp(message.createTime), writer.uint32(58).fork()).ldelim();
     }
     if (message.me !== undefined) {
       ProjectUser.encode(message.me, writer.uint32(162).fork()).ldelim();
@@ -1275,6 +1280,13 @@ export const ProjectDetail = {
 
           message.projectActivitySummary = ProjectActivitySummary.decode(reader, reader.uint32());
           continue;
+        case 7:
+          if (tag !== 58) {
+            break;
+          }
+
+          message.createTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+          continue;
         case 20:
           if (tag !== 162) {
             break;
@@ -1310,6 +1322,7 @@ export const ProjectDetail = {
       projectActivitySummary: isSet(object.projectActivitySummary)
         ? ProjectActivitySummary.fromJSON(object.projectActivitySummary)
         : undefined,
+      createTime: isSet(object.createTime) ? fromJsonTimestamp(object.createTime) : undefined,
       me: isSet(object.me) ? ProjectUser.fromJSON(object.me) : undefined,
       studio: isSet(object.studio) ? StudioSimple.fromJSON(object.studio) : undefined,
     };
@@ -1334,6 +1347,9 @@ export const ProjectDetail = {
     }
     if (message.projectActivitySummary !== undefined) {
       obj.projectActivitySummary = ProjectActivitySummary.toJSON(message.projectActivitySummary);
+    }
+    if (message.createTime !== undefined) {
+      obj.createTime = message.createTime.toISOString();
     }
     if (message.me !== undefined) {
       obj.me = ProjectUser.toJSON(message.me);
@@ -1360,6 +1376,7 @@ export const ProjectDetail = {
       (object.projectActivitySummary !== undefined && object.projectActivitySummary !== null)
         ? ProjectActivitySummary.fromPartial(object.projectActivitySummary)
         : undefined;
+    message.createTime = object.createTime ?? undefined;
     message.me = (object.me !== undefined && object.me !== null) ? ProjectUser.fromPartial(object.me) : undefined;
     message.studio = (object.studio !== undefined && object.studio !== null)
       ? StudioSimple.fromPartial(object.studio)

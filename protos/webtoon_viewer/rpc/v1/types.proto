@@ -64,6 +64,7 @@ message Project {
         repeated ProjectProcess project_processes = 5;
         // 프로젝트 활동 요약
         optional ProjectActivitySummary project_activity_summary = 6;
+        google.protobuf.Timestamp create_time = 7;
 
         // me 
         optional ProjectUser me = 20;
