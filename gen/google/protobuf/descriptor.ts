@@ -13,6 +13,11 @@ export enum Edition {
   /** EDITION_UNKNOWN - A placeholder for an unknown edition value. */
   EDITION_UNKNOWN = 0,
   /**
+   * EDITION_LEGACY - A placeholder edition for specifying default behaviors *before* a feature
+   * was first introduced.  This is effectively an "infinite past".
+   */
+  EDITION_LEGACY = 900,
+  /**
    * EDITION_PROTO2 - Legacy syntax "editions".  These pre-date editions, but behave much like
    * distinct editions.  These can't be used to specify the edition of proto
    * files, but feature definitions must supply proto2/proto3 defaults for
@@ -26,6 +31,7 @@ export enum Edition {
    * comparison.
    */
   EDITION_2023 = 1000,
+  EDITION_2024 = 1001,
   /**
    * EDITION_1_TEST_ONLY - Placeholder editions for testing feature resolution.  These should not be
    * used or relyed on outside of tests.
@@ -35,6 +41,12 @@ export enum Edition {
   EDITION_99997_TEST_ONLY = 99997,
   EDITION_99998_TEST_ONLY = 99998,
   EDITION_99999_TEST_ONLY = 99999,
+  /**
+   * EDITION_MAX - Placeholder for specifying unbounded edition support.  This should only
+   * ever be used by plugins that can expect to never require any changes to
+   * support a new edition.
+   */
+  EDITION_MAX = 2147483647,
   UNRECOGNIZED = -1,
 }
 
@@ -43,6 +55,9 @@ export function editionFromJSON(object: any): Edition {
     case 0:
     case "EDITION_UNKNOWN":
       return Edition.EDITION_UNKNOWN;
+    case 900:
+    case "EDITION_LEGACY":
+      return Edition.EDITION_LEGACY;
     case 998:
     case "EDITION_PROTO2":
       return Edition.EDITION_PROTO2;
@@ -52,6 +67,9 @@ export function editionFromJSON(object: any): Edition {
     case 1000:
     case "EDITION_2023":
       return Edition.EDITION_2023;
+    case 1001:
+    case "EDITION_2024":
+      return Edition.EDITION_2024;
     case 1:
     case "EDITION_1_TEST_ONLY":
       return Edition.EDITION_1_TEST_ONLY;
@@ -67,6 +85,9 @@ export function editionFromJSON(object: any): Edition {
     case 99999:
     case "EDITION_99999_TEST_ONLY":
       return Edition.EDITION_99999_TEST_ONLY;
+    case 2147483647:
+    case "EDITION_MAX":
+      return Edition.EDITION_MAX;
     case -1:
     case "UNRECOGNIZED":
     default:
@@ -78,12 +99,16 @@ export function editionToJSON(object: Edition): number {
   switch (object) {
     case Edition.EDITION_UNKNOWN:
       return 0;
+    case Edition.EDITION_LEGACY:
+      return 900;
     case Edition.EDITION_PROTO2:
       return 998;
     case Edition.EDITION_PROTO3:
       return 999;
     case Edition.EDITION_2023:
       return 1000;
+    case Edition.EDITION_2024:
+      return 1001;
     case Edition.EDITION_1_TEST_ONLY:
       return 1;
     case Edition.EDITION_2_TEST_ONLY:
@@ -94,6 +119,8 @@ export function editionToJSON(object: Edition): number {
       return 99998;
     case Edition.EDITION_99999_TEST_ONLY:
       return 99999;
+    case Edition.EDITION_MAX:
+      return 2147483647;
     case Edition.UNRECOGNIZED:
     default:
       return -1;
@@ -351,12 +378,12 @@ export interface FieldDescriptorProto {
    * If true, this is a proto3 "optional". When a proto3 field is optional, it
    * tracks presence regardless of field type.
    *
-   * When proto3_optional is true, this field must be belong to a oneof to
-   * signal to old proto3 clients that presence is tracked for this field. This
-   * oneof is known as a "synthetic" oneof, and this field must be its sole
-   * member (each proto3 optional field gets its own synthetic oneof). Synthetic
-   * oneofs exist in the descriptor only, and do not generate any API. Synthetic
-   * oneofs must be ordered after all "real" oneofs.
+   * When proto3_optional is true, this field must belong to a oneof to signal
+   * to old proto3 clients that presence is tracked for this field. This oneof
+   * is known as a "synthetic" oneof, and this field must be its sole member
+   * (each proto3 optional field gets its own synthetic oneof). Synthetic oneofs
+   * exist in the descriptor only, and do not generate any API. Synthetic oneofs
+   * must be ordered after all "real" oneofs.
    *
    * For message fields, proto3_optional doesn't create any semantic change,
    * since non-repeated message fields always track presence. However it still
@@ -689,12 +716,16 @@ export interface FileOptions {
     | boolean
     | undefined;
   /**
-   * If set true, then the Java2 code generator will generate code that
-   * throws an exception whenever an attempt is made to assign a non-UTF-8
-   * byte sequence to a string field.
-   * Message reflection will do the same.
-   * However, an extension field still accepts non-UTF-8 byte sequences.
-   * This option has no effect on when used with the lite runtime.
+   * A proto2 file can set this to true to opt in to UTF-8 checking for Java,
+   * which will throw an exception if invalid UTF-8 is parsed from the wire or
+   * assigned to a string field.
+   *
+   * TODO: clarify exactly what kinds of field types this option
+   * applies to, and update these docs accordingly.
+   *
+   * Proto3 files already perform these checks. Setting the option explicitly to
+   * false has no effect: it cannot be used to opt proto3 files out of UTF-8
+   * checks.
    */
   javaStringCheckUtf8?: boolean | undefined;
   optimizeFor?:
@@ -724,8 +755,7 @@ export interface FileOptions {
    */
   ccGenericServices?: boolean | undefined;
   javaGenericServices?: boolean | undefined;
-  pyGenericServices?: boolean | undefined;
-  phpGenericServices?:
+  pyGenericServices?:
     | boolean
     | undefined;
   /**
@@ -891,10 +921,6 @@ export interface MessageOptions {
     | boolean
     | undefined;
   /**
-   * NOTE: Do not set the option in .proto files. Always use the maps syntax
-   * instead. The option should only be implicitly set by the proto compiler
-   * parser.
-   *
    * Whether the message is an automatically generated map entry type for the
    * maps field.
    *
@@ -912,6 +938,10 @@ export interface MessageOptions {
    * use a native map in the target language to hold the keys and values.
    * The reflection APIs in such implementations still need to work as
    * if the field is a repeated message field.
+   *
+   * NOTE: Do not set the option in .proto files. Always use the maps syntax
+   * instead. The option should only be implicitly set by the proto compiler
+   * parser.
    */
   mapEntry?:
     | boolean
@@ -999,19 +1029,11 @@ export interface FieldOptions {
    * call from multiple threads concurrently, while non-const methods continue
    * to require exclusive access.
    *
-   * Note that implementations may choose not to check required fields within
-   * a lazy sub-message.  That is, calling IsInitialized() on the outer message
-   * may return true even if the inner message has missing required fields.
-   * This is necessary because otherwise the inner message would have to be
-   * parsed in order to perform the check, defeating the purpose of lazy
-   * parsing.  An implementation which chooses not to check required fields
-   * must be consistent about it.  That is, for any particular sub-message, the
-   * implementation must either *always* check its required fields, or *never*
-   * check its required fields, regardless of whether or not the message has
-   * been parsed.
-   *
-   * As of May 2022, lazy verifies the contents of the byte stream during
-   * parsing.  An invalid byte stream will cause the overall parsing to fail.
+   * Note that lazy message fields are still eagerly verified to check
+   * ill-formed wireformat or missing required fields. Calling IsInitialized()
+   * on the outer message would fail if the inner message has missing required
+   * fields. Failed verification would result in parsing failure (except when
+   * uninitialized messages are acceptable).
    */
   lazy?:
     | boolean
@@ -1046,8 +1068,9 @@ export interface FieldOptions {
   targets: FieldOptionsOptionTargetType[];
   editionDefaults: FieldOptionsEditionDefault[];
   /** Any features defined in the specific edition. */
-  features?:
-    | FeatureSet
+  features?: FeatureSet | undefined;
+  featureSupport?:
+    | FieldOptionsFeatureSupport
     | undefined;
   /** The parser stores options it doesn't recognize here. See above. */
   uninterpretedOption: UninterpretedOption[];
@@ -1282,6 +1305,38 @@ export interface FieldOptionsEditionDefault {
   value?: string | undefined;
 }
 
+/** Information about the support window of a feature. */
+export interface FieldOptionsFeatureSupport {
+  /**
+   * The edition that this feature was first available in.  In editions
+   * earlier than this one, the default assigned to EDITION_LEGACY will be
+   * used, and proto files will not be able to override it.
+   */
+  editionIntroduced?:
+    | Edition
+    | undefined;
+  /**
+   * The edition this feature becomes deprecated in.  Using this after this
+   * edition may trigger warnings.
+   */
+  editionDeprecated?:
+    | Edition
+    | undefined;
+  /**
+   * The deprecation warning text if this feature is used after the edition it
+   * was marked deprecated in.
+   */
+  deprecationWarning?:
+    | string
+    | undefined;
+  /**
+   * The edition this feature is no longer available in.  In editions after
+   * this one, the last default assigned will be used, and proto files will
+   * not be able to override it.
+   */
+  editionRemoved?: Edition | undefined;
+}
+
 export interface OneofOptions {
   /** Any features defined in the specific edition. */
   features?:
@@ -1350,6 +1405,10 @@ export interface EnumValueOptions {
    */
   debugRedact?:
     | boolean
+    | undefined;
+  /** Information about the support window of a feature value. */
+  featureSupport?:
+    | FieldOptionsFeatureSupport
     | undefined;
   /** The parser stores options it doesn't recognize here. See above. */
   uninterpretedOption: UninterpretedOption[];
@@ -1614,8 +1673,8 @@ export function featureSetRepeatedFieldEncodingToJSON(object: FeatureSetRepeated
 
 export enum FeatureSetUtf8Validation {
   UTF8_VALIDATION_UNKNOWN = 0,
-  NONE = 1,
   VERIFY = 2,
+  NONE = 3,
   UNRECOGNIZED = -1,
 }
 
@@ -1624,12 +1683,12 @@ export function featureSetUtf8ValidationFromJSON(object: any): FeatureSetUtf8Val
     case 0:
     case "UTF8_VALIDATION_UNKNOWN":
       return FeatureSetUtf8Validation.UTF8_VALIDATION_UNKNOWN;
-    case 1:
-    case "NONE":
-      return FeatureSetUtf8Validation.NONE;
     case 2:
     case "VERIFY":
       return FeatureSetUtf8Validation.VERIFY;
+    case 3:
+    case "NONE":
+      return FeatureSetUtf8Validation.NONE;
     case -1:
     case "UNRECOGNIZED":
     default:
@@ -1641,10 +1700,10 @@ export function featureSetUtf8ValidationToJSON(object: FeatureSetUtf8Validation)
   switch (object) {
     case FeatureSetUtf8Validation.UTF8_VALIDATION_UNKNOWN:
       return 0;
-    case FeatureSetUtf8Validation.NONE:
-      return 1;
     case FeatureSetUtf8Validation.VERIFY:
       return 2;
+    case FeatureSetUtf8Validation.NONE:
+      return 3;
     case FeatureSetUtf8Validation.UNRECOGNIZED:
     default:
       return -1;
@@ -1758,8 +1817,15 @@ export interface FeatureSetDefaults {
  * be used.  This field must be in strict ascending order by edition.
  */
 export interface FeatureSetDefaultsFeatureSetEditionDefault {
-  edition?: Edition | undefined;
-  features?: FeatureSet | undefined;
+  edition?:
+    | Edition
+    | undefined;
+  /** Defaults of features that can be overridden in this edition. */
+  overridableFeatures?:
+    | FeatureSet
+    | undefined;
+  /** Defaults of features that can't be overridden in this edition. */
+  fixedFeatures?: FeatureSet | undefined;
 }
 
 /**
@@ -1821,7 +1887,7 @@ export interface SourceCodeInfoLocation {
    * location.
    *
    * Each element is a field number or an index.  They form a path from
-   * the root FileDescriptorProto to the place where the definition occurs.
+   * the root FileDescriptorProto to the place where the definition appears.
    * For example, this path:
    *   [ 4, 3, 2, 7, 1 ]
    * refers to:
@@ -3811,7 +3877,6 @@ function createBaseFileOptions(): FileOptions {
     ccGenericServices: false,
     javaGenericServices: false,
     pyGenericServices: false,
-    phpGenericServices: false,
     deprecated: false,
     ccEnableArenas: true,
     objcClassPrefix: "",
@@ -3857,9 +3922,6 @@ export const FileOptions = {
     }
     if (message.pyGenericServices !== undefined && message.pyGenericServices !== false) {
       writer.uint32(144).bool(message.pyGenericServices);
-    }
-    if (message.phpGenericServices !== undefined && message.phpGenericServices !== false) {
-      writer.uint32(336).bool(message.phpGenericServices);
     }
     if (message.deprecated !== undefined && message.deprecated !== false) {
       writer.uint32(184).bool(message.deprecated);
@@ -3974,13 +4036,6 @@ export const FileOptions = {
 
           message.pyGenericServices = reader.bool();
           continue;
-        case 42:
-          if (tag !== 336) {
-            break;
-          }
-
-          message.phpGenericServices = reader.bool();
-          continue;
         case 23:
           if (tag !== 184) {
             break;
@@ -4081,7 +4136,6 @@ export const FileOptions = {
       ccGenericServices: isSet(object.ccGenericServices) ? globalThis.Boolean(object.ccGenericServices) : false,
       javaGenericServices: isSet(object.javaGenericServices) ? globalThis.Boolean(object.javaGenericServices) : false,
       pyGenericServices: isSet(object.pyGenericServices) ? globalThis.Boolean(object.pyGenericServices) : false,
-      phpGenericServices: isSet(object.phpGenericServices) ? globalThis.Boolean(object.phpGenericServices) : false,
       deprecated: isSet(object.deprecated) ? globalThis.Boolean(object.deprecated) : false,
       ccEnableArenas: isSet(object.ccEnableArenas) ? globalThis.Boolean(object.ccEnableArenas) : true,
       objcClassPrefix: isSet(object.objcClassPrefix) ? globalThis.String(object.objcClassPrefix) : "",
@@ -4129,9 +4183,6 @@ export const FileOptions = {
     }
     if (message.pyGenericServices !== undefined) {
       obj.pyGenericServices = message.pyGenericServices;
-    }
-    if (message.phpGenericServices !== undefined) {
-      obj.phpGenericServices = message.phpGenericServices;
     }
     if (message.deprecated !== undefined) {
       obj.deprecated = message.deprecated;
@@ -4184,7 +4235,6 @@ export const FileOptions = {
     message.ccGenericServices = object.ccGenericServices ?? false;
     message.javaGenericServices = object.javaGenericServices ?? false;
     message.pyGenericServices = object.pyGenericServices ?? false;
-    message.phpGenericServices = object.phpGenericServices ?? false;
     message.deprecated = object.deprecated ?? false;
     message.ccEnableArenas = object.ccEnableArenas ?? true;
     message.objcClassPrefix = object.objcClassPrefix ?? "";
@@ -4385,6 +4435,7 @@ function createBaseFieldOptions(): FieldOptions {
     targets: [],
     editionDefaults: [],
     features: undefined,
+    featureSupport: undefined,
     uninterpretedOption: [],
   };
 }
@@ -4428,6 +4479,9 @@ export const FieldOptions = {
     }
     if (message.features !== undefined) {
       FeatureSet.encode(message.features, writer.uint32(170).fork()).ldelim();
+    }
+    if (message.featureSupport !== undefined) {
+      FieldOptionsFeatureSupport.encode(message.featureSupport, writer.uint32(178).fork()).ldelim();
     }
     for (const v of message.uninterpretedOption) {
       UninterpretedOption.encode(v!, writer.uint32(7994).fork()).ldelim();
@@ -4536,6 +4590,13 @@ export const FieldOptions = {
 
           message.features = FeatureSet.decode(reader, reader.uint32());
           continue;
+        case 22:
+          if (tag !== 178) {
+            break;
+          }
+
+          message.featureSupport = FieldOptionsFeatureSupport.decode(reader, reader.uint32());
+          continue;
         case 999:
           if (tag !== 7994) {
             break;
@@ -4570,6 +4631,9 @@ export const FieldOptions = {
         ? object.editionDefaults.map((e: any) => FieldOptionsEditionDefault.fromJSON(e))
         : [],
       features: isSet(object.features) ? FeatureSet.fromJSON(object.features) : undefined,
+      featureSupport: isSet(object.featureSupport)
+        ? FieldOptionsFeatureSupport.fromJSON(object.featureSupport)
+        : undefined,
       uninterpretedOption: globalThis.Array.isArray(object?.uninterpretedOption)
         ? object.uninterpretedOption.map((e: any) => UninterpretedOption.fromJSON(e))
         : [],
@@ -4614,6 +4678,9 @@ export const FieldOptions = {
     if (message.features !== undefined) {
       obj.features = FeatureSet.toJSON(message.features);
     }
+    if (message.featureSupport !== undefined) {
+      obj.featureSupport = FieldOptionsFeatureSupport.toJSON(message.featureSupport);
+    }
     if (message.uninterpretedOption?.length) {
       obj.uninterpretedOption = message.uninterpretedOption.map((e) => UninterpretedOption.toJSON(e));
     }
@@ -4638,6 +4705,9 @@ export const FieldOptions = {
     message.editionDefaults = object.editionDefaults?.map((e) => FieldOptionsEditionDefault.fromPartial(e)) || [];
     message.features = (object.features !== undefined && object.features !== null)
       ? FeatureSet.fromPartial(object.features)
+      : undefined;
+    message.featureSupport = (object.featureSupport !== undefined && object.featureSupport !== null)
+      ? FieldOptionsFeatureSupport.fromPartial(object.featureSupport)
       : undefined;
     message.uninterpretedOption = object.uninterpretedOption?.map((e) => UninterpretedOption.fromPartial(e)) || [];
     return message;
@@ -4714,6 +4784,110 @@ export const FieldOptionsEditionDefault = {
     const message = createBaseFieldOptionsEditionDefault();
     message.edition = object.edition ?? 0;
     message.value = object.value ?? "";
+    return message;
+  },
+};
+
+function createBaseFieldOptionsFeatureSupport(): FieldOptionsFeatureSupport {
+  return { editionIntroduced: 0, editionDeprecated: 0, deprecationWarning: "", editionRemoved: 0 };
+}
+
+export const FieldOptionsFeatureSupport = {
+  encode(message: FieldOptionsFeatureSupport, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.editionIntroduced !== undefined && message.editionIntroduced !== 0) {
+      writer.uint32(8).int32(message.editionIntroduced);
+    }
+    if (message.editionDeprecated !== undefined && message.editionDeprecated !== 0) {
+      writer.uint32(16).int32(message.editionDeprecated);
+    }
+    if (message.deprecationWarning !== undefined && message.deprecationWarning !== "") {
+      writer.uint32(26).string(message.deprecationWarning);
+    }
+    if (message.editionRemoved !== undefined && message.editionRemoved !== 0) {
+      writer.uint32(32).int32(message.editionRemoved);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): FieldOptionsFeatureSupport {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseFieldOptionsFeatureSupport();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.editionIntroduced = reader.int32() as any;
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.editionDeprecated = reader.int32() as any;
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.deprecationWarning = reader.string();
+          continue;
+        case 4:
+          if (tag !== 32) {
+            break;
+          }
+
+          message.editionRemoved = reader.int32() as any;
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): FieldOptionsFeatureSupport {
+    return {
+      editionIntroduced: isSet(object.editionIntroduced) ? editionFromJSON(object.editionIntroduced) : 0,
+      editionDeprecated: isSet(object.editionDeprecated) ? editionFromJSON(object.editionDeprecated) : 0,
+      deprecationWarning: isSet(object.deprecationWarning) ? globalThis.String(object.deprecationWarning) : "",
+      editionRemoved: isSet(object.editionRemoved) ? editionFromJSON(object.editionRemoved) : 0,
+    };
+  },
+
+  toJSON(message: FieldOptionsFeatureSupport): unknown {
+    const obj: any = {};
+    if (message.editionIntroduced !== undefined) {
+      obj.editionIntroduced = editionToJSON(message.editionIntroduced);
+    }
+    if (message.editionDeprecated !== undefined) {
+      obj.editionDeprecated = editionToJSON(message.editionDeprecated);
+    }
+    if (message.deprecationWarning !== undefined) {
+      obj.deprecationWarning = message.deprecationWarning;
+    }
+    if (message.editionRemoved !== undefined) {
+      obj.editionRemoved = editionToJSON(message.editionRemoved);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<FieldOptionsFeatureSupport>, I>>(base?: I): FieldOptionsFeatureSupport {
+    return FieldOptionsFeatureSupport.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<FieldOptionsFeatureSupport>, I>>(object: I): FieldOptionsFeatureSupport {
+    const message = createBaseFieldOptionsFeatureSupport();
+    message.editionIntroduced = object.editionIntroduced ?? 0;
+    message.editionDeprecated = object.editionDeprecated ?? 0;
+    message.deprecationWarning = object.deprecationWarning ?? "";
+    message.editionRemoved = object.editionRemoved ?? 0;
     return message;
   },
 };
@@ -4930,7 +5104,13 @@ export const EnumOptions = {
 };
 
 function createBaseEnumValueOptions(): EnumValueOptions {
-  return { deprecated: false, features: undefined, debugRedact: false, uninterpretedOption: [] };
+  return {
+    deprecated: false,
+    features: undefined,
+    debugRedact: false,
+    featureSupport: undefined,
+    uninterpretedOption: [],
+  };
 }
 
 export const EnumValueOptions = {
@@ -4943,6 +5123,9 @@ export const EnumValueOptions = {
     }
     if (message.debugRedact !== undefined && message.debugRedact !== false) {
       writer.uint32(24).bool(message.debugRedact);
+    }
+    if (message.featureSupport !== undefined) {
+      FieldOptionsFeatureSupport.encode(message.featureSupport, writer.uint32(34).fork()).ldelim();
     }
     for (const v of message.uninterpretedOption) {
       UninterpretedOption.encode(v!, writer.uint32(7994).fork()).ldelim();
@@ -4978,6 +5161,13 @@ export const EnumValueOptions = {
 
           message.debugRedact = reader.bool();
           continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.featureSupport = FieldOptionsFeatureSupport.decode(reader, reader.uint32());
+          continue;
         case 999:
           if (tag !== 7994) {
             break;
@@ -4999,6 +5189,9 @@ export const EnumValueOptions = {
       deprecated: isSet(object.deprecated) ? globalThis.Boolean(object.deprecated) : false,
       features: isSet(object.features) ? FeatureSet.fromJSON(object.features) : undefined,
       debugRedact: isSet(object.debugRedact) ? globalThis.Boolean(object.debugRedact) : false,
+      featureSupport: isSet(object.featureSupport)
+        ? FieldOptionsFeatureSupport.fromJSON(object.featureSupport)
+        : undefined,
       uninterpretedOption: globalThis.Array.isArray(object?.uninterpretedOption)
         ? object.uninterpretedOption.map((e: any) => UninterpretedOption.fromJSON(e))
         : [],
@@ -5016,6 +5209,9 @@ export const EnumValueOptions = {
     if (message.debugRedact !== undefined) {
       obj.debugRedact = message.debugRedact;
     }
+    if (message.featureSupport !== undefined) {
+      obj.featureSupport = FieldOptionsFeatureSupport.toJSON(message.featureSupport);
+    }
     if (message.uninterpretedOption?.length) {
       obj.uninterpretedOption = message.uninterpretedOption.map((e) => UninterpretedOption.toJSON(e));
     }
@@ -5032,6 +5228,9 @@ export const EnumValueOptions = {
       ? FeatureSet.fromPartial(object.features)
       : undefined;
     message.debugRedact = object.debugRedact ?? false;
+    message.featureSupport = (object.featureSupport !== undefined && object.featureSupport !== null)
+      ? FieldOptionsFeatureSupport.fromPartial(object.featureSupport)
+      : undefined;
     message.uninterpretedOption = object.uninterpretedOption?.map((e) => UninterpretedOption.fromPartial(e)) || [];
     return message;
   },
@@ -5708,7 +5907,7 @@ export const FeatureSetDefaults = {
 };
 
 function createBaseFeatureSetDefaultsFeatureSetEditionDefault(): FeatureSetDefaultsFeatureSetEditionDefault {
-  return { edition: 0, features: undefined };
+  return { edition: 0, overridableFeatures: undefined, fixedFeatures: undefined };
 }
 
 export const FeatureSetDefaultsFeatureSetEditionDefault = {
@@ -5716,8 +5915,11 @@ export const FeatureSetDefaultsFeatureSetEditionDefault = {
     if (message.edition !== undefined && message.edition !== 0) {
       writer.uint32(24).int32(message.edition);
     }
-    if (message.features !== undefined) {
-      FeatureSet.encode(message.features, writer.uint32(18).fork()).ldelim();
+    if (message.overridableFeatures !== undefined) {
+      FeatureSet.encode(message.overridableFeatures, writer.uint32(34).fork()).ldelim();
+    }
+    if (message.fixedFeatures !== undefined) {
+      FeatureSet.encode(message.fixedFeatures, writer.uint32(42).fork()).ldelim();
     }
     return writer;
   },
@@ -5736,12 +5938,19 @@ export const FeatureSetDefaultsFeatureSetEditionDefault = {
 
           message.edition = reader.int32() as any;
           continue;
-        case 2:
-          if (tag !== 18) {
+        case 4:
+          if (tag !== 34) {
             break;
           }
 
-          message.features = FeatureSet.decode(reader, reader.uint32());
+          message.overridableFeatures = FeatureSet.decode(reader, reader.uint32());
+          continue;
+        case 5:
+          if (tag !== 42) {
+            break;
+          }
+
+          message.fixedFeatures = FeatureSet.decode(reader, reader.uint32());
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -5755,7 +5964,10 @@ export const FeatureSetDefaultsFeatureSetEditionDefault = {
   fromJSON(object: any): FeatureSetDefaultsFeatureSetEditionDefault {
     return {
       edition: isSet(object.edition) ? editionFromJSON(object.edition) : 0,
-      features: isSet(object.features) ? FeatureSet.fromJSON(object.features) : undefined,
+      overridableFeatures: isSet(object.overridableFeatures)
+        ? FeatureSet.fromJSON(object.overridableFeatures)
+        : undefined,
+      fixedFeatures: isSet(object.fixedFeatures) ? FeatureSet.fromJSON(object.fixedFeatures) : undefined,
     };
   },
 
@@ -5764,8 +5976,11 @@ export const FeatureSetDefaultsFeatureSetEditionDefault = {
     if (message.edition !== undefined) {
       obj.edition = editionToJSON(message.edition);
     }
-    if (message.features !== undefined) {
-      obj.features = FeatureSet.toJSON(message.features);
+    if (message.overridableFeatures !== undefined) {
+      obj.overridableFeatures = FeatureSet.toJSON(message.overridableFeatures);
+    }
+    if (message.fixedFeatures !== undefined) {
+      obj.fixedFeatures = FeatureSet.toJSON(message.fixedFeatures);
     }
     return obj;
   },
@@ -5780,8 +5995,11 @@ export const FeatureSetDefaultsFeatureSetEditionDefault = {
   ): FeatureSetDefaultsFeatureSetEditionDefault {
     const message = createBaseFeatureSetDefaultsFeatureSetEditionDefault();
     message.edition = object.edition ?? 0;
-    message.features = (object.features !== undefined && object.features !== null)
-      ? FeatureSet.fromPartial(object.features)
+    message.overridableFeatures = (object.overridableFeatures !== undefined && object.overridableFeatures !== null)
+      ? FeatureSet.fromPartial(object.overridableFeatures)
+      : undefined;
+    message.fixedFeatures = (object.fixedFeatures !== undefined && object.fixedFeatures !== null)
+      ? FeatureSet.fromPartial(object.fixedFeatures)
       : undefined;
     return message;
   },

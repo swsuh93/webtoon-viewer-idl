@@ -54,6 +54,12 @@ service UserService {
             body: "*"
         };
     }
+
+    rpc GetUserByEmail(GetUserByEmailRequest) returns (User) {
+        option (google.api.http) = {
+            get: "/v1/users/email"
+        };
+    }
 }
 
 message CreateUserRequest {
@@ -105,4 +111,8 @@ message RefreshAccessTokenResponse {
 message UpdateUserSettingRequest {
     int64 user_id = 1;
     optional UserViewerSetting user_viewer_setting = 2;
+}
+
+message GetUserByEmailRequest {
+    string email = 1;
 }

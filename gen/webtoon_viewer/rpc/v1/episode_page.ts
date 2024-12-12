@@ -31,6 +31,7 @@ export interface UpdateEpisodePageCutCountRequest {
 }
 
 export interface BatchUpdateEpisodePageCutCountRequest {
+  episodeId: number;
   pages: UpdateEpisodePageCutCountRequest[];
 }
 
@@ -263,13 +264,16 @@ export const UpdateEpisodePageCutCountRequest = {
 };
 
 function createBaseBatchUpdateEpisodePageCutCountRequest(): BatchUpdateEpisodePageCutCountRequest {
-  return { pages: [] };
+  return { episodeId: 0, pages: [] };
 }
 
 export const BatchUpdateEpisodePageCutCountRequest = {
   encode(message: BatchUpdateEpisodePageCutCountRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.episodeId !== 0) {
+      writer.uint32(8).int64(message.episodeId);
+    }
     for (const v of message.pages) {
-      UpdateEpisodePageCutCountRequest.encode(v!, writer.uint32(10).fork()).ldelim();
+      UpdateEpisodePageCutCountRequest.encode(v!, writer.uint32(18).fork()).ldelim();
     }
     return writer;
   },
@@ -282,7 +286,14 @@ export const BatchUpdateEpisodePageCutCountRequest = {
       const tag = reader.uint32();
       switch (tag >>> 3) {
         case 1:
-          if (tag !== 10) {
+          if (tag !== 8) {
+            break;
+          }
+
+          message.episodeId = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 18) {
             break;
           }
 
@@ -299,6 +310,7 @@ export const BatchUpdateEpisodePageCutCountRequest = {
 
   fromJSON(object: any): BatchUpdateEpisodePageCutCountRequest {
     return {
+      episodeId: isSet(object.episodeId) ? globalThis.Number(object.episodeId) : 0,
       pages: globalThis.Array.isArray(object?.pages)
         ? object.pages.map((e: any) => UpdateEpisodePageCutCountRequest.fromJSON(e))
         : [],
@@ -307,6 +319,9 @@ export const BatchUpdateEpisodePageCutCountRequest = {
 
   toJSON(message: BatchUpdateEpisodePageCutCountRequest): unknown {
     const obj: any = {};
+    if (message.episodeId !== undefined) {
+      obj.episodeId = Math.round(message.episodeId);
+    }
     if (message.pages?.length) {
       obj.pages = message.pages.map((e) => UpdateEpisodePageCutCountRequest.toJSON(e));
     }
@@ -322,6 +337,7 @@ export const BatchUpdateEpisodePageCutCountRequest = {
     object: I,
   ): BatchUpdateEpisodePageCutCountRequest {
     const message = createBaseBatchUpdateEpisodePageCutCountRequest();
+    message.episodeId = object.episodeId ?? 0;
     message.pages = object.pages?.map((e) => UpdateEpisodePageCutCountRequest.fromPartial(e)) || [];
     return message;
   },

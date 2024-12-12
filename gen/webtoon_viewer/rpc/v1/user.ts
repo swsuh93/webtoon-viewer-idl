@@ -62,6 +62,10 @@ export interface UpdateUserSettingRequest {
   userViewerSetting?: UserViewerSetting | undefined;
 }
 
+export interface GetUserByEmailRequest {
+  email: string;
+}
+
 function createBaseCreateUserRequest(): CreateUserRequest {
   return { email: "", password: "", nickname: "" };
 }
@@ -654,6 +658,63 @@ export const UpdateUserSettingRequest = {
   },
 };
 
+function createBaseGetUserByEmailRequest(): GetUserByEmailRequest {
+  return { email: "" };
+}
+
+export const GetUserByEmailRequest = {
+  encode(message: GetUserByEmailRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.email !== "") {
+      writer.uint32(10).string(message.email);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): GetUserByEmailRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseGetUserByEmailRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.email = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): GetUserByEmailRequest {
+    return { email: isSet(object.email) ? globalThis.String(object.email) : "" };
+  },
+
+  toJSON(message: GetUserByEmailRequest): unknown {
+    const obj: any = {};
+    if (message.email !== undefined) {
+      obj.email = message.email;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<GetUserByEmailRequest>, I>>(base?: I): GetUserByEmailRequest {
+    return GetUserByEmailRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<GetUserByEmailRequest>, I>>(object: I): GetUserByEmailRequest {
+    const message = createBaseGetUserByEmailRequest();
+    message.email = object.email ?? "";
+    return message;
+  },
+};
+
 export interface UserService {
   CreateUser(request: CreateUserRequest): Promise<User>;
   UpdateUserPassword(request: UpdateUserPasswordRequest): Promise<Empty>;
@@ -662,6 +723,7 @@ export interface UserService {
   GetMe(request: Empty): Promise<User>;
   RefreshAccessToken(request: RefreshAccessTokenRequest): Promise<RefreshAccessTokenResponse>;
   UpdateUserSetting(request: UpdateUserSettingRequest): Promise<User>;
+  GetUserByEmail(request: GetUserByEmailRequest): Promise<User>;
 }
 
 export const UserServiceServiceName = "webtoon_viewer.rpc.v1.UserService";
@@ -678,6 +740,7 @@ export class UserServiceClientImpl implements UserService {
     this.GetMe = this.GetMe.bind(this);
     this.RefreshAccessToken = this.RefreshAccessToken.bind(this);
     this.UpdateUserSetting = this.UpdateUserSetting.bind(this);
+    this.GetUserByEmail = this.GetUserByEmail.bind(this);
   }
   CreateUser(request: CreateUserRequest): Promise<User> {
     const data = CreateUserRequest.encode(request).finish();
@@ -718,6 +781,12 @@ export class UserServiceClientImpl implements UserService {
   UpdateUserSetting(request: UpdateUserSettingRequest): Promise<User> {
     const data = UpdateUserSettingRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "UpdateUserSetting", data);
+    return promise.then((data) => User.decode(_m0.Reader.create(data)));
+  }
+
+  GetUserByEmail(request: GetUserByEmailRequest): Promise<User> {
+    const data = GetUserByEmailRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "GetUserByEmail", data);
     return promise.then((data) => User.decode(_m0.Reader.create(data)));
   }
 }

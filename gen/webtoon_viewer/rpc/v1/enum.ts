@@ -177,28 +177,34 @@ export function feedbackDrawingTypeToJSON(object: FeedbackDrawingType): number {
   }
 }
 
-export enum FeedbackTargetTable {
-  PAGE_PROCESS_OUTPUT = 0,
+export enum TargetTable {
+  TARGET_TABLE_PAGE_PROCESS_OUTPUT = 0,
+  TARGET_TABLE_POST = 1,
   UNRECOGNIZED = -1,
 }
 
-export function feedbackTargetTableFromJSON(object: any): FeedbackTargetTable {
+export function targetTableFromJSON(object: any): TargetTable {
   switch (object) {
     case 0:
-    case "PAGE_PROCESS_OUTPUT":
-      return FeedbackTargetTable.PAGE_PROCESS_OUTPUT;
+    case "TARGET_TABLE_PAGE_PROCESS_OUTPUT":
+      return TargetTable.TARGET_TABLE_PAGE_PROCESS_OUTPUT;
+    case 1:
+    case "TARGET_TABLE_POST":
+      return TargetTable.TARGET_TABLE_POST;
     case -1:
     case "UNRECOGNIZED":
     default:
-      return FeedbackTargetTable.UNRECOGNIZED;
+      return TargetTable.UNRECOGNIZED;
   }
 }
 
-export function feedbackTargetTableToJSON(object: FeedbackTargetTable): number {
+export function targetTableToJSON(object: TargetTable): number {
   switch (object) {
-    case FeedbackTargetTable.PAGE_PROCESS_OUTPUT:
+    case TargetTable.TARGET_TABLE_PAGE_PROCESS_OUTPUT:
       return 0;
-    case FeedbackTargetTable.UNRECOGNIZED:
+    case TargetTable.TARGET_TABLE_POST:
+      return 1;
+    case TargetTable.UNRECOGNIZED:
     default:
       return -1;
   }
@@ -270,33 +276,6 @@ export function categoryTypeToJSON(object: CategoryType): number {
   }
 }
 
-export enum CommentTarget {
-  COMMENT_TARGET_POST = 0,
-  UNRECOGNIZED = -1,
-}
-
-export function commentTargetFromJSON(object: any): CommentTarget {
-  switch (object) {
-    case 0:
-    case "COMMENT_TARGET_POST":
-      return CommentTarget.COMMENT_TARGET_POST;
-    case -1:
-    case "UNRECOGNIZED":
-    default:
-      return CommentTarget.UNRECOGNIZED;
-  }
-}
-
-export function commentTargetToJSON(object: CommentTarget): number {
-  switch (object) {
-    case CommentTarget.COMMENT_TARGET_POST:
-      return 0;
-    case CommentTarget.UNRECOGNIZED:
-    default:
-      return -1;
-  }
-}
-
 export enum ProjectHistoryTarget {
   PROJECT_HISTORY_TARGET_UNSPECIFIED = 0,
   PROJECT_HISTORY_TARGET_PROJECT = 1,
@@ -307,6 +286,8 @@ export enum ProjectHistoryTarget {
   PROJECT_HISTORY_TARGET_PAGE_PROCESS_OUTPUT = 6,
   PROJECT_HISTORY_TARGET_FEEDBACK = 7,
   PROJECT_HISTORY_TARGET_EPISODE_SNAPSHOT = 8,
+  PROJECT_HISTORY_TARGET_PROJECT_USER = 9,
+  PROJECT_HISTORY_TARGET_PROJECT_PROCESS = 10,
   UNRECOGNIZED = -1,
 }
 
@@ -339,6 +320,12 @@ export function projectHistoryTargetFromJSON(object: any): ProjectHistoryTarget 
     case 8:
     case "PROJECT_HISTORY_TARGET_EPISODE_SNAPSHOT":
       return ProjectHistoryTarget.PROJECT_HISTORY_TARGET_EPISODE_SNAPSHOT;
+    case 9:
+    case "PROJECT_HISTORY_TARGET_PROJECT_USER":
+      return ProjectHistoryTarget.PROJECT_HISTORY_TARGET_PROJECT_USER;
+    case 10:
+    case "PROJECT_HISTORY_TARGET_PROJECT_PROCESS":
+      return ProjectHistoryTarget.PROJECT_HISTORY_TARGET_PROJECT_PROCESS;
     case -1:
     case "UNRECOGNIZED":
     default:
@@ -366,6 +353,10 @@ export function projectHistoryTargetToJSON(object: ProjectHistoryTarget): number
       return 7;
     case ProjectHistoryTarget.PROJECT_HISTORY_TARGET_EPISODE_SNAPSHOT:
       return 8;
+    case ProjectHistoryTarget.PROJECT_HISTORY_TARGET_PROJECT_USER:
+      return 9;
+    case ProjectHistoryTarget.PROJECT_HISTORY_TARGET_PROJECT_PROCESS:
+      return 10;
     case ProjectHistoryTarget.UNRECOGNIZED:
     default:
       return -1;
@@ -550,6 +541,444 @@ export function projectSortTypeToJSON(object: ProjectSortType): number {
     case ProjectSortType.PROJECT_CREATE_TIME:
       return 2;
     case ProjectSortType.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}
+
+export enum UserStatus {
+  USER_STATUS_UNSPECIFIED = 0,
+  USER_STATUS_PENDING = 1,
+  USER_STATUS_COMPLETED = 2,
+  USER_STATUS_INVITE_FAILED = 3,
+  UNRECOGNIZED = -1,
+}
+
+export function userStatusFromJSON(object: any): UserStatus {
+  switch (object) {
+    case 0:
+    case "USER_STATUS_UNSPECIFIED":
+      return UserStatus.USER_STATUS_UNSPECIFIED;
+    case 1:
+    case "USER_STATUS_PENDING":
+      return UserStatus.USER_STATUS_PENDING;
+    case 2:
+    case "USER_STATUS_COMPLETED":
+      return UserStatus.USER_STATUS_COMPLETED;
+    case 3:
+    case "USER_STATUS_INVITE_FAILED":
+      return UserStatus.USER_STATUS_INVITE_FAILED;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return UserStatus.UNRECOGNIZED;
+  }
+}
+
+export function userStatusToJSON(object: UserStatus): number {
+  switch (object) {
+    case UserStatus.USER_STATUS_UNSPECIFIED:
+      return 0;
+    case UserStatus.USER_STATUS_PENDING:
+      return 1;
+    case UserStatus.USER_STATUS_COMPLETED:
+      return 2;
+    case UserStatus.USER_STATUS_INVITE_FAILED:
+      return 3;
+    case UserStatus.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}
+
+export enum RoleTarget {
+  ROLE_TARGET_UNSPECIFIED = 0,
+  ROLE_TARGET_STUDIO = 1,
+  ROLE_TARGET_PROJECT = 2,
+  ROLE_TARGET_PROJECT_PROCESS = 3,
+  ROLE_TARGET_EPISODE_PROCESS = 4,
+  UNRECOGNIZED = -1,
+}
+
+export function roleTargetFromJSON(object: any): RoleTarget {
+  switch (object) {
+    case 0:
+    case "ROLE_TARGET_UNSPECIFIED":
+      return RoleTarget.ROLE_TARGET_UNSPECIFIED;
+    case 1:
+    case "ROLE_TARGET_STUDIO":
+      return RoleTarget.ROLE_TARGET_STUDIO;
+    case 2:
+    case "ROLE_TARGET_PROJECT":
+      return RoleTarget.ROLE_TARGET_PROJECT;
+    case 3:
+    case "ROLE_TARGET_PROJECT_PROCESS":
+      return RoleTarget.ROLE_TARGET_PROJECT_PROCESS;
+    case 4:
+    case "ROLE_TARGET_EPISODE_PROCESS":
+      return RoleTarget.ROLE_TARGET_EPISODE_PROCESS;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return RoleTarget.UNRECOGNIZED;
+  }
+}
+
+export function roleTargetToJSON(object: RoleTarget): number {
+  switch (object) {
+    case RoleTarget.ROLE_TARGET_UNSPECIFIED:
+      return 0;
+    case RoleTarget.ROLE_TARGET_STUDIO:
+      return 1;
+    case RoleTarget.ROLE_TARGET_PROJECT:
+      return 2;
+    case RoleTarget.ROLE_TARGET_PROJECT_PROCESS:
+      return 3;
+    case RoleTarget.ROLE_TARGET_EPISODE_PROCESS:
+      return 4;
+    case RoleTarget.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}
+
+export enum RoleStudio {
+  STUDIO_ROLE_UNSPECIFIED = 0,
+  STUDIO_OWNER = 1,
+  STUDIO_MANAGER = 2,
+  STUDIO_MEMBER = 3,
+  STUDIO_GUEST = 4,
+  UNRECOGNIZED = -1,
+}
+
+export function roleStudioFromJSON(object: any): RoleStudio {
+  switch (object) {
+    case 0:
+    case "STUDIO_ROLE_UNSPECIFIED":
+      return RoleStudio.STUDIO_ROLE_UNSPECIFIED;
+    case 1:
+    case "STUDIO_OWNER":
+      return RoleStudio.STUDIO_OWNER;
+    case 2:
+    case "STUDIO_MANAGER":
+      return RoleStudio.STUDIO_MANAGER;
+    case 3:
+    case "STUDIO_MEMBER":
+      return RoleStudio.STUDIO_MEMBER;
+    case 4:
+    case "STUDIO_GUEST":
+      return RoleStudio.STUDIO_GUEST;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return RoleStudio.UNRECOGNIZED;
+  }
+}
+
+export function roleStudioToJSON(object: RoleStudio): number {
+  switch (object) {
+    case RoleStudio.STUDIO_ROLE_UNSPECIFIED:
+      return 0;
+    case RoleStudio.STUDIO_OWNER:
+      return 1;
+    case RoleStudio.STUDIO_MANAGER:
+      return 2;
+    case RoleStudio.STUDIO_MEMBER:
+      return 3;
+    case RoleStudio.STUDIO_GUEST:
+      return 4;
+    case RoleStudio.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}
+
+export enum RoleProject {
+  PROJECT_ROLE_UNSPECIFIED = 0,
+  PROJECT_FULL_ACCESS = 1,
+  PROJECT_CAN_MANAGE = 2,
+  PROJECT_CAN_EDIT = 3,
+  PROJECT_CAN_RESTRICTED_EDIT = 4,
+  PROJECT_CAN_COMMENT = 5,
+  PROJECT_CAN_VIEW = 6,
+  PROJECT_CAN_ACCESS = 7,
+  UNRECOGNIZED = -1,
+}
+
+export function roleProjectFromJSON(object: any): RoleProject {
+  switch (object) {
+    case 0:
+    case "PROJECT_ROLE_UNSPECIFIED":
+      return RoleProject.PROJECT_ROLE_UNSPECIFIED;
+    case 1:
+    case "PROJECT_FULL_ACCESS":
+      return RoleProject.PROJECT_FULL_ACCESS;
+    case 2:
+    case "PROJECT_CAN_MANAGE":
+      return RoleProject.PROJECT_CAN_MANAGE;
+    case 3:
+    case "PROJECT_CAN_EDIT":
+      return RoleProject.PROJECT_CAN_EDIT;
+    case 4:
+    case "PROJECT_CAN_RESTRICTED_EDIT":
+      return RoleProject.PROJECT_CAN_RESTRICTED_EDIT;
+    case 5:
+    case "PROJECT_CAN_COMMENT":
+      return RoleProject.PROJECT_CAN_COMMENT;
+    case 6:
+    case "PROJECT_CAN_VIEW":
+      return RoleProject.PROJECT_CAN_VIEW;
+    case 7:
+    case "PROJECT_CAN_ACCESS":
+      return RoleProject.PROJECT_CAN_ACCESS;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return RoleProject.UNRECOGNIZED;
+  }
+}
+
+export function roleProjectToJSON(object: RoleProject): number {
+  switch (object) {
+    case RoleProject.PROJECT_ROLE_UNSPECIFIED:
+      return 0;
+    case RoleProject.PROJECT_FULL_ACCESS:
+      return 1;
+    case RoleProject.PROJECT_CAN_MANAGE:
+      return 2;
+    case RoleProject.PROJECT_CAN_EDIT:
+      return 3;
+    case RoleProject.PROJECT_CAN_RESTRICTED_EDIT:
+      return 4;
+    case RoleProject.PROJECT_CAN_COMMENT:
+      return 5;
+    case RoleProject.PROJECT_CAN_VIEW:
+      return 6;
+    case RoleProject.PROJECT_CAN_ACCESS:
+      return 7;
+    case RoleProject.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}
+
+export enum RoleProjectProcess {
+  PROJECT_PROCESS_ROLE_UNSPECIFIED = 0,
+  PROJECT_PROCESS_CAN_MANAGE = 1,
+  PROJECT_PROCESS_CAN_EDIT = 2,
+  PROJECT_PROCESS_CAN_RESTRICTED_EDIT = 3,
+  PROJECT_PROCESS_CAN_COMMENT = 4,
+  PROJECT_PROCESS_CAN_VIEW = 5,
+  PROJECT_PROCESS_CANNOT_ACCESS = 6,
+  UNRECOGNIZED = -1,
+}
+
+export function roleProjectProcessFromJSON(object: any): RoleProjectProcess {
+  switch (object) {
+    case 0:
+    case "PROJECT_PROCESS_ROLE_UNSPECIFIED":
+      return RoleProjectProcess.PROJECT_PROCESS_ROLE_UNSPECIFIED;
+    case 1:
+    case "PROJECT_PROCESS_CAN_MANAGE":
+      return RoleProjectProcess.PROJECT_PROCESS_CAN_MANAGE;
+    case 2:
+    case "PROJECT_PROCESS_CAN_EDIT":
+      return RoleProjectProcess.PROJECT_PROCESS_CAN_EDIT;
+    case 3:
+    case "PROJECT_PROCESS_CAN_RESTRICTED_EDIT":
+      return RoleProjectProcess.PROJECT_PROCESS_CAN_RESTRICTED_EDIT;
+    case 4:
+    case "PROJECT_PROCESS_CAN_COMMENT":
+      return RoleProjectProcess.PROJECT_PROCESS_CAN_COMMENT;
+    case 5:
+    case "PROJECT_PROCESS_CAN_VIEW":
+      return RoleProjectProcess.PROJECT_PROCESS_CAN_VIEW;
+    case 6:
+    case "PROJECT_PROCESS_CANNOT_ACCESS":
+      return RoleProjectProcess.PROJECT_PROCESS_CANNOT_ACCESS;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return RoleProjectProcess.UNRECOGNIZED;
+  }
+}
+
+export function roleProjectProcessToJSON(object: RoleProjectProcess): number {
+  switch (object) {
+    case RoleProjectProcess.PROJECT_PROCESS_ROLE_UNSPECIFIED:
+      return 0;
+    case RoleProjectProcess.PROJECT_PROCESS_CAN_MANAGE:
+      return 1;
+    case RoleProjectProcess.PROJECT_PROCESS_CAN_EDIT:
+      return 2;
+    case RoleProjectProcess.PROJECT_PROCESS_CAN_RESTRICTED_EDIT:
+      return 3;
+    case RoleProjectProcess.PROJECT_PROCESS_CAN_COMMENT:
+      return 4;
+    case RoleProjectProcess.PROJECT_PROCESS_CAN_VIEW:
+      return 5;
+    case RoleProjectProcess.PROJECT_PROCESS_CANNOT_ACCESS:
+      return 6;
+    case RoleProjectProcess.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}
+
+export enum RoleEpisodeProcess {
+  EPISODE_PROCESS_ROLE_UNSPECIFIED = 0,
+  EPISODE_PROCESS_CAN_MANAGE = 1,
+  EPISODE_PROCESS_CAN_EDIT = 2,
+  EPISODE_PROCESS_CAN_RESTRICTED_EDIT = 3,
+  EPISODE_PROCESS_CAN_COMMENT = 4,
+  EPISODE_PROCESS_CAN_VIEW = 5,
+  EPISODE_PROCESS_CANNOT_ACCESS = 6,
+  UNRECOGNIZED = -1,
+}
+
+export function roleEpisodeProcessFromJSON(object: any): RoleEpisodeProcess {
+  switch (object) {
+    case 0:
+    case "EPISODE_PROCESS_ROLE_UNSPECIFIED":
+      return RoleEpisodeProcess.EPISODE_PROCESS_ROLE_UNSPECIFIED;
+    case 1:
+    case "EPISODE_PROCESS_CAN_MANAGE":
+      return RoleEpisodeProcess.EPISODE_PROCESS_CAN_MANAGE;
+    case 2:
+    case "EPISODE_PROCESS_CAN_EDIT":
+      return RoleEpisodeProcess.EPISODE_PROCESS_CAN_EDIT;
+    case 3:
+    case "EPISODE_PROCESS_CAN_RESTRICTED_EDIT":
+      return RoleEpisodeProcess.EPISODE_PROCESS_CAN_RESTRICTED_EDIT;
+    case 4:
+    case "EPISODE_PROCESS_CAN_COMMENT":
+      return RoleEpisodeProcess.EPISODE_PROCESS_CAN_COMMENT;
+    case 5:
+    case "EPISODE_PROCESS_CAN_VIEW":
+      return RoleEpisodeProcess.EPISODE_PROCESS_CAN_VIEW;
+    case 6:
+    case "EPISODE_PROCESS_CANNOT_ACCESS":
+      return RoleEpisodeProcess.EPISODE_PROCESS_CANNOT_ACCESS;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return RoleEpisodeProcess.UNRECOGNIZED;
+  }
+}
+
+export function roleEpisodeProcessToJSON(object: RoleEpisodeProcess): number {
+  switch (object) {
+    case RoleEpisodeProcess.EPISODE_PROCESS_ROLE_UNSPECIFIED:
+      return 0;
+    case RoleEpisodeProcess.EPISODE_PROCESS_CAN_MANAGE:
+      return 1;
+    case RoleEpisodeProcess.EPISODE_PROCESS_CAN_EDIT:
+      return 2;
+    case RoleEpisodeProcess.EPISODE_PROCESS_CAN_RESTRICTED_EDIT:
+      return 3;
+    case RoleEpisodeProcess.EPISODE_PROCESS_CAN_COMMENT:
+      return 4;
+    case RoleEpisodeProcess.EPISODE_PROCESS_CAN_VIEW:
+      return 5;
+    case RoleEpisodeProcess.EPISODE_PROCESS_CANNOT_ACCESS:
+      return 6;
+    case RoleEpisodeProcess.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}
+
+export enum ProcessTemplateTarget {
+  PROCESS_TEMPLATE_TARGET_UNSPECIFIED = 0,
+  PROCESS_TEMPLATE_TARGET_ALL = 1,
+  PROCESS_TEMPLATE_TARGET_STUDIO = 2,
+  PROCESS_TEMPLATE_TARGET_USER = 3,
+  UNRECOGNIZED = -1,
+}
+
+export function processTemplateTargetFromJSON(object: any): ProcessTemplateTarget {
+  switch (object) {
+    case 0:
+    case "PROCESS_TEMPLATE_TARGET_UNSPECIFIED":
+      return ProcessTemplateTarget.PROCESS_TEMPLATE_TARGET_UNSPECIFIED;
+    case 1:
+    case "PROCESS_TEMPLATE_TARGET_ALL":
+      return ProcessTemplateTarget.PROCESS_TEMPLATE_TARGET_ALL;
+    case 2:
+    case "PROCESS_TEMPLATE_TARGET_STUDIO":
+      return ProcessTemplateTarget.PROCESS_TEMPLATE_TARGET_STUDIO;
+    case 3:
+    case "PROCESS_TEMPLATE_TARGET_USER":
+      return ProcessTemplateTarget.PROCESS_TEMPLATE_TARGET_USER;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return ProcessTemplateTarget.UNRECOGNIZED;
+  }
+}
+
+export function processTemplateTargetToJSON(object: ProcessTemplateTarget): number {
+  switch (object) {
+    case ProcessTemplateTarget.PROCESS_TEMPLATE_TARGET_UNSPECIFIED:
+      return 0;
+    case ProcessTemplateTarget.PROCESS_TEMPLATE_TARGET_ALL:
+      return 1;
+    case ProcessTemplateTarget.PROCESS_TEMPLATE_TARGET_STUDIO:
+      return 2;
+    case ProcessTemplateTarget.PROCESS_TEMPLATE_TARGET_USER:
+      return 3;
+    case ProcessTemplateTarget.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}
+
+export enum UiStatus {
+  UISTATUS_UNSPECIFIED = 0,
+  UISTATUS_CAN_VIEW_ACTIVE = 1,
+  UISTATUS_CAN_VIEW_ACTIVE_SNACKBAR = 2,
+  UISTATUS_CAN_VIEW_INACTIVE = 3,
+  UISTATUS_INACTIVE = 10,
+  UNRECOGNIZED = -1,
+}
+
+export function uiStatusFromJSON(object: any): UiStatus {
+  switch (object) {
+    case 0:
+    case "UISTATUS_UNSPECIFIED":
+      return UiStatus.UISTATUS_UNSPECIFIED;
+    case 1:
+    case "UISTATUS_CAN_VIEW_ACTIVE":
+      return UiStatus.UISTATUS_CAN_VIEW_ACTIVE;
+    case 2:
+    case "UISTATUS_CAN_VIEW_ACTIVE_SNACKBAR":
+      return UiStatus.UISTATUS_CAN_VIEW_ACTIVE_SNACKBAR;
+    case 3:
+    case "UISTATUS_CAN_VIEW_INACTIVE":
+      return UiStatus.UISTATUS_CAN_VIEW_INACTIVE;
+    case 10:
+    case "UISTATUS_INACTIVE":
+      return UiStatus.UISTATUS_INACTIVE;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return UiStatus.UNRECOGNIZED;
+  }
+}
+
+export function uiStatusToJSON(object: UiStatus): number {
+  switch (object) {
+    case UiStatus.UISTATUS_UNSPECIFIED:
+      return 0;
+    case UiStatus.UISTATUS_CAN_VIEW_ACTIVE:
+      return 1;
+    case UiStatus.UISTATUS_CAN_VIEW_ACTIVE_SNACKBAR:
+      return 2;
+    case UiStatus.UISTATUS_CAN_VIEW_INACTIVE:
+      return 3;
+    case UiStatus.UISTATUS_INACTIVE:
+      return 10;
+    case UiStatus.UNRECOGNIZED:
     default:
       return -1;
   }

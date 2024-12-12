@@ -1,0 +1,87 @@
+syntax = "proto3";
+package webtoon_viewer.rpc.v1;
+
+import "google/api/annotations.proto";
+
+import "webtoon_viewer/rpc/v1/types.proto";
+import "webtoon_viewer/rpc/v1/enum.proto";
+
+
+service ProcessService {
+    rpc GetProcessByName(GetProcessByNameRequest) returns (Process) {
+        option (google.api.http) = {
+            get: "/v1/processes/name"
+        };
+    }
+    // Process 리스트 조회
+    rpc ListProcesses(ListProcessesRequest) returns (ListProcessesResponse) {
+        option (google.api.http) = {
+            get: "/v1/processes/"
+        };
+    };
+
+    // Process 생성
+    rpc CreateProcess(CreateProcessRequest) returns (Process) {
+        option (google.api.http) = {
+            post: "/v1/processes/"
+            body: "*"
+        };
+    };
+
+    // Process Template 조회 
+    rpc GetProcessTemplate(GetProcessTemplateRequest) returns (ProcessTemplate) {
+        option (google.api.http) = {
+            get: "/v1/processes/template/{process_template_id}"
+        };
+    };
+
+    rpc ListProcessTemplates(ListProcessTemplatesRequest) returns (ListProcessTemplatesResponse) {
+        option (google.api.http) = {
+            get: "/v1/processes/template/"
+        };
+    };
+}
+
+message GetProcessByNameRequest {
+    string name = 1;
+}
+
+message ListProcessesRequest {
+    optional string name = 1;
+    
+    // 리스트 호출시 시작 인덱스 (Parameter)
+    int32 skip = 11;
+    // 한번에 요청하는 최대 개수 (Parameter)
+    int32 limit = 12;
+}
+
+message ListProcessesResponse {  
+    int32 total_count = 1;
+    repeated Process processes = 2;
+}
+
+message CreateProcessRequest {
+    string name = 1;
+    optional string description = 2;
+}
+
+message GetProcessTemplateRequest {
+    int64 process_template_id = 1;
+}
+
+message ListProcessTemplatesRequest {
+    optional string name = 1;
+    optional ProcessTemplateTarget target = 2;
+    optional int64 target_id = 3;
+    optional bool is_default = 4;
+    
+    // 리스트 호출시 시작 인덱스 (Parameter)
+    int32 skip = 11;
+    // 한번에 요청하는 최대 개수 (Parameter)
+    int32 limit = 12;
+}
+
+message ListProcessTemplatesResponse {  
+    int32 total_count = 1;
+    repeated ProcessTemplate processTemplates = 2;
+}

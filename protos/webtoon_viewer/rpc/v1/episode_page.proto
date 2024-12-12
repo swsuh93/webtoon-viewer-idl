@@ -59,5 +59,6 @@ message UpdateEpisodePageCutCountRequest {
 }
 
 message BatchUpdateEpisodePageCutCountRequest {
-    repeated UpdateEpisodePageCutCountRequest pages = 1;
+    int64 episode_id = 1;
+    repeated UpdateEpisodePageCutCountRequest pages = 2;
 }

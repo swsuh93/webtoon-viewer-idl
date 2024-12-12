@@ -63,6 +63,12 @@ service EpisodeService {
             get: "/v1/episodes/{episode_id}/episode-processes/{episode_process_id}/snapshots"
         };
     };
+
+    rpc GetProjectId(GetProjectIdRequest) returns (GetProjectIdResponse) {
+        option (google.api.http) = {
+            get: "/v1/episodes/{episode_id}/project-id"
+        };
+    };
 }
 
 message GetEpisodeRequest {
@@ -180,5 +186,15 @@ message ListEpisodeProcessSnapshotRequest {
 }
 
 message ListEpisodeProcessSnapshotResponse {
-	repeated EpisodeSnapshot episode_snapshots = 1;
+    int32 result_total_count = 1;
+    int32 episode_total_count = 2;
+	repeated EpisodeSnapshot episode_snapshots = 3;
+}
+
+message GetProjectIdRequest {
+    int64 episode_id = 1;
+}
+
+message GetProjectIdResponse {
+    int64 project_id = 1;
 }

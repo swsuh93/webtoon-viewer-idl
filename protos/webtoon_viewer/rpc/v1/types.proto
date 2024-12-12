@@ -46,6 +46,11 @@ message Project {
     // 프로젝트 썸네일
     UploadFile upload_file = 4;
 
+    // me 
+    optional ProjectUser me = 20;
+    // 스튜디오
+    optional Studio.Simple studio = 21;
+
     message Detail {
         // 프로젝트 ID
         int64 id = 1;
@@ -55,27 +60,39 @@ message Project {
         string abbreviation = 3;
         // 프로젝트 썸네일
         UploadFile upload_file = 4;
-        // 프로젝트에 등록 된 회차 수
-        int32 total_episode_count = 5;
         // 프로젝트에 등록 된 공정 별 진행 상황(완료)
-        repeated ProjectProcess project_processes = 6;
-        // 프로젝트에 등록된 페이지 수
-        int32 total_episode_page_count = 7;
-        // 프로젝트에 등록된 결과물 수 
-        int32 total_page_process_output_count = 8;
-        // 프로젝트에 등록된 피드백 수 
-        int32 total_feedback_count = 9;
-        // 프로젝트에 등록된 프로젝트 히스토리 수
-        int32 total_project_history_count = 10;
+        repeated ProjectProcess project_processes = 5;
+        // 프로젝트 활동 요약
+        optional ProjectActivitySummary project_activity_summary = 6;
+        google.protobuf.Timestamp create_time = 7;
+
+        // me 
+        optional ProjectUser me = 20;
+        // 스튜디오
+        optional Studio.Simple studio = 21;
     }
 }
 
-message ProjectProcess {
-    // 공정 이름
-    string name = 1;
-    // 완료된 공정 개수
-    int32 complete_count = 2;
+message ProjectActivitySummary {
+    // 프로젝트에 등록 된 회차 수
+    int32 total_episode_count = 1;
+    // 프로젝트에 등록된 페이지 수
+    int32 total_episode_page_count = 2;
+    // 프로젝트에 등록된 결과물 수 
+    int32 total_page_process_output_count = 3;
+    // 프로젝트에 등록된 피드백 수 
+    int32 total_feedback_count = 4;
+    // 프로젝트에 등록된 프로젝트 히스토리 수
+    int32 total_project_history_count = 5;
+
 }
+
+// message ProjectProcess {
+//     // 공정 이름
+//     string name = 1;
+//     // 완료된 공정 개수
+//     int32 complete_count = 2;
+// }
 
 message Episode {
 
@@ -139,11 +156,11 @@ message EpisodeThumbnail {
 	UploadFile compressed_file = 7;
 }
 
-message EpisodeProcess {
-    int64 episode_process_id = 1;
-    // 공정 이름
-    string name = 2;
-}
+// message EpisodeProcess {
+//     int64 episode_process_id = 1;
+//     // 공정 이름
+//     string name = 2;
+// }
 
 message EpisodeProcessStatus {
     int64 episode_process_id = 1;
@@ -156,6 +173,7 @@ message EpisodeProcessStatus {
 
     int32 feedback_total_count = 4;
     int32 feedback_todo_count = 5;
+    int32 snapshot_count = 6;
 }
 
 message EpisodeViewHistory {
@@ -369,11 +387,11 @@ message FeedbackDrawing {
 
 // Feedback 타겟 정보
 message FeedbackTarget {
-    FeedbackTargetTable target_table = 1;
+    TargetTable target_table = 1;
     int64 target_id = 2;
 
     message Detail {
-        FeedbackTargetTable target_table = 1;
+        TargetTable target_table = 1;
         int64 target_id = 2;
         optional Project project = 3;
         optional Episode episode = 4;
@@ -425,7 +443,7 @@ message PostFile {
 message Comment {
     int64 id = 1;
     User writer = 2;
-    CommentTarget target = 3;
+    TargetTable target_table = 3;
     int64 target_id = 4;
     optional int64 parent_comment_id = 5;
     string message = 6;
@@ -483,3 +501,111 @@ message FeedbackCountByStatus {
     FeedbackStatus status = 1;
     int32 count = 2;
 }
+
+message Studio {
+    int64 id = 1;
+    google.protobuf.Timestamp create_time = 2;
+    string name = 3;
+    string contact_number = 4;
+    UploadFile thumbnail_file = 5;
+    Role manager_project_default_role = 6;
+    Role member_project_default_role = 7;
+    int32 user_count = 9;
+    optional StudioUser me = 10;
+
+    message Simple {
+        int64 id = 1;
+        google.protobuf.Timestamp create_time = 2;
+        string name = 3;
+        UploadFile thumbnail_file = 4;
+        optional StudioOwner owner = 5;
+        optional StudioUser me = 6;
+    }
+}
+
+message Role {
+    int64 id = 1;
+    string name = 2;
+    RoleTarget target = 3;
+    int64 target_id = 4;
+    bool is_default = 5;
+    int32 target_rank = 6;
+}
+
+message StudioUser {
+    int64 id = 1;
+    string email = 2;
+    google.protobuf.Timestamp create_time = 3;
+    optional google.protobuf.Timestamp complete_time = 4;
+    optional google.protobuf.Timestamp expire_time = 5;
+    optional User user = 6;
+    Role role = 7;
+    UserStatus user_status = 8;
+    int32 user_studio_rating = 9;
+}
+
+message StudioOwner {
+    string email = 1;
+    string nickname = 2;
+    UploadFile thumbnail_file = 3;
+}
+
+message ProjectUser {
+    int64 id = 1;
+    string email = 2;
+    google.protobuf.Timestamp create_time = 3;
+    optional google.protobuf.Timestamp complete_time = 4;
+    optional google.protobuf.Timestamp expire_time = 5;
+    optional User user = 6;
+    Role role = 7;
+    UserStatus user_status = 8;
+
+    repeated ProjectProcessUser project_process_users = 9;
+}
+
+message ProjectProcessUser {
+    int64 id = 1;
+    google.protobuf.Timestamp create_time = 2;
+    int64 project_user_id = 3;
+    int64 project_process_id = 4;
+    Role role = 5;
+}
+
+message Process {
+	int64 id = 1;
+	string name = 2;
+	optional string description = 3;
+}
+
+message ProjectProcess {
+	int64 id = 1;
+	Process process = 2;
+	int32 rating = 3;
+	bool is_active = 4;
+    // 완료된 회차 개수
+    optional int32 completed_episode_count = 5;
+    optional int32 total_episode_count = 6;
+}
+
+message EpisodeProcess {
+	int64 id = 1;
+    string name = 2;
+	ProjectProcess projectProcess = 3;
+	bool is_active = 4;
+    Status status = 5;
+}
+
+message ProcessTemplate {
+	int64 id = 1;
+	string name = 2;
+	ProcessTemplateTarget target = 3;
+	bool is_default = 4;
+	repeated ProcessTemplateData processTemplateDatas = 5;
+}
+
+message ProcessTemplateData {
+	int64 id = 1;
+	Process process = 2;
+	int32 rating = 3;
+}
+

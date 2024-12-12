@@ -18,15 +18,15 @@ import {
   FeedbackStatus,
   feedbackStatusFromJSON,
   feedbackStatusToJSON,
-  FeedbackTargetTable,
-  feedbackTargetTableFromJSON,
-  feedbackTargetTableToJSON,
+  TargetTable,
+  targetTableFromJSON,
+  targetTableToJSON,
 } from "./enum";
 import { File } from "./file";
 import { Feedback } from "./types";
 
 export interface CreateFeedbackRequest {
-  targetTable: FeedbackTargetTable;
+  targetTable: TargetTable;
   targetId: number;
   message: string;
   shape: FeedbackAreaShape;
@@ -55,7 +55,7 @@ export interface UpdateFeedbackStatusRequest {
 }
 
 export interface ListFeedbacksByTargetRequest {
-  targetTable: FeedbackTargetTable;
+  targetTable: TargetTable;
   targetId: number;
   creatorId?: number | undefined;
   status?: FeedbackStatus | undefined;
@@ -207,7 +207,7 @@ export const CreateFeedbackRequest = {
 
   fromJSON(object: any): CreateFeedbackRequest {
     return {
-      targetTable: isSet(object.targetTable) ? feedbackTargetTableFromJSON(object.targetTable) : 0,
+      targetTable: isSet(object.targetTable) ? targetTableFromJSON(object.targetTable) : 0,
       targetId: isSet(object.targetId) ? globalThis.Number(object.targetId) : 0,
       message: isSet(object.message) ? globalThis.String(object.message) : "",
       shape: isSet(object.shape) ? feedbackAreaShapeFromJSON(object.shape) : 0,
@@ -222,7 +222,7 @@ export const CreateFeedbackRequest = {
   toJSON(message: CreateFeedbackRequest): unknown {
     const obj: any = {};
     if (message.targetTable !== undefined) {
-      obj.targetTable = feedbackTargetTableToJSON(message.targetTable);
+      obj.targetTable = targetTableToJSON(message.targetTable);
     }
     if (message.targetId !== undefined) {
       obj.targetId = Math.round(message.targetId);
@@ -530,7 +530,7 @@ export const ListFeedbacksByTargetRequest = {
 
   fromJSON(object: any): ListFeedbacksByTargetRequest {
     return {
-      targetTable: isSet(object.targetTable) ? feedbackTargetTableFromJSON(object.targetTable) : 0,
+      targetTable: isSet(object.targetTable) ? targetTableFromJSON(object.targetTable) : 0,
       targetId: isSet(object.targetId) ? globalThis.Number(object.targetId) : 0,
       creatorId: isSet(object.creatorId) ? globalThis.Number(object.creatorId) : undefined,
       status: isSet(object.status) ? feedbackStatusFromJSON(object.status) : undefined,
@@ -540,7 +540,7 @@ export const ListFeedbacksByTargetRequest = {
   toJSON(message: ListFeedbacksByTargetRequest): unknown {
     const obj: any = {};
     if (message.targetTable !== undefined) {
-      obj.targetTable = feedbackTargetTableToJSON(message.targetTable);
+      obj.targetTable = targetTableToJSON(message.targetTable);
     }
     if (message.targetId !== undefined) {
       obj.targetId = Math.round(message.targetId);
