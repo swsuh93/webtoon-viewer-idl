@@ -98,6 +98,11 @@ export interface ListViewHistoriesRequest {
   limit: number;
 }
 
+export interface UpsertEpisodeViewHistoryRequest {
+  /** 뷰 히스토리 조회를 회차 ID (파라미터) */
+  episodeId: number;
+}
+
 export interface ListViewHistoriesResponse {
   /** 전체 뷰 히스토리 개수 */
   totalCount: number;
@@ -692,6 +697,65 @@ export const ListViewHistoriesRequest = {
     message.episodeId = object.episodeId ?? 0;
     message.skip = object.skip ?? 0;
     message.limit = object.limit ?? 0;
+    return message;
+  },
+};
+
+function createBaseUpsertEpisodeViewHistoryRequest(): UpsertEpisodeViewHistoryRequest {
+  return { episodeId: 0 };
+}
+
+export const UpsertEpisodeViewHistoryRequest = {
+  encode(message: UpsertEpisodeViewHistoryRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.episodeId !== 0) {
+      writer.uint32(8).int64(message.episodeId);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): UpsertEpisodeViewHistoryRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseUpsertEpisodeViewHistoryRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.episodeId = longToNumber(reader.int64() as Long);
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): UpsertEpisodeViewHistoryRequest {
+    return { episodeId: isSet(object.episodeId) ? globalThis.Number(object.episodeId) : 0 };
+  },
+
+  toJSON(message: UpsertEpisodeViewHistoryRequest): unknown {
+    const obj: any = {};
+    if (message.episodeId !== undefined) {
+      obj.episodeId = Math.round(message.episodeId);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<UpsertEpisodeViewHistoryRequest>, I>>(base?: I): UpsertEpisodeViewHistoryRequest {
+    return UpsertEpisodeViewHistoryRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<UpsertEpisodeViewHistoryRequest>, I>>(
+    object: I,
+  ): UpsertEpisodeViewHistoryRequest {
+    const message = createBaseUpsertEpisodeViewHistoryRequest();
+    message.episodeId = object.episodeId ?? 0;
     return message;
   },
 };
@@ -1540,6 +1604,7 @@ export interface EpisodeService {
   ListEpisodePages(request: ListEpisodePagesRequest): Promise<ListEpisodePagesResponse>;
   /** 회차 뷰 히스토리 조회 */
   ListViewHistories(request: ListViewHistoriesRequest): Promise<ListViewHistoriesResponse>;
+  UpsertEpisodeViewHistory(request: UpsertEpisodeViewHistoryRequest): Promise<Empty>;
   /** 에피소드 피드백 리스트 조회 */
   ListEpisodePageProcessOutputFeedbacks(
     request: ListEpisodePageProcessOutputFeedbacksRequest,
@@ -1561,6 +1626,7 @@ export class EpisodeServiceClientImpl implements EpisodeService {
     this.CreateEpisodePage = this.CreateEpisodePage.bind(this);
     this.ListEpisodePages = this.ListEpisodePages.bind(this);
     this.ListViewHistories = this.ListViewHistories.bind(this);
+    this.UpsertEpisodeViewHistory = this.UpsertEpisodeViewHistory.bind(this);
     this.ListEpisodePageProcessOutputFeedbacks = this.ListEpisodePageProcessOutputFeedbacks.bind(this);
     this.ListEpisodeProcessSnapshot = this.ListEpisodeProcessSnapshot.bind(this);
     this.GetProjectId = this.GetProjectId.bind(this);
@@ -1599,6 +1665,12 @@ export class EpisodeServiceClientImpl implements EpisodeService {
     const data = ListViewHistoriesRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "ListViewHistories", data);
     return promise.then((data) => ListViewHistoriesResponse.decode(_m0.Reader.create(data)));
+  }
+
+  UpsertEpisodeViewHistory(request: UpsertEpisodeViewHistoryRequest): Promise<Empty> {
+    const data = UpsertEpisodeViewHistoryRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "UpsertEpisodeViewHistory", data);
+    return promise.then((data) => Empty.decode(_m0.Reader.create(data)));
   }
 
   ListEpisodePageProcessOutputFeedbacks(

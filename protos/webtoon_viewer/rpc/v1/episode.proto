@@ -53,7 +53,7 @@ service EpisodeService {
 
     rpc UpsertEpisodeViewHistory(UpsertEpisodeViewHistoryRequest) returns (google.protobuf.Empty) {
         option (google.api.http) = {
-            putt: "/v1/episodes/{episode_id}/view-histories"
+            put: "/v1/episodes/{episode_id}/view-histories"
             body: "*"
         };
     };
@@ -132,7 +132,7 @@ message ListViewHistoriesRequest {
     int32 limit = 3;
 }
 
-message UpsertEpisodeViewHistoriesRequest {
+message UpsertEpisodeViewHistoryRequest {
     // 뷰 히스토리 조회를 회차 ID (파라미터)
     int64 episode_id = 1;
 }
