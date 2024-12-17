@@ -46,7 +46,6 @@ export interface GetEpisodeUiStatusRequest {
 export interface GetEpisodeUiStatusResponse {
   updateEpisode: UiStatus;
   deleteEpisode: UiStatus;
-  readViewerHistory: UiStatus;
   readTreatment: UiStatus;
   createUpdateDeleteEpisodePage: UiStatus;
   processUiStatuses: ProcessUiStatus[];
@@ -59,6 +58,7 @@ export interface ProcessUiStatus {
   createPublishLink: UiStatus;
   createSnapshot: UiStatus;
   deleteSnapshot: UiStatus;
+  readViewerHistory: UiStatus;
   createDeleteOutput: UiStatus;
   readFeedback: UiStatus;
   createUpdateDeleteFeedback: UiStatus;
@@ -536,7 +536,6 @@ function createBaseGetEpisodeUiStatusResponse(): GetEpisodeUiStatusResponse {
   return {
     updateEpisode: 0,
     deleteEpisode: 0,
-    readViewerHistory: 0,
     readTreatment: 0,
     createUpdateDeleteEpisodePage: 0,
     processUiStatuses: [],
@@ -551,17 +550,14 @@ export const GetEpisodeUiStatusResponse = {
     if (message.deleteEpisode !== 0) {
       writer.uint32(16).int32(message.deleteEpisode);
     }
-    if (message.readViewerHistory !== 0) {
-      writer.uint32(24).int32(message.readViewerHistory);
-    }
     if (message.readTreatment !== 0) {
-      writer.uint32(32).int32(message.readTreatment);
+      writer.uint32(24).int32(message.readTreatment);
     }
     if (message.createUpdateDeleteEpisodePage !== 0) {
-      writer.uint32(40).int32(message.createUpdateDeleteEpisodePage);
+      writer.uint32(32).int32(message.createUpdateDeleteEpisodePage);
     }
     for (const v of message.processUiStatuses) {
-      ProcessUiStatus.encode(v!, writer.uint32(50).fork()).ldelim();
+      ProcessUiStatus.encode(v!, writer.uint32(42).fork()).ldelim();
     }
     return writer;
   },
@@ -592,24 +588,17 @@ export const GetEpisodeUiStatusResponse = {
             break;
           }
 
-          message.readViewerHistory = reader.int32() as any;
+          message.readTreatment = reader.int32() as any;
           continue;
         case 4:
           if (tag !== 32) {
             break;
           }
 
-          message.readTreatment = reader.int32() as any;
-          continue;
-        case 5:
-          if (tag !== 40) {
-            break;
-          }
-
           message.createUpdateDeleteEpisodePage = reader.int32() as any;
           continue;
-        case 6:
-          if (tag !== 50) {
+        case 5:
+          if (tag !== 42) {
             break;
           }
 
@@ -628,7 +617,6 @@ export const GetEpisodeUiStatusResponse = {
     return {
       updateEpisode: isSet(object.updateEpisode) ? uiStatusFromJSON(object.updateEpisode) : 0,
       deleteEpisode: isSet(object.deleteEpisode) ? uiStatusFromJSON(object.deleteEpisode) : 0,
-      readViewerHistory: isSet(object.readViewerHistory) ? uiStatusFromJSON(object.readViewerHistory) : 0,
       readTreatment: isSet(object.readTreatment) ? uiStatusFromJSON(object.readTreatment) : 0,
       createUpdateDeleteEpisodePage: isSet(object.createUpdateDeleteEpisodePage)
         ? uiStatusFromJSON(object.createUpdateDeleteEpisodePage)
@@ -646,9 +634,6 @@ export const GetEpisodeUiStatusResponse = {
     }
     if (message.deleteEpisode !== undefined) {
       obj.deleteEpisode = uiStatusToJSON(message.deleteEpisode);
-    }
-    if (message.readViewerHistory !== undefined) {
-      obj.readViewerHistory = uiStatusToJSON(message.readViewerHistory);
     }
     if (message.readTreatment !== undefined) {
       obj.readTreatment = uiStatusToJSON(message.readTreatment);
@@ -669,7 +654,6 @@ export const GetEpisodeUiStatusResponse = {
     const message = createBaseGetEpisodeUiStatusResponse();
     message.updateEpisode = object.updateEpisode ?? 0;
     message.deleteEpisode = object.deleteEpisode ?? 0;
-    message.readViewerHistory = object.readViewerHistory ?? 0;
     message.readTreatment = object.readTreatment ?? 0;
     message.createUpdateDeleteEpisodePage = object.createUpdateDeleteEpisodePage ?? 0;
     message.processUiStatuses = object.processUiStatuses?.map((e) => ProcessUiStatus.fromPartial(e)) || [];
@@ -685,6 +669,7 @@ function createBaseProcessUiStatus(): ProcessUiStatus {
     createPublishLink: 0,
     createSnapshot: 0,
     deleteSnapshot: 0,
+    readViewerHistory: 0,
     createDeleteOutput: 0,
     readFeedback: 0,
     createUpdateDeleteFeedback: 0,
@@ -711,6 +696,9 @@ export const ProcessUiStatus = {
     }
     if (message.deleteSnapshot !== 0) {
       writer.uint32(48).int32(message.deleteSnapshot);
+    }
+    if (message.readViewerHistory !== 0) {
+      writer.uint32(56).int32(message.readViewerHistory);
     }
     if (message.createDeleteOutput !== 0) {
       writer.uint32(72).int32(message.createDeleteOutput);
@@ -776,6 +764,13 @@ export const ProcessUiStatus = {
 
           message.deleteSnapshot = reader.int32() as any;
           continue;
+        case 7:
+          if (tag !== 56) {
+            break;
+          }
+
+          message.readViewerHistory = reader.int32() as any;
+          continue;
         case 9:
           if (tag !== 72) {
             break;
@@ -821,6 +816,7 @@ export const ProcessUiStatus = {
       createPublishLink: isSet(object.createPublishLink) ? uiStatusFromJSON(object.createPublishLink) : 0,
       createSnapshot: isSet(object.createSnapshot) ? uiStatusFromJSON(object.createSnapshot) : 0,
       deleteSnapshot: isSet(object.deleteSnapshot) ? uiStatusFromJSON(object.deleteSnapshot) : 0,
+      readViewerHistory: isSet(object.readViewerHistory) ? uiStatusFromJSON(object.readViewerHistory) : 0,
       createDeleteOutput: isSet(object.createDeleteOutput) ? uiStatusFromJSON(object.createDeleteOutput) : 0,
       readFeedback: isSet(object.readFeedback) ? uiStatusFromJSON(object.readFeedback) : 0,
       createUpdateDeleteFeedback: isSet(object.createUpdateDeleteFeedback)
@@ -850,6 +846,9 @@ export const ProcessUiStatus = {
     if (message.deleteSnapshot !== undefined) {
       obj.deleteSnapshot = uiStatusToJSON(message.deleteSnapshot);
     }
+    if (message.readViewerHistory !== undefined) {
+      obj.readViewerHistory = uiStatusToJSON(message.readViewerHistory);
+    }
     if (message.createDeleteOutput !== undefined) {
       obj.createDeleteOutput = uiStatusToJSON(message.createDeleteOutput);
     }
@@ -876,6 +875,7 @@ export const ProcessUiStatus = {
     message.createPublishLink = object.createPublishLink ?? 0;
     message.createSnapshot = object.createSnapshot ?? 0;
     message.deleteSnapshot = object.deleteSnapshot ?? 0;
+    message.readViewerHistory = object.readViewerHistory ?? 0;
     message.createDeleteOutput = object.createDeleteOutput ?? 0;
     message.readFeedback = object.readFeedback ?? 0;
     message.createUpdateDeleteFeedback = object.createUpdateDeleteFeedback ?? 0;
