@@ -20,6 +20,8 @@ export interface CreatePublishLinkRequest {
   password: string;
   /** 공유 링크 대상 */
   recipient: string;
+  /** 공유 에피소드의 스튜디오 */
+  studioId?: number | undefined;
 }
 
 export interface ListPublishLinkImagesRequest {
@@ -74,7 +76,7 @@ export interface ExpirePublishLinkResponse {
 }
 
 function createBaseCreatePublishLinkRequest(): CreatePublishLinkRequest {
-  return { episodeProcessId: 0, episodeSnapshotId: undefined, password: "", recipient: "" };
+  return { episodeProcessId: 0, episodeSnapshotId: undefined, password: "", recipient: "", studioId: undefined };
 }
 
 export const CreatePublishLinkRequest = {
@@ -90,6 +92,9 @@ export const CreatePublishLinkRequest = {
     }
     if (message.recipient !== "") {
       writer.uint32(34).string(message.recipient);
+    }
+    if (message.studioId !== undefined) {
+      writer.uint32(40).int64(message.studioId);
     }
     return writer;
   },
@@ -129,6 +134,13 @@ export const CreatePublishLinkRequest = {
 
           message.recipient = reader.string();
           continue;
+        case 5:
+          if (tag !== 40) {
+            break;
+          }
+
+          message.studioId = longToNumber(reader.int64() as Long);
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -144,6 +156,7 @@ export const CreatePublishLinkRequest = {
       episodeSnapshotId: isSet(object.episodeSnapshotId) ? globalThis.Number(object.episodeSnapshotId) : undefined,
       password: isSet(object.password) ? globalThis.String(object.password) : "",
       recipient: isSet(object.recipient) ? globalThis.String(object.recipient) : "",
+      studioId: isSet(object.studioId) ? globalThis.Number(object.studioId) : undefined,
     };
   },
 
@@ -161,6 +174,9 @@ export const CreatePublishLinkRequest = {
     if (message.recipient !== undefined) {
       obj.recipient = message.recipient;
     }
+    if (message.studioId !== undefined) {
+      obj.studioId = Math.round(message.studioId);
+    }
     return obj;
   },
 
@@ -173,6 +189,7 @@ export const CreatePublishLinkRequest = {
     message.episodeSnapshotId = object.episodeSnapshotId ?? undefined;
     message.password = object.password ?? "";
     message.recipient = object.recipient ?? "";
+    message.studioId = object.studioId ?? undefined;
     return message;
   },
 };
