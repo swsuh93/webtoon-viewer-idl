@@ -69,6 +69,7 @@ export interface ExpirePublishLinkRequest {
 }
 
 export interface ExpirePublishLinkResponse {
+  receiver: string;
   expireTime: string;
 }
 
@@ -636,13 +637,16 @@ export const ExpirePublishLinkRequest = {
 };
 
 function createBaseExpirePublishLinkResponse(): ExpirePublishLinkResponse {
-  return { expireTime: "" };
+  return { receiver: "", expireTime: "" };
 }
 
 export const ExpirePublishLinkResponse = {
   encode(message: ExpirePublishLinkResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.receiver !== "") {
+      writer.uint32(10).string(message.receiver);
+    }
     if (message.expireTime !== "") {
-      writer.uint32(10).string(message.expireTime);
+      writer.uint32(18).string(message.expireTime);
     }
     return writer;
   },
@@ -659,6 +663,13 @@ export const ExpirePublishLinkResponse = {
             break;
           }
 
+          message.receiver = reader.string();
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
           message.expireTime = reader.string();
           continue;
       }
@@ -671,11 +682,17 @@ export const ExpirePublishLinkResponse = {
   },
 
   fromJSON(object: any): ExpirePublishLinkResponse {
-    return { expireTime: isSet(object.expireTime) ? globalThis.String(object.expireTime) : "" };
+    return {
+      receiver: isSet(object.receiver) ? globalThis.String(object.receiver) : "",
+      expireTime: isSet(object.expireTime) ? globalThis.String(object.expireTime) : "",
+    };
   },
 
   toJSON(message: ExpirePublishLinkResponse): unknown {
     const obj: any = {};
+    if (message.receiver !== undefined) {
+      obj.receiver = message.receiver;
+    }
     if (message.expireTime !== undefined) {
       obj.expireTime = message.expireTime;
     }
@@ -687,6 +704,7 @@ export const ExpirePublishLinkResponse = {
   },
   fromPartial<I extends Exact<DeepPartial<ExpirePublishLinkResponse>, I>>(object: I): ExpirePublishLinkResponse {
     const message = createBaseExpirePublishLinkResponse();
+    message.receiver = object.receiver ?? "";
     message.expireTime = object.expireTime ?? "";
     return message;
   },

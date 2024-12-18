@@ -100,5 +100,6 @@ message ExpirePublishLinkRequest {
 }
 
 message ExpirePublishLinkResponse {
-    string expire_time = 1;
+    string receiver = 1;
+    string expire_time = 2;
 }
