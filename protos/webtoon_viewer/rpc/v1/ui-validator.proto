@@ -67,10 +67,9 @@ message GetEpisodeUiStatusRequest {
 message GetEpisodeUiStatusResponse {  
     UiStatus update_episode = 1;
     UiStatus delete_episode = 2;
-    UiStatus read_viewer_history = 3;
-    UiStatus read_treatment = 4;
-    UiStatus create_update_delete_episode_page = 5;
-    repeated ProcessUiStatus process_ui_statuses = 6;
+    UiStatus read_treatment = 3;
+    UiStatus create_update_delete_episode_page = 4;
+    repeated ProcessUiStatus process_ui_statuses = 5;
 }
 
 message ProcessUiStatus {
@@ -80,9 +79,9 @@ message ProcessUiStatus {
     UiStatus create_publish_link = 4;
     UiStatus create_snapshot = 5;
     UiStatus delete_snapshot = 6;
+    UiStatus read_viewer_history = 7;
     UiStatus create_delete_output = 9;
     UiStatus read_feedback = 10;
     UiStatus create_update_delete_feedback = 11;
     UiStatus update_feedback_status = 12;
-
 }

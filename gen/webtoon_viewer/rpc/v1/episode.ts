@@ -92,10 +92,17 @@ export interface CreateEpisodePageRequest {
 export interface ListViewHistoriesRequest {
   /** 뷰 히스토리 조회를 회차 ID (파라미터) */
   episodeId: number;
+  episodeProcessId: number;
   /** 뷰 히스토리 조회를 시작 인덱스 (쿼리) */
   skip: number;
   /** 뷰 히스토리 조회시 최대 조회 개수 (쿼리) */
   limit: number;
+}
+
+export interface UpsertEpisodeViewHistoryRequest {
+  /** 뷰 히스토리 조회를 회차 ID (파라미터) */
+  episodeId: number;
+  episodeProcessId: number;
 }
 
 export interface ListViewHistoriesResponse {
@@ -608,7 +615,7 @@ export const CreateEpisodePageRequest = {
 };
 
 function createBaseListViewHistoriesRequest(): ListViewHistoriesRequest {
-  return { episodeId: 0, skip: 0, limit: 0 };
+  return { episodeId: 0, episodeProcessId: 0, skip: 0, limit: 0 };
 }
 
 export const ListViewHistoriesRequest = {
@@ -616,11 +623,14 @@ export const ListViewHistoriesRequest = {
     if (message.episodeId !== 0) {
       writer.uint32(8).int64(message.episodeId);
     }
+    if (message.episodeProcessId !== 0) {
+      writer.uint32(16).int64(message.episodeProcessId);
+    }
     if (message.skip !== 0) {
-      writer.uint32(16).int32(message.skip);
+      writer.uint32(24).int32(message.skip);
     }
     if (message.limit !== 0) {
-      writer.uint32(24).int32(message.limit);
+      writer.uint32(32).int32(message.limit);
     }
     return writer;
   },
@@ -644,10 +654,17 @@ export const ListViewHistoriesRequest = {
             break;
           }
 
-          message.skip = reader.int32();
+          message.episodeProcessId = longToNumber(reader.int64() as Long);
           continue;
         case 3:
           if (tag !== 24) {
+            break;
+          }
+
+          message.skip = reader.int32();
+          continue;
+        case 4:
+          if (tag !== 32) {
             break;
           }
 
@@ -665,6 +682,7 @@ export const ListViewHistoriesRequest = {
   fromJSON(object: any): ListViewHistoriesRequest {
     return {
       episodeId: isSet(object.episodeId) ? globalThis.Number(object.episodeId) : 0,
+      episodeProcessId: isSet(object.episodeProcessId) ? globalThis.Number(object.episodeProcessId) : 0,
       skip: isSet(object.skip) ? globalThis.Number(object.skip) : 0,
       limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
     };
@@ -674,6 +692,9 @@ export const ListViewHistoriesRequest = {
     const obj: any = {};
     if (message.episodeId !== undefined) {
       obj.episodeId = Math.round(message.episodeId);
+    }
+    if (message.episodeProcessId !== undefined) {
+      obj.episodeProcessId = Math.round(message.episodeProcessId);
     }
     if (message.skip !== undefined) {
       obj.skip = Math.round(message.skip);
@@ -690,8 +711,85 @@ export const ListViewHistoriesRequest = {
   fromPartial<I extends Exact<DeepPartial<ListViewHistoriesRequest>, I>>(object: I): ListViewHistoriesRequest {
     const message = createBaseListViewHistoriesRequest();
     message.episodeId = object.episodeId ?? 0;
+    message.episodeProcessId = object.episodeProcessId ?? 0;
     message.skip = object.skip ?? 0;
     message.limit = object.limit ?? 0;
+    return message;
+  },
+};
+
+function createBaseUpsertEpisodeViewHistoryRequest(): UpsertEpisodeViewHistoryRequest {
+  return { episodeId: 0, episodeProcessId: 0 };
+}
+
+export const UpsertEpisodeViewHistoryRequest = {
+  encode(message: UpsertEpisodeViewHistoryRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.episodeId !== 0) {
+      writer.uint32(8).int64(message.episodeId);
+    }
+    if (message.episodeProcessId !== 0) {
+      writer.uint32(16).int64(message.episodeProcessId);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): UpsertEpisodeViewHistoryRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseUpsertEpisodeViewHistoryRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.episodeId = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.episodeProcessId = longToNumber(reader.int64() as Long);
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): UpsertEpisodeViewHistoryRequest {
+    return {
+      episodeId: isSet(object.episodeId) ? globalThis.Number(object.episodeId) : 0,
+      episodeProcessId: isSet(object.episodeProcessId) ? globalThis.Number(object.episodeProcessId) : 0,
+    };
+  },
+
+  toJSON(message: UpsertEpisodeViewHistoryRequest): unknown {
+    const obj: any = {};
+    if (message.episodeId !== undefined) {
+      obj.episodeId = Math.round(message.episodeId);
+    }
+    if (message.episodeProcessId !== undefined) {
+      obj.episodeProcessId = Math.round(message.episodeProcessId);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<UpsertEpisodeViewHistoryRequest>, I>>(base?: I): UpsertEpisodeViewHistoryRequest {
+    return UpsertEpisodeViewHistoryRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<UpsertEpisodeViewHistoryRequest>, I>>(
+    object: I,
+  ): UpsertEpisodeViewHistoryRequest {
+    const message = createBaseUpsertEpisodeViewHistoryRequest();
+    message.episodeId = object.episodeId ?? 0;
+    message.episodeProcessId = object.episodeProcessId ?? 0;
     return message;
   },
 };
@@ -1540,6 +1638,7 @@ export interface EpisodeService {
   ListEpisodePages(request: ListEpisodePagesRequest): Promise<ListEpisodePagesResponse>;
   /** 회차 뷰 히스토리 조회 */
   ListViewHistories(request: ListViewHistoriesRequest): Promise<ListViewHistoriesResponse>;
+  UpsertEpisodeViewHistory(request: UpsertEpisodeViewHistoryRequest): Promise<Empty>;
   /** 에피소드 피드백 리스트 조회 */
   ListEpisodePageProcessOutputFeedbacks(
     request: ListEpisodePageProcessOutputFeedbacksRequest,
@@ -1561,6 +1660,7 @@ export class EpisodeServiceClientImpl implements EpisodeService {
     this.CreateEpisodePage = this.CreateEpisodePage.bind(this);
     this.ListEpisodePages = this.ListEpisodePages.bind(this);
     this.ListViewHistories = this.ListViewHistories.bind(this);
+    this.UpsertEpisodeViewHistory = this.UpsertEpisodeViewHistory.bind(this);
     this.ListEpisodePageProcessOutputFeedbacks = this.ListEpisodePageProcessOutputFeedbacks.bind(this);
     this.ListEpisodeProcessSnapshot = this.ListEpisodeProcessSnapshot.bind(this);
     this.GetProjectId = this.GetProjectId.bind(this);
@@ -1599,6 +1699,12 @@ export class EpisodeServiceClientImpl implements EpisodeService {
     const data = ListViewHistoriesRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "ListViewHistories", data);
     return promise.then((data) => ListViewHistoriesResponse.decode(_m0.Reader.create(data)));
+  }
+
+  UpsertEpisodeViewHistory(request: UpsertEpisodeViewHistoryRequest): Promise<Empty> {
+    const data = UpsertEpisodeViewHistoryRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "UpsertEpisodeViewHistory", data);
+    return promise.then((data) => Empty.decode(_m0.Reader.create(data)));
   }
 
   ListEpisodePageProcessOutputFeedbacks(

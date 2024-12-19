@@ -47,7 +47,14 @@ service EpisodeService {
     // 회차 뷰 히스토리 조회
     rpc ListViewHistories(ListViewHistoriesRequest) returns (ListViewHistoriesResponse) {
         option (google.api.http) = {
-            get: "/v1/episodes/{episode_id}/view-histories"
+            get: "/v1/episodes/{episode_id}/episode-processes/{episode_process_id}view-histories"
+        };
+    };
+
+    rpc UpsertEpisodeViewHistory(UpsertEpisodeViewHistoryRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            put: "/v1/episodes/{episode_id}/episode-processes/{episode_process_id}/view-histories"
+            body: "*"
         };
     };
 
@@ -119,10 +126,17 @@ message CreateEpisodePageRequest {
 message ListViewHistoriesRequest {
     // 뷰 히스토리 조회를 회차 ID (파라미터)
     int64 episode_id = 1;
+    int64 episode_process_id = 2;
     // 뷰 히스토리 조회를 시작 인덱스 (쿼리)
-    int32 skip = 2;
+    int32 skip = 3;
     // 뷰 히스토리 조회시 최대 조회 개수 (쿼리)
-    int32 limit = 3;
+    int32 limit = 4;
+}
+
+message UpsertEpisodeViewHistoryRequest {
+    // 뷰 히스토리 조회를 회차 ID (파라미터)
+    int64 episode_id = 1;
+    int64 episode_process_id = 2;
 }
 
 message ListViewHistoriesResponse {
