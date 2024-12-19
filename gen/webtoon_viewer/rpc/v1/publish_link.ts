@@ -7,6 +7,7 @@
 /* eslint-disable */
 import Long from "long";
 import _m0 from "protobufjs/minimal";
+import { Timestamp } from "../../../google/protobuf/timestamp";
 import { PublishLink, PublishLinkImage } from "./types";
 
 export interface CreatePublishLinkRequest {
@@ -20,6 +21,8 @@ export interface CreatePublishLinkRequest {
   password: string;
   /** 공유 링크 대상 */
   recipient: string;
+  /** 만료 시간 */
+  expireTime: Date | undefined;
 }
 
 export interface ListPublishLinkImagesRequest {
@@ -74,7 +77,7 @@ export interface ExpirePublishLinkResponse {
 }
 
 function createBaseCreatePublishLinkRequest(): CreatePublishLinkRequest {
-  return { episodeProcessId: 0, episodeSnapshotId: undefined, password: "", recipient: "" };
+  return { episodeProcessId: 0, episodeSnapshotId: undefined, password: "", recipient: "", expireTime: undefined };
 }
 
 export const CreatePublishLinkRequest = {
@@ -90,6 +93,9 @@ export const CreatePublishLinkRequest = {
     }
     if (message.recipient !== "") {
       writer.uint32(34).string(message.recipient);
+    }
+    if (message.expireTime !== undefined) {
+      Timestamp.encode(toTimestamp(message.expireTime), writer.uint32(42).fork()).ldelim();
     }
     return writer;
   },
@@ -129,6 +135,13 @@ export const CreatePublishLinkRequest = {
 
           message.recipient = reader.string();
           continue;
+        case 5:
+          if (tag !== 42) {
+            break;
+          }
+
+          message.expireTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -144,6 +157,7 @@ export const CreatePublishLinkRequest = {
       episodeSnapshotId: isSet(object.episodeSnapshotId) ? globalThis.Number(object.episodeSnapshotId) : undefined,
       password: isSet(object.password) ? globalThis.String(object.password) : "",
       recipient: isSet(object.recipient) ? globalThis.String(object.recipient) : "",
+      expireTime: isSet(object.expireTime) ? fromJsonTimestamp(object.expireTime) : undefined,
     };
   },
 
@@ -161,6 +175,9 @@ export const CreatePublishLinkRequest = {
     if (message.recipient !== undefined) {
       obj.recipient = message.recipient;
     }
+    if (message.expireTime !== undefined) {
+      obj.expireTime = message.expireTime.toISOString();
+    }
     return obj;
   },
 
@@ -173,6 +190,7 @@ export const CreatePublishLinkRequest = {
     message.episodeSnapshotId = object.episodeSnapshotId ?? undefined;
     message.password = object.password ?? "";
     message.recipient = object.recipient ?? "";
+    message.expireTime = object.expireTime ?? undefined;
     return message;
   },
 };
@@ -785,6 +803,28 @@ type DeepPartial<T> = T extends Builtin ? T
 type KeysOfUnion<T> = T extends T ? keyof T : never;
 type Exact<P, I extends P> = P extends Builtin ? P
   : P & { [K in keyof P]: Exact<P[K], I[K]> } & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
+
+function toTimestamp(date: Date): Timestamp {
+  const seconds = Math.trunc(date.getTime() / 1_000);
+  const nanos = (date.getTime() % 1_000) * 1_000_000;
+  return { seconds, nanos };
+}
+
+function fromTimestamp(t: Timestamp): Date {
+  let millis = (t.seconds || 0) * 1_000;
+  millis += (t.nanos || 0) / 1_000_000;
+  return new globalThis.Date(millis);
+}
+
+function fromJsonTimestamp(o: any): Date {
+  if (o instanceof globalThis.Date) {
+    return o;
+  } else if (typeof o === "string") {
+    return new globalThis.Date(o);
+  } else {
+    return fromTimestamp(Timestamp.fromJSON(o));
+  }
+}
 
 function longToNumber(long: Long): number {
   if (long.gt(globalThis.Number.MAX_SAFE_INTEGER)) {
