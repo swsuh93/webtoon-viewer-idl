@@ -55,6 +55,8 @@ message CreatePublishLinkRequest {
     string password = 3;
     // 공유 링크 대상
     string recipient = 4;
+    // 만료 시간
+    google.protobuf.Timestamp expire_time = 5;
 }
 
 message ListPublishLinkImagesRequest {
