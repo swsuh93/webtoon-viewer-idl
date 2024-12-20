@@ -63,7 +63,7 @@ export interface CreateEpisodeSnapshotSlicedOutputsRequest {
   sliceHeight?: number | undefined;
   filePrefix?: string | undefined;
   extension: string;
-  zipFileName: string;
+  zipFilename: string;
   isIncludeThumbnail: boolean;
 }
 
@@ -724,7 +724,7 @@ function createBaseCreateEpisodeSnapshotSlicedOutputsRequest(): CreateEpisodeSna
     sliceHeight: undefined,
     filePrefix: undefined,
     extension: "",
-    zipFileName: "",
+    zipFilename: "",
     isIncludeThumbnail: false,
   };
 }
@@ -746,8 +746,8 @@ export const CreateEpisodeSnapshotSlicedOutputsRequest = {
     if (message.extension !== "") {
       writer.uint32(42).string(message.extension);
     }
-    if (message.zipFileName !== "") {
-      writer.uint32(50).string(message.zipFileName);
+    if (message.zipFilename !== "") {
+      writer.uint32(50).string(message.zipFilename);
     }
     if (message.isIncludeThumbnail !== false) {
       writer.uint32(56).bool(message.isIncludeThumbnail);
@@ -802,7 +802,7 @@ export const CreateEpisodeSnapshotSlicedOutputsRequest = {
             break;
           }
 
-          message.zipFileName = reader.string();
+          message.zipFilename = reader.string();
           continue;
         case 7:
           if (tag !== 56) {
@@ -827,7 +827,7 @@ export const CreateEpisodeSnapshotSlicedOutputsRequest = {
       sliceHeight: isSet(object.sliceHeight) ? globalThis.Number(object.sliceHeight) : undefined,
       filePrefix: isSet(object.filePrefix) ? globalThis.String(object.filePrefix) : undefined,
       extension: isSet(object.extension) ? globalThis.String(object.extension) : "",
-      zipFileName: isSet(object.zipFileName) ? globalThis.String(object.zipFileName) : "",
+      zipFilename: isSet(object.zipFilename) ? globalThis.String(object.zipFilename) : "",
       isIncludeThumbnail: isSet(object.isIncludeThumbnail) ? globalThis.Boolean(object.isIncludeThumbnail) : false,
     };
   },
@@ -849,8 +849,8 @@ export const CreateEpisodeSnapshotSlicedOutputsRequest = {
     if (message.extension !== undefined) {
       obj.extension = message.extension;
     }
-    if (message.zipFileName !== undefined) {
-      obj.zipFileName = message.zipFileName;
+    if (message.zipFilename !== undefined) {
+      obj.zipFilename = message.zipFilename;
     }
     if (message.isIncludeThumbnail !== undefined) {
       obj.isIncludeThumbnail = message.isIncludeThumbnail;
@@ -872,7 +872,7 @@ export const CreateEpisodeSnapshotSlicedOutputsRequest = {
     message.sliceHeight = object.sliceHeight ?? undefined;
     message.filePrefix = object.filePrefix ?? undefined;
     message.extension = object.extension ?? "";
-    message.zipFileName = object.zipFileName ?? "";
+    message.zipFilename = object.zipFilename ?? "";
     message.isIncludeThumbnail = object.isIncludeThumbnail ?? false;
     return message;
   },
