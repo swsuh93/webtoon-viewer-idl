@@ -61,8 +61,9 @@ export interface CreateEpisodeSnapshotSlicedOutputsRequest {
   episodeSnapshotId: number;
   width: number;
   sliceHeight?: number | undefined;
-  filePrefix: string;
+  filePrefix?: string | undefined;
   extension: string;
+  zipFileName: string;
   isIncludeThumbnail: boolean;
 }
 
@@ -721,8 +722,9 @@ function createBaseCreateEpisodeSnapshotSlicedOutputsRequest(): CreateEpisodeSna
     episodeSnapshotId: 0,
     width: 0,
     sliceHeight: undefined,
-    filePrefix: "",
+    filePrefix: undefined,
     extension: "",
+    zipFileName: "",
     isIncludeThumbnail: false,
   };
 }
@@ -738,14 +740,17 @@ export const CreateEpisodeSnapshotSlicedOutputsRequest = {
     if (message.sliceHeight !== undefined) {
       writer.uint32(24).int32(message.sliceHeight);
     }
-    if (message.filePrefix !== "") {
+    if (message.filePrefix !== undefined) {
       writer.uint32(34).string(message.filePrefix);
     }
     if (message.extension !== "") {
       writer.uint32(42).string(message.extension);
     }
+    if (message.zipFileName !== "") {
+      writer.uint32(50).string(message.zipFileName);
+    }
     if (message.isIncludeThumbnail !== false) {
-      writer.uint32(48).bool(message.isIncludeThumbnail);
+      writer.uint32(56).bool(message.isIncludeThumbnail);
     }
     return writer;
   },
@@ -793,7 +798,14 @@ export const CreateEpisodeSnapshotSlicedOutputsRequest = {
           message.extension = reader.string();
           continue;
         case 6:
-          if (tag !== 48) {
+          if (tag !== 50) {
+            break;
+          }
+
+          message.zipFileName = reader.string();
+          continue;
+        case 7:
+          if (tag !== 56) {
             break;
           }
 
@@ -813,8 +825,9 @@ export const CreateEpisodeSnapshotSlicedOutputsRequest = {
       episodeSnapshotId: isSet(object.episodeSnapshotId) ? globalThis.Number(object.episodeSnapshotId) : 0,
       width: isSet(object.width) ? globalThis.Number(object.width) : 0,
       sliceHeight: isSet(object.sliceHeight) ? globalThis.Number(object.sliceHeight) : undefined,
-      filePrefix: isSet(object.filePrefix) ? globalThis.String(object.filePrefix) : "",
+      filePrefix: isSet(object.filePrefix) ? globalThis.String(object.filePrefix) : undefined,
       extension: isSet(object.extension) ? globalThis.String(object.extension) : "",
+      zipFileName: isSet(object.zipFileName) ? globalThis.String(object.zipFileName) : "",
       isIncludeThumbnail: isSet(object.isIncludeThumbnail) ? globalThis.Boolean(object.isIncludeThumbnail) : false,
     };
   },
@@ -836,6 +849,9 @@ export const CreateEpisodeSnapshotSlicedOutputsRequest = {
     if (message.extension !== undefined) {
       obj.extension = message.extension;
     }
+    if (message.zipFileName !== undefined) {
+      obj.zipFileName = message.zipFileName;
+    }
     if (message.isIncludeThumbnail !== undefined) {
       obj.isIncludeThumbnail = message.isIncludeThumbnail;
     }
@@ -854,8 +870,9 @@ export const CreateEpisodeSnapshotSlicedOutputsRequest = {
     message.episodeSnapshotId = object.episodeSnapshotId ?? 0;
     message.width = object.width ?? 0;
     message.sliceHeight = object.sliceHeight ?? undefined;
-    message.filePrefix = object.filePrefix ?? "";
+    message.filePrefix = object.filePrefix ?? undefined;
     message.extension = object.extension ?? "";
+    message.zipFileName = object.zipFileName ?? "";
     message.isIncludeThumbnail = object.isIncludeThumbnail ?? false;
     return message;
   },
