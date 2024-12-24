@@ -1638,7 +1638,7 @@ export interface EpisodeService {
   ListEpisodePages(request: ListEpisodePagesRequest): Promise<ListEpisodePagesResponse>;
   /** 회차 뷰 히스토리 조회 */
   ListViewHistories(request: ListViewHistoriesRequest): Promise<ListViewHistoriesResponse>;
-  UpsertEpisodeViewHistory(request: UpsertEpisodeViewHistoryRequest): Promise<Empty>;
+  UpsertEpisodeViewHistory(request: UpsertEpisodeViewHistoryRequest): Promise<EpisodeViewHistory>;
   /** 에피소드 피드백 리스트 조회 */
   ListEpisodePageProcessOutputFeedbacks(
     request: ListEpisodePageProcessOutputFeedbacksRequest,
@@ -1701,10 +1701,10 @@ export class EpisodeServiceClientImpl implements EpisodeService {
     return promise.then((data) => ListViewHistoriesResponse.decode(_m0.Reader.create(data)));
   }
 
-  UpsertEpisodeViewHistory(request: UpsertEpisodeViewHistoryRequest): Promise<Empty> {
+  UpsertEpisodeViewHistory(request: UpsertEpisodeViewHistoryRequest): Promise<EpisodeViewHistory> {
     const data = UpsertEpisodeViewHistoryRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "UpsertEpisodeViewHistory", data);
-    return promise.then((data) => Empty.decode(_m0.Reader.create(data)));
+    return promise.then((data) => EpisodeViewHistory.decode(_m0.Reader.create(data)));
   }
 
   ListEpisodePageProcessOutputFeedbacks(
