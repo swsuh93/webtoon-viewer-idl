@@ -51,7 +51,7 @@ service EpisodeService {
         };
     };
 
-    rpc UpsertEpisodeViewHistory(UpsertEpisodeViewHistoryRequest) returns (EpisodeViewHistory) {
+    rpc UpsertEpisodeViewHistory(UpsertEpisodeViewHistoryRequest) returns (google.protobuf.Empty) {
         option (google.api.http) = {
             put: "/v1/episodes/{episode_id}/episode-processes/{episode_process_id}/view-histories"
             body: "*"
