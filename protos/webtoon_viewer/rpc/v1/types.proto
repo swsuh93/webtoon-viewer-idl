@@ -183,10 +183,12 @@ message EpisodeViewHistory {
     int64 target = 2;
     // 뷰 히스토리에 추가 된 유저 닉네임
     string nickname = 3;
+    // 뷰 히스토리에 추가 된 유저 이메일
+    string email = 4;
     // 유저 썸네일 
-    optional UploadFile thumbnailFile = 4;
+    optional UploadFile thumbnailFile = 5;
     // 뷰 히스토리 수정 시간
-    google.protobuf.Timestamp update_time = 5;
+    google.protobuf.Timestamp update_time = 6;
 }
 
 message EpisodePageProcess {
