@@ -105,9 +105,10 @@ message CreateEpisodeSnapshotSlicedOutputsRequest {
     int64 episode_snapshot_id = 1;
     int32 width = 2;
     optional int32 slice_height = 3;
-    string file_prefix = 4;
+    optional string file_prefix = 4;
     string extension = 5;
-    bool is_include_thumbnail = 6;
+    string zip_filename = 6;
+    bool is_include_thumbnail = 7;
 }
 
 message CreateEpisodeSnapshotSlicedOutputsResponse {

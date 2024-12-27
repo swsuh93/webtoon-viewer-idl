@@ -221,8 +221,12 @@ export interface EpisodeProcessStatus {
 export interface EpisodeViewHistory {
   /** 뷰 히스토리 ID */
   id: number;
+  /** 뷰 히스토리에 추가 된 유저 ID */
+  target: number;
   /** 뷰 히스토리에 추가 된 유저 닉네임 */
   nickname: string;
+  /** 뷰 히스토리에 추가 된 유저 이메일 */
+  email: string;
   /** 유저 썸네일 */
   thumbnailFile?:
     | UploadFile
@@ -2328,7 +2332,7 @@ export const EpisodeProcessStatus = {
 };
 
 function createBaseEpisodeViewHistory(): EpisodeViewHistory {
-  return { id: 0, nickname: "", thumbnailFile: undefined, updateTime: undefined };
+  return { id: 0, target: 0, nickname: "", email: "", thumbnailFile: undefined, updateTime: undefined };
 }
 
 export const EpisodeViewHistory = {
@@ -2336,14 +2340,20 @@ export const EpisodeViewHistory = {
     if (message.id !== 0) {
       writer.uint32(8).int64(message.id);
     }
+    if (message.target !== 0) {
+      writer.uint32(16).int64(message.target);
+    }
     if (message.nickname !== "") {
-      writer.uint32(18).string(message.nickname);
+      writer.uint32(26).string(message.nickname);
+    }
+    if (message.email !== "") {
+      writer.uint32(34).string(message.email);
     }
     if (message.thumbnailFile !== undefined) {
-      UploadFile.encode(message.thumbnailFile, writer.uint32(26).fork()).ldelim();
+      UploadFile.encode(message.thumbnailFile, writer.uint32(42).fork()).ldelim();
     }
     if (message.updateTime !== undefined) {
-      Timestamp.encode(toTimestamp(message.updateTime), writer.uint32(34).fork()).ldelim();
+      Timestamp.encode(toTimestamp(message.updateTime), writer.uint32(50).fork()).ldelim();
     }
     return writer;
   },
@@ -2363,21 +2373,35 @@ export const EpisodeViewHistory = {
           message.id = longToNumber(reader.int64() as Long);
           continue;
         case 2:
-          if (tag !== 18) {
+          if (tag !== 16) {
             break;
           }
 
-          message.nickname = reader.string();
+          message.target = longToNumber(reader.int64() as Long);
           continue;
         case 3:
           if (tag !== 26) {
             break;
           }
 
-          message.thumbnailFile = UploadFile.decode(reader, reader.uint32());
+          message.nickname = reader.string();
           continue;
         case 4:
           if (tag !== 34) {
+            break;
+          }
+
+          message.email = reader.string();
+          continue;
+        case 5:
+          if (tag !== 42) {
+            break;
+          }
+
+          message.thumbnailFile = UploadFile.decode(reader, reader.uint32());
+          continue;
+        case 6:
+          if (tag !== 50) {
             break;
           }
 
@@ -2395,7 +2419,9 @@ export const EpisodeViewHistory = {
   fromJSON(object: any): EpisodeViewHistory {
     return {
       id: isSet(object.id) ? globalThis.Number(object.id) : 0,
+      target: isSet(object.target) ? globalThis.Number(object.target) : 0,
       nickname: isSet(object.nickname) ? globalThis.String(object.nickname) : "",
+      email: isSet(object.email) ? globalThis.String(object.email) : "",
       thumbnailFile: isSet(object.thumbnailFile) ? UploadFile.fromJSON(object.thumbnailFile) : undefined,
       updateTime: isSet(object.updateTime) ? fromJsonTimestamp(object.updateTime) : undefined,
     };
@@ -2406,8 +2432,14 @@ export const EpisodeViewHistory = {
     if (message.id !== undefined) {
       obj.id = Math.round(message.id);
     }
+    if (message.target !== undefined) {
+      obj.target = Math.round(message.target);
+    }
     if (message.nickname !== undefined) {
       obj.nickname = message.nickname;
+    }
+    if (message.email !== undefined) {
+      obj.email = message.email;
     }
     if (message.thumbnailFile !== undefined) {
       obj.thumbnailFile = UploadFile.toJSON(message.thumbnailFile);
@@ -2424,7 +2456,9 @@ export const EpisodeViewHistory = {
   fromPartial<I extends Exact<DeepPartial<EpisodeViewHistory>, I>>(object: I): EpisodeViewHistory {
     const message = createBaseEpisodeViewHistory();
     message.id = object.id ?? 0;
+    message.target = object.target ?? 0;
     message.nickname = object.nickname ?? "";
+    message.email = object.email ?? "";
     message.thumbnailFile = (object.thumbnailFile !== undefined && object.thumbnailFile !== null)
       ? UploadFile.fromPartial(object.thumbnailFile)
       : undefined;
