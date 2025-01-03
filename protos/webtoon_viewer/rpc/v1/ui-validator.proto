@@ -84,4 +84,8 @@ message ProcessUiStatus {
     UiStatus read_feedback = 10;
     UiStatus create_update_delete_feedback = 11;
     UiStatus update_feedback_status = 12;
+    // 피드백 승인 
+    UiStatus update_feedback_confrim_status = 13;
+    // 필수 피드백 생성
+    UiStatus add_required_feedback = 14;
 }

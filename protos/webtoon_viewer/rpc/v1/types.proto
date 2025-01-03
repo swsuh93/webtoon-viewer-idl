@@ -373,6 +373,19 @@ message Feedback {
     // Feedback drawing 정보 
     optional FeedbackDrawing feedback_drawing = 8;
     optional User solver = 9;
+
+    // 중요도
+    FeedbackLevel feedback_level = 10;
+
+    // 승인자
+    optional User confirm_user = 11;
+
+    repeated Comment comments = 12;
+
+    // 댓글 포함 피드백에 포함된 태그들
+    repeated Tag tags = 13;
+
+    repeated ReactionStatistic reaction_statistics = 20;
 }
 
 // Feedback 좌표 정보
@@ -452,6 +465,12 @@ message Comment {
     optional int64 parent_comment_id = 5;
     string message = 6;
     google.protobuf.Timestamp create_time = 7;
+
+    optional UploadFile upload_file = 8;
+
+    // repeated Tag tags = 11;
+
+    repeated ReactionStatistic reaction_statistics = 12;
 }
 
 // 프로젝트 활동 
@@ -613,3 +632,18 @@ message ProcessTemplateData {
 	int32 rating = 3;
 }
 
+message ReactionStatistic {
+    string reaction = 1;
+    int32 count = 2;
+    repeated ReactionUser reaction_users = 3;
+}
+
+message ReactionUser {
+    User user = 1;
+    google.protobuf.Timestamp create_time = 2;   
+}
+
+message Tag {
+    int64 id = 1;
+    string name = 2;
+}

@@ -19,6 +19,9 @@ import {
   FeedbackDrawingType,
   feedbackDrawingTypeFromJSON,
   feedbackDrawingTypeToJSON,
+  FeedbackLevel,
+  feedbackLevelFromJSON,
+  feedbackLevelToJSON,
   FeedbackStatus,
   feedbackStatusFromJSON,
   feedbackStatusToJSON,
@@ -437,7 +440,17 @@ export interface Feedback {
     | undefined;
   /** Feedback drawing 정보 */
   feedbackDrawing?: FeedbackDrawing | undefined;
-  solver?: User | undefined;
+  solver?:
+    | User
+    | undefined;
+  /** 중요도 */
+  feedbackLevel: FeedbackLevel;
+  /** 승인자 */
+  confirmUser?: User | undefined;
+  comments: Comment[];
+  /** 댓글 포함 피드백에 포함된 태그들 */
+  tags: Tag[];
+  reactionStatistics: ReactionStatistic[];
 }
 
 /** Feedback 좌표 정보 */
@@ -517,6 +530,8 @@ export interface Comment {
   parentCommentId?: number | undefined;
   message: string;
   createTime: Date | undefined;
+  uploadFile?: UploadFile | undefined;
+  reactionStatistics: ReactionStatistic[];
 }
 
 /** 프로젝트 활동 */
@@ -675,6 +690,22 @@ export interface ProcessTemplateData {
   id: number;
   process: Process | undefined;
   rating: number;
+}
+
+export interface ReactionStatistic {
+  reaction: string;
+  count: number;
+  reactionUsers: ReactionUser[];
+}
+
+export interface ReactionUser {
+  user: User | undefined;
+  createTime: Date | undefined;
+}
+
+export interface Tag {
+  id: number;
+  name: string;
 }
 
 function createBaseUser(): User {
@@ -4189,6 +4220,11 @@ function createBaseFeedback(): Feedback {
     feedbackTarget: undefined,
     feedbackDrawing: undefined,
     solver: undefined,
+    feedbackLevel: 0,
+    confirmUser: undefined,
+    comments: [],
+    tags: [],
+    reactionStatistics: [],
   };
 }
 
@@ -4220,6 +4256,21 @@ export const Feedback = {
     }
     if (message.solver !== undefined) {
       User.encode(message.solver, writer.uint32(74).fork()).ldelim();
+    }
+    if (message.feedbackLevel !== 0) {
+      writer.uint32(80).int32(message.feedbackLevel);
+    }
+    if (message.confirmUser !== undefined) {
+      User.encode(message.confirmUser, writer.uint32(90).fork()).ldelim();
+    }
+    for (const v of message.comments) {
+      Comment.encode(v!, writer.uint32(98).fork()).ldelim();
+    }
+    for (const v of message.tags) {
+      Tag.encode(v!, writer.uint32(106).fork()).ldelim();
+    }
+    for (const v of message.reactionStatistics) {
+      ReactionStatistic.encode(v!, writer.uint32(162).fork()).ldelim();
     }
     return writer;
   },
@@ -4294,6 +4345,41 @@ export const Feedback = {
 
           message.solver = User.decode(reader, reader.uint32());
           continue;
+        case 10:
+          if (tag !== 80) {
+            break;
+          }
+
+          message.feedbackLevel = reader.int32() as any;
+          continue;
+        case 11:
+          if (tag !== 90) {
+            break;
+          }
+
+          message.confirmUser = User.decode(reader, reader.uint32());
+          continue;
+        case 12:
+          if (tag !== 98) {
+            break;
+          }
+
+          message.comments.push(Comment.decode(reader, reader.uint32()));
+          continue;
+        case 13:
+          if (tag !== 106) {
+            break;
+          }
+
+          message.tags.push(Tag.decode(reader, reader.uint32()));
+          continue;
+        case 20:
+          if (tag !== 162) {
+            break;
+          }
+
+          message.reactionStatistics.push(ReactionStatistic.decode(reader, reader.uint32()));
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -4314,6 +4400,13 @@ export const Feedback = {
       feedbackTarget: isSet(object.feedbackTarget) ? FeedbackTargetDetail.fromJSON(object.feedbackTarget) : undefined,
       feedbackDrawing: isSet(object.feedbackDrawing) ? FeedbackDrawing.fromJSON(object.feedbackDrawing) : undefined,
       solver: isSet(object.solver) ? User.fromJSON(object.solver) : undefined,
+      feedbackLevel: isSet(object.feedbackLevel) ? feedbackLevelFromJSON(object.feedbackLevel) : 0,
+      confirmUser: isSet(object.confirmUser) ? User.fromJSON(object.confirmUser) : undefined,
+      comments: globalThis.Array.isArray(object?.comments) ? object.comments.map((e: any) => Comment.fromJSON(e)) : [],
+      tags: globalThis.Array.isArray(object?.tags) ? object.tags.map((e: any) => Tag.fromJSON(e)) : [],
+      reactionStatistics: globalThis.Array.isArray(object?.reactionStatistics)
+        ? object.reactionStatistics.map((e: any) => ReactionStatistic.fromJSON(e))
+        : [],
     };
   },
 
@@ -4346,6 +4439,21 @@ export const Feedback = {
     if (message.solver !== undefined) {
       obj.solver = User.toJSON(message.solver);
     }
+    if (message.feedbackLevel !== undefined) {
+      obj.feedbackLevel = feedbackLevelToJSON(message.feedbackLevel);
+    }
+    if (message.confirmUser !== undefined) {
+      obj.confirmUser = User.toJSON(message.confirmUser);
+    }
+    if (message.comments?.length) {
+      obj.comments = message.comments.map((e) => Comment.toJSON(e));
+    }
+    if (message.tags?.length) {
+      obj.tags = message.tags.map((e) => Tag.toJSON(e));
+    }
+    if (message.reactionStatistics?.length) {
+      obj.reactionStatistics = message.reactionStatistics.map((e) => ReactionStatistic.toJSON(e));
+    }
     return obj;
   },
 
@@ -4373,6 +4481,13 @@ export const Feedback = {
     message.solver = (object.solver !== undefined && object.solver !== null)
       ? User.fromPartial(object.solver)
       : undefined;
+    message.feedbackLevel = object.feedbackLevel ?? 0;
+    message.confirmUser = (object.confirmUser !== undefined && object.confirmUser !== null)
+      ? User.fromPartial(object.confirmUser)
+      : undefined;
+    message.comments = object.comments?.map((e) => Comment.fromPartial(e)) || [];
+    message.tags = object.tags?.map((e) => Tag.fromPartial(e)) || [];
+    message.reactionStatistics = object.reactionStatistics?.map((e) => ReactionStatistic.fromPartial(e)) || [];
     return message;
   },
 };
@@ -5351,6 +5466,8 @@ function createBaseComment(): Comment {
     parentCommentId: undefined,
     message: "",
     createTime: undefined,
+    uploadFile: undefined,
+    reactionStatistics: [],
   };
 }
 
@@ -5376,6 +5493,12 @@ export const Comment = {
     }
     if (message.createTime !== undefined) {
       Timestamp.encode(toTimestamp(message.createTime), writer.uint32(58).fork()).ldelim();
+    }
+    if (message.uploadFile !== undefined) {
+      UploadFile.encode(message.uploadFile, writer.uint32(66).fork()).ldelim();
+    }
+    for (const v of message.reactionStatistics) {
+      ReactionStatistic.encode(v!, writer.uint32(98).fork()).ldelim();
     }
     return writer;
   },
@@ -5436,6 +5559,20 @@ export const Comment = {
 
           message.createTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
           continue;
+        case 8:
+          if (tag !== 66) {
+            break;
+          }
+
+          message.uploadFile = UploadFile.decode(reader, reader.uint32());
+          continue;
+        case 12:
+          if (tag !== 98) {
+            break;
+          }
+
+          message.reactionStatistics.push(ReactionStatistic.decode(reader, reader.uint32()));
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -5454,6 +5591,10 @@ export const Comment = {
       parentCommentId: isSet(object.parentCommentId) ? globalThis.Number(object.parentCommentId) : undefined,
       message: isSet(object.message) ? globalThis.String(object.message) : "",
       createTime: isSet(object.createTime) ? fromJsonTimestamp(object.createTime) : undefined,
+      uploadFile: isSet(object.uploadFile) ? UploadFile.fromJSON(object.uploadFile) : undefined,
+      reactionStatistics: globalThis.Array.isArray(object?.reactionStatistics)
+        ? object.reactionStatistics.map((e: any) => ReactionStatistic.fromJSON(e))
+        : [],
     };
   },
 
@@ -5480,6 +5621,12 @@ export const Comment = {
     if (message.createTime !== undefined) {
       obj.createTime = message.createTime.toISOString();
     }
+    if (message.uploadFile !== undefined) {
+      obj.uploadFile = UploadFile.toJSON(message.uploadFile);
+    }
+    if (message.reactionStatistics?.length) {
+      obj.reactionStatistics = message.reactionStatistics.map((e) => ReactionStatistic.toJSON(e));
+    }
     return obj;
   },
 
@@ -5497,6 +5644,10 @@ export const Comment = {
     message.parentCommentId = object.parentCommentId ?? undefined;
     message.message = object.message ?? "";
     message.createTime = object.createTime ?? undefined;
+    message.uploadFile = (object.uploadFile !== undefined && object.uploadFile !== null)
+      ? UploadFile.fromPartial(object.uploadFile)
+      : undefined;
+    message.reactionStatistics = object.reactionStatistics?.map((e) => ReactionStatistic.fromPartial(e)) || [];
     return message;
   },
 };
@@ -7871,6 +8022,245 @@ export const ProcessTemplateData = {
       ? Process.fromPartial(object.process)
       : undefined;
     message.rating = object.rating ?? 0;
+    return message;
+  },
+};
+
+function createBaseReactionStatistic(): ReactionStatistic {
+  return { reaction: "", count: 0, reactionUsers: [] };
+}
+
+export const ReactionStatistic = {
+  encode(message: ReactionStatistic, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.reaction !== "") {
+      writer.uint32(10).string(message.reaction);
+    }
+    if (message.count !== 0) {
+      writer.uint32(16).int32(message.count);
+    }
+    for (const v of message.reactionUsers) {
+      ReactionUser.encode(v!, writer.uint32(26).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): ReactionStatistic {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseReactionStatistic();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.reaction = reader.string();
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.count = reader.int32();
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.reactionUsers.push(ReactionUser.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ReactionStatistic {
+    return {
+      reaction: isSet(object.reaction) ? globalThis.String(object.reaction) : "",
+      count: isSet(object.count) ? globalThis.Number(object.count) : 0,
+      reactionUsers: globalThis.Array.isArray(object?.reactionUsers)
+        ? object.reactionUsers.map((e: any) => ReactionUser.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: ReactionStatistic): unknown {
+    const obj: any = {};
+    if (message.reaction !== undefined) {
+      obj.reaction = message.reaction;
+    }
+    if (message.count !== undefined) {
+      obj.count = Math.round(message.count);
+    }
+    if (message.reactionUsers?.length) {
+      obj.reactionUsers = message.reactionUsers.map((e) => ReactionUser.toJSON(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ReactionStatistic>, I>>(base?: I): ReactionStatistic {
+    return ReactionStatistic.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ReactionStatistic>, I>>(object: I): ReactionStatistic {
+    const message = createBaseReactionStatistic();
+    message.reaction = object.reaction ?? "";
+    message.count = object.count ?? 0;
+    message.reactionUsers = object.reactionUsers?.map((e) => ReactionUser.fromPartial(e)) || [];
+    return message;
+  },
+};
+
+function createBaseReactionUser(): ReactionUser {
+  return { user: undefined, createTime: undefined };
+}
+
+export const ReactionUser = {
+  encode(message: ReactionUser, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.user !== undefined) {
+      User.encode(message.user, writer.uint32(10).fork()).ldelim();
+    }
+    if (message.createTime !== undefined) {
+      Timestamp.encode(toTimestamp(message.createTime), writer.uint32(18).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): ReactionUser {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseReactionUser();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.user = User.decode(reader, reader.uint32());
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.createTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ReactionUser {
+    return {
+      user: isSet(object.user) ? User.fromJSON(object.user) : undefined,
+      createTime: isSet(object.createTime) ? fromJsonTimestamp(object.createTime) : undefined,
+    };
+  },
+
+  toJSON(message: ReactionUser): unknown {
+    const obj: any = {};
+    if (message.user !== undefined) {
+      obj.user = User.toJSON(message.user);
+    }
+    if (message.createTime !== undefined) {
+      obj.createTime = message.createTime.toISOString();
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ReactionUser>, I>>(base?: I): ReactionUser {
+    return ReactionUser.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ReactionUser>, I>>(object: I): ReactionUser {
+    const message = createBaseReactionUser();
+    message.user = (object.user !== undefined && object.user !== null) ? User.fromPartial(object.user) : undefined;
+    message.createTime = object.createTime ?? undefined;
+    return message;
+  },
+};
+
+function createBaseTag(): Tag {
+  return { id: 0, name: "" };
+}
+
+export const Tag = {
+  encode(message: Tag, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.id !== 0) {
+      writer.uint32(8).int64(message.id);
+    }
+    if (message.name !== "") {
+      writer.uint32(18).string(message.name);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): Tag {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseTag();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.id = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.name = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): Tag {
+    return {
+      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+    };
+  },
+
+  toJSON(message: Tag): unknown {
+    const obj: any = {};
+    if (message.id !== undefined) {
+      obj.id = Math.round(message.id);
+    }
+    if (message.name !== undefined) {
+      obj.name = message.name;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<Tag>, I>>(base?: I): Tag {
+    return Tag.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<Tag>, I>>(object: I): Tag {
+    const message = createBaseTag();
+    message.id = object.id ?? 0;
+    message.name = object.name ?? "";
     return message;
   },
 };

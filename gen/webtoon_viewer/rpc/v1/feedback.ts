@@ -15,6 +15,9 @@ import {
   FeedbackDrawingType,
   feedbackDrawingTypeFromJSON,
   feedbackDrawingTypeToJSON,
+  FeedbackLevel,
+  feedbackLevelFromJSON,
+  feedbackLevelToJSON,
   FeedbackStatus,
   feedbackStatusFromJSON,
   feedbackStatusToJSON,
@@ -31,10 +34,12 @@ export interface CreateFeedbackRequest {
   message: string;
   shape: FeedbackAreaShape;
   coords: string;
+  feedbackLevel: FeedbackLevel;
   areaImage?: File | undefined;
   type?: FeedbackDrawingType | undefined;
   drawingImage?: File | undefined;
   drawingFile?: File | undefined;
+  tags: string[];
 }
 
 export interface DeleteFeedbackRequest {
@@ -52,6 +57,13 @@ export interface UpdateFeedbackStatusRequest {
   feedbackId: number;
   /** Feedback 용 Status */
   status: FeedbackStatus;
+}
+
+export interface UpdateFeedbackConfirmStatusRequest {
+  /** 수정할 Feedback ID (파라미터) */
+  feedbackId: number;
+  /** confirm status */
+  confrimStatus: boolean;
 }
 
 export interface ListFeedbacksByTargetRequest {
@@ -78,6 +90,8 @@ export interface UpdateFeedbackRequest {
     | undefined;
   /** 없는 경우 Drawing 삭제 */
   drawingFile?: File | undefined;
+  feedbackLevel: FeedbackLevel;
+  tags: string[];
 }
 
 function createBaseCreateFeedbackRequest(): CreateFeedbackRequest {
@@ -87,10 +101,12 @@ function createBaseCreateFeedbackRequest(): CreateFeedbackRequest {
     message: "",
     shape: 0,
     coords: "",
+    feedbackLevel: 0,
     areaImage: undefined,
     type: undefined,
     drawingImage: undefined,
     drawingFile: undefined,
+    tags: [],
   };
 }
 
@@ -111,17 +127,23 @@ export const CreateFeedbackRequest = {
     if (message.coords !== "") {
       writer.uint32(42).string(message.coords);
     }
+    if (message.feedbackLevel !== 0) {
+      writer.uint32(48).int32(message.feedbackLevel);
+    }
     if (message.areaImage !== undefined) {
-      File.encode(message.areaImage, writer.uint32(50).fork()).ldelim();
+      File.encode(message.areaImage, writer.uint32(58).fork()).ldelim();
     }
     if (message.type !== undefined) {
-      writer.uint32(56).int32(message.type);
+      writer.uint32(64).int32(message.type);
     }
     if (message.drawingImage !== undefined) {
-      File.encode(message.drawingImage, writer.uint32(66).fork()).ldelim();
+      File.encode(message.drawingImage, writer.uint32(74).fork()).ldelim();
     }
     if (message.drawingFile !== undefined) {
-      File.encode(message.drawingFile, writer.uint32(74).fork()).ldelim();
+      File.encode(message.drawingFile, writer.uint32(82).fork()).ldelim();
+    }
+    for (const v of message.tags) {
+      writer.uint32(90).string(v!);
     }
     return writer;
   },
@@ -169,32 +191,46 @@ export const CreateFeedbackRequest = {
           message.coords = reader.string();
           continue;
         case 6:
-          if (tag !== 50) {
+          if (tag !== 48) {
+            break;
+          }
+
+          message.feedbackLevel = reader.int32() as any;
+          continue;
+        case 7:
+          if (tag !== 58) {
             break;
           }
 
           message.areaImage = File.decode(reader, reader.uint32());
           continue;
-        case 7:
-          if (tag !== 56) {
+        case 8:
+          if (tag !== 64) {
             break;
           }
 
           message.type = reader.int32() as any;
-          continue;
-        case 8:
-          if (tag !== 66) {
-            break;
-          }
-
-          message.drawingImage = File.decode(reader, reader.uint32());
           continue;
         case 9:
           if (tag !== 74) {
             break;
           }
 
+          message.drawingImage = File.decode(reader, reader.uint32());
+          continue;
+        case 10:
+          if (tag !== 82) {
+            break;
+          }
+
           message.drawingFile = File.decode(reader, reader.uint32());
+          continue;
+        case 11:
+          if (tag !== 90) {
+            break;
+          }
+
+          message.tags.push(reader.string());
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -212,10 +248,12 @@ export const CreateFeedbackRequest = {
       message: isSet(object.message) ? globalThis.String(object.message) : "",
       shape: isSet(object.shape) ? feedbackAreaShapeFromJSON(object.shape) : 0,
       coords: isSet(object.coords) ? globalThis.String(object.coords) : "",
+      feedbackLevel: isSet(object.feedbackLevel) ? feedbackLevelFromJSON(object.feedbackLevel) : 0,
       areaImage: isSet(object.areaImage) ? File.fromJSON(object.areaImage) : undefined,
       type: isSet(object.type) ? feedbackDrawingTypeFromJSON(object.type) : undefined,
       drawingImage: isSet(object.drawingImage) ? File.fromJSON(object.drawingImage) : undefined,
       drawingFile: isSet(object.drawingFile) ? File.fromJSON(object.drawingFile) : undefined,
+      tags: globalThis.Array.isArray(object?.tags) ? object.tags.map((e: any) => globalThis.String(e)) : [],
     };
   },
 
@@ -236,6 +274,9 @@ export const CreateFeedbackRequest = {
     if (message.coords !== undefined) {
       obj.coords = message.coords;
     }
+    if (message.feedbackLevel !== undefined) {
+      obj.feedbackLevel = feedbackLevelToJSON(message.feedbackLevel);
+    }
     if (message.areaImage !== undefined) {
       obj.areaImage = File.toJSON(message.areaImage);
     }
@@ -247,6 +288,9 @@ export const CreateFeedbackRequest = {
     }
     if (message.drawingFile !== undefined) {
       obj.drawingFile = File.toJSON(message.drawingFile);
+    }
+    if (message.tags?.length) {
+      obj.tags = message.tags;
     }
     return obj;
   },
@@ -261,6 +305,7 @@ export const CreateFeedbackRequest = {
     message.message = object.message ?? "";
     message.shape = object.shape ?? 0;
     message.coords = object.coords ?? "";
+    message.feedbackLevel = object.feedbackLevel ?? 0;
     message.areaImage = (object.areaImage !== undefined && object.areaImage !== null)
       ? File.fromPartial(object.areaImage)
       : undefined;
@@ -271,6 +316,7 @@ export const CreateFeedbackRequest = {
     message.drawingFile = (object.drawingFile !== undefined && object.drawingFile !== null)
       ? File.fromPartial(object.drawingFile)
       : undefined;
+    message.tags = object.tags?.map((e) => e) || [];
     return message;
   },
 };
@@ -463,6 +509,84 @@ export const UpdateFeedbackStatusRequest = {
   },
 };
 
+function createBaseUpdateFeedbackConfirmStatusRequest(): UpdateFeedbackConfirmStatusRequest {
+  return { feedbackId: 0, confrimStatus: false };
+}
+
+export const UpdateFeedbackConfirmStatusRequest = {
+  encode(message: UpdateFeedbackConfirmStatusRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.feedbackId !== 0) {
+      writer.uint32(8).int64(message.feedbackId);
+    }
+    if (message.confrimStatus !== false) {
+      writer.uint32(16).bool(message.confrimStatus);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): UpdateFeedbackConfirmStatusRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseUpdateFeedbackConfirmStatusRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.feedbackId = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.confrimStatus = reader.bool();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): UpdateFeedbackConfirmStatusRequest {
+    return {
+      feedbackId: isSet(object.feedbackId) ? globalThis.Number(object.feedbackId) : 0,
+      confrimStatus: isSet(object.confrimStatus) ? globalThis.Boolean(object.confrimStatus) : false,
+    };
+  },
+
+  toJSON(message: UpdateFeedbackConfirmStatusRequest): unknown {
+    const obj: any = {};
+    if (message.feedbackId !== undefined) {
+      obj.feedbackId = Math.round(message.feedbackId);
+    }
+    if (message.confrimStatus !== undefined) {
+      obj.confrimStatus = message.confrimStatus;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<UpdateFeedbackConfirmStatusRequest>, I>>(
+    base?: I,
+  ): UpdateFeedbackConfirmStatusRequest {
+    return UpdateFeedbackConfirmStatusRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<UpdateFeedbackConfirmStatusRequest>, I>>(
+    object: I,
+  ): UpdateFeedbackConfirmStatusRequest {
+    const message = createBaseUpdateFeedbackConfirmStatusRequest();
+    message.feedbackId = object.feedbackId ?? 0;
+    message.confrimStatus = object.confrimStatus ?? false;
+    return message;
+  },
+};
+
 function createBaseListFeedbacksByTargetRequest(): ListFeedbacksByTargetRequest {
   return { targetTable: 0, targetId: 0, creatorId: undefined, status: undefined };
 }
@@ -629,7 +753,15 @@ export const ListFeedbacksResponse = {
 };
 
 function createBaseUpdateFeedbackRequest(): UpdateFeedbackRequest {
-  return { feedbackId: 0, message: "", type: undefined, drawingImage: undefined, drawingFile: undefined };
+  return {
+    feedbackId: 0,
+    message: "",
+    type: undefined,
+    drawingImage: undefined,
+    drawingFile: undefined,
+    feedbackLevel: 0,
+    tags: [],
+  };
 }
 
 export const UpdateFeedbackRequest = {
@@ -648,6 +780,12 @@ export const UpdateFeedbackRequest = {
     }
     if (message.drawingFile !== undefined) {
       File.encode(message.drawingFile, writer.uint32(42).fork()).ldelim();
+    }
+    if (message.feedbackLevel !== 0) {
+      writer.uint32(48).int32(message.feedbackLevel);
+    }
+    for (const v of message.tags) {
+      writer.uint32(58).string(v!);
     }
     return writer;
   },
@@ -694,6 +832,20 @@ export const UpdateFeedbackRequest = {
 
           message.drawingFile = File.decode(reader, reader.uint32());
           continue;
+        case 6:
+          if (tag !== 48) {
+            break;
+          }
+
+          message.feedbackLevel = reader.int32() as any;
+          continue;
+        case 7:
+          if (tag !== 58) {
+            break;
+          }
+
+          message.tags.push(reader.string());
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -710,6 +862,8 @@ export const UpdateFeedbackRequest = {
       type: isSet(object.type) ? feedbackDrawingTypeFromJSON(object.type) : undefined,
       drawingImage: isSet(object.drawingImage) ? File.fromJSON(object.drawingImage) : undefined,
       drawingFile: isSet(object.drawingFile) ? File.fromJSON(object.drawingFile) : undefined,
+      feedbackLevel: isSet(object.feedbackLevel) ? feedbackLevelFromJSON(object.feedbackLevel) : 0,
+      tags: globalThis.Array.isArray(object?.tags) ? object.tags.map((e: any) => globalThis.String(e)) : [],
     };
   },
 
@@ -730,6 +884,12 @@ export const UpdateFeedbackRequest = {
     if (message.drawingFile !== undefined) {
       obj.drawingFile = File.toJSON(message.drawingFile);
     }
+    if (message.feedbackLevel !== undefined) {
+      obj.feedbackLevel = feedbackLevelToJSON(message.feedbackLevel);
+    }
+    if (message.tags?.length) {
+      obj.tags = message.tags;
+    }
     return obj;
   },
 
@@ -747,6 +907,8 @@ export const UpdateFeedbackRequest = {
     message.drawingFile = (object.drawingFile !== undefined && object.drawingFile !== null)
       ? File.fromPartial(object.drawingFile)
       : undefined;
+    message.feedbackLevel = object.feedbackLevel ?? 0;
+    message.tags = object.tags?.map((e) => e) || [];
     return message;
   },
 };
@@ -763,6 +925,8 @@ export interface FeedbackService {
   /** 피드백 리스트 by target */
   ListFeedbacksByTarget(request: ListFeedbacksByTargetRequest): Promise<ListFeedbacksResponse>;
   UpdateFeedback(request: UpdateFeedbackRequest): Promise<Feedback>;
+  /** 피드백 confirm 상태 업데이트 */
+  UpdateFeedbackConfirmStatus(request: UpdateFeedbackConfirmStatusRequest): Promise<Feedback>;
 }
 
 export const FeedbackServiceServiceName = "webtoon_viewer.rpc.v1.FeedbackService";
@@ -778,6 +942,7 @@ export class FeedbackServiceClientImpl implements FeedbackService {
     this.UpdateFeedbackStatus = this.UpdateFeedbackStatus.bind(this);
     this.ListFeedbacksByTarget = this.ListFeedbacksByTarget.bind(this);
     this.UpdateFeedback = this.UpdateFeedback.bind(this);
+    this.UpdateFeedbackConfirmStatus = this.UpdateFeedbackConfirmStatus.bind(this);
   }
   CreateFeedback(request: CreateFeedbackRequest): Promise<Feedback> {
     const data = CreateFeedbackRequest.encode(request).finish();
@@ -812,6 +977,12 @@ export class FeedbackServiceClientImpl implements FeedbackService {
   UpdateFeedback(request: UpdateFeedbackRequest): Promise<Feedback> {
     const data = UpdateFeedbackRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "UpdateFeedback", data);
+    return promise.then((data) => Feedback.decode(_m0.Reader.create(data)));
+  }
+
+  UpdateFeedbackConfirmStatus(request: UpdateFeedbackConfirmStatusRequest): Promise<Feedback> {
+    const data = UpdateFeedbackConfirmStatusRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "UpdateFeedbackConfirmStatus", data);
     return promise.then((data) => Feedback.decode(_m0.Reader.create(data)));
   }
 }

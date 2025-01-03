@@ -6,6 +6,7 @@ import "google/protobuf/empty.proto";
 
 import "webtoon_viewer/rpc/v1/enum.proto";
 import "webtoon_viewer/rpc/v1/types.proto";
+import "webtoon_viewer/rpc/v1/file.proto";
 
 
 service CommentService {
@@ -45,6 +46,8 @@ message CreateCommentRequest {
     int64 target_id = 2;
     optional int64 parent_comment_id = 3;
     string message = 4;
+    optional File file = 5;
+    repeated string tags = 6;
 }
 
 message DeleteCommentRequest {
@@ -54,6 +57,9 @@ message DeleteCommentRequest {
 message UpdateCommentRequest {
     int64 comment_id = 1;
     string message = 2;    
+    optional File file = 3;
+    optional UploadFile upload_file = 4;
+    repeated string tags = 5;
 }
 
 message ListCommentsRequest {

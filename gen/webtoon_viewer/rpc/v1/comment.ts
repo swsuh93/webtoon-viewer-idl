@@ -9,13 +9,16 @@ import Long from "long";
 import _m0 from "protobufjs/minimal";
 import { Empty } from "../../../google/protobuf/empty";
 import { TargetTable, targetTableFromJSON, targetTableToJSON } from "./enum";
-import { Comment } from "./types";
+import { File } from "./file";
+import { Comment, UploadFile } from "./types";
 
 export interface CreateCommentRequest {
   targetTable: TargetTable;
   targetId: number;
   parentCommentId?: number | undefined;
   message: string;
+  file?: File | undefined;
+  tags: string[];
 }
 
 export interface DeleteCommentRequest {
@@ -25,6 +28,9 @@ export interface DeleteCommentRequest {
 export interface UpdateCommentRequest {
   commentId: number;
   message: string;
+  file?: File | undefined;
+  uploadFile?: UploadFile | undefined;
+  tags: string[];
 }
 
 export interface ListCommentsRequest {
@@ -50,7 +56,7 @@ export interface ListCommentsResponse {
 }
 
 function createBaseCreateCommentRequest(): CreateCommentRequest {
-  return { targetTable: 0, targetId: 0, parentCommentId: undefined, message: "" };
+  return { targetTable: 0, targetId: 0, parentCommentId: undefined, message: "", file: undefined, tags: [] };
 }
 
 export const CreateCommentRequest = {
@@ -66,6 +72,12 @@ export const CreateCommentRequest = {
     }
     if (message.message !== "") {
       writer.uint32(34).string(message.message);
+    }
+    if (message.file !== undefined) {
+      File.encode(message.file, writer.uint32(42).fork()).ldelim();
+    }
+    for (const v of message.tags) {
+      writer.uint32(50).string(v!);
     }
     return writer;
   },
@@ -105,6 +117,20 @@ export const CreateCommentRequest = {
 
           message.message = reader.string();
           continue;
+        case 5:
+          if (tag !== 42) {
+            break;
+          }
+
+          message.file = File.decode(reader, reader.uint32());
+          continue;
+        case 6:
+          if (tag !== 50) {
+            break;
+          }
+
+          message.tags.push(reader.string());
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -120,6 +146,8 @@ export const CreateCommentRequest = {
       targetId: isSet(object.targetId) ? globalThis.Number(object.targetId) : 0,
       parentCommentId: isSet(object.parentCommentId) ? globalThis.Number(object.parentCommentId) : undefined,
       message: isSet(object.message) ? globalThis.String(object.message) : "",
+      file: isSet(object.file) ? File.fromJSON(object.file) : undefined,
+      tags: globalThis.Array.isArray(object?.tags) ? object.tags.map((e: any) => globalThis.String(e)) : [],
     };
   },
 
@@ -137,6 +165,12 @@ export const CreateCommentRequest = {
     if (message.message !== undefined) {
       obj.message = message.message;
     }
+    if (message.file !== undefined) {
+      obj.file = File.toJSON(message.file);
+    }
+    if (message.tags?.length) {
+      obj.tags = message.tags;
+    }
     return obj;
   },
 
@@ -149,6 +183,8 @@ export const CreateCommentRequest = {
     message.targetId = object.targetId ?? 0;
     message.parentCommentId = object.parentCommentId ?? undefined;
     message.message = object.message ?? "";
+    message.file = (object.file !== undefined && object.file !== null) ? File.fromPartial(object.file) : undefined;
+    message.tags = object.tags?.map((e) => e) || [];
     return message;
   },
 };
@@ -211,7 +247,7 @@ export const DeleteCommentRequest = {
 };
 
 function createBaseUpdateCommentRequest(): UpdateCommentRequest {
-  return { commentId: 0, message: "" };
+  return { commentId: 0, message: "", file: undefined, uploadFile: undefined, tags: [] };
 }
 
 export const UpdateCommentRequest = {
@@ -221,6 +257,15 @@ export const UpdateCommentRequest = {
     }
     if (message.message !== "") {
       writer.uint32(18).string(message.message);
+    }
+    if (message.file !== undefined) {
+      File.encode(message.file, writer.uint32(26).fork()).ldelim();
+    }
+    if (message.uploadFile !== undefined) {
+      UploadFile.encode(message.uploadFile, writer.uint32(34).fork()).ldelim();
+    }
+    for (const v of message.tags) {
+      writer.uint32(42).string(v!);
     }
     return writer;
   },
@@ -246,6 +291,27 @@ export const UpdateCommentRequest = {
 
           message.message = reader.string();
           continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.file = File.decode(reader, reader.uint32());
+          continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.uploadFile = UploadFile.decode(reader, reader.uint32());
+          continue;
+        case 5:
+          if (tag !== 42) {
+            break;
+          }
+
+          message.tags.push(reader.string());
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -259,6 +325,9 @@ export const UpdateCommentRequest = {
     return {
       commentId: isSet(object.commentId) ? globalThis.Number(object.commentId) : 0,
       message: isSet(object.message) ? globalThis.String(object.message) : "",
+      file: isSet(object.file) ? File.fromJSON(object.file) : undefined,
+      uploadFile: isSet(object.uploadFile) ? UploadFile.fromJSON(object.uploadFile) : undefined,
+      tags: globalThis.Array.isArray(object?.tags) ? object.tags.map((e: any) => globalThis.String(e)) : [],
     };
   },
 
@@ -270,6 +339,15 @@ export const UpdateCommentRequest = {
     if (message.message !== undefined) {
       obj.message = message.message;
     }
+    if (message.file !== undefined) {
+      obj.file = File.toJSON(message.file);
+    }
+    if (message.uploadFile !== undefined) {
+      obj.uploadFile = UploadFile.toJSON(message.uploadFile);
+    }
+    if (message.tags?.length) {
+      obj.tags = message.tags;
+    }
     return obj;
   },
 
@@ -280,6 +358,11 @@ export const UpdateCommentRequest = {
     const message = createBaseUpdateCommentRequest();
     message.commentId = object.commentId ?? 0;
     message.message = object.message ?? "";
+    message.file = (object.file !== undefined && object.file !== null) ? File.fromPartial(object.file) : undefined;
+    message.uploadFile = (object.uploadFile !== undefined && object.uploadFile !== null)
+      ? UploadFile.fromPartial(object.uploadFile)
+      : undefined;
+    message.tags = object.tags?.map((e) => e) || [];
     return message;
   },
 };

@@ -180,6 +180,8 @@ export function feedbackDrawingTypeToJSON(object: FeedbackDrawingType): number {
 export enum TargetTable {
   TARGET_TABLE_PAGE_PROCESS_OUTPUT = 0,
   TARGET_TABLE_POST = 1,
+  TARGET_TABLE_FEEDBACK = 2,
+  TARGET_TABLE_COMMENT = 3,
   UNRECOGNIZED = -1,
 }
 
@@ -191,6 +193,12 @@ export function targetTableFromJSON(object: any): TargetTable {
     case 1:
     case "TARGET_TABLE_POST":
       return TargetTable.TARGET_TABLE_POST;
+    case 2:
+    case "TARGET_TABLE_FEEDBACK":
+      return TargetTable.TARGET_TABLE_FEEDBACK;
+    case 3:
+    case "TARGET_TABLE_COMMENT":
+      return TargetTable.TARGET_TABLE_COMMENT;
     case -1:
     case "UNRECOGNIZED":
     default:
@@ -204,6 +212,10 @@ export function targetTableToJSON(object: TargetTable): number {
       return 0;
     case TargetTable.TARGET_TABLE_POST:
       return 1;
+    case TargetTable.TARGET_TABLE_FEEDBACK:
+      return 2;
+    case TargetTable.TARGET_TABLE_COMMENT:
+      return 3;
     case TargetTable.UNRECOGNIZED:
     default:
       return -1;
@@ -979,6 +991,51 @@ export function uiStatusToJSON(object: UiStatus): number {
     case UiStatus.UISTATUS_INACTIVE:
       return 10;
     case UiStatus.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}
+
+export enum FeedbackLevel {
+  FEEDBACK_LEVEL_UNSPECIFIED = 0,
+  FEEDBACK_LEVEL_SUGGEST = 1,
+  FEEDBACK_LEVEL_RECOMMEND = 2,
+  FEEDBACK_LEVEL_REQUIRED = 3,
+  UNRECOGNIZED = -1,
+}
+
+export function feedbackLevelFromJSON(object: any): FeedbackLevel {
+  switch (object) {
+    case 0:
+    case "FEEDBACK_LEVEL_UNSPECIFIED":
+      return FeedbackLevel.FEEDBACK_LEVEL_UNSPECIFIED;
+    case 1:
+    case "FEEDBACK_LEVEL_SUGGEST":
+      return FeedbackLevel.FEEDBACK_LEVEL_SUGGEST;
+    case 2:
+    case "FEEDBACK_LEVEL_RECOMMEND":
+      return FeedbackLevel.FEEDBACK_LEVEL_RECOMMEND;
+    case 3:
+    case "FEEDBACK_LEVEL_REQUIRED":
+      return FeedbackLevel.FEEDBACK_LEVEL_REQUIRED;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return FeedbackLevel.UNRECOGNIZED;
+  }
+}
+
+export function feedbackLevelToJSON(object: FeedbackLevel): number {
+  switch (object) {
+    case FeedbackLevel.FEEDBACK_LEVEL_UNSPECIFIED:
+      return 0;
+    case FeedbackLevel.FEEDBACK_LEVEL_SUGGEST:
+      return 1;
+    case FeedbackLevel.FEEDBACK_LEVEL_RECOMMEND:
+      return 2;
+    case FeedbackLevel.FEEDBACK_LEVEL_REQUIRED:
+      return 3;
+    case FeedbackLevel.UNRECOGNIZED:
     default:
       return -1;
   }
