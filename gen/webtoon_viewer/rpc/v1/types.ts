@@ -695,6 +695,7 @@ export interface ProcessTemplateData {
 export interface ReactionStatistic {
   reaction: string;
   count: number;
+  containsMe?: boolean | undefined;
   reactionUsers: ReactionUser[];
 }
 
@@ -8027,7 +8028,7 @@ export const ProcessTemplateData = {
 };
 
 function createBaseReactionStatistic(): ReactionStatistic {
-  return { reaction: "", count: 0, reactionUsers: [] };
+  return { reaction: "", count: 0, containsMe: undefined, reactionUsers: [] };
 }
 
 export const ReactionStatistic = {
@@ -8038,8 +8039,11 @@ export const ReactionStatistic = {
     if (message.count !== 0) {
       writer.uint32(16).int32(message.count);
     }
+    if (message.containsMe !== undefined) {
+      writer.uint32(24).bool(message.containsMe);
+    }
     for (const v of message.reactionUsers) {
-      ReactionUser.encode(v!, writer.uint32(26).fork()).ldelim();
+      ReactionUser.encode(v!, writer.uint32(34).fork()).ldelim();
     }
     return writer;
   },
@@ -8066,7 +8070,14 @@ export const ReactionStatistic = {
           message.count = reader.int32();
           continue;
         case 3:
-          if (tag !== 26) {
+          if (tag !== 24) {
+            break;
+          }
+
+          message.containsMe = reader.bool();
+          continue;
+        case 4:
+          if (tag !== 34) {
             break;
           }
 
@@ -8085,6 +8096,7 @@ export const ReactionStatistic = {
     return {
       reaction: isSet(object.reaction) ? globalThis.String(object.reaction) : "",
       count: isSet(object.count) ? globalThis.Number(object.count) : 0,
+      containsMe: isSet(object.containsMe) ? globalThis.Boolean(object.containsMe) : undefined,
       reactionUsers: globalThis.Array.isArray(object?.reactionUsers)
         ? object.reactionUsers.map((e: any) => ReactionUser.fromJSON(e))
         : [],
@@ -8099,6 +8111,9 @@ export const ReactionStatistic = {
     if (message.count !== undefined) {
       obj.count = Math.round(message.count);
     }
+    if (message.containsMe !== undefined) {
+      obj.containsMe = message.containsMe;
+    }
     if (message.reactionUsers?.length) {
       obj.reactionUsers = message.reactionUsers.map((e) => ReactionUser.toJSON(e));
     }
@@ -8112,6 +8127,7 @@ export const ReactionStatistic = {
     const message = createBaseReactionStatistic();
     message.reaction = object.reaction ?? "";
     message.count = object.count ?? 0;
+    message.containsMe = object.containsMe ?? undefined;
     message.reactionUsers = object.reactionUsers?.map((e) => ReactionUser.fromPartial(e)) || [];
     return message;
   },

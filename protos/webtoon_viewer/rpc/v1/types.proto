@@ -635,7 +635,8 @@ message ProcessTemplateData {
 message ReactionStatistic {
     string reaction = 1;
     int32 count = 2;
-    repeated ReactionUser reaction_users = 3;
+    optional bool contains_me = 3;
+    repeated ReactionUser reaction_users = 4;
 }
 
 message ReactionUser {
