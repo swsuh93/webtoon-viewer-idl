@@ -87,5 +87,5 @@ message ProcessUiStatus {
     // 피드백 승인 
     UiStatus update_feedback_confrim_status = 13;
     // 필수 피드백 생성
-    UiStatus add_required_feedback = 14;
+    UiStatus create_required_feedback = 14;
 }
