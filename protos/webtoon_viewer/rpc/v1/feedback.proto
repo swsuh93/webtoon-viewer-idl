@@ -97,7 +97,7 @@ message UpdateFeedbackConfirmStatusRequest {
     // 수정할 Feedback ID (파라미터)
     int64 feedback_id = 1;
     // confirm status
-    bool confrim_status = 2;
+    bool confirm_status = 2;
 }
 
 

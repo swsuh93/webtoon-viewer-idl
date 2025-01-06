@@ -63,7 +63,7 @@ export interface UpdateFeedbackConfirmStatusRequest {
   /** 수정할 Feedback ID (파라미터) */
   feedbackId: number;
   /** confirm status */
-  confrimStatus: boolean;
+  confirmStatus: boolean;
 }
 
 export interface ListFeedbacksByTargetRequest {
@@ -510,7 +510,7 @@ export const UpdateFeedbackStatusRequest = {
 };
 
 function createBaseUpdateFeedbackConfirmStatusRequest(): UpdateFeedbackConfirmStatusRequest {
-  return { feedbackId: 0, confrimStatus: false };
+  return { feedbackId: 0, confirmStatus: false };
 }
 
 export const UpdateFeedbackConfirmStatusRequest = {
@@ -518,8 +518,8 @@ export const UpdateFeedbackConfirmStatusRequest = {
     if (message.feedbackId !== 0) {
       writer.uint32(8).int64(message.feedbackId);
     }
-    if (message.confrimStatus !== false) {
-      writer.uint32(16).bool(message.confrimStatus);
+    if (message.confirmStatus !== false) {
+      writer.uint32(16).bool(message.confirmStatus);
     }
     return writer;
   },
@@ -543,7 +543,7 @@ export const UpdateFeedbackConfirmStatusRequest = {
             break;
           }
 
-          message.confrimStatus = reader.bool();
+          message.confirmStatus = reader.bool();
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -557,7 +557,7 @@ export const UpdateFeedbackConfirmStatusRequest = {
   fromJSON(object: any): UpdateFeedbackConfirmStatusRequest {
     return {
       feedbackId: isSet(object.feedbackId) ? globalThis.Number(object.feedbackId) : 0,
-      confrimStatus: isSet(object.confrimStatus) ? globalThis.Boolean(object.confrimStatus) : false,
+      confirmStatus: isSet(object.confirmStatus) ? globalThis.Boolean(object.confirmStatus) : false,
     };
   },
 
@@ -566,8 +566,8 @@ export const UpdateFeedbackConfirmStatusRequest = {
     if (message.feedbackId !== undefined) {
       obj.feedbackId = Math.round(message.feedbackId);
     }
-    if (message.confrimStatus !== undefined) {
-      obj.confrimStatus = message.confrimStatus;
+    if (message.confirmStatus !== undefined) {
+      obj.confirmStatus = message.confirmStatus;
     }
     return obj;
   },
@@ -582,7 +582,7 @@ export const UpdateFeedbackConfirmStatusRequest = {
   ): UpdateFeedbackConfirmStatusRequest {
     const message = createBaseUpdateFeedbackConfirmStatusRequest();
     message.feedbackId = object.feedbackId ?? 0;
-    message.confrimStatus = object.confrimStatus ?? false;
+    message.confirmStatus = object.confirmStatus ?? false;
     return message;
   },
 };
