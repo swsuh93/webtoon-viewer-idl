@@ -56,7 +56,7 @@ service FeedbackService {
     // 피드백 confirm 상태 업데이트
     rpc UpdateFeedbackConfirmStatus(UpdateFeedbackConfirmStatusRequest) returns (Feedback) {
         option (google.api.http) = {
-            patch: "/v1/feedbacks/{feedback_id}/confrim-status"
+            patch: "/v1/feedbacks/{feedback_id}/confirm-status"
             body : "*"
         };
     };
