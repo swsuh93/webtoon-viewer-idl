@@ -466,11 +466,17 @@ message Comment {
     string message = 6;
     google.protobuf.Timestamp create_time = 7;
 
-    optional UploadFile upload_file = 8;
+    optional CommentFile comment_file = 8;
 
     // repeated Tag tags = 11;
 
     repeated ReactionStatistic reaction_statistics = 12;
+}
+
+message CommentFile {
+    CommentFileType type = 1;
+    optional UploadFile image = 2;
+    optional UploadFile file = 3;
 }
 
 // 프로젝트 활동 

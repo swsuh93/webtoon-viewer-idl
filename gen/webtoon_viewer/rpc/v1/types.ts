@@ -13,6 +13,9 @@ import {
   CategoryType,
   categoryTypeFromJSON,
   categoryTypeToJSON,
+  CommentFileType,
+  commentFileTypeFromJSON,
+  commentFileTypeToJSON,
   FeedbackAreaShape,
   feedbackAreaShapeFromJSON,
   feedbackAreaShapeToJSON,
@@ -530,8 +533,14 @@ export interface Comment {
   parentCommentId?: number | undefined;
   message: string;
   createTime: Date | undefined;
-  uploadFile?: UploadFile | undefined;
+  commentFile?: CommentFile | undefined;
   reactionStatistics: ReactionStatistic[];
+}
+
+export interface CommentFile {
+  type: CommentFileType;
+  image?: UploadFile | undefined;
+  file?: UploadFile | undefined;
 }
 
 /** 프로젝트 활동 */
@@ -5467,7 +5476,7 @@ function createBaseComment(): Comment {
     parentCommentId: undefined,
     message: "",
     createTime: undefined,
-    uploadFile: undefined,
+    commentFile: undefined,
     reactionStatistics: [],
   };
 }
@@ -5495,8 +5504,8 @@ export const Comment = {
     if (message.createTime !== undefined) {
       Timestamp.encode(toTimestamp(message.createTime), writer.uint32(58).fork()).ldelim();
     }
-    if (message.uploadFile !== undefined) {
-      UploadFile.encode(message.uploadFile, writer.uint32(66).fork()).ldelim();
+    if (message.commentFile !== undefined) {
+      CommentFile.encode(message.commentFile, writer.uint32(66).fork()).ldelim();
     }
     for (const v of message.reactionStatistics) {
       ReactionStatistic.encode(v!, writer.uint32(98).fork()).ldelim();
@@ -5565,7 +5574,7 @@ export const Comment = {
             break;
           }
 
-          message.uploadFile = UploadFile.decode(reader, reader.uint32());
+          message.commentFile = CommentFile.decode(reader, reader.uint32());
           continue;
         case 12:
           if (tag !== 98) {
@@ -5592,7 +5601,7 @@ export const Comment = {
       parentCommentId: isSet(object.parentCommentId) ? globalThis.Number(object.parentCommentId) : undefined,
       message: isSet(object.message) ? globalThis.String(object.message) : "",
       createTime: isSet(object.createTime) ? fromJsonTimestamp(object.createTime) : undefined,
-      uploadFile: isSet(object.uploadFile) ? UploadFile.fromJSON(object.uploadFile) : undefined,
+      commentFile: isSet(object.commentFile) ? CommentFile.fromJSON(object.commentFile) : undefined,
       reactionStatistics: globalThis.Array.isArray(object?.reactionStatistics)
         ? object.reactionStatistics.map((e: any) => ReactionStatistic.fromJSON(e))
         : [],
@@ -5622,8 +5631,8 @@ export const Comment = {
     if (message.createTime !== undefined) {
       obj.createTime = message.createTime.toISOString();
     }
-    if (message.uploadFile !== undefined) {
-      obj.uploadFile = UploadFile.toJSON(message.uploadFile);
+    if (message.commentFile !== undefined) {
+      obj.commentFile = CommentFile.toJSON(message.commentFile);
     }
     if (message.reactionStatistics?.length) {
       obj.reactionStatistics = message.reactionStatistics.map((e) => ReactionStatistic.toJSON(e));
@@ -5645,10 +5654,103 @@ export const Comment = {
     message.parentCommentId = object.parentCommentId ?? undefined;
     message.message = object.message ?? "";
     message.createTime = object.createTime ?? undefined;
-    message.uploadFile = (object.uploadFile !== undefined && object.uploadFile !== null)
-      ? UploadFile.fromPartial(object.uploadFile)
+    message.commentFile = (object.commentFile !== undefined && object.commentFile !== null)
+      ? CommentFile.fromPartial(object.commentFile)
       : undefined;
     message.reactionStatistics = object.reactionStatistics?.map((e) => ReactionStatistic.fromPartial(e)) || [];
+    return message;
+  },
+};
+
+function createBaseCommentFile(): CommentFile {
+  return { type: 0, image: undefined, file: undefined };
+}
+
+export const CommentFile = {
+  encode(message: CommentFile, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.type !== 0) {
+      writer.uint32(8).int32(message.type);
+    }
+    if (message.image !== undefined) {
+      UploadFile.encode(message.image, writer.uint32(18).fork()).ldelim();
+    }
+    if (message.file !== undefined) {
+      UploadFile.encode(message.file, writer.uint32(26).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): CommentFile {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseCommentFile();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.type = reader.int32() as any;
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.image = UploadFile.decode(reader, reader.uint32());
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.file = UploadFile.decode(reader, reader.uint32());
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): CommentFile {
+    return {
+      type: isSet(object.type) ? commentFileTypeFromJSON(object.type) : 0,
+      image: isSet(object.image) ? UploadFile.fromJSON(object.image) : undefined,
+      file: isSet(object.file) ? UploadFile.fromJSON(object.file) : undefined,
+    };
+  },
+
+  toJSON(message: CommentFile): unknown {
+    const obj: any = {};
+    if (message.type !== undefined) {
+      obj.type = commentFileTypeToJSON(message.type);
+    }
+    if (message.image !== undefined) {
+      obj.image = UploadFile.toJSON(message.image);
+    }
+    if (message.file !== undefined) {
+      obj.file = UploadFile.toJSON(message.file);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<CommentFile>, I>>(base?: I): CommentFile {
+    return CommentFile.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<CommentFile>, I>>(object: I): CommentFile {
+    const message = createBaseCommentFile();
+    message.type = object.type ?? 0;
+    message.image = (object.image !== undefined && object.image !== null)
+      ? UploadFile.fromPartial(object.image)
+      : undefined;
+    message.file = (object.file !== undefined && object.file !== null)
+      ? UploadFile.fromPartial(object.file)
+      : undefined;
     return message;
   },
 };

@@ -1040,3 +1040,36 @@ export function feedbackLevelToJSON(object: FeedbackLevel): number {
       return -1;
   }
 }
+
+export enum CommentFileType {
+  COMMENT_FILE_TYPE_UNSPECIFIED = 0,
+  COMMENT_FILE_TYPE_EXCALIDRAW = 1,
+  UNRECOGNIZED = -1,
+}
+
+export function commentFileTypeFromJSON(object: any): CommentFileType {
+  switch (object) {
+    case 0:
+    case "COMMENT_FILE_TYPE_UNSPECIFIED":
+      return CommentFileType.COMMENT_FILE_TYPE_UNSPECIFIED;
+    case 1:
+    case "COMMENT_FILE_TYPE_EXCALIDRAW":
+      return CommentFileType.COMMENT_FILE_TYPE_EXCALIDRAW;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return CommentFileType.UNRECOGNIZED;
+  }
+}
+
+export function commentFileTypeToJSON(object: CommentFileType): number {
+  switch (object) {
+    case CommentFileType.COMMENT_FILE_TYPE_UNSPECIFIED:
+      return 0;
+    case CommentFileType.COMMENT_FILE_TYPE_EXCALIDRAW:
+      return 1;
+    case CommentFileType.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}
