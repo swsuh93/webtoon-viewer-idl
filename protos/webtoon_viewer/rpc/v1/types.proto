@@ -380,7 +380,7 @@ message Feedback {
     // 승인자
     optional User confirm_user = 11;
 
-    repeated Comment comments = 12;
+    int32 comment_count = 12;
 
     // 댓글 포함 피드백에 포함된 태그들
     repeated Tag tags = 13;

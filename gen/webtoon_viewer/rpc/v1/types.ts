@@ -450,7 +450,7 @@ export interface Feedback {
   feedbackLevel: FeedbackLevel;
   /** 승인자 */
   confirmUser?: User | undefined;
-  comments: Comment[];
+  commentCount: number;
   /** 댓글 포함 피드백에 포함된 태그들 */
   tags: Tag[];
   reactionStatistics: ReactionStatistic[];
@@ -4232,7 +4232,7 @@ function createBaseFeedback(): Feedback {
     solver: undefined,
     feedbackLevel: 0,
     confirmUser: undefined,
-    comments: [],
+    commentCount: 0,
     tags: [],
     reactionStatistics: [],
   };
@@ -4273,8 +4273,8 @@ export const Feedback = {
     if (message.confirmUser !== undefined) {
       User.encode(message.confirmUser, writer.uint32(90).fork()).ldelim();
     }
-    for (const v of message.comments) {
-      Comment.encode(v!, writer.uint32(98).fork()).ldelim();
+    if (message.commentCount !== 0) {
+      writer.uint32(96).int32(message.commentCount);
     }
     for (const v of message.tags) {
       Tag.encode(v!, writer.uint32(106).fork()).ldelim();
@@ -4370,11 +4370,11 @@ export const Feedback = {
           message.confirmUser = User.decode(reader, reader.uint32());
           continue;
         case 12:
-          if (tag !== 98) {
+          if (tag !== 96) {
             break;
           }
 
-          message.comments.push(Comment.decode(reader, reader.uint32()));
+          message.commentCount = reader.int32();
           continue;
         case 13:
           if (tag !== 106) {
@@ -4412,7 +4412,7 @@ export const Feedback = {
       solver: isSet(object.solver) ? User.fromJSON(object.solver) : undefined,
       feedbackLevel: isSet(object.feedbackLevel) ? feedbackLevelFromJSON(object.feedbackLevel) : 0,
       confirmUser: isSet(object.confirmUser) ? User.fromJSON(object.confirmUser) : undefined,
-      comments: globalThis.Array.isArray(object?.comments) ? object.comments.map((e: any) => Comment.fromJSON(e)) : [],
+      commentCount: isSet(object.commentCount) ? globalThis.Number(object.commentCount) : 0,
       tags: globalThis.Array.isArray(object?.tags) ? object.tags.map((e: any) => Tag.fromJSON(e)) : [],
       reactionStatistics: globalThis.Array.isArray(object?.reactionStatistics)
         ? object.reactionStatistics.map((e: any) => ReactionStatistic.fromJSON(e))
@@ -4455,8 +4455,8 @@ export const Feedback = {
     if (message.confirmUser !== undefined) {
       obj.confirmUser = User.toJSON(message.confirmUser);
     }
-    if (message.comments?.length) {
-      obj.comments = message.comments.map((e) => Comment.toJSON(e));
+    if (message.commentCount !== undefined) {
+      obj.commentCount = Math.round(message.commentCount);
     }
     if (message.tags?.length) {
       obj.tags = message.tags.map((e) => Tag.toJSON(e));
@@ -4495,7 +4495,7 @@ export const Feedback = {
     message.confirmUser = (object.confirmUser !== undefined && object.confirmUser !== null)
       ? User.fromPartial(object.confirmUser)
       : undefined;
-    message.comments = object.comments?.map((e) => Comment.fromPartial(e)) || [];
+    message.commentCount = object.commentCount ?? 0;
     message.tags = object.tags?.map((e) => Tag.fromPartial(e)) || [];
     message.reactionStatistics = object.reactionStatistics?.map((e) => ReactionStatistic.fromPartial(e)) || [];
     return message;
