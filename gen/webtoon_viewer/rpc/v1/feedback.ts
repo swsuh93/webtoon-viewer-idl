@@ -81,14 +81,14 @@ export interface UpdateFeedbackRequest {
   /** 수정할 Feedback ID (파라미터) */
   feedbackId: number;
   message: string;
-  type?:
-    | FeedbackDrawingType
-    | undefined;
-  /** 없는 경우 Drawing 삭제 */
-  drawingImage?:
-    | File
-    | undefined;
-  /** 없는 경우 Drawing 삭제 */
+  /** true 인 경우 기존 파일 삭제 */
+  isFileDeleted: boolean;
+  /**
+   * is_file_deleted가 false 인 경우
+   * 있는 경우 feedbackDrawing insert or update
+   */
+  type?: FeedbackDrawingType | undefined;
+  drawingImage?: File | undefined;
   drawingFile?: File | undefined;
   feedbackLevel: FeedbackLevel;
   tags: string[];
@@ -756,6 +756,7 @@ function createBaseUpdateFeedbackRequest(): UpdateFeedbackRequest {
   return {
     feedbackId: 0,
     message: "",
+    isFileDeleted: false,
     type: undefined,
     drawingImage: undefined,
     drawingFile: undefined,
@@ -772,20 +773,23 @@ export const UpdateFeedbackRequest = {
     if (message.message !== "") {
       writer.uint32(18).string(message.message);
     }
+    if (message.isFileDeleted !== false) {
+      writer.uint32(24).bool(message.isFileDeleted);
+    }
     if (message.type !== undefined) {
-      writer.uint32(24).int32(message.type);
+      writer.uint32(32).int32(message.type);
     }
     if (message.drawingImage !== undefined) {
-      File.encode(message.drawingImage, writer.uint32(34).fork()).ldelim();
+      File.encode(message.drawingImage, writer.uint32(42).fork()).ldelim();
     }
     if (message.drawingFile !== undefined) {
-      File.encode(message.drawingFile, writer.uint32(42).fork()).ldelim();
+      File.encode(message.drawingFile, writer.uint32(50).fork()).ldelim();
     }
     if (message.feedbackLevel !== 0) {
-      writer.uint32(48).int32(message.feedbackLevel);
+      writer.uint32(56).int32(message.feedbackLevel);
     }
     for (const v of message.tags) {
-      writer.uint32(58).string(v!);
+      writer.uint32(66).string(v!);
     }
     return writer;
   },
@@ -816,31 +820,38 @@ export const UpdateFeedbackRequest = {
             break;
           }
 
-          message.type = reader.int32() as any;
+          message.isFileDeleted = reader.bool();
           continue;
         case 4:
-          if (tag !== 34) {
+          if (tag !== 32) {
             break;
           }
 
-          message.drawingImage = File.decode(reader, reader.uint32());
+          message.type = reader.int32() as any;
           continue;
         case 5:
           if (tag !== 42) {
             break;
           }
 
-          message.drawingFile = File.decode(reader, reader.uint32());
+          message.drawingImage = File.decode(reader, reader.uint32());
           continue;
         case 6:
-          if (tag !== 48) {
+          if (tag !== 50) {
+            break;
+          }
+
+          message.drawingFile = File.decode(reader, reader.uint32());
+          continue;
+        case 7:
+          if (tag !== 56) {
             break;
           }
 
           message.feedbackLevel = reader.int32() as any;
           continue;
-        case 7:
-          if (tag !== 58) {
+        case 8:
+          if (tag !== 66) {
             break;
           }
 
@@ -859,6 +870,7 @@ export const UpdateFeedbackRequest = {
     return {
       feedbackId: isSet(object.feedbackId) ? globalThis.Number(object.feedbackId) : 0,
       message: isSet(object.message) ? globalThis.String(object.message) : "",
+      isFileDeleted: isSet(object.isFileDeleted) ? globalThis.Boolean(object.isFileDeleted) : false,
       type: isSet(object.type) ? feedbackDrawingTypeFromJSON(object.type) : undefined,
       drawingImage: isSet(object.drawingImage) ? File.fromJSON(object.drawingImage) : undefined,
       drawingFile: isSet(object.drawingFile) ? File.fromJSON(object.drawingFile) : undefined,
@@ -874,6 +886,9 @@ export const UpdateFeedbackRequest = {
     }
     if (message.message !== undefined) {
       obj.message = message.message;
+    }
+    if (message.isFileDeleted !== undefined) {
+      obj.isFileDeleted = message.isFileDeleted;
     }
     if (message.type !== undefined) {
       obj.type = feedbackDrawingTypeToJSON(message.type);
@@ -900,6 +915,7 @@ export const UpdateFeedbackRequest = {
     const message = createBaseUpdateFeedbackRequest();
     message.feedbackId = object.feedbackId ?? 0;
     message.message = object.message ?? "";
+    message.isFileDeleted = object.isFileDeleted ?? false;
     message.type = object.type ?? undefined;
     message.drawingImage = (object.drawingImage !== undefined && object.drawingImage !== null)
       ? File.fromPartial(object.drawingImage)

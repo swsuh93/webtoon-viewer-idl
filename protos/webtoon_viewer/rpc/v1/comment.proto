@@ -60,12 +60,17 @@ message DeleteCommentRequest {
 message UpdateCommentRequest {
     int64 comment_id = 1;
     string message = 2;    
-    // 없는 경우 삭제 
-    optional CommentFileType type = 3;
-    optional File image = 4;    
-    optional File file = 5;
+    
+    // true 인 경우 기존 파일 삭제
+    bool is_file_deleted = 3;
+    
+    // is_file_deleted가 false 인 경우 
+    // 있는 경우 commentFile insert or update
+    optional CommentFileType type = 4;
+    optional File image = 5;    
+    optional File file = 6;
 
-    repeated string tags = 6;
+    repeated string tags = 7;
 }
 
 message ListCommentsRequest {

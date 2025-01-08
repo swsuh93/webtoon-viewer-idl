@@ -116,13 +116,16 @@ message UpdateFeedbackRequest {
     // 수정할 Feedback ID (파라미터)
     int64 feedback_id = 1;
     string message = 2;
-    
-    optional FeedbackDrawingType type = 3;
-    // 없는 경우 Drawing 삭제
-    optional File drawing_image = 4;    
-    // 없는 경우 Drawing 삭제
-    optional File drawing_file = 5;
 
-    FeedbackLevel feedback_level = 6;
-    repeated string tags = 7;
+    // true 인 경우 기존 파일 삭제
+    bool is_file_deleted = 3;
+    
+    // is_file_deleted가 false 인 경우 
+    // 있는 경우 feedbackDrawing insert or update
+    optional FeedbackDrawingType type = 4;
+    optional File drawing_image = 5;    
+    optional File drawing_file = 6;
+
+    FeedbackLevel feedback_level = 7;
+    repeated string tags = 8;
 }

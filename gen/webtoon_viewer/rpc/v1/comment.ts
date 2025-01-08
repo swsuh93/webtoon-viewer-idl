@@ -37,7 +37,12 @@ export interface DeleteCommentRequest {
 export interface UpdateCommentRequest {
   commentId: number;
   message: string;
-  /** 없는 경우 삭제 */
+  /** true 인 경우 기존 파일 삭제 */
+  isFileDeleted: boolean;
+  /**
+   * is_file_deleted가 false 인 경우
+   * 있는 경우 commentFile insert or update
+   */
   type?: CommentFileType | undefined;
   image?: File | undefined;
   file?: File | undefined;
@@ -297,7 +302,15 @@ export const DeleteCommentRequest = {
 };
 
 function createBaseUpdateCommentRequest(): UpdateCommentRequest {
-  return { commentId: 0, message: "", type: undefined, image: undefined, file: undefined, tags: [] };
+  return {
+    commentId: 0,
+    message: "",
+    isFileDeleted: false,
+    type: undefined,
+    image: undefined,
+    file: undefined,
+    tags: [],
+  };
 }
 
 export const UpdateCommentRequest = {
@@ -308,17 +321,20 @@ export const UpdateCommentRequest = {
     if (message.message !== "") {
       writer.uint32(18).string(message.message);
     }
+    if (message.isFileDeleted !== false) {
+      writer.uint32(24).bool(message.isFileDeleted);
+    }
     if (message.type !== undefined) {
-      writer.uint32(24).int32(message.type);
+      writer.uint32(32).int32(message.type);
     }
     if (message.image !== undefined) {
-      File.encode(message.image, writer.uint32(34).fork()).ldelim();
+      File.encode(message.image, writer.uint32(42).fork()).ldelim();
     }
     if (message.file !== undefined) {
-      File.encode(message.file, writer.uint32(42).fork()).ldelim();
+      File.encode(message.file, writer.uint32(50).fork()).ldelim();
     }
     for (const v of message.tags) {
-      writer.uint32(50).string(v!);
+      writer.uint32(58).string(v!);
     }
     return writer;
   },
@@ -349,24 +365,31 @@ export const UpdateCommentRequest = {
             break;
           }
 
-          message.type = reader.int32() as any;
+          message.isFileDeleted = reader.bool();
           continue;
         case 4:
-          if (tag !== 34) {
+          if (tag !== 32) {
             break;
           }
 
-          message.image = File.decode(reader, reader.uint32());
+          message.type = reader.int32() as any;
           continue;
         case 5:
           if (tag !== 42) {
             break;
           }
 
-          message.file = File.decode(reader, reader.uint32());
+          message.image = File.decode(reader, reader.uint32());
           continue;
         case 6:
           if (tag !== 50) {
+            break;
+          }
+
+          message.file = File.decode(reader, reader.uint32());
+          continue;
+        case 7:
+          if (tag !== 58) {
             break;
           }
 
@@ -385,6 +408,7 @@ export const UpdateCommentRequest = {
     return {
       commentId: isSet(object.commentId) ? globalThis.Number(object.commentId) : 0,
       message: isSet(object.message) ? globalThis.String(object.message) : "",
+      isFileDeleted: isSet(object.isFileDeleted) ? globalThis.Boolean(object.isFileDeleted) : false,
       type: isSet(object.type) ? commentFileTypeFromJSON(object.type) : undefined,
       image: isSet(object.image) ? File.fromJSON(object.image) : undefined,
       file: isSet(object.file) ? File.fromJSON(object.file) : undefined,
@@ -399,6 +423,9 @@ export const UpdateCommentRequest = {
     }
     if (message.message !== undefined) {
       obj.message = message.message;
+    }
+    if (message.isFileDeleted !== undefined) {
+      obj.isFileDeleted = message.isFileDeleted;
     }
     if (message.type !== undefined) {
       obj.type = commentFileTypeToJSON(message.type);
@@ -422,6 +449,7 @@ export const UpdateCommentRequest = {
     const message = createBaseUpdateCommentRequest();
     message.commentId = object.commentId ?? 0;
     message.message = object.message ?? "";
+    message.isFileDeleted = object.isFileDeleted ?? false;
     message.type = object.type ?? undefined;
     message.image = (object.image !== undefined && object.image !== null) ? File.fromPartial(object.image) : undefined;
     message.file = (object.file !== undefined && object.file !== null) ? File.fromPartial(object.file) : undefined;
