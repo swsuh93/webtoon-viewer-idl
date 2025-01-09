@@ -14,6 +14,13 @@ service UserService {
         };
     };
 
+    rpc UpdateUser(UpdateUserRequest) returns (User) {
+        option (google.api.http) = {
+            patch: "/v1/users"
+            body: "*"
+        };
+    };
+
     rpc UpdateUserPassword(UpdateUserPasswordRequest) returns (google.protobuf.Empty) {
         option (google.api.http) = {
             patch: "/v1/users/password"
@@ -69,6 +76,10 @@ message CreateUserRequest {
     string password = 2;
     // 회원 닉네임
     string nickname = 3;
+}
+
+message UpdateUserRequest {
+    string nickname = 1;
 }
 
 message UpdateUserPasswordRequest {
