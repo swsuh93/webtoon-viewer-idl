@@ -61,7 +61,7 @@ service EpisodeService {
     // 에피소드 피드백 리스트 조회
     rpc ListEpisodePageProcessOutputFeedbacks(ListEpisodePageProcessOutputFeedbacksRequest) returns (ListEpisodePageProcessOutputFeedbacksResponse) {
         option (google.api.http) = {
-            get: "/v1/episode/{episode_id}/episode-page-process-output-feedbacks"
+            get: "/v1/episodes/{episode_id}/episode-page-process-output-feedbacks"
         };
     };
 

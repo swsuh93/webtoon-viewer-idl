@@ -16,7 +16,7 @@ service EpisodeSnapshotService {
     };
 
     // 스냅샷 업데이트 (공정 마감)
-    rpc UpdateEpisodeSnapshotByStatus(UpdateEpisodeSnapshotRequest) returns (EpisodeSnapshot) {
+    rpc UpdateEpisodeSnapshotByStatus(UpdateEpisodeSnapshotByStatusRequest) returns (EpisodeSnapshot) {
         option (google.api.http) = {
             patch: "/v1/episode-snapshots/{episode_snapshot_id}/status"
             body : "*"
@@ -31,6 +31,14 @@ service EpisodeSnapshotService {
         };
     };
 
+    // 스냅샷 업데이트 (제목 / 설명 )
+    rpc UpdateEpisodeSnapshot(UpdateEpisodeSnapshotRequest) returns (EpisodeSnapshot) {
+        option (google.api.http) = {
+            patch: "/v1/episode-snapshots/{episode_snapshot_id}"
+            body : "*"
+        };
+    };
+    
     // 스냅샷 삭제
     rpc DeleteEpisodeSnapshot(DeleteEpisodeSnapshotRequest) returns (google.protobuf.Empty) {
         option (google.api.http) = {
@@ -61,7 +69,7 @@ message GetEpisodeSnapshotRequest {
     int64 episode_process_id = 3;
 }
 
-message UpdateEpisodeSnapshotRequest {
+message UpdateEpisodeSnapshotByStatusRequest {
     // 회차 스냅샷 ID (파라미터)
     int64 episode_snapshot_id = 1;
     // 스냅샷 마감 상태  
@@ -87,6 +95,13 @@ message EpisodeSnapshotInfo {
     int64 episode_page_id = 1;
     optional int64 page_process_id = 2;
     int64 page_process_output_id = 3;
+}
+
+message UpdateEpisodeSnapshotRequest {
+    // 회차 스냅샷 ID (파라미터)
+    int64 episode_snapshot_id = 1;
+    optional string title = 2;
+    optional string description = 3;
 }
 
 message DeleteEpisodeSnapshotRequest {

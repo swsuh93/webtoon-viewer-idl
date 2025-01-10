@@ -63,6 +63,10 @@ export interface ProcessUiStatus {
   readFeedback: UiStatus;
   createUpdateDeleteFeedback: UiStatus;
   updateFeedbackStatus: UiStatus;
+  /** 피드백 승인 */
+  updateFeedbackConfrimStatus: UiStatus;
+  /** 필수 피드백 생성 */
+  createRequiredFeedback: UiStatus;
 }
 
 function createBaseGetStudioUiStatusRequest(): GetStudioUiStatusRequest {
@@ -674,6 +678,8 @@ function createBaseProcessUiStatus(): ProcessUiStatus {
     readFeedback: 0,
     createUpdateDeleteFeedback: 0,
     updateFeedbackStatus: 0,
+    updateFeedbackConfrimStatus: 0,
+    createRequiredFeedback: 0,
   };
 }
 
@@ -711,6 +717,12 @@ export const ProcessUiStatus = {
     }
     if (message.updateFeedbackStatus !== 0) {
       writer.uint32(96).int32(message.updateFeedbackStatus);
+    }
+    if (message.updateFeedbackConfrimStatus !== 0) {
+      writer.uint32(104).int32(message.updateFeedbackConfrimStatus);
+    }
+    if (message.createRequiredFeedback !== 0) {
+      writer.uint32(112).int32(message.createRequiredFeedback);
     }
     return writer;
   },
@@ -799,6 +811,20 @@ export const ProcessUiStatus = {
 
           message.updateFeedbackStatus = reader.int32() as any;
           continue;
+        case 13:
+          if (tag !== 104) {
+            break;
+          }
+
+          message.updateFeedbackConfrimStatus = reader.int32() as any;
+          continue;
+        case 14:
+          if (tag !== 112) {
+            break;
+          }
+
+          message.createRequiredFeedback = reader.int32() as any;
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -823,6 +849,12 @@ export const ProcessUiStatus = {
         ? uiStatusFromJSON(object.createUpdateDeleteFeedback)
         : 0,
       updateFeedbackStatus: isSet(object.updateFeedbackStatus) ? uiStatusFromJSON(object.updateFeedbackStatus) : 0,
+      updateFeedbackConfrimStatus: isSet(object.updateFeedbackConfrimStatus)
+        ? uiStatusFromJSON(object.updateFeedbackConfrimStatus)
+        : 0,
+      createRequiredFeedback: isSet(object.createRequiredFeedback)
+        ? uiStatusFromJSON(object.createRequiredFeedback)
+        : 0,
     };
   },
 
@@ -861,6 +893,12 @@ export const ProcessUiStatus = {
     if (message.updateFeedbackStatus !== undefined) {
       obj.updateFeedbackStatus = uiStatusToJSON(message.updateFeedbackStatus);
     }
+    if (message.updateFeedbackConfrimStatus !== undefined) {
+      obj.updateFeedbackConfrimStatus = uiStatusToJSON(message.updateFeedbackConfrimStatus);
+    }
+    if (message.createRequiredFeedback !== undefined) {
+      obj.createRequiredFeedback = uiStatusToJSON(message.createRequiredFeedback);
+    }
     return obj;
   },
 
@@ -880,6 +918,8 @@ export const ProcessUiStatus = {
     message.readFeedback = object.readFeedback ?? 0;
     message.createUpdateDeleteFeedback = object.createUpdateDeleteFeedback ?? 0;
     message.updateFeedbackStatus = object.updateFeedbackStatus ?? 0;
+    message.updateFeedbackConfrimStatus = object.updateFeedbackConfrimStatus ?? 0;
+    message.createRequiredFeedback = object.createRequiredFeedback ?? 0;
     return message;
   },
 };

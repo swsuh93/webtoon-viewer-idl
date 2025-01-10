@@ -20,6 +20,10 @@ export interface CreateUserRequest {
   nickname: string;
 }
 
+export interface UpdateUserRequest {
+  nickname: string;
+}
+
 export interface UpdateUserPasswordRequest {
   /** 이전 비밀번호 */
   beforePassword: string;
@@ -150,6 +154,63 @@ export const CreateUserRequest = {
     const message = createBaseCreateUserRequest();
     message.email = object.email ?? "";
     message.password = object.password ?? "";
+    message.nickname = object.nickname ?? "";
+    return message;
+  },
+};
+
+function createBaseUpdateUserRequest(): UpdateUserRequest {
+  return { nickname: "" };
+}
+
+export const UpdateUserRequest = {
+  encode(message: UpdateUserRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.nickname !== "") {
+      writer.uint32(10).string(message.nickname);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): UpdateUserRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseUpdateUserRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.nickname = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): UpdateUserRequest {
+    return { nickname: isSet(object.nickname) ? globalThis.String(object.nickname) : "" };
+  },
+
+  toJSON(message: UpdateUserRequest): unknown {
+    const obj: any = {};
+    if (message.nickname !== undefined) {
+      obj.nickname = message.nickname;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<UpdateUserRequest>, I>>(base?: I): UpdateUserRequest {
+    return UpdateUserRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<UpdateUserRequest>, I>>(object: I): UpdateUserRequest {
+    const message = createBaseUpdateUserRequest();
     message.nickname = object.nickname ?? "";
     return message;
   },
@@ -717,6 +778,7 @@ export const GetUserByEmailRequest = {
 
 export interface UserService {
   CreateUser(request: CreateUserRequest): Promise<User>;
+  UpdateUser(request: UpdateUserRequest): Promise<User>;
   UpdateUserPassword(request: UpdateUserPasswordRequest): Promise<Empty>;
   UpdateUserThumbnail(request: UpdateUserThumbnailRequest): Promise<User>;
   Login(request: LoginRequest): Promise<LoginResponse>;
@@ -734,6 +796,7 @@ export class UserServiceClientImpl implements UserService {
     this.service = opts?.service || UserServiceServiceName;
     this.rpc = rpc;
     this.CreateUser = this.CreateUser.bind(this);
+    this.UpdateUser = this.UpdateUser.bind(this);
     this.UpdateUserPassword = this.UpdateUserPassword.bind(this);
     this.UpdateUserThumbnail = this.UpdateUserThumbnail.bind(this);
     this.Login = this.Login.bind(this);
@@ -745,6 +808,12 @@ export class UserServiceClientImpl implements UserService {
   CreateUser(request: CreateUserRequest): Promise<User> {
     const data = CreateUserRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "CreateUser", data);
+    return promise.then((data) => User.decode(_m0.Reader.create(data)));
+  }
+
+  UpdateUser(request: UpdateUserRequest): Promise<User> {
+    const data = UpdateUserRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "UpdateUser", data);
     return promise.then((data) => User.decode(_m0.Reader.create(data)));
   }
 

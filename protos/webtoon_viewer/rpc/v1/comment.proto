@@ -6,6 +6,7 @@ import "google/protobuf/empty.proto";
 
 import "webtoon_viewer/rpc/v1/enum.proto";
 import "webtoon_viewer/rpc/v1/types.proto";
+import "webtoon_viewer/rpc/v1/file.proto";
 
 
 service CommentService {
@@ -45,6 +46,11 @@ message CreateCommentRequest {
     int64 target_id = 2;
     optional int64 parent_comment_id = 3;
     string message = 4;
+
+    optional CommentFileType type = 5;
+    optional File image = 6;    
+    optional File file = 7;
+    repeated string tags = 8;
 }
 
 message DeleteCommentRequest {
@@ -54,6 +60,17 @@ message DeleteCommentRequest {
 message UpdateCommentRequest {
     int64 comment_id = 1;
     string message = 2;    
+    
+    // true 인 경우 기존 파일 삭제
+    bool is_file_deleted = 3;
+    
+    // is_file_deleted가 false 인 경우 
+    // 있는 경우 commentFile insert or update
+    optional CommentFileType type = 4;
+    optional File image = 5;    
+    optional File file = 6;
+
+    repeated string tags = 7;
 }
 
 message ListCommentsRequest {
