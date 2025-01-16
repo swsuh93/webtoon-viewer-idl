@@ -1,0 +1,29 @@
+syntax = "proto3";
+package webtoon_viewer.rpc.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+
+import "webtoon_viewer/rpc/v1/enum.proto";
+import "webtoon_viewer/rpc/v1/types.proto";
+
+service ReactionService {
+    rpc UpsertReaction(UpsertReactionRequest) returns (UpsertReactionResponse) {
+        option (google.api.http) = {
+            put: "/v1/reactions"
+            body: "*"
+        };
+    };
+}
+
+message UpsertReactionRequest {
+    TargetTable target_table = 1;
+    int64 target_id = 2;
+    string reaction = 3;
+}
+
+message UpsertReactionResponse {
+    TargetTable target_table = 1;
+    int64 target_id = 2;
+    repeated ReactionStatistic reaction_statistics = 3;
+}
