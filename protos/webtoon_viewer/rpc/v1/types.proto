@@ -66,11 +66,21 @@ message Project {
         optional ProjectActivitySummary project_activity_summary = 6;
         google.protobuf.Timestamp create_time = 7;
 
+        int32 skip_episode_count = 8;
+        
+        ProjectStudioRoleApplyInfo project_studio_role_apply_info = 9;
+
         // me 
         optional ProjectUser me = 20;
         // 스튜디오
         optional Studio.Simple studio = 21;
     }
+}
+
+message ProjectStudioRoleApplyInfo {
+    bool apply_studio_default_role = 1;
+    optional bool apply_to_exist_stuido_memeber = 2;
+    optional bool apply_to_not_exist_studio_member = 3;
 }
 
 message ProjectActivitySummary {
@@ -86,13 +96,6 @@ message ProjectActivitySummary {
     int32 total_project_history_count = 5;
 
 }
-
-// message ProjectProcess {
-//     // 공정 이름
-//     string name = 1;
-//     // 완료된 공정 개수
-//     int32 complete_count = 2;
-// }
 
 message Episode {
 

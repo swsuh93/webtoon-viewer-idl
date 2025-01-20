@@ -118,8 +118,10 @@ export interface ProjectDetail {
   projectProcesses: ProjectProcess[];
   /** 프로젝트 활동 요약 */
   projectActivitySummary?: ProjectActivitySummary | undefined;
-  createTime:
-    | Date
+  createTime: Date | undefined;
+  skipEpisodeCount: number;
+  projectStudioRoleApplyInfo:
+    | ProjectStudioRoleApplyInfo
     | undefined;
   /** me */
   me?:
@@ -127,6 +129,12 @@ export interface ProjectDetail {
     | undefined;
   /** 스튜디오 */
   studio?: StudioSimple | undefined;
+}
+
+export interface ProjectStudioRoleApplyInfo {
+  applyStudioDefaultRole: boolean;
+  applyToExistStuidoMemeber?: boolean | undefined;
+  applyToNotExistStudioMember?: boolean | undefined;
 }
 
 export interface ProjectActivitySummary {
@@ -587,6 +595,8 @@ export interface EpisodeSnapshot {
   status: Status;
   cutCount?: number | undefined;
   code: string;
+  completeUser?: UserAndTime | undefined;
+  finalizeUser?: UserAndTime | undefined;
   createTime: Date | undefined;
 }
 
@@ -705,17 +715,17 @@ export interface ReactionStatistic {
   reaction: string;
   count: number;
   containsMe?: boolean | undefined;
-  reactionUsers: ReactionUser[];
-}
-
-export interface ReactionUser {
-  user: User | undefined;
-  createTime: Date | undefined;
+  reactionUsers: UserAndTime[];
 }
 
 export interface Tag {
   id: number;
   name: string;
+}
+
+export interface UserAndTime {
+  user: User | undefined;
+  time: Date | undefined;
 }
 
 function createBaseUser(): User {
@@ -1239,6 +1249,8 @@ function createBaseProjectDetail(): ProjectDetail {
     projectProcesses: [],
     projectActivitySummary: undefined,
     createTime: undefined,
+    skipEpisodeCount: 0,
+    projectStudioRoleApplyInfo: undefined,
     me: undefined,
     studio: undefined,
   };
@@ -1266,6 +1278,12 @@ export const ProjectDetail = {
     }
     if (message.createTime !== undefined) {
       Timestamp.encode(toTimestamp(message.createTime), writer.uint32(58).fork()).ldelim();
+    }
+    if (message.skipEpisodeCount !== 0) {
+      writer.uint32(64).int32(message.skipEpisodeCount);
+    }
+    if (message.projectStudioRoleApplyInfo !== undefined) {
+      ProjectStudioRoleApplyInfo.encode(message.projectStudioRoleApplyInfo, writer.uint32(74).fork()).ldelim();
     }
     if (message.me !== undefined) {
       ProjectUser.encode(message.me, writer.uint32(162).fork()).ldelim();
@@ -1332,6 +1350,20 @@ export const ProjectDetail = {
 
           message.createTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
           continue;
+        case 8:
+          if (tag !== 64) {
+            break;
+          }
+
+          message.skipEpisodeCount = reader.int32();
+          continue;
+        case 9:
+          if (tag !== 74) {
+            break;
+          }
+
+          message.projectStudioRoleApplyInfo = ProjectStudioRoleApplyInfo.decode(reader, reader.uint32());
+          continue;
         case 20:
           if (tag !== 162) {
             break;
@@ -1368,6 +1400,10 @@ export const ProjectDetail = {
         ? ProjectActivitySummary.fromJSON(object.projectActivitySummary)
         : undefined,
       createTime: isSet(object.createTime) ? fromJsonTimestamp(object.createTime) : undefined,
+      skipEpisodeCount: isSet(object.skipEpisodeCount) ? globalThis.Number(object.skipEpisodeCount) : 0,
+      projectStudioRoleApplyInfo: isSet(object.projectStudioRoleApplyInfo)
+        ? ProjectStudioRoleApplyInfo.fromJSON(object.projectStudioRoleApplyInfo)
+        : undefined,
       me: isSet(object.me) ? ProjectUser.fromJSON(object.me) : undefined,
       studio: isSet(object.studio) ? StudioSimple.fromJSON(object.studio) : undefined,
     };
@@ -1396,6 +1432,12 @@ export const ProjectDetail = {
     if (message.createTime !== undefined) {
       obj.createTime = message.createTime.toISOString();
     }
+    if (message.skipEpisodeCount !== undefined) {
+      obj.skipEpisodeCount = Math.round(message.skipEpisodeCount);
+    }
+    if (message.projectStudioRoleApplyInfo !== undefined) {
+      obj.projectStudioRoleApplyInfo = ProjectStudioRoleApplyInfo.toJSON(message.projectStudioRoleApplyInfo);
+    }
     if (message.me !== undefined) {
       obj.me = ProjectUser.toJSON(message.me);
     }
@@ -1422,10 +1464,114 @@ export const ProjectDetail = {
         ? ProjectActivitySummary.fromPartial(object.projectActivitySummary)
         : undefined;
     message.createTime = object.createTime ?? undefined;
+    message.skipEpisodeCount = object.skipEpisodeCount ?? 0;
+    message.projectStudioRoleApplyInfo =
+      (object.projectStudioRoleApplyInfo !== undefined && object.projectStudioRoleApplyInfo !== null)
+        ? ProjectStudioRoleApplyInfo.fromPartial(object.projectStudioRoleApplyInfo)
+        : undefined;
     message.me = (object.me !== undefined && object.me !== null) ? ProjectUser.fromPartial(object.me) : undefined;
     message.studio = (object.studio !== undefined && object.studio !== null)
       ? StudioSimple.fromPartial(object.studio)
       : undefined;
+    return message;
+  },
+};
+
+function createBaseProjectStudioRoleApplyInfo(): ProjectStudioRoleApplyInfo {
+  return {
+    applyStudioDefaultRole: false,
+    applyToExistStuidoMemeber: undefined,
+    applyToNotExistStudioMember: undefined,
+  };
+}
+
+export const ProjectStudioRoleApplyInfo = {
+  encode(message: ProjectStudioRoleApplyInfo, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.applyStudioDefaultRole !== false) {
+      writer.uint32(8).bool(message.applyStudioDefaultRole);
+    }
+    if (message.applyToExistStuidoMemeber !== undefined) {
+      writer.uint32(16).bool(message.applyToExistStuidoMemeber);
+    }
+    if (message.applyToNotExistStudioMember !== undefined) {
+      writer.uint32(24).bool(message.applyToNotExistStudioMember);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): ProjectStudioRoleApplyInfo {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseProjectStudioRoleApplyInfo();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.applyStudioDefaultRole = reader.bool();
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.applyToExistStuidoMemeber = reader.bool();
+          continue;
+        case 3:
+          if (tag !== 24) {
+            break;
+          }
+
+          message.applyToNotExistStudioMember = reader.bool();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ProjectStudioRoleApplyInfo {
+    return {
+      applyStudioDefaultRole: isSet(object.applyStudioDefaultRole)
+        ? globalThis.Boolean(object.applyStudioDefaultRole)
+        : false,
+      applyToExistStuidoMemeber: isSet(object.applyToExistStuidoMemeber)
+        ? globalThis.Boolean(object.applyToExistStuidoMemeber)
+        : undefined,
+      applyToNotExistStudioMember: isSet(object.applyToNotExistStudioMember)
+        ? globalThis.Boolean(object.applyToNotExistStudioMember)
+        : undefined,
+    };
+  },
+
+  toJSON(message: ProjectStudioRoleApplyInfo): unknown {
+    const obj: any = {};
+    if (message.applyStudioDefaultRole !== undefined) {
+      obj.applyStudioDefaultRole = message.applyStudioDefaultRole;
+    }
+    if (message.applyToExistStuidoMemeber !== undefined) {
+      obj.applyToExistStuidoMemeber = message.applyToExistStuidoMemeber;
+    }
+    if (message.applyToNotExistStudioMember !== undefined) {
+      obj.applyToNotExistStudioMember = message.applyToNotExistStudioMember;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ProjectStudioRoleApplyInfo>, I>>(base?: I): ProjectStudioRoleApplyInfo {
+    return ProjectStudioRoleApplyInfo.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ProjectStudioRoleApplyInfo>, I>>(object: I): ProjectStudioRoleApplyInfo {
+    const message = createBaseProjectStudioRoleApplyInfo();
+    message.applyStudioDefaultRole = object.applyStudioDefaultRole ?? false;
+    message.applyToExistStuidoMemeber = object.applyToExistStuidoMemeber ?? undefined;
+    message.applyToNotExistStudioMember = object.applyToNotExistStudioMember ?? undefined;
     return message;
   },
 };
@@ -6277,7 +6423,17 @@ export const PageProcessIdWithType = {
 };
 
 function createBaseEpisodeSnapshot(): EpisodeSnapshot {
-  return { id: 0, title: "", description: undefined, status: 0, cutCount: undefined, code: "", createTime: undefined };
+  return {
+    id: 0,
+    title: "",
+    description: undefined,
+    status: 0,
+    cutCount: undefined,
+    code: "",
+    completeUser: undefined,
+    finalizeUser: undefined,
+    createTime: undefined,
+  };
 }
 
 export const EpisodeSnapshot = {
@@ -6299,6 +6455,12 @@ export const EpisodeSnapshot = {
     }
     if (message.code !== "") {
       writer.uint32(50).string(message.code);
+    }
+    if (message.completeUser !== undefined) {
+      UserAndTime.encode(message.completeUser, writer.uint32(58).fork()).ldelim();
+    }
+    if (message.finalizeUser !== undefined) {
+      UserAndTime.encode(message.finalizeUser, writer.uint32(66).fork()).ldelim();
     }
     if (message.createTime !== undefined) {
       Timestamp.encode(toTimestamp(message.createTime), writer.uint32(90).fork()).ldelim();
@@ -6355,6 +6517,20 @@ export const EpisodeSnapshot = {
 
           message.code = reader.string();
           continue;
+        case 7:
+          if (tag !== 58) {
+            break;
+          }
+
+          message.completeUser = UserAndTime.decode(reader, reader.uint32());
+          continue;
+        case 8:
+          if (tag !== 66) {
+            break;
+          }
+
+          message.finalizeUser = UserAndTime.decode(reader, reader.uint32());
+          continue;
         case 11:
           if (tag !== 90) {
             break;
@@ -6379,6 +6555,8 @@ export const EpisodeSnapshot = {
       status: isSet(object.status) ? statusFromJSON(object.status) : 0,
       cutCount: isSet(object.cutCount) ? globalThis.Number(object.cutCount) : undefined,
       code: isSet(object.code) ? globalThis.String(object.code) : "",
+      completeUser: isSet(object.completeUser) ? UserAndTime.fromJSON(object.completeUser) : undefined,
+      finalizeUser: isSet(object.finalizeUser) ? UserAndTime.fromJSON(object.finalizeUser) : undefined,
       createTime: isSet(object.createTime) ? fromJsonTimestamp(object.createTime) : undefined,
     };
   },
@@ -6403,6 +6581,12 @@ export const EpisodeSnapshot = {
     if (message.code !== undefined) {
       obj.code = message.code;
     }
+    if (message.completeUser !== undefined) {
+      obj.completeUser = UserAndTime.toJSON(message.completeUser);
+    }
+    if (message.finalizeUser !== undefined) {
+      obj.finalizeUser = UserAndTime.toJSON(message.finalizeUser);
+    }
     if (message.createTime !== undefined) {
       obj.createTime = message.createTime.toISOString();
     }
@@ -6420,6 +6604,12 @@ export const EpisodeSnapshot = {
     message.status = object.status ?? 0;
     message.cutCount = object.cutCount ?? undefined;
     message.code = object.code ?? "";
+    message.completeUser = (object.completeUser !== undefined && object.completeUser !== null)
+      ? UserAndTime.fromPartial(object.completeUser)
+      : undefined;
+    message.finalizeUser = (object.finalizeUser !== undefined && object.finalizeUser !== null)
+      ? UserAndTime.fromPartial(object.finalizeUser)
+      : undefined;
     message.createTime = object.createTime ?? undefined;
     return message;
   },
@@ -8145,7 +8335,7 @@ export const ReactionStatistic = {
       writer.uint32(24).bool(message.containsMe);
     }
     for (const v of message.reactionUsers) {
-      ReactionUser.encode(v!, writer.uint32(34).fork()).ldelim();
+      UserAndTime.encode(v!, writer.uint32(34).fork()).ldelim();
     }
     return writer;
   },
@@ -8183,7 +8373,7 @@ export const ReactionStatistic = {
             break;
           }
 
-          message.reactionUsers.push(ReactionUser.decode(reader, reader.uint32()));
+          message.reactionUsers.push(UserAndTime.decode(reader, reader.uint32()));
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -8200,7 +8390,7 @@ export const ReactionStatistic = {
       count: isSet(object.count) ? globalThis.Number(object.count) : 0,
       containsMe: isSet(object.containsMe) ? globalThis.Boolean(object.containsMe) : undefined,
       reactionUsers: globalThis.Array.isArray(object?.reactionUsers)
-        ? object.reactionUsers.map((e: any) => ReactionUser.fromJSON(e))
+        ? object.reactionUsers.map((e: any) => UserAndTime.fromJSON(e))
         : [],
     };
   },
@@ -8217,7 +8407,7 @@ export const ReactionStatistic = {
       obj.containsMe = message.containsMe;
     }
     if (message.reactionUsers?.length) {
-      obj.reactionUsers = message.reactionUsers.map((e) => ReactionUser.toJSON(e));
+      obj.reactionUsers = message.reactionUsers.map((e) => UserAndTime.toJSON(e));
     }
     return obj;
   },
@@ -8230,81 +8420,7 @@ export const ReactionStatistic = {
     message.reaction = object.reaction ?? "";
     message.count = object.count ?? 0;
     message.containsMe = object.containsMe ?? undefined;
-    message.reactionUsers = object.reactionUsers?.map((e) => ReactionUser.fromPartial(e)) || [];
-    return message;
-  },
-};
-
-function createBaseReactionUser(): ReactionUser {
-  return { user: undefined, createTime: undefined };
-}
-
-export const ReactionUser = {
-  encode(message: ReactionUser, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.user !== undefined) {
-      User.encode(message.user, writer.uint32(10).fork()).ldelim();
-    }
-    if (message.createTime !== undefined) {
-      Timestamp.encode(toTimestamp(message.createTime), writer.uint32(18).fork()).ldelim();
-    }
-    return writer;
-  },
-
-  decode(input: _m0.Reader | Uint8Array, length?: number): ReactionUser {
-    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseReactionUser();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1:
-          if (tag !== 10) {
-            break;
-          }
-
-          message.user = User.decode(reader, reader.uint32());
-          continue;
-        case 2:
-          if (tag !== 18) {
-            break;
-          }
-
-          message.createTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
-          continue;
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skipType(tag & 7);
-    }
-    return message;
-  },
-
-  fromJSON(object: any): ReactionUser {
-    return {
-      user: isSet(object.user) ? User.fromJSON(object.user) : undefined,
-      createTime: isSet(object.createTime) ? fromJsonTimestamp(object.createTime) : undefined,
-    };
-  },
-
-  toJSON(message: ReactionUser): unknown {
-    const obj: any = {};
-    if (message.user !== undefined) {
-      obj.user = User.toJSON(message.user);
-    }
-    if (message.createTime !== undefined) {
-      obj.createTime = message.createTime.toISOString();
-    }
-    return obj;
-  },
-
-  create<I extends Exact<DeepPartial<ReactionUser>, I>>(base?: I): ReactionUser {
-    return ReactionUser.fromPartial(base ?? ({} as any));
-  },
-  fromPartial<I extends Exact<DeepPartial<ReactionUser>, I>>(object: I): ReactionUser {
-    const message = createBaseReactionUser();
-    message.user = (object.user !== undefined && object.user !== null) ? User.fromPartial(object.user) : undefined;
-    message.createTime = object.createTime ?? undefined;
+    message.reactionUsers = object.reactionUsers?.map((e) => UserAndTime.fromPartial(e)) || [];
     return message;
   },
 };
@@ -8379,6 +8495,80 @@ export const Tag = {
     const message = createBaseTag();
     message.id = object.id ?? 0;
     message.name = object.name ?? "";
+    return message;
+  },
+};
+
+function createBaseUserAndTime(): UserAndTime {
+  return { user: undefined, time: undefined };
+}
+
+export const UserAndTime = {
+  encode(message: UserAndTime, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.user !== undefined) {
+      User.encode(message.user, writer.uint32(10).fork()).ldelim();
+    }
+    if (message.time !== undefined) {
+      Timestamp.encode(toTimestamp(message.time), writer.uint32(18).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): UserAndTime {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseUserAndTime();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.user = User.decode(reader, reader.uint32());
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.time = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): UserAndTime {
+    return {
+      user: isSet(object.user) ? User.fromJSON(object.user) : undefined,
+      time: isSet(object.time) ? fromJsonTimestamp(object.time) : undefined,
+    };
+  },
+
+  toJSON(message: UserAndTime): unknown {
+    const obj: any = {};
+    if (message.user !== undefined) {
+      obj.user = User.toJSON(message.user);
+    }
+    if (message.time !== undefined) {
+      obj.time = message.time.toISOString();
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<UserAndTime>, I>>(base?: I): UserAndTime {
+    return UserAndTime.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<UserAndTime>, I>>(object: I): UserAndTime {
+    const message = createBaseUserAndTime();
+    message.user = (object.user !== undefined && object.user !== null) ? User.fromPartial(object.user) : undefined;
+    message.time = object.time ?? undefined;
     return message;
   },
 };
