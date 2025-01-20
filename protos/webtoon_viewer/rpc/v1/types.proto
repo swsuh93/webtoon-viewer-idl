@@ -523,6 +523,8 @@ message EpisodeSnapshot {
 	Status status = 4;
     optional int32 cut_count = 5;
     string code = 6;
+    optional UserAndTime complete_user = 7;
+    optional UserAndTime finalize_user = 8;
     google.protobuf.Timestamp create_time = 11;
 }
 
@@ -642,15 +644,15 @@ message ReactionStatistic {
     string reaction = 1;
     int32 count = 2;
     optional bool contains_me = 3;
-    repeated ReactionUser reaction_users = 4;
-}
-
-message ReactionUser {
-    User user = 1;
-    google.protobuf.Timestamp create_time = 2;   
+    repeated UserAndTime reaction_users = 4;
 }
 
 message Tag {
     int64 id = 1;
     string name = 2;
+}
+
+message UserAndTime {
+    User user = 1;
+    google.protobuf.Timestamp time = 2;
 }

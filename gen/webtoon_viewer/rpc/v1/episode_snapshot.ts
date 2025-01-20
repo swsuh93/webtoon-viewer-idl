@@ -18,13 +18,6 @@ export interface GetEpisodeSnapshotRequest {
   episodeProcessId: number;
 }
 
-export interface UpdateEpisodeSnapshotByStatusRequest {
-  /** 회차 스냅샷 ID (파라미터) */
-  episodeSnapshotId: number;
-  /** 스냅샷 마감 상태 */
-  status: Status;
-}
-
 export interface GetEpisodeSnapshotResponse {
   episodeSnapshot: EpisodeSnapshot | undefined;
   episodePageSnapshots: EpisodePageSnapshot[];
@@ -54,6 +47,7 @@ export interface UpdateEpisodeSnapshotRequest {
 
 export interface DeleteEpisodeSnapshotRequest {
   episodeSnapshotId: number;
+  deleteIncludeOuputs?: boolean | undefined;
 }
 
 export interface GetEpisodeSnapshotOriginalInfosRequest {
@@ -77,6 +71,20 @@ export interface CreateEpisodeSnapshotSlicedOutputsRequest {
 export interface CreateEpisodeSnapshotSlicedOutputsResponse {
   zipFile: UploadFile | undefined;
   thumbnail?: UploadFile | undefined;
+}
+
+export interface UpdateEpisodeSnapshotStatusRequest {
+  /** 회차 스냅샷 ID (파라미터) */
+  episodeSnapshotId: number;
+  /** 스냅샷 상태 */
+  status: Status;
+}
+
+export interface UpdateEpisodeSnapshotFinalizeRequest {
+  /** 회차 스냅샷 ID (파라미터) */
+  episodeSnapshotId: number;
+  /** 스냅샷 마감 상태 */
+  finalized: boolean;
 }
 
 function createBaseGetEpisodeSnapshotRequest(): GetEpisodeSnapshotRequest {
@@ -164,84 +172,6 @@ export const GetEpisodeSnapshotRequest = {
     message.episodeSnapshotId = object.episodeSnapshotId ?? 0;
     message.episodeId = object.episodeId ?? 0;
     message.episodeProcessId = object.episodeProcessId ?? 0;
-    return message;
-  },
-};
-
-function createBaseUpdateEpisodeSnapshotByStatusRequest(): UpdateEpisodeSnapshotByStatusRequest {
-  return { episodeSnapshotId: 0, status: 0 };
-}
-
-export const UpdateEpisodeSnapshotByStatusRequest = {
-  encode(message: UpdateEpisodeSnapshotByStatusRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.episodeSnapshotId !== 0) {
-      writer.uint32(8).int64(message.episodeSnapshotId);
-    }
-    if (message.status !== 0) {
-      writer.uint32(16).int32(message.status);
-    }
-    return writer;
-  },
-
-  decode(input: _m0.Reader | Uint8Array, length?: number): UpdateEpisodeSnapshotByStatusRequest {
-    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseUpdateEpisodeSnapshotByStatusRequest();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1:
-          if (tag !== 8) {
-            break;
-          }
-
-          message.episodeSnapshotId = longToNumber(reader.int64() as Long);
-          continue;
-        case 2:
-          if (tag !== 16) {
-            break;
-          }
-
-          message.status = reader.int32() as any;
-          continue;
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skipType(tag & 7);
-    }
-    return message;
-  },
-
-  fromJSON(object: any): UpdateEpisodeSnapshotByStatusRequest {
-    return {
-      episodeSnapshotId: isSet(object.episodeSnapshotId) ? globalThis.Number(object.episodeSnapshotId) : 0,
-      status: isSet(object.status) ? statusFromJSON(object.status) : 0,
-    };
-  },
-
-  toJSON(message: UpdateEpisodeSnapshotByStatusRequest): unknown {
-    const obj: any = {};
-    if (message.episodeSnapshotId !== undefined) {
-      obj.episodeSnapshotId = Math.round(message.episodeSnapshotId);
-    }
-    if (message.status !== undefined) {
-      obj.status = statusToJSON(message.status);
-    }
-    return obj;
-  },
-
-  create<I extends Exact<DeepPartial<UpdateEpisodeSnapshotByStatusRequest>, I>>(
-    base?: I,
-  ): UpdateEpisodeSnapshotByStatusRequest {
-    return UpdateEpisodeSnapshotByStatusRequest.fromPartial(base ?? ({} as any));
-  },
-  fromPartial<I extends Exact<DeepPartial<UpdateEpisodeSnapshotByStatusRequest>, I>>(
-    object: I,
-  ): UpdateEpisodeSnapshotByStatusRequest {
-    const message = createBaseUpdateEpisodeSnapshotByStatusRequest();
-    message.episodeSnapshotId = object.episodeSnapshotId ?? 0;
-    message.status = object.status ?? 0;
     return message;
   },
 };
@@ -637,13 +567,16 @@ export const UpdateEpisodeSnapshotRequest = {
 };
 
 function createBaseDeleteEpisodeSnapshotRequest(): DeleteEpisodeSnapshotRequest {
-  return { episodeSnapshotId: 0 };
+  return { episodeSnapshotId: 0, deleteIncludeOuputs: undefined };
 }
 
 export const DeleteEpisodeSnapshotRequest = {
   encode(message: DeleteEpisodeSnapshotRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
     if (message.episodeSnapshotId !== 0) {
       writer.uint32(8).int64(message.episodeSnapshotId);
+    }
+    if (message.deleteIncludeOuputs !== undefined) {
+      writer.uint32(16).bool(message.deleteIncludeOuputs);
     }
     return writer;
   },
@@ -662,6 +595,13 @@ export const DeleteEpisodeSnapshotRequest = {
 
           message.episodeSnapshotId = longToNumber(reader.int64() as Long);
           continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.deleteIncludeOuputs = reader.bool();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -672,13 +612,21 @@ export const DeleteEpisodeSnapshotRequest = {
   },
 
   fromJSON(object: any): DeleteEpisodeSnapshotRequest {
-    return { episodeSnapshotId: isSet(object.episodeSnapshotId) ? globalThis.Number(object.episodeSnapshotId) : 0 };
+    return {
+      episodeSnapshotId: isSet(object.episodeSnapshotId) ? globalThis.Number(object.episodeSnapshotId) : 0,
+      deleteIncludeOuputs: isSet(object.deleteIncludeOuputs)
+        ? globalThis.Boolean(object.deleteIncludeOuputs)
+        : undefined,
+    };
   },
 
   toJSON(message: DeleteEpisodeSnapshotRequest): unknown {
     const obj: any = {};
     if (message.episodeSnapshotId !== undefined) {
       obj.episodeSnapshotId = Math.round(message.episodeSnapshotId);
+    }
+    if (message.deleteIncludeOuputs !== undefined) {
+      obj.deleteIncludeOuputs = message.deleteIncludeOuputs;
     }
     return obj;
   },
@@ -689,6 +637,7 @@ export const DeleteEpisodeSnapshotRequest = {
   fromPartial<I extends Exact<DeepPartial<DeleteEpisodeSnapshotRequest>, I>>(object: I): DeleteEpisodeSnapshotRequest {
     const message = createBaseDeleteEpisodeSnapshotRequest();
     message.episodeSnapshotId = object.episodeSnapshotId ?? 0;
+    message.deleteIncludeOuputs = object.deleteIncludeOuputs ?? undefined;
     return message;
   },
 };
@@ -1060,11 +1009,165 @@ export const CreateEpisodeSnapshotSlicedOutputsResponse = {
   },
 };
 
+function createBaseUpdateEpisodeSnapshotStatusRequest(): UpdateEpisodeSnapshotStatusRequest {
+  return { episodeSnapshotId: 0, status: 0 };
+}
+
+export const UpdateEpisodeSnapshotStatusRequest = {
+  encode(message: UpdateEpisodeSnapshotStatusRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.episodeSnapshotId !== 0) {
+      writer.uint32(8).int64(message.episodeSnapshotId);
+    }
+    if (message.status !== 0) {
+      writer.uint32(16).int32(message.status);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): UpdateEpisodeSnapshotStatusRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseUpdateEpisodeSnapshotStatusRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.episodeSnapshotId = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.status = reader.int32() as any;
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): UpdateEpisodeSnapshotStatusRequest {
+    return {
+      episodeSnapshotId: isSet(object.episodeSnapshotId) ? globalThis.Number(object.episodeSnapshotId) : 0,
+      status: isSet(object.status) ? statusFromJSON(object.status) : 0,
+    };
+  },
+
+  toJSON(message: UpdateEpisodeSnapshotStatusRequest): unknown {
+    const obj: any = {};
+    if (message.episodeSnapshotId !== undefined) {
+      obj.episodeSnapshotId = Math.round(message.episodeSnapshotId);
+    }
+    if (message.status !== undefined) {
+      obj.status = statusToJSON(message.status);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<UpdateEpisodeSnapshotStatusRequest>, I>>(
+    base?: I,
+  ): UpdateEpisodeSnapshotStatusRequest {
+    return UpdateEpisodeSnapshotStatusRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<UpdateEpisodeSnapshotStatusRequest>, I>>(
+    object: I,
+  ): UpdateEpisodeSnapshotStatusRequest {
+    const message = createBaseUpdateEpisodeSnapshotStatusRequest();
+    message.episodeSnapshotId = object.episodeSnapshotId ?? 0;
+    message.status = object.status ?? 0;
+    return message;
+  },
+};
+
+function createBaseUpdateEpisodeSnapshotFinalizeRequest(): UpdateEpisodeSnapshotFinalizeRequest {
+  return { episodeSnapshotId: 0, finalized: false };
+}
+
+export const UpdateEpisodeSnapshotFinalizeRequest = {
+  encode(message: UpdateEpisodeSnapshotFinalizeRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.episodeSnapshotId !== 0) {
+      writer.uint32(8).int64(message.episodeSnapshotId);
+    }
+    if (message.finalized !== false) {
+      writer.uint32(16).bool(message.finalized);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): UpdateEpisodeSnapshotFinalizeRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseUpdateEpisodeSnapshotFinalizeRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.episodeSnapshotId = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.finalized = reader.bool();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): UpdateEpisodeSnapshotFinalizeRequest {
+    return {
+      episodeSnapshotId: isSet(object.episodeSnapshotId) ? globalThis.Number(object.episodeSnapshotId) : 0,
+      finalized: isSet(object.finalized) ? globalThis.Boolean(object.finalized) : false,
+    };
+  },
+
+  toJSON(message: UpdateEpisodeSnapshotFinalizeRequest): unknown {
+    const obj: any = {};
+    if (message.episodeSnapshotId !== undefined) {
+      obj.episodeSnapshotId = Math.round(message.episodeSnapshotId);
+    }
+    if (message.finalized !== undefined) {
+      obj.finalized = message.finalized;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<UpdateEpisodeSnapshotFinalizeRequest>, I>>(
+    base?: I,
+  ): UpdateEpisodeSnapshotFinalizeRequest {
+    return UpdateEpisodeSnapshotFinalizeRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<UpdateEpisodeSnapshotFinalizeRequest>, I>>(
+    object: I,
+  ): UpdateEpisodeSnapshotFinalizeRequest {
+    const message = createBaseUpdateEpisodeSnapshotFinalizeRequest();
+    message.episodeSnapshotId = object.episodeSnapshotId ?? 0;
+    message.finalized = object.finalized ?? false;
+    return message;
+  },
+};
+
 export interface EpisodeSnapshotService {
   /** 스냅샷 상세 호출 */
   GetEpisodeSnapshot(request: GetEpisodeSnapshotRequest): Promise<GetEpisodeSnapshotResponse>;
-  /** 스냅샷 업데이트 (공정 마감) */
-  UpdateEpisodeSnapshotByStatus(request: UpdateEpisodeSnapshotByStatusRequest): Promise<EpisodeSnapshot>;
   /** 스냅샷 생성 */
   CreateEpisodeSnapshot(request: CreateEpisodeSnapshotRequest): Promise<EpisodeSnapshot>;
   /** 스냅샷 업데이트 (제목 / 설명 ) */
@@ -1079,6 +1182,10 @@ export interface EpisodeSnapshotService {
   CreateEpisodeSnapshotSlicedOutputs(
     request: CreateEpisodeSnapshotSlicedOutputsRequest,
   ): Promise<CreateEpisodeSnapshotSlicedOutputsResponse>;
+  /** 스냅샷 완료여부 수정 */
+  UpdateEpisodeSnapshotStatus(request: UpdateEpisodeSnapshotStatusRequest): Promise<EpisodeSnapshot>;
+  /** 스냅샷 마감여부 수정 */
+  UpdateEpisodeSnapshotFinalize(request: UpdateEpisodeSnapshotFinalizeRequest): Promise<EpisodeSnapshot>;
 }
 
 export const EpisodeSnapshotServiceServiceName = "webtoon_viewer.rpc.v1.EpisodeSnapshotService";
@@ -1089,23 +1196,18 @@ export class EpisodeSnapshotServiceClientImpl implements EpisodeSnapshotService 
     this.service = opts?.service || EpisodeSnapshotServiceServiceName;
     this.rpc = rpc;
     this.GetEpisodeSnapshot = this.GetEpisodeSnapshot.bind(this);
-    this.UpdateEpisodeSnapshotByStatus = this.UpdateEpisodeSnapshotByStatus.bind(this);
     this.CreateEpisodeSnapshot = this.CreateEpisodeSnapshot.bind(this);
     this.UpdateEpisodeSnapshot = this.UpdateEpisodeSnapshot.bind(this);
     this.DeleteEpisodeSnapshot = this.DeleteEpisodeSnapshot.bind(this);
     this.GetEpisodeSnapshotOriginalInfos = this.GetEpisodeSnapshotOriginalInfos.bind(this);
     this.CreateEpisodeSnapshotSlicedOutputs = this.CreateEpisodeSnapshotSlicedOutputs.bind(this);
+    this.UpdateEpisodeSnapshotStatus = this.UpdateEpisodeSnapshotStatus.bind(this);
+    this.UpdateEpisodeSnapshotFinalize = this.UpdateEpisodeSnapshotFinalize.bind(this);
   }
   GetEpisodeSnapshot(request: GetEpisodeSnapshotRequest): Promise<GetEpisodeSnapshotResponse> {
     const data = GetEpisodeSnapshotRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "GetEpisodeSnapshot", data);
     return promise.then((data) => GetEpisodeSnapshotResponse.decode(_m0.Reader.create(data)));
-  }
-
-  UpdateEpisodeSnapshotByStatus(request: UpdateEpisodeSnapshotByStatusRequest): Promise<EpisodeSnapshot> {
-    const data = UpdateEpisodeSnapshotByStatusRequest.encode(request).finish();
-    const promise = this.rpc.request(this.service, "UpdateEpisodeSnapshotByStatus", data);
-    return promise.then((data) => EpisodeSnapshot.decode(_m0.Reader.create(data)));
   }
 
   CreateEpisodeSnapshot(request: CreateEpisodeSnapshotRequest): Promise<EpisodeSnapshot> {
@@ -1140,6 +1242,18 @@ export class EpisodeSnapshotServiceClientImpl implements EpisodeSnapshotService 
     const data = CreateEpisodeSnapshotSlicedOutputsRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "CreateEpisodeSnapshotSlicedOutputs", data);
     return promise.then((data) => CreateEpisodeSnapshotSlicedOutputsResponse.decode(_m0.Reader.create(data)));
+  }
+
+  UpdateEpisodeSnapshotStatus(request: UpdateEpisodeSnapshotStatusRequest): Promise<EpisodeSnapshot> {
+    const data = UpdateEpisodeSnapshotStatusRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "UpdateEpisodeSnapshotStatus", data);
+    return promise.then((data) => EpisodeSnapshot.decode(_m0.Reader.create(data)));
+  }
+
+  UpdateEpisodeSnapshotFinalize(request: UpdateEpisodeSnapshotFinalizeRequest): Promise<EpisodeSnapshot> {
+    const data = UpdateEpisodeSnapshotFinalizeRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "UpdateEpisodeSnapshotFinalize", data);
+    return promise.then((data) => EpisodeSnapshot.decode(_m0.Reader.create(data)));
   }
 }
 
