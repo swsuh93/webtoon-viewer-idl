@@ -8,7 +8,14 @@
 import Long from "long";
 import _m0 from "protobufjs/minimal";
 import { Empty } from "../../../google/protobuf/empty";
-import { Status, statusFromJSON, statusToJSON } from "./enum";
+import {
+  PageProcessOutputDeletableStatus,
+  pageProcessOutputDeletableStatusFromJSON,
+  pageProcessOutputDeletableStatusToJSON,
+  Status,
+  statusFromJSON,
+  statusToJSON,
+} from "./enum";
 import { EpisodePageSnapshot, EpisodeSnapshot, UploadFile } from "./types";
 
 export interface GetEpisodeSnapshotRequest {
@@ -85,6 +92,23 @@ export interface UpdateEpisodeSnapshotFinalizeRequest {
   episodeSnapshotId: number;
   /** 스냅샷 마감 상태 */
   finalized: boolean;
+}
+
+export interface GetEpisodeSnapshotPageProcessOutputDeletableInfosRequest {
+  episodeSnapshotId: number;
+}
+
+export interface GetEpisodeSnapshotPageProcessOutputDeletableInfosResponse {
+  infos: EpisodeSnapshotPageProcessOutputDeletableInfo[];
+}
+
+export interface EpisodeSnapshotPageProcessOutputDeletableInfo {
+  rating: number;
+  version: number;
+  pageProcessOutputId: number;
+  filename: string;
+  compressedUploadFile: UploadFile | undefined;
+  status: PageProcessOutputDeletableStatus;
 }
 
 function createBaseGetEpisodeSnapshotRequest(): GetEpisodeSnapshotRequest {
@@ -1165,6 +1189,280 @@ export const UpdateEpisodeSnapshotFinalizeRequest = {
   },
 };
 
+function createBaseGetEpisodeSnapshotPageProcessOutputDeletableInfosRequest(): GetEpisodeSnapshotPageProcessOutputDeletableInfosRequest {
+  return { episodeSnapshotId: 0 };
+}
+
+export const GetEpisodeSnapshotPageProcessOutputDeletableInfosRequest = {
+  encode(
+    message: GetEpisodeSnapshotPageProcessOutputDeletableInfosRequest,
+    writer: _m0.Writer = _m0.Writer.create(),
+  ): _m0.Writer {
+    if (message.episodeSnapshotId !== 0) {
+      writer.uint32(8).int64(message.episodeSnapshotId);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): GetEpisodeSnapshotPageProcessOutputDeletableInfosRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseGetEpisodeSnapshotPageProcessOutputDeletableInfosRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.episodeSnapshotId = longToNumber(reader.int64() as Long);
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): GetEpisodeSnapshotPageProcessOutputDeletableInfosRequest {
+    return { episodeSnapshotId: isSet(object.episodeSnapshotId) ? globalThis.Number(object.episodeSnapshotId) : 0 };
+  },
+
+  toJSON(message: GetEpisodeSnapshotPageProcessOutputDeletableInfosRequest): unknown {
+    const obj: any = {};
+    if (message.episodeSnapshotId !== undefined) {
+      obj.episodeSnapshotId = Math.round(message.episodeSnapshotId);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<GetEpisodeSnapshotPageProcessOutputDeletableInfosRequest>, I>>(
+    base?: I,
+  ): GetEpisodeSnapshotPageProcessOutputDeletableInfosRequest {
+    return GetEpisodeSnapshotPageProcessOutputDeletableInfosRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<GetEpisodeSnapshotPageProcessOutputDeletableInfosRequest>, I>>(
+    object: I,
+  ): GetEpisodeSnapshotPageProcessOutputDeletableInfosRequest {
+    const message = createBaseGetEpisodeSnapshotPageProcessOutputDeletableInfosRequest();
+    message.episodeSnapshotId = object.episodeSnapshotId ?? 0;
+    return message;
+  },
+};
+
+function createBaseGetEpisodeSnapshotPageProcessOutputDeletableInfosResponse(): GetEpisodeSnapshotPageProcessOutputDeletableInfosResponse {
+  return { infos: [] };
+}
+
+export const GetEpisodeSnapshotPageProcessOutputDeletableInfosResponse = {
+  encode(
+    message: GetEpisodeSnapshotPageProcessOutputDeletableInfosResponse,
+    writer: _m0.Writer = _m0.Writer.create(),
+  ): _m0.Writer {
+    for (const v of message.infos) {
+      EpisodeSnapshotPageProcessOutputDeletableInfo.encode(v!, writer.uint32(10).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): GetEpisodeSnapshotPageProcessOutputDeletableInfosResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseGetEpisodeSnapshotPageProcessOutputDeletableInfosResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.infos.push(EpisodeSnapshotPageProcessOutputDeletableInfo.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): GetEpisodeSnapshotPageProcessOutputDeletableInfosResponse {
+    return {
+      infos: globalThis.Array.isArray(object?.infos)
+        ? object.infos.map((e: any) => EpisodeSnapshotPageProcessOutputDeletableInfo.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: GetEpisodeSnapshotPageProcessOutputDeletableInfosResponse): unknown {
+    const obj: any = {};
+    if (message.infos?.length) {
+      obj.infos = message.infos.map((e) => EpisodeSnapshotPageProcessOutputDeletableInfo.toJSON(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<GetEpisodeSnapshotPageProcessOutputDeletableInfosResponse>, I>>(
+    base?: I,
+  ): GetEpisodeSnapshotPageProcessOutputDeletableInfosResponse {
+    return GetEpisodeSnapshotPageProcessOutputDeletableInfosResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<GetEpisodeSnapshotPageProcessOutputDeletableInfosResponse>, I>>(
+    object: I,
+  ): GetEpisodeSnapshotPageProcessOutputDeletableInfosResponse {
+    const message = createBaseGetEpisodeSnapshotPageProcessOutputDeletableInfosResponse();
+    message.infos = object.infos?.map((e) => EpisodeSnapshotPageProcessOutputDeletableInfo.fromPartial(e)) || [];
+    return message;
+  },
+};
+
+function createBaseEpisodeSnapshotPageProcessOutputDeletableInfo(): EpisodeSnapshotPageProcessOutputDeletableInfo {
+  return { rating: 0, version: 0, pageProcessOutputId: 0, filename: "", compressedUploadFile: undefined, status: 0 };
+}
+
+export const EpisodeSnapshotPageProcessOutputDeletableInfo = {
+  encode(message: EpisodeSnapshotPageProcessOutputDeletableInfo, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.rating !== 0) {
+      writer.uint32(8).int32(message.rating);
+    }
+    if (message.version !== 0) {
+      writer.uint32(16).int32(message.version);
+    }
+    if (message.pageProcessOutputId !== 0) {
+      writer.uint32(24).int64(message.pageProcessOutputId);
+    }
+    if (message.filename !== "") {
+      writer.uint32(34).string(message.filename);
+    }
+    if (message.compressedUploadFile !== undefined) {
+      UploadFile.encode(message.compressedUploadFile, writer.uint32(42).fork()).ldelim();
+    }
+    if (message.status !== 0) {
+      writer.uint32(48).int32(message.status);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): EpisodeSnapshotPageProcessOutputDeletableInfo {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseEpisodeSnapshotPageProcessOutputDeletableInfo();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.rating = reader.int32();
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.version = reader.int32();
+          continue;
+        case 3:
+          if (tag !== 24) {
+            break;
+          }
+
+          message.pageProcessOutputId = longToNumber(reader.int64() as Long);
+          continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.filename = reader.string();
+          continue;
+        case 5:
+          if (tag !== 42) {
+            break;
+          }
+
+          message.compressedUploadFile = UploadFile.decode(reader, reader.uint32());
+          continue;
+        case 6:
+          if (tag !== 48) {
+            break;
+          }
+
+          message.status = reader.int32() as any;
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): EpisodeSnapshotPageProcessOutputDeletableInfo {
+    return {
+      rating: isSet(object.rating) ? globalThis.Number(object.rating) : 0,
+      version: isSet(object.version) ? globalThis.Number(object.version) : 0,
+      pageProcessOutputId: isSet(object.pageProcessOutputId) ? globalThis.Number(object.pageProcessOutputId) : 0,
+      filename: isSet(object.filename) ? globalThis.String(object.filename) : "",
+      compressedUploadFile: isSet(object.compressedUploadFile)
+        ? UploadFile.fromJSON(object.compressedUploadFile)
+        : undefined,
+      status: isSet(object.status) ? pageProcessOutputDeletableStatusFromJSON(object.status) : 0,
+    };
+  },
+
+  toJSON(message: EpisodeSnapshotPageProcessOutputDeletableInfo): unknown {
+    const obj: any = {};
+    if (message.rating !== undefined) {
+      obj.rating = Math.round(message.rating);
+    }
+    if (message.version !== undefined) {
+      obj.version = Math.round(message.version);
+    }
+    if (message.pageProcessOutputId !== undefined) {
+      obj.pageProcessOutputId = Math.round(message.pageProcessOutputId);
+    }
+    if (message.filename !== undefined) {
+      obj.filename = message.filename;
+    }
+    if (message.compressedUploadFile !== undefined) {
+      obj.compressedUploadFile = UploadFile.toJSON(message.compressedUploadFile);
+    }
+    if (message.status !== undefined) {
+      obj.status = pageProcessOutputDeletableStatusToJSON(message.status);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<EpisodeSnapshotPageProcessOutputDeletableInfo>, I>>(
+    base?: I,
+  ): EpisodeSnapshotPageProcessOutputDeletableInfo {
+    return EpisodeSnapshotPageProcessOutputDeletableInfo.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<EpisodeSnapshotPageProcessOutputDeletableInfo>, I>>(
+    object: I,
+  ): EpisodeSnapshotPageProcessOutputDeletableInfo {
+    const message = createBaseEpisodeSnapshotPageProcessOutputDeletableInfo();
+    message.rating = object.rating ?? 0;
+    message.version = object.version ?? 0;
+    message.pageProcessOutputId = object.pageProcessOutputId ?? 0;
+    message.filename = object.filename ?? "";
+    message.compressedUploadFile = (object.compressedUploadFile !== undefined && object.compressedUploadFile !== null)
+      ? UploadFile.fromPartial(object.compressedUploadFile)
+      : undefined;
+    message.status = object.status ?? 0;
+    return message;
+  },
+};
+
 export interface EpisodeSnapshotService {
   /** 스냅샷 상세 호출 */
   GetEpisodeSnapshot(request: GetEpisodeSnapshotRequest): Promise<GetEpisodeSnapshotResponse>;
@@ -1186,6 +1484,10 @@ export interface EpisodeSnapshotService {
   UpdateEpisodeSnapshotStatus(request: UpdateEpisodeSnapshotStatusRequest): Promise<EpisodeSnapshot>;
   /** 스냅샷 마감여부 수정 */
   UpdateEpisodeSnapshotFinalize(request: UpdateEpisodeSnapshotFinalizeRequest): Promise<EpisodeSnapshot>;
+  /** 스냅샷에 포함된 페이지 결과물의 삭제 가능 여부 반환 */
+  GetEpisodeSnapshotPageProcessOutputDeletableInfos(
+    request: GetEpisodeSnapshotPageProcessOutputDeletableInfosRequest,
+  ): Promise<GetEpisodeSnapshotPageProcessOutputDeletableInfosResponse>;
 }
 
 export const EpisodeSnapshotServiceServiceName = "webtoon_viewer.rpc.v1.EpisodeSnapshotService";
@@ -1203,6 +1505,8 @@ export class EpisodeSnapshotServiceClientImpl implements EpisodeSnapshotService 
     this.CreateEpisodeSnapshotSlicedOutputs = this.CreateEpisodeSnapshotSlicedOutputs.bind(this);
     this.UpdateEpisodeSnapshotStatus = this.UpdateEpisodeSnapshotStatus.bind(this);
     this.UpdateEpisodeSnapshotFinalize = this.UpdateEpisodeSnapshotFinalize.bind(this);
+    this.GetEpisodeSnapshotPageProcessOutputDeletableInfos = this.GetEpisodeSnapshotPageProcessOutputDeletableInfos
+      .bind(this);
   }
   GetEpisodeSnapshot(request: GetEpisodeSnapshotRequest): Promise<GetEpisodeSnapshotResponse> {
     const data = GetEpisodeSnapshotRequest.encode(request).finish();
@@ -1254,6 +1558,16 @@ export class EpisodeSnapshotServiceClientImpl implements EpisodeSnapshotService 
     const data = UpdateEpisodeSnapshotFinalizeRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "UpdateEpisodeSnapshotFinalize", data);
     return promise.then((data) => EpisodeSnapshot.decode(_m0.Reader.create(data)));
+  }
+
+  GetEpisodeSnapshotPageProcessOutputDeletableInfos(
+    request: GetEpisodeSnapshotPageProcessOutputDeletableInfosRequest,
+  ): Promise<GetEpisodeSnapshotPageProcessOutputDeletableInfosResponse> {
+    const data = GetEpisodeSnapshotPageProcessOutputDeletableInfosRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "GetEpisodeSnapshotPageProcessOutputDeletableInfos", data);
+    return promise.then((data) =>
+      GetEpisodeSnapshotPageProcessOutputDeletableInfosResponse.decode(_m0.Reader.create(data))
+    );
   }
 }
 

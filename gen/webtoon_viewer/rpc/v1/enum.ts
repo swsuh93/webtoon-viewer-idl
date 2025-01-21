@@ -1073,3 +1073,48 @@ export function commentFileTypeToJSON(object: CommentFileType): number {
       return -1;
   }
 }
+
+export enum PageProcessOutputDeletableStatus {
+  PAGE_PROCESS_OUTPUT_DELETABLE_STATUS_UNSPECIFIED = 0,
+  PAGE_PROCESS_OUTPUT_DELETABLE_STATUS_ABLE = 1,
+  PAGE_PROCESS_OUTPUT_DELETABLE_STATUS_ALREADY_DELETED = 2,
+  PAGE_PROCESS_OUTPUT_DELETABLE_STATUS_NOT_OWN_OUTPUT = 3,
+  UNRECOGNIZED = -1,
+}
+
+export function pageProcessOutputDeletableStatusFromJSON(object: any): PageProcessOutputDeletableStatus {
+  switch (object) {
+    case 0:
+    case "PAGE_PROCESS_OUTPUT_DELETABLE_STATUS_UNSPECIFIED":
+      return PageProcessOutputDeletableStatus.PAGE_PROCESS_OUTPUT_DELETABLE_STATUS_UNSPECIFIED;
+    case 1:
+    case "PAGE_PROCESS_OUTPUT_DELETABLE_STATUS_ABLE":
+      return PageProcessOutputDeletableStatus.PAGE_PROCESS_OUTPUT_DELETABLE_STATUS_ABLE;
+    case 2:
+    case "PAGE_PROCESS_OUTPUT_DELETABLE_STATUS_ALREADY_DELETED":
+      return PageProcessOutputDeletableStatus.PAGE_PROCESS_OUTPUT_DELETABLE_STATUS_ALREADY_DELETED;
+    case 3:
+    case "PAGE_PROCESS_OUTPUT_DELETABLE_STATUS_NOT_OWN_OUTPUT":
+      return PageProcessOutputDeletableStatus.PAGE_PROCESS_OUTPUT_DELETABLE_STATUS_NOT_OWN_OUTPUT;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return PageProcessOutputDeletableStatus.UNRECOGNIZED;
+  }
+}
+
+export function pageProcessOutputDeletableStatusToJSON(object: PageProcessOutputDeletableStatus): number {
+  switch (object) {
+    case PageProcessOutputDeletableStatus.PAGE_PROCESS_OUTPUT_DELETABLE_STATUS_UNSPECIFIED:
+      return 0;
+    case PageProcessOutputDeletableStatus.PAGE_PROCESS_OUTPUT_DELETABLE_STATUS_ABLE:
+      return 1;
+    case PageProcessOutputDeletableStatus.PAGE_PROCESS_OUTPUT_DELETABLE_STATUS_ALREADY_DELETED:
+      return 2;
+    case PageProcessOutputDeletableStatus.PAGE_PROCESS_OUTPUT_DELETABLE_STATUS_NOT_OWN_OUTPUT:
+      return 3;
+    case PageProcessOutputDeletableStatus.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}

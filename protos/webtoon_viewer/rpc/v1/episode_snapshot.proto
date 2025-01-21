@@ -69,6 +69,13 @@ service EpisodeSnapshotService {
         };
     };
 
+    // 스냅샷에 포함된 페이지 결과물의 삭제 가능 여부 반환
+    rpc GetEpisodeSnapshotPageProcessOutputDeletableInfos(GetEpisodeSnapshotPageProcessOutputDeletableInfosRequest) returns (GetEpisodeSnapshotPageProcessOutputDeletableInfosResponse) {
+        option (google.api.http) = {
+            get: "/v1/episode-snapshots/{episode_snapshot_id}/deletable-info"
+        };
+    }
+
 }
 
 message GetEpisodeSnapshotRequest {
@@ -146,4 +153,22 @@ message UpdateEpisodeSnapshotFinalizeRequest {
     int64 episode_snapshot_id = 1;
     // 스냅샷 마감 상태  
     bool finalized = 2;
+}
+
+
+message GetEpisodeSnapshotPageProcessOutputDeletableInfosRequest {
+    int64 episode_snapshot_id = 1;
+}
+
+message GetEpisodeSnapshotPageProcessOutputDeletableInfosResponse {
+		repeated EpisodeSnapshotPageProcessOutputDeletableInfo infos = 1;
+}
+
+message EpisodeSnapshotPageProcessOutputDeletableInfo {
+    int32 rating = 1;
+    int32 version = 2;
+    int64 page_process_output_id = 3;
+    string filename = 4;
+    UploadFile compressed_upload_file = 5;
+    PageProcessOutputDeletableStatus status = 6;   
 }
