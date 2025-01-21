@@ -67,20 +67,14 @@ message Project {
         google.protobuf.Timestamp create_time = 7;
 
         int32 skip_episode_count = 8;
-        
-        ProjectStudioRoleApplyInfo project_studio_role_apply_info = 9;
 
+        bool apply_studio_default_role = 9;
+        
         // me 
         optional ProjectUser me = 20;
         // 스튜디오
         optional Studio.Simple studio = 21;
     }
-}
-
-message ProjectStudioRoleApplyInfo {
-    bool apply_studio_default_role = 1;
-    optional bool apply_to_exist_stuido_member = 2;
-    optional bool apply_to_not_exist_studio_member = 3;
 }
 
 message ProjectActivitySummary {

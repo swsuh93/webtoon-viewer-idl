@@ -120,21 +120,13 @@ export interface ProjectDetail {
   projectActivitySummary?: ProjectActivitySummary | undefined;
   createTime: Date | undefined;
   skipEpisodeCount: number;
-  projectStudioRoleApplyInfo:
-    | ProjectStudioRoleApplyInfo
-    | undefined;
+  applyStudioDefaultRole: boolean;
   /** me */
   me?:
     | ProjectUser
     | undefined;
   /** 스튜디오 */
   studio?: StudioSimple | undefined;
-}
-
-export interface ProjectStudioRoleApplyInfo {
-  applyStudioDefaultRole: boolean;
-  applyToExistStuidoMember?: boolean | undefined;
-  applyToNotExistStudioMember?: boolean | undefined;
 }
 
 export interface ProjectActivitySummary {
@@ -1250,7 +1242,7 @@ function createBaseProjectDetail(): ProjectDetail {
     projectActivitySummary: undefined,
     createTime: undefined,
     skipEpisodeCount: 0,
-    projectStudioRoleApplyInfo: undefined,
+    applyStudioDefaultRole: false,
     me: undefined,
     studio: undefined,
   };
@@ -1282,8 +1274,8 @@ export const ProjectDetail = {
     if (message.skipEpisodeCount !== 0) {
       writer.uint32(64).int32(message.skipEpisodeCount);
     }
-    if (message.projectStudioRoleApplyInfo !== undefined) {
-      ProjectStudioRoleApplyInfo.encode(message.projectStudioRoleApplyInfo, writer.uint32(74).fork()).ldelim();
+    if (message.applyStudioDefaultRole !== false) {
+      writer.uint32(72).bool(message.applyStudioDefaultRole);
     }
     if (message.me !== undefined) {
       ProjectUser.encode(message.me, writer.uint32(162).fork()).ldelim();
@@ -1358,11 +1350,11 @@ export const ProjectDetail = {
           message.skipEpisodeCount = reader.int32();
           continue;
         case 9:
-          if (tag !== 74) {
+          if (tag !== 72) {
             break;
           }
 
-          message.projectStudioRoleApplyInfo = ProjectStudioRoleApplyInfo.decode(reader, reader.uint32());
+          message.applyStudioDefaultRole = reader.bool();
           continue;
         case 20:
           if (tag !== 162) {
@@ -1401,9 +1393,9 @@ export const ProjectDetail = {
         : undefined,
       createTime: isSet(object.createTime) ? fromJsonTimestamp(object.createTime) : undefined,
       skipEpisodeCount: isSet(object.skipEpisodeCount) ? globalThis.Number(object.skipEpisodeCount) : 0,
-      projectStudioRoleApplyInfo: isSet(object.projectStudioRoleApplyInfo)
-        ? ProjectStudioRoleApplyInfo.fromJSON(object.projectStudioRoleApplyInfo)
-        : undefined,
+      applyStudioDefaultRole: isSet(object.applyStudioDefaultRole)
+        ? globalThis.Boolean(object.applyStudioDefaultRole)
+        : false,
       me: isSet(object.me) ? ProjectUser.fromJSON(object.me) : undefined,
       studio: isSet(object.studio) ? StudioSimple.fromJSON(object.studio) : undefined,
     };
@@ -1435,8 +1427,8 @@ export const ProjectDetail = {
     if (message.skipEpisodeCount !== undefined) {
       obj.skipEpisodeCount = Math.round(message.skipEpisodeCount);
     }
-    if (message.projectStudioRoleApplyInfo !== undefined) {
-      obj.projectStudioRoleApplyInfo = ProjectStudioRoleApplyInfo.toJSON(message.projectStudioRoleApplyInfo);
+    if (message.applyStudioDefaultRole !== undefined) {
+      obj.applyStudioDefaultRole = message.applyStudioDefaultRole;
     }
     if (message.me !== undefined) {
       obj.me = ProjectUser.toJSON(message.me);
@@ -1465,109 +1457,11 @@ export const ProjectDetail = {
         : undefined;
     message.createTime = object.createTime ?? undefined;
     message.skipEpisodeCount = object.skipEpisodeCount ?? 0;
-    message.projectStudioRoleApplyInfo =
-      (object.projectStudioRoleApplyInfo !== undefined && object.projectStudioRoleApplyInfo !== null)
-        ? ProjectStudioRoleApplyInfo.fromPartial(object.projectStudioRoleApplyInfo)
-        : undefined;
+    message.applyStudioDefaultRole = object.applyStudioDefaultRole ?? false;
     message.me = (object.me !== undefined && object.me !== null) ? ProjectUser.fromPartial(object.me) : undefined;
     message.studio = (object.studio !== undefined && object.studio !== null)
       ? StudioSimple.fromPartial(object.studio)
       : undefined;
-    return message;
-  },
-};
-
-function createBaseProjectStudioRoleApplyInfo(): ProjectStudioRoleApplyInfo {
-  return { applyStudioDefaultRole: false, applyToExistStuidoMember: undefined, applyToNotExistStudioMember: undefined };
-}
-
-export const ProjectStudioRoleApplyInfo = {
-  encode(message: ProjectStudioRoleApplyInfo, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.applyStudioDefaultRole !== false) {
-      writer.uint32(8).bool(message.applyStudioDefaultRole);
-    }
-    if (message.applyToExistStuidoMember !== undefined) {
-      writer.uint32(16).bool(message.applyToExistStuidoMember);
-    }
-    if (message.applyToNotExistStudioMember !== undefined) {
-      writer.uint32(24).bool(message.applyToNotExistStudioMember);
-    }
-    return writer;
-  },
-
-  decode(input: _m0.Reader | Uint8Array, length?: number): ProjectStudioRoleApplyInfo {
-    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseProjectStudioRoleApplyInfo();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1:
-          if (tag !== 8) {
-            break;
-          }
-
-          message.applyStudioDefaultRole = reader.bool();
-          continue;
-        case 2:
-          if (tag !== 16) {
-            break;
-          }
-
-          message.applyToExistStuidoMember = reader.bool();
-          continue;
-        case 3:
-          if (tag !== 24) {
-            break;
-          }
-
-          message.applyToNotExistStudioMember = reader.bool();
-          continue;
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skipType(tag & 7);
-    }
-    return message;
-  },
-
-  fromJSON(object: any): ProjectStudioRoleApplyInfo {
-    return {
-      applyStudioDefaultRole: isSet(object.applyStudioDefaultRole)
-        ? globalThis.Boolean(object.applyStudioDefaultRole)
-        : false,
-      applyToExistStuidoMember: isSet(object.applyToExistStuidoMember)
-        ? globalThis.Boolean(object.applyToExistStuidoMember)
-        : undefined,
-      applyToNotExistStudioMember: isSet(object.applyToNotExistStudioMember)
-        ? globalThis.Boolean(object.applyToNotExistStudioMember)
-        : undefined,
-    };
-  },
-
-  toJSON(message: ProjectStudioRoleApplyInfo): unknown {
-    const obj: any = {};
-    if (message.applyStudioDefaultRole !== undefined) {
-      obj.applyStudioDefaultRole = message.applyStudioDefaultRole;
-    }
-    if (message.applyToExistStuidoMember !== undefined) {
-      obj.applyToExistStuidoMember = message.applyToExistStuidoMember;
-    }
-    if (message.applyToNotExistStudioMember !== undefined) {
-      obj.applyToNotExistStudioMember = message.applyToNotExistStudioMember;
-    }
-    return obj;
-  },
-
-  create<I extends Exact<DeepPartial<ProjectStudioRoleApplyInfo>, I>>(base?: I): ProjectStudioRoleApplyInfo {
-    return ProjectStudioRoleApplyInfo.fromPartial(base ?? ({} as any));
-  },
-  fromPartial<I extends Exact<DeepPartial<ProjectStudioRoleApplyInfo>, I>>(object: I): ProjectStudioRoleApplyInfo {
-    const message = createBaseProjectStudioRoleApplyInfo();
-    message.applyStudioDefaultRole = object.applyStudioDefaultRole ?? false;
-    message.applyToExistStuidoMember = object.applyToExistStuidoMember ?? undefined;
-    message.applyToNotExistStudioMember = object.applyToNotExistStudioMember ?? undefined;
     return message;
   },
 };

@@ -210,7 +210,7 @@ message CreateProjectRequest {
 
     optional int32 skip_episode_count = 5;
 
-    ProjectStudioRoleApplyInfo project_studio_role_apply_info = 6;
+    bool apply_studio_default_role = 6;
 
     optional int64 studio_id = 11;
 }
@@ -234,7 +234,7 @@ message UpdateProjectRequest {
 
     optional int32 skip_episode_count = 6;
 
-    optional ProjectStudioRoleApplyInfo project_studio_role_apply_info = 7;
+    optional bool apply_studio_default_role = 7;
 }
 
 message DeleteProjectRequest {

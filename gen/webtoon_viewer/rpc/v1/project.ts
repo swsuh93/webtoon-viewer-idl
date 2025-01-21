@@ -26,7 +26,6 @@ import {
   ProjectDetail,
   ProjectHistory,
   ProjectProcess,
-  ProjectStudioRoleApplyInfo,
   ProjectUser,
 } from "./types";
 
@@ -77,7 +76,7 @@ export interface CreateProjectRequest {
   abbreviation: string;
   projectProcesses: CreateProjectProcess[];
   skipEpisodeCount?: number | undefined;
-  projectStudioRoleApplyInfo: ProjectStudioRoleApplyInfo | undefined;
+  applyStudioDefaultRole: boolean;
   studioId?: number | undefined;
 }
 
@@ -101,7 +100,7 @@ export interface UpdateProjectRequest {
   abbreviation?: string | undefined;
   studioId?: number | undefined;
   skipEpisodeCount?: number | undefined;
-  projectStudioRoleApplyInfo?: ProjectStudioRoleApplyInfo | undefined;
+  applyStudioDefaultRole?: boolean | undefined;
 }
 
 export interface DeleteProjectRequest {
@@ -568,7 +567,7 @@ function createBaseCreateProjectRequest(): CreateProjectRequest {
     abbreviation: "",
     projectProcesses: [],
     skipEpisodeCount: undefined,
-    projectStudioRoleApplyInfo: undefined,
+    applyStudioDefaultRole: false,
     studioId: undefined,
   };
 }
@@ -590,8 +589,8 @@ export const CreateProjectRequest = {
     if (message.skipEpisodeCount !== undefined) {
       writer.uint32(40).int32(message.skipEpisodeCount);
     }
-    if (message.projectStudioRoleApplyInfo !== undefined) {
-      ProjectStudioRoleApplyInfo.encode(message.projectStudioRoleApplyInfo, writer.uint32(50).fork()).ldelim();
+    if (message.applyStudioDefaultRole !== false) {
+      writer.uint32(48).bool(message.applyStudioDefaultRole);
     }
     if (message.studioId !== undefined) {
       writer.uint32(88).int64(message.studioId);
@@ -642,11 +641,11 @@ export const CreateProjectRequest = {
           message.skipEpisodeCount = reader.int32();
           continue;
         case 6:
-          if (tag !== 50) {
+          if (tag !== 48) {
             break;
           }
 
-          message.projectStudioRoleApplyInfo = ProjectStudioRoleApplyInfo.decode(reader, reader.uint32());
+          message.applyStudioDefaultRole = reader.bool();
           continue;
         case 11:
           if (tag !== 88) {
@@ -673,9 +672,9 @@ export const CreateProjectRequest = {
         ? object.projectProcesses.map((e: any) => CreateProjectProcess.fromJSON(e))
         : [],
       skipEpisodeCount: isSet(object.skipEpisodeCount) ? globalThis.Number(object.skipEpisodeCount) : undefined,
-      projectStudioRoleApplyInfo: isSet(object.projectStudioRoleApplyInfo)
-        ? ProjectStudioRoleApplyInfo.fromJSON(object.projectStudioRoleApplyInfo)
-        : undefined,
+      applyStudioDefaultRole: isSet(object.applyStudioDefaultRole)
+        ? globalThis.Boolean(object.applyStudioDefaultRole)
+        : false,
       studioId: isSet(object.studioId) ? globalThis.Number(object.studioId) : undefined,
     };
   },
@@ -697,8 +696,8 @@ export const CreateProjectRequest = {
     if (message.skipEpisodeCount !== undefined) {
       obj.skipEpisodeCount = Math.round(message.skipEpisodeCount);
     }
-    if (message.projectStudioRoleApplyInfo !== undefined) {
-      obj.projectStudioRoleApplyInfo = ProjectStudioRoleApplyInfo.toJSON(message.projectStudioRoleApplyInfo);
+    if (message.applyStudioDefaultRole !== undefined) {
+      obj.applyStudioDefaultRole = message.applyStudioDefaultRole;
     }
     if (message.studioId !== undefined) {
       obj.studioId = Math.round(message.studioId);
@@ -716,10 +715,7 @@ export const CreateProjectRequest = {
     message.abbreviation = object.abbreviation ?? "";
     message.projectProcesses = object.projectProcesses?.map((e) => CreateProjectProcess.fromPartial(e)) || [];
     message.skipEpisodeCount = object.skipEpisodeCount ?? undefined;
-    message.projectStudioRoleApplyInfo =
-      (object.projectStudioRoleApplyInfo !== undefined && object.projectStudioRoleApplyInfo !== null)
-        ? ProjectStudioRoleApplyInfo.fromPartial(object.projectStudioRoleApplyInfo)
-        : undefined;
+    message.applyStudioDefaultRole = object.applyStudioDefaultRole ?? false;
     message.studioId = object.studioId ?? undefined;
     return message;
   },
@@ -807,7 +803,7 @@ function createBaseUpdateProjectRequest(): UpdateProjectRequest {
     abbreviation: undefined,
     studioId: undefined,
     skipEpisodeCount: undefined,
-    projectStudioRoleApplyInfo: undefined,
+    applyStudioDefaultRole: undefined,
   };
 }
 
@@ -831,8 +827,8 @@ export const UpdateProjectRequest = {
     if (message.skipEpisodeCount !== undefined) {
       writer.uint32(48).int32(message.skipEpisodeCount);
     }
-    if (message.projectStudioRoleApplyInfo !== undefined) {
-      ProjectStudioRoleApplyInfo.encode(message.projectStudioRoleApplyInfo, writer.uint32(58).fork()).ldelim();
+    if (message.applyStudioDefaultRole !== undefined) {
+      writer.uint32(56).bool(message.applyStudioDefaultRole);
     }
     return writer;
   },
@@ -887,11 +883,11 @@ export const UpdateProjectRequest = {
           message.skipEpisodeCount = reader.int32();
           continue;
         case 7:
-          if (tag !== 58) {
+          if (tag !== 56) {
             break;
           }
 
-          message.projectStudioRoleApplyInfo = ProjectStudioRoleApplyInfo.decode(reader, reader.uint32());
+          message.applyStudioDefaultRole = reader.bool();
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -910,8 +906,8 @@ export const UpdateProjectRequest = {
       abbreviation: isSet(object.abbreviation) ? globalThis.String(object.abbreviation) : undefined,
       studioId: isSet(object.studioId) ? globalThis.Number(object.studioId) : undefined,
       skipEpisodeCount: isSet(object.skipEpisodeCount) ? globalThis.Number(object.skipEpisodeCount) : undefined,
-      projectStudioRoleApplyInfo: isSet(object.projectStudioRoleApplyInfo)
-        ? ProjectStudioRoleApplyInfo.fromJSON(object.projectStudioRoleApplyInfo)
+      applyStudioDefaultRole: isSet(object.applyStudioDefaultRole)
+        ? globalThis.Boolean(object.applyStudioDefaultRole)
         : undefined,
     };
   },
@@ -936,8 +932,8 @@ export const UpdateProjectRequest = {
     if (message.skipEpisodeCount !== undefined) {
       obj.skipEpisodeCount = Math.round(message.skipEpisodeCount);
     }
-    if (message.projectStudioRoleApplyInfo !== undefined) {
-      obj.projectStudioRoleApplyInfo = ProjectStudioRoleApplyInfo.toJSON(message.projectStudioRoleApplyInfo);
+    if (message.applyStudioDefaultRole !== undefined) {
+      obj.applyStudioDefaultRole = message.applyStudioDefaultRole;
     }
     return obj;
   },
@@ -953,10 +949,7 @@ export const UpdateProjectRequest = {
     message.abbreviation = object.abbreviation ?? undefined;
     message.studioId = object.studioId ?? undefined;
     message.skipEpisodeCount = object.skipEpisodeCount ?? undefined;
-    message.projectStudioRoleApplyInfo =
-      (object.projectStudioRoleApplyInfo !== undefined && object.projectStudioRoleApplyInfo !== null)
-        ? ProjectStudioRoleApplyInfo.fromPartial(object.projectStudioRoleApplyInfo)
-        : undefined;
+    message.applyStudioDefaultRole = object.applyStudioDefaultRole ?? undefined;
     return message;
   },
 };
