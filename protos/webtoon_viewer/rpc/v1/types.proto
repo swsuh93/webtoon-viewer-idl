@@ -79,7 +79,7 @@ message Project {
 
 message ProjectStudioRoleApplyInfo {
     bool apply_studio_default_role = 1;
-    optional bool apply_to_exist_stuido_memeber = 2;
+    optional bool apply_to_exist_stuido_member = 2;
     optional bool apply_to_not_exist_studio_member = 3;
 }
 

@@ -133,7 +133,7 @@ export interface ProjectDetail {
 
 export interface ProjectStudioRoleApplyInfo {
   applyStudioDefaultRole: boolean;
-  applyToExistStuidoMemeber?: boolean | undefined;
+  applyToExistStuidoMember?: boolean | undefined;
   applyToNotExistStudioMember?: boolean | undefined;
 }
 
@@ -1478,11 +1478,7 @@ export const ProjectDetail = {
 };
 
 function createBaseProjectStudioRoleApplyInfo(): ProjectStudioRoleApplyInfo {
-  return {
-    applyStudioDefaultRole: false,
-    applyToExistStuidoMemeber: undefined,
-    applyToNotExistStudioMember: undefined,
-  };
+  return { applyStudioDefaultRole: false, applyToExistStuidoMember: undefined, applyToNotExistStudioMember: undefined };
 }
 
 export const ProjectStudioRoleApplyInfo = {
@@ -1490,8 +1486,8 @@ export const ProjectStudioRoleApplyInfo = {
     if (message.applyStudioDefaultRole !== false) {
       writer.uint32(8).bool(message.applyStudioDefaultRole);
     }
-    if (message.applyToExistStuidoMemeber !== undefined) {
-      writer.uint32(16).bool(message.applyToExistStuidoMemeber);
+    if (message.applyToExistStuidoMember !== undefined) {
+      writer.uint32(16).bool(message.applyToExistStuidoMember);
     }
     if (message.applyToNotExistStudioMember !== undefined) {
       writer.uint32(24).bool(message.applyToNotExistStudioMember);
@@ -1518,7 +1514,7 @@ export const ProjectStudioRoleApplyInfo = {
             break;
           }
 
-          message.applyToExistStuidoMemeber = reader.bool();
+          message.applyToExistStuidoMember = reader.bool();
           continue;
         case 3:
           if (tag !== 24) {
@@ -1541,8 +1537,8 @@ export const ProjectStudioRoleApplyInfo = {
       applyStudioDefaultRole: isSet(object.applyStudioDefaultRole)
         ? globalThis.Boolean(object.applyStudioDefaultRole)
         : false,
-      applyToExistStuidoMemeber: isSet(object.applyToExistStuidoMemeber)
-        ? globalThis.Boolean(object.applyToExistStuidoMemeber)
+      applyToExistStuidoMember: isSet(object.applyToExistStuidoMember)
+        ? globalThis.Boolean(object.applyToExistStuidoMember)
         : undefined,
       applyToNotExistStudioMember: isSet(object.applyToNotExistStudioMember)
         ? globalThis.Boolean(object.applyToNotExistStudioMember)
@@ -1555,8 +1551,8 @@ export const ProjectStudioRoleApplyInfo = {
     if (message.applyStudioDefaultRole !== undefined) {
       obj.applyStudioDefaultRole = message.applyStudioDefaultRole;
     }
-    if (message.applyToExistStuidoMemeber !== undefined) {
-      obj.applyToExistStuidoMemeber = message.applyToExistStuidoMemeber;
+    if (message.applyToExistStuidoMember !== undefined) {
+      obj.applyToExistStuidoMember = message.applyToExistStuidoMember;
     }
     if (message.applyToNotExistStudioMember !== undefined) {
       obj.applyToNotExistStudioMember = message.applyToNotExistStudioMember;
@@ -1570,7 +1566,7 @@ export const ProjectStudioRoleApplyInfo = {
   fromPartial<I extends Exact<DeepPartial<ProjectStudioRoleApplyInfo>, I>>(object: I): ProjectStudioRoleApplyInfo {
     const message = createBaseProjectStudioRoleApplyInfo();
     message.applyStudioDefaultRole = object.applyStudioDefaultRole ?? false;
-    message.applyToExistStuidoMemeber = object.applyToExistStuidoMemeber ?? undefined;
+    message.applyToExistStuidoMember = object.applyToExistStuidoMember ?? undefined;
     message.applyToNotExistStudioMember = object.applyToNotExistStudioMember ?? undefined;
     return message;
   },
