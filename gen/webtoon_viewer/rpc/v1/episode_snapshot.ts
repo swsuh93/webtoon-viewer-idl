@@ -90,8 +90,6 @@ export interface UpdateEpisodeSnapshotStatusRequest {
 export interface UpdateEpisodeSnapshotFinalizeRequest {
   /** 회차 스냅샷 ID (파라미터) */
   episodeSnapshotId: number;
-  episodeId: number;
-  episodeProcessId: number;
   /** 스냅샷 마감 상태 */
   finalized: boolean;
 }
@@ -1114,7 +1112,7 @@ export const UpdateEpisodeSnapshotStatusRequest = {
 };
 
 function createBaseUpdateEpisodeSnapshotFinalizeRequest(): UpdateEpisodeSnapshotFinalizeRequest {
-  return { episodeSnapshotId: 0, episodeId: 0, episodeProcessId: 0, finalized: false };
+  return { episodeSnapshotId: 0, finalized: false };
 }
 
 export const UpdateEpisodeSnapshotFinalizeRequest = {
@@ -1122,14 +1120,8 @@ export const UpdateEpisodeSnapshotFinalizeRequest = {
     if (message.episodeSnapshotId !== 0) {
       writer.uint32(8).int64(message.episodeSnapshotId);
     }
-    if (message.episodeId !== 0) {
-      writer.uint32(16).int64(message.episodeId);
-    }
-    if (message.episodeProcessId !== 0) {
-      writer.uint32(24).int64(message.episodeProcessId);
-    }
     if (message.finalized !== false) {
-      writer.uint32(32).bool(message.finalized);
+      writer.uint32(16).bool(message.finalized);
     }
     return writer;
   },
@@ -1153,20 +1145,6 @@ export const UpdateEpisodeSnapshotFinalizeRequest = {
             break;
           }
 
-          message.episodeId = longToNumber(reader.int64() as Long);
-          continue;
-        case 3:
-          if (tag !== 24) {
-            break;
-          }
-
-          message.episodeProcessId = longToNumber(reader.int64() as Long);
-          continue;
-        case 4:
-          if (tag !== 32) {
-            break;
-          }
-
           message.finalized = reader.bool();
           continue;
       }
@@ -1181,8 +1159,6 @@ export const UpdateEpisodeSnapshotFinalizeRequest = {
   fromJSON(object: any): UpdateEpisodeSnapshotFinalizeRequest {
     return {
       episodeSnapshotId: isSet(object.episodeSnapshotId) ? globalThis.Number(object.episodeSnapshotId) : 0,
-      episodeId: isSet(object.episodeId) ? globalThis.Number(object.episodeId) : 0,
-      episodeProcessId: isSet(object.episodeProcessId) ? globalThis.Number(object.episodeProcessId) : 0,
       finalized: isSet(object.finalized) ? globalThis.Boolean(object.finalized) : false,
     };
   },
@@ -1191,12 +1167,6 @@ export const UpdateEpisodeSnapshotFinalizeRequest = {
     const obj: any = {};
     if (message.episodeSnapshotId !== undefined) {
       obj.episodeSnapshotId = Math.round(message.episodeSnapshotId);
-    }
-    if (message.episodeId !== undefined) {
-      obj.episodeId = Math.round(message.episodeId);
-    }
-    if (message.episodeProcessId !== undefined) {
-      obj.episodeProcessId = Math.round(message.episodeProcessId);
     }
     if (message.finalized !== undefined) {
       obj.finalized = message.finalized;
@@ -1214,8 +1184,6 @@ export const UpdateEpisodeSnapshotFinalizeRequest = {
   ): UpdateEpisodeSnapshotFinalizeRequest {
     const message = createBaseUpdateEpisodeSnapshotFinalizeRequest();
     message.episodeSnapshotId = object.episodeSnapshotId ?? 0;
-    message.episodeId = object.episodeId ?? 0;
-    message.episodeProcessId = object.episodeProcessId ?? 0;
     message.finalized = object.finalized ?? false;
     return message;
   },

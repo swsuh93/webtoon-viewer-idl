@@ -151,10 +151,8 @@ message UpdateEpisodeSnapshotStatusRequest {
 message UpdateEpisodeSnapshotFinalizeRequest {
     // 회차 스냅샷 ID (파라미터)
     int64 episode_snapshot_id = 1;
-    int64 episode_id = 2;
-    int64 episode_process_id =3;
     // 스냅샷 마감 상태  
-    bool finalized = 4;
+    bool finalized = 2;
 }
 
 
