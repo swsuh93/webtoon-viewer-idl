@@ -208,6 +208,10 @@ message CreateProjectRequest {
 
     repeated CreateProjectProcess project_processes = 4;
 
+    optional int32 skip_episode_count = 5;
+
+    bool apply_studio_default_role = 6;
+
     optional int64 studio_id = 11;
 }
 
@@ -227,6 +231,10 @@ message UpdateProjectRequest {
     optional string abbreviation = 4;
 
     optional int64 studio_id = 5;
+
+    optional int32 skip_episode_count = 6;
+
+    optional bool apply_studio_default_role = 7;
 }
 
 message DeleteProjectRequest {

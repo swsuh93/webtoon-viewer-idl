@@ -75,6 +75,8 @@ export interface CreateProjectRequest {
   /** 프로젝트 약어 */
   abbreviation: string;
   projectProcesses: CreateProjectProcess[];
+  skipEpisodeCount?: number | undefined;
+  applyStudioDefaultRole: boolean;
   studioId?: number | undefined;
 }
 
@@ -97,6 +99,8 @@ export interface UpdateProjectRequest {
   /** 프로젝트 약어 */
   abbreviation?: string | undefined;
   studioId?: number | undefined;
+  skipEpisodeCount?: number | undefined;
+  applyStudioDefaultRole?: boolean | undefined;
 }
 
 export interface DeleteProjectRequest {
@@ -557,7 +561,15 @@ export const ListProjectsResponse = {
 };
 
 function createBaseCreateProjectRequest(): CreateProjectRequest {
-  return { image: undefined, name: "", abbreviation: "", projectProcesses: [], studioId: undefined };
+  return {
+    image: undefined,
+    name: "",
+    abbreviation: "",
+    projectProcesses: [],
+    skipEpisodeCount: undefined,
+    applyStudioDefaultRole: false,
+    studioId: undefined,
+  };
 }
 
 export const CreateProjectRequest = {
@@ -573,6 +585,12 @@ export const CreateProjectRequest = {
     }
     for (const v of message.projectProcesses) {
       CreateProjectProcess.encode(v!, writer.uint32(34).fork()).ldelim();
+    }
+    if (message.skipEpisodeCount !== undefined) {
+      writer.uint32(40).int32(message.skipEpisodeCount);
+    }
+    if (message.applyStudioDefaultRole !== false) {
+      writer.uint32(48).bool(message.applyStudioDefaultRole);
     }
     if (message.studioId !== undefined) {
       writer.uint32(88).int64(message.studioId);
@@ -615,6 +633,20 @@ export const CreateProjectRequest = {
 
           message.projectProcesses.push(CreateProjectProcess.decode(reader, reader.uint32()));
           continue;
+        case 5:
+          if (tag !== 40) {
+            break;
+          }
+
+          message.skipEpisodeCount = reader.int32();
+          continue;
+        case 6:
+          if (tag !== 48) {
+            break;
+          }
+
+          message.applyStudioDefaultRole = reader.bool();
+          continue;
         case 11:
           if (tag !== 88) {
             break;
@@ -639,6 +671,10 @@ export const CreateProjectRequest = {
       projectProcesses: globalThis.Array.isArray(object?.projectProcesses)
         ? object.projectProcesses.map((e: any) => CreateProjectProcess.fromJSON(e))
         : [],
+      skipEpisodeCount: isSet(object.skipEpisodeCount) ? globalThis.Number(object.skipEpisodeCount) : undefined,
+      applyStudioDefaultRole: isSet(object.applyStudioDefaultRole)
+        ? globalThis.Boolean(object.applyStudioDefaultRole)
+        : false,
       studioId: isSet(object.studioId) ? globalThis.Number(object.studioId) : undefined,
     };
   },
@@ -657,6 +693,12 @@ export const CreateProjectRequest = {
     if (message.projectProcesses?.length) {
       obj.projectProcesses = message.projectProcesses.map((e) => CreateProjectProcess.toJSON(e));
     }
+    if (message.skipEpisodeCount !== undefined) {
+      obj.skipEpisodeCount = Math.round(message.skipEpisodeCount);
+    }
+    if (message.applyStudioDefaultRole !== undefined) {
+      obj.applyStudioDefaultRole = message.applyStudioDefaultRole;
+    }
     if (message.studioId !== undefined) {
       obj.studioId = Math.round(message.studioId);
     }
@@ -672,6 +714,8 @@ export const CreateProjectRequest = {
     message.name = object.name ?? "";
     message.abbreviation = object.abbreviation ?? "";
     message.projectProcesses = object.projectProcesses?.map((e) => CreateProjectProcess.fromPartial(e)) || [];
+    message.skipEpisodeCount = object.skipEpisodeCount ?? undefined;
+    message.applyStudioDefaultRole = object.applyStudioDefaultRole ?? false;
     message.studioId = object.studioId ?? undefined;
     return message;
   },
@@ -752,7 +796,15 @@ export const CreateProjectProcess = {
 };
 
 function createBaseUpdateProjectRequest(): UpdateProjectRequest {
-  return { projectId: 0, image: undefined, name: undefined, abbreviation: undefined, studioId: undefined };
+  return {
+    projectId: 0,
+    image: undefined,
+    name: undefined,
+    abbreviation: undefined,
+    studioId: undefined,
+    skipEpisodeCount: undefined,
+    applyStudioDefaultRole: undefined,
+  };
 }
 
 export const UpdateProjectRequest = {
@@ -771,6 +823,12 @@ export const UpdateProjectRequest = {
     }
     if (message.studioId !== undefined) {
       writer.uint32(40).int64(message.studioId);
+    }
+    if (message.skipEpisodeCount !== undefined) {
+      writer.uint32(48).int32(message.skipEpisodeCount);
+    }
+    if (message.applyStudioDefaultRole !== undefined) {
+      writer.uint32(56).bool(message.applyStudioDefaultRole);
     }
     return writer;
   },
@@ -817,6 +875,20 @@ export const UpdateProjectRequest = {
 
           message.studioId = longToNumber(reader.int64() as Long);
           continue;
+        case 6:
+          if (tag !== 48) {
+            break;
+          }
+
+          message.skipEpisodeCount = reader.int32();
+          continue;
+        case 7:
+          if (tag !== 56) {
+            break;
+          }
+
+          message.applyStudioDefaultRole = reader.bool();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -833,6 +905,10 @@ export const UpdateProjectRequest = {
       name: isSet(object.name) ? globalThis.String(object.name) : undefined,
       abbreviation: isSet(object.abbreviation) ? globalThis.String(object.abbreviation) : undefined,
       studioId: isSet(object.studioId) ? globalThis.Number(object.studioId) : undefined,
+      skipEpisodeCount: isSet(object.skipEpisodeCount) ? globalThis.Number(object.skipEpisodeCount) : undefined,
+      applyStudioDefaultRole: isSet(object.applyStudioDefaultRole)
+        ? globalThis.Boolean(object.applyStudioDefaultRole)
+        : undefined,
     };
   },
 
@@ -853,6 +929,12 @@ export const UpdateProjectRequest = {
     if (message.studioId !== undefined) {
       obj.studioId = Math.round(message.studioId);
     }
+    if (message.skipEpisodeCount !== undefined) {
+      obj.skipEpisodeCount = Math.round(message.skipEpisodeCount);
+    }
+    if (message.applyStudioDefaultRole !== undefined) {
+      obj.applyStudioDefaultRole = message.applyStudioDefaultRole;
+    }
     return obj;
   },
 
@@ -866,6 +948,8 @@ export const UpdateProjectRequest = {
     message.name = object.name ?? undefined;
     message.abbreviation = object.abbreviation ?? undefined;
     message.studioId = object.studioId ?? undefined;
+    message.skipEpisodeCount = object.skipEpisodeCount ?? undefined;
+    message.applyStudioDefaultRole = object.applyStudioDefaultRole ?? undefined;
     return message;
   },
 };

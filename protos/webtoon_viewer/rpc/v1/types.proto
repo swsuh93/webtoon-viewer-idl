@@ -66,6 +66,10 @@ message Project {
         optional ProjectActivitySummary project_activity_summary = 6;
         google.protobuf.Timestamp create_time = 7;
 
+        int32 skip_episode_count = 8;
+
+        bool apply_studio_default_role = 9;
+        
         // me 
         optional ProjectUser me = 20;
         // 스튜디오
@@ -86,13 +90,6 @@ message ProjectActivitySummary {
     int32 total_project_history_count = 5;
 
 }
-
-// message ProjectProcess {
-//     // 공정 이름
-//     string name = 1;
-//     // 완료된 공정 개수
-//     int32 complete_count = 2;
-// }
 
 message Episode {
 
@@ -523,7 +520,10 @@ message EpisodeSnapshot {
 	Status status = 4;
     optional int32 cut_count = 5;
     string code = 6;
-    google.protobuf.Timestamp create_time = 11;
+    User create_user = 7;
+    optional UserAndTime complete_user = 8;
+    optional UserAndTime finalize_user = 9;
+    google.protobuf.Timestamp create_time = 10;
 }
 
 message FeedbackCountByStatus {
@@ -642,15 +642,15 @@ message ReactionStatistic {
     string reaction = 1;
     int32 count = 2;
     optional bool contains_me = 3;
-    repeated ReactionUser reaction_users = 4;
-}
-
-message ReactionUser {
-    User user = 1;
-    google.protobuf.Timestamp create_time = 2;   
+    repeated UserAndTime reaction_users = 4;
 }
 
 message Tag {
     int64 id = 1;
     string name = 2;
+}
+
+message UserAndTime {
+    User user = 1;
+    google.protobuf.Timestamp time = 2;
 }
