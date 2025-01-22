@@ -587,6 +587,7 @@ export interface EpisodeSnapshot {
   status: Status;
   cutCount?: number | undefined;
   code: string;
+  createUser: User | undefined;
   completeUser?: UserAndTime | undefined;
   finalizeUser?: UserAndTime | undefined;
   createTime: Date | undefined;
@@ -6320,6 +6321,7 @@ function createBaseEpisodeSnapshot(): EpisodeSnapshot {
     status: 0,
     cutCount: undefined,
     code: "",
+    createUser: undefined,
     completeUser: undefined,
     finalizeUser: undefined,
     createTime: undefined,
@@ -6346,14 +6348,17 @@ export const EpisodeSnapshot = {
     if (message.code !== "") {
       writer.uint32(50).string(message.code);
     }
+    if (message.createUser !== undefined) {
+      User.encode(message.createUser, writer.uint32(58).fork()).ldelim();
+    }
     if (message.completeUser !== undefined) {
-      UserAndTime.encode(message.completeUser, writer.uint32(58).fork()).ldelim();
+      UserAndTime.encode(message.completeUser, writer.uint32(66).fork()).ldelim();
     }
     if (message.finalizeUser !== undefined) {
-      UserAndTime.encode(message.finalizeUser, writer.uint32(66).fork()).ldelim();
+      UserAndTime.encode(message.finalizeUser, writer.uint32(74).fork()).ldelim();
     }
     if (message.createTime !== undefined) {
-      Timestamp.encode(toTimestamp(message.createTime), writer.uint32(90).fork()).ldelim();
+      Timestamp.encode(toTimestamp(message.createTime), writer.uint32(82).fork()).ldelim();
     }
     return writer;
   },
@@ -6412,17 +6417,24 @@ export const EpisodeSnapshot = {
             break;
           }
 
-          message.completeUser = UserAndTime.decode(reader, reader.uint32());
+          message.createUser = User.decode(reader, reader.uint32());
           continue;
         case 8:
           if (tag !== 66) {
             break;
           }
 
+          message.completeUser = UserAndTime.decode(reader, reader.uint32());
+          continue;
+        case 9:
+          if (tag !== 74) {
+            break;
+          }
+
           message.finalizeUser = UserAndTime.decode(reader, reader.uint32());
           continue;
-        case 11:
-          if (tag !== 90) {
+        case 10:
+          if (tag !== 82) {
             break;
           }
 
@@ -6445,6 +6457,7 @@ export const EpisodeSnapshot = {
       status: isSet(object.status) ? statusFromJSON(object.status) : 0,
       cutCount: isSet(object.cutCount) ? globalThis.Number(object.cutCount) : undefined,
       code: isSet(object.code) ? globalThis.String(object.code) : "",
+      createUser: isSet(object.createUser) ? User.fromJSON(object.createUser) : undefined,
       completeUser: isSet(object.completeUser) ? UserAndTime.fromJSON(object.completeUser) : undefined,
       finalizeUser: isSet(object.finalizeUser) ? UserAndTime.fromJSON(object.finalizeUser) : undefined,
       createTime: isSet(object.createTime) ? fromJsonTimestamp(object.createTime) : undefined,
@@ -6471,6 +6484,9 @@ export const EpisodeSnapshot = {
     if (message.code !== undefined) {
       obj.code = message.code;
     }
+    if (message.createUser !== undefined) {
+      obj.createUser = User.toJSON(message.createUser);
+    }
     if (message.completeUser !== undefined) {
       obj.completeUser = UserAndTime.toJSON(message.completeUser);
     }
@@ -6494,6 +6510,9 @@ export const EpisodeSnapshot = {
     message.status = object.status ?? 0;
     message.cutCount = object.cutCount ?? undefined;
     message.code = object.code ?? "";
+    message.createUser = (object.createUser !== undefined && object.createUser !== null)
+      ? User.fromPartial(object.createUser)
+      : undefined;
     message.completeUser = (object.completeUser !== undefined && object.completeUser !== null)
       ? UserAndTime.fromPartial(object.completeUser)
       : undefined;
