@@ -621,8 +621,8 @@ export interface StudioSimple {
   thumbnailFile: UploadFile | undefined;
   owner?: StudioOwner | undefined;
   me?: StudioUser | undefined;
-  managerProjectDefaultRole: Role | undefined;
-  memberProjectDefaultRole: Role | undefined;
+  managerProjectDefaultRole?: Role | undefined;
+  memberProjectDefaultRole?: Role | undefined;
 }
 
 export interface Role {
