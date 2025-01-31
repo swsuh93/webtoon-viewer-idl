@@ -553,6 +553,8 @@ message Studio {
         UploadFile thumbnail_file = 4;
         optional StudioOwner owner = 5;
         optional StudioUser me = 6;
+        Role manager_project_default_role = 7;
+        Role member_project_default_role = 8;
     }
 }
 

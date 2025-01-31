@@ -621,6 +621,8 @@ export interface StudioSimple {
   thumbnailFile: UploadFile | undefined;
   owner?: StudioOwner | undefined;
   me?: StudioUser | undefined;
+  managerProjectDefaultRole: Role | undefined;
+  memberProjectDefaultRole: Role | undefined;
 }
 
 export interface Role {
@@ -6864,7 +6866,16 @@ export const Studio = {
 };
 
 function createBaseStudioSimple(): StudioSimple {
-  return { id: 0, createTime: undefined, name: "", thumbnailFile: undefined, owner: undefined, me: undefined };
+  return {
+    id: 0,
+    createTime: undefined,
+    name: "",
+    thumbnailFile: undefined,
+    owner: undefined,
+    me: undefined,
+    managerProjectDefaultRole: undefined,
+    memberProjectDefaultRole: undefined,
+  };
 }
 
 export const StudioSimple = {
@@ -6886,6 +6897,12 @@ export const StudioSimple = {
     }
     if (message.me !== undefined) {
       StudioUser.encode(message.me, writer.uint32(50).fork()).ldelim();
+    }
+    if (message.managerProjectDefaultRole !== undefined) {
+      Role.encode(message.managerProjectDefaultRole, writer.uint32(58).fork()).ldelim();
+    }
+    if (message.memberProjectDefaultRole !== undefined) {
+      Role.encode(message.memberProjectDefaultRole, writer.uint32(66).fork()).ldelim();
     }
     return writer;
   },
@@ -6939,6 +6956,20 @@ export const StudioSimple = {
 
           message.me = StudioUser.decode(reader, reader.uint32());
           continue;
+        case 7:
+          if (tag !== 58) {
+            break;
+          }
+
+          message.managerProjectDefaultRole = Role.decode(reader, reader.uint32());
+          continue;
+        case 8:
+          if (tag !== 66) {
+            break;
+          }
+
+          message.memberProjectDefaultRole = Role.decode(reader, reader.uint32());
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -6956,6 +6987,12 @@ export const StudioSimple = {
       thumbnailFile: isSet(object.thumbnailFile) ? UploadFile.fromJSON(object.thumbnailFile) : undefined,
       owner: isSet(object.owner) ? StudioOwner.fromJSON(object.owner) : undefined,
       me: isSet(object.me) ? StudioUser.fromJSON(object.me) : undefined,
+      managerProjectDefaultRole: isSet(object.managerProjectDefaultRole)
+        ? Role.fromJSON(object.managerProjectDefaultRole)
+        : undefined,
+      memberProjectDefaultRole: isSet(object.memberProjectDefaultRole)
+        ? Role.fromJSON(object.memberProjectDefaultRole)
+        : undefined,
     };
   },
 
@@ -6979,6 +7016,12 @@ export const StudioSimple = {
     if (message.me !== undefined) {
       obj.me = StudioUser.toJSON(message.me);
     }
+    if (message.managerProjectDefaultRole !== undefined) {
+      obj.managerProjectDefaultRole = Role.toJSON(message.managerProjectDefaultRole);
+    }
+    if (message.memberProjectDefaultRole !== undefined) {
+      obj.memberProjectDefaultRole = Role.toJSON(message.memberProjectDefaultRole);
+    }
     return obj;
   },
 
@@ -6997,6 +7040,14 @@ export const StudioSimple = {
       ? StudioOwner.fromPartial(object.owner)
       : undefined;
     message.me = (object.me !== undefined && object.me !== null) ? StudioUser.fromPartial(object.me) : undefined;
+    message.managerProjectDefaultRole =
+      (object.managerProjectDefaultRole !== undefined && object.managerProjectDefaultRole !== null)
+        ? Role.fromPartial(object.managerProjectDefaultRole)
+        : undefined;
+    message.memberProjectDefaultRole =
+      (object.memberProjectDefaultRole !== undefined && object.memberProjectDefaultRole !== null)
+        ? Role.fromPartial(object.memberProjectDefaultRole)
+        : undefined;
     return message;
   },
 };
