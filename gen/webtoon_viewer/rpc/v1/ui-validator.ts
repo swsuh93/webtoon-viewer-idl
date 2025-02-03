@@ -57,16 +57,19 @@ export interface ProcessUiStatus {
   downloadOutputs: UiStatus;
   createPublishLink: UiStatus;
   createSnapshot: UiStatus;
-  deleteSnapshot: UiStatus;
+  updateDeleteSnapshot: UiStatus;
+  updateDeleteSnapshotMy: UiStatus;
+  updateSnapshotFinalize: UiStatus;
   readViewerHistory: UiStatus;
   createDeleteOutput: UiStatus;
-  readFeedback: UiStatus;
-  createUpdateDeleteFeedback: UiStatus;
   updateFeedbackStatus: UiStatus;
   /** 피드백 승인 */
   updateFeedbackConfrimStatus: UiStatus;
   /** 필수 피드백 생성 */
   createRequiredFeedback: UiStatus;
+  deleteFeedback: UiStatus;
+  readFeedback: UiStatus;
+  createUpdateDeleteFeedbackMy: UiStatus;
 }
 
 function createBaseGetStudioUiStatusRequest(): GetStudioUiStatusRequest {
@@ -672,14 +675,17 @@ function createBaseProcessUiStatus(): ProcessUiStatus {
     downloadOutputs: 0,
     createPublishLink: 0,
     createSnapshot: 0,
-    deleteSnapshot: 0,
+    updateDeleteSnapshot: 0,
+    updateDeleteSnapshotMy: 0,
+    updateSnapshotFinalize: 0,
     readViewerHistory: 0,
     createDeleteOutput: 0,
-    readFeedback: 0,
-    createUpdateDeleteFeedback: 0,
     updateFeedbackStatus: 0,
     updateFeedbackConfrimStatus: 0,
     createRequiredFeedback: 0,
+    deleteFeedback: 0,
+    readFeedback: 0,
+    createUpdateDeleteFeedbackMy: 0,
   };
 }
 
@@ -700,29 +706,38 @@ export const ProcessUiStatus = {
     if (message.createSnapshot !== 0) {
       writer.uint32(40).int32(message.createSnapshot);
     }
-    if (message.deleteSnapshot !== 0) {
-      writer.uint32(48).int32(message.deleteSnapshot);
+    if (message.updateDeleteSnapshot !== 0) {
+      writer.uint32(48).int32(message.updateDeleteSnapshot);
+    }
+    if (message.updateDeleteSnapshotMy !== 0) {
+      writer.uint32(56).int32(message.updateDeleteSnapshotMy);
+    }
+    if (message.updateSnapshotFinalize !== 0) {
+      writer.uint32(64).int32(message.updateSnapshotFinalize);
     }
     if (message.readViewerHistory !== 0) {
-      writer.uint32(56).int32(message.readViewerHistory);
+      writer.uint32(72).int32(message.readViewerHistory);
     }
     if (message.createDeleteOutput !== 0) {
-      writer.uint32(72).int32(message.createDeleteOutput);
-    }
-    if (message.readFeedback !== 0) {
-      writer.uint32(80).int32(message.readFeedback);
-    }
-    if (message.createUpdateDeleteFeedback !== 0) {
-      writer.uint32(88).int32(message.createUpdateDeleteFeedback);
+      writer.uint32(80).int32(message.createDeleteOutput);
     }
     if (message.updateFeedbackStatus !== 0) {
-      writer.uint32(96).int32(message.updateFeedbackStatus);
+      writer.uint32(88).int32(message.updateFeedbackStatus);
     }
     if (message.updateFeedbackConfrimStatus !== 0) {
-      writer.uint32(104).int32(message.updateFeedbackConfrimStatus);
+      writer.uint32(96).int32(message.updateFeedbackConfrimStatus);
     }
     if (message.createRequiredFeedback !== 0) {
-      writer.uint32(112).int32(message.createRequiredFeedback);
+      writer.uint32(104).int32(message.createRequiredFeedback);
+    }
+    if (message.deleteFeedback !== 0) {
+      writer.uint32(112).int32(message.deleteFeedback);
+    }
+    if (message.readFeedback !== 0) {
+      writer.uint32(120).int32(message.readFeedback);
+    }
+    if (message.createUpdateDeleteFeedbackMy !== 0) {
+      writer.uint32(128).int32(message.createUpdateDeleteFeedbackMy);
     }
     return writer;
   },
@@ -774,56 +789,77 @@ export const ProcessUiStatus = {
             break;
           }
 
-          message.deleteSnapshot = reader.int32() as any;
+          message.updateDeleteSnapshot = reader.int32() as any;
           continue;
         case 7:
           if (tag !== 56) {
             break;
           }
 
-          message.readViewerHistory = reader.int32() as any;
+          message.updateDeleteSnapshotMy = reader.int32() as any;
+          continue;
+        case 8:
+          if (tag !== 64) {
+            break;
+          }
+
+          message.updateSnapshotFinalize = reader.int32() as any;
           continue;
         case 9:
           if (tag !== 72) {
             break;
           }
 
-          message.createDeleteOutput = reader.int32() as any;
+          message.readViewerHistory = reader.int32() as any;
           continue;
         case 10:
           if (tag !== 80) {
             break;
           }
 
-          message.readFeedback = reader.int32() as any;
+          message.createDeleteOutput = reader.int32() as any;
           continue;
         case 11:
           if (tag !== 88) {
             break;
           }
 
-          message.createUpdateDeleteFeedback = reader.int32() as any;
+          message.updateFeedbackStatus = reader.int32() as any;
           continue;
         case 12:
           if (tag !== 96) {
             break;
           }
 
-          message.updateFeedbackStatus = reader.int32() as any;
+          message.updateFeedbackConfrimStatus = reader.int32() as any;
           continue;
         case 13:
           if (tag !== 104) {
             break;
           }
 
-          message.updateFeedbackConfrimStatus = reader.int32() as any;
+          message.createRequiredFeedback = reader.int32() as any;
           continue;
         case 14:
           if (tag !== 112) {
             break;
           }
 
-          message.createRequiredFeedback = reader.int32() as any;
+          message.deleteFeedback = reader.int32() as any;
+          continue;
+        case 15:
+          if (tag !== 120) {
+            break;
+          }
+
+          message.readFeedback = reader.int32() as any;
+          continue;
+        case 16:
+          if (tag !== 128) {
+            break;
+          }
+
+          message.createUpdateDeleteFeedbackMy = reader.int32() as any;
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -841,19 +877,26 @@ export const ProcessUiStatus = {
       downloadOutputs: isSet(object.downloadOutputs) ? uiStatusFromJSON(object.downloadOutputs) : 0,
       createPublishLink: isSet(object.createPublishLink) ? uiStatusFromJSON(object.createPublishLink) : 0,
       createSnapshot: isSet(object.createSnapshot) ? uiStatusFromJSON(object.createSnapshot) : 0,
-      deleteSnapshot: isSet(object.deleteSnapshot) ? uiStatusFromJSON(object.deleteSnapshot) : 0,
+      updateDeleteSnapshot: isSet(object.updateDeleteSnapshot) ? uiStatusFromJSON(object.updateDeleteSnapshot) : 0,
+      updateDeleteSnapshotMy: isSet(object.updateDeleteSnapshotMy)
+        ? uiStatusFromJSON(object.updateDeleteSnapshotMy)
+        : 0,
+      updateSnapshotFinalize: isSet(object.updateSnapshotFinalize)
+        ? uiStatusFromJSON(object.updateSnapshotFinalize)
+        : 0,
       readViewerHistory: isSet(object.readViewerHistory) ? uiStatusFromJSON(object.readViewerHistory) : 0,
       createDeleteOutput: isSet(object.createDeleteOutput) ? uiStatusFromJSON(object.createDeleteOutput) : 0,
-      readFeedback: isSet(object.readFeedback) ? uiStatusFromJSON(object.readFeedback) : 0,
-      createUpdateDeleteFeedback: isSet(object.createUpdateDeleteFeedback)
-        ? uiStatusFromJSON(object.createUpdateDeleteFeedback)
-        : 0,
       updateFeedbackStatus: isSet(object.updateFeedbackStatus) ? uiStatusFromJSON(object.updateFeedbackStatus) : 0,
       updateFeedbackConfrimStatus: isSet(object.updateFeedbackConfrimStatus)
         ? uiStatusFromJSON(object.updateFeedbackConfrimStatus)
         : 0,
       createRequiredFeedback: isSet(object.createRequiredFeedback)
         ? uiStatusFromJSON(object.createRequiredFeedback)
+        : 0,
+      deleteFeedback: isSet(object.deleteFeedback) ? uiStatusFromJSON(object.deleteFeedback) : 0,
+      readFeedback: isSet(object.readFeedback) ? uiStatusFromJSON(object.readFeedback) : 0,
+      createUpdateDeleteFeedbackMy: isSet(object.createUpdateDeleteFeedbackMy)
+        ? uiStatusFromJSON(object.createUpdateDeleteFeedbackMy)
         : 0,
     };
   },
@@ -875,20 +918,20 @@ export const ProcessUiStatus = {
     if (message.createSnapshot !== undefined) {
       obj.createSnapshot = uiStatusToJSON(message.createSnapshot);
     }
-    if (message.deleteSnapshot !== undefined) {
-      obj.deleteSnapshot = uiStatusToJSON(message.deleteSnapshot);
+    if (message.updateDeleteSnapshot !== undefined) {
+      obj.updateDeleteSnapshot = uiStatusToJSON(message.updateDeleteSnapshot);
+    }
+    if (message.updateDeleteSnapshotMy !== undefined) {
+      obj.updateDeleteSnapshotMy = uiStatusToJSON(message.updateDeleteSnapshotMy);
+    }
+    if (message.updateSnapshotFinalize !== undefined) {
+      obj.updateSnapshotFinalize = uiStatusToJSON(message.updateSnapshotFinalize);
     }
     if (message.readViewerHistory !== undefined) {
       obj.readViewerHistory = uiStatusToJSON(message.readViewerHistory);
     }
     if (message.createDeleteOutput !== undefined) {
       obj.createDeleteOutput = uiStatusToJSON(message.createDeleteOutput);
-    }
-    if (message.readFeedback !== undefined) {
-      obj.readFeedback = uiStatusToJSON(message.readFeedback);
-    }
-    if (message.createUpdateDeleteFeedback !== undefined) {
-      obj.createUpdateDeleteFeedback = uiStatusToJSON(message.createUpdateDeleteFeedback);
     }
     if (message.updateFeedbackStatus !== undefined) {
       obj.updateFeedbackStatus = uiStatusToJSON(message.updateFeedbackStatus);
@@ -898,6 +941,15 @@ export const ProcessUiStatus = {
     }
     if (message.createRequiredFeedback !== undefined) {
       obj.createRequiredFeedback = uiStatusToJSON(message.createRequiredFeedback);
+    }
+    if (message.deleteFeedback !== undefined) {
+      obj.deleteFeedback = uiStatusToJSON(message.deleteFeedback);
+    }
+    if (message.readFeedback !== undefined) {
+      obj.readFeedback = uiStatusToJSON(message.readFeedback);
+    }
+    if (message.createUpdateDeleteFeedbackMy !== undefined) {
+      obj.createUpdateDeleteFeedbackMy = uiStatusToJSON(message.createUpdateDeleteFeedbackMy);
     }
     return obj;
   },
@@ -912,14 +964,17 @@ export const ProcessUiStatus = {
     message.downloadOutputs = object.downloadOutputs ?? 0;
     message.createPublishLink = object.createPublishLink ?? 0;
     message.createSnapshot = object.createSnapshot ?? 0;
-    message.deleteSnapshot = object.deleteSnapshot ?? 0;
+    message.updateDeleteSnapshot = object.updateDeleteSnapshot ?? 0;
+    message.updateDeleteSnapshotMy = object.updateDeleteSnapshotMy ?? 0;
+    message.updateSnapshotFinalize = object.updateSnapshotFinalize ?? 0;
     message.readViewerHistory = object.readViewerHistory ?? 0;
     message.createDeleteOutput = object.createDeleteOutput ?? 0;
-    message.readFeedback = object.readFeedback ?? 0;
-    message.createUpdateDeleteFeedback = object.createUpdateDeleteFeedback ?? 0;
     message.updateFeedbackStatus = object.updateFeedbackStatus ?? 0;
     message.updateFeedbackConfrimStatus = object.updateFeedbackConfrimStatus ?? 0;
     message.createRequiredFeedback = object.createRequiredFeedback ?? 0;
+    message.deleteFeedback = object.deleteFeedback ?? 0;
+    message.readFeedback = object.readFeedback ?? 0;
+    message.createUpdateDeleteFeedbackMy = object.createUpdateDeleteFeedbackMy ?? 0;
     return message;
   },
 };

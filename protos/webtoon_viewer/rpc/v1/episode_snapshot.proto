@@ -15,14 +15,6 @@ service EpisodeSnapshotService {
         };
     };
 
-    // 스냅샷 업데이트 (공정 마감)
-    rpc UpdateEpisodeSnapshotByStatus(UpdateEpisodeSnapshotByStatusRequest) returns (EpisodeSnapshot) {
-        option (google.api.http) = {
-            patch: "/v1/episode-snapshots/{episode_snapshot_id}/status"
-            body : "*"
-        };
-    };
-
     // 스냅샷 생성
     rpc CreateEpisodeSnapshot(CreateEpisodeSnapshotRequest) returns (EpisodeSnapshot) {
         option (google.api.http) = {
@@ -60,6 +52,30 @@ service EpisodeSnapshotService {
             body: "*"
         };
     }
+
+    // 스냅샷 완료여부 수정 
+    rpc UpdateEpisodeSnapshotStatus(UpdateEpisodeSnapshotStatusRequest) returns (EpisodeSnapshot) {
+        option (google.api.http) = {
+            patch: "/v1/episode-snapshots/{episode_snapshot_id}/status"
+            body : "*"
+        };
+    };
+
+    // 스냅샷 마감여부 수정
+    rpc UpdateEpisodeSnapshotFinalize(UpdateEpisodeSnapshotFinalizeRequest) returns (EpisodeSnapshot) {
+        option (google.api.http) = {
+            patch: "/v1/episode-snapshots/{episode_snapshot_id}/finalize"
+            body : "*"
+        };
+    };
+
+    // 스냅샷에 포함된 페이지 결과물의 삭제 가능 여부 반환
+    rpc GetEpisodeSnapshotPageProcessOutputDeletableInfos(GetEpisodeSnapshotPageProcessOutputDeletableInfosRequest) returns (GetEpisodeSnapshotPageProcessOutputDeletableInfosResponse) {
+        option (google.api.http) = {
+            get: "/v1/episode-snapshots/{episode_snapshot_id}/deletable-info"
+        };
+    }
+
 }
 
 message GetEpisodeSnapshotRequest {
@@ -67,13 +83,6 @@ message GetEpisodeSnapshotRequest {
     int64 episode_snapshot_id = 1;
     int64 episode_id = 2;
     int64 episode_process_id = 3;
-}
-
-message UpdateEpisodeSnapshotByStatusRequest {
-    // 회차 스냅샷 ID (파라미터)
-    int64 episode_snapshot_id = 1;
-    // 스냅샷 마감 상태  
-    Status status = 2;
 }
 
 message GetEpisodeSnapshotResponse {
@@ -105,7 +114,8 @@ message UpdateEpisodeSnapshotRequest {
 }
 
 message DeleteEpisodeSnapshotRequest {
-    int64 episode_snapshot_id  = 1;
+    int64 episode_snapshot_id = 1;
+    optional bool delete_include_ouputs = 2;
 }
 
 message GetEpisodeSnapshotOriginalInfosRequest {
@@ -129,4 +139,36 @@ message CreateEpisodeSnapshotSlicedOutputsRequest {
 message CreateEpisodeSnapshotSlicedOutputsResponse {
     UploadFile zip_file = 1;
     optional UploadFile thumbnail = 2;
+}
+
+message UpdateEpisodeSnapshotStatusRequest {
+    // 회차 스냅샷 ID (파라미터)
+    int64 episode_snapshot_id = 1;
+    // 스냅샷 상태  
+    Status status = 2;
+}
+
+message UpdateEpisodeSnapshotFinalizeRequest {
+    // 회차 스냅샷 ID (파라미터)
+    int64 episode_snapshot_id = 1;
+    // 스냅샷 마감 상태  
+    bool finalized = 2;
+}
+
+
+message GetEpisodeSnapshotPageProcessOutputDeletableInfosRequest {
+    int64 episode_snapshot_id = 1;
+}
+
+message GetEpisodeSnapshotPageProcessOutputDeletableInfosResponse {
+		repeated EpisodeSnapshotPageProcessOutputDeletableInfo infos = 1;
+}
+
+message EpisodeSnapshotPageProcessOutputDeletableInfo {
+    int32 rating = 1;
+    int32 version = 2;
+    int64 page_process_output_id = 3;
+    string filename = 4;
+    UploadFile compressed_upload_file = 5;
+    PageProcessOutputDeletableStatus status = 6;   
 }

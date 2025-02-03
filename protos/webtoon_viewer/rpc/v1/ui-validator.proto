@@ -78,14 +78,18 @@ message ProcessUiStatus {
     UiStatus download_outputs = 3;
     UiStatus create_publish_link = 4;
     UiStatus create_snapshot = 5;
-    UiStatus delete_snapshot = 6;
-    UiStatus read_viewer_history = 7;
-    UiStatus create_delete_output = 9;
-    UiStatus read_feedback = 10;
-    UiStatus create_update_delete_feedback = 11;
-    UiStatus update_feedback_status = 12;
+    UiStatus update_delete_snapshot = 6;
+    UiStatus update_delete_snapshot_my = 7;
+    UiStatus update_snapshot_finalize = 8; 
+    UiStatus read_viewer_history = 9;
+    UiStatus create_delete_output = 10;
+    UiStatus update_feedback_status = 11;
     // 피드백 승인 
-    UiStatus update_feedback_confrim_status = 13;
+    UiStatus update_feedback_confrim_status = 12;
     // 필수 피드백 생성
-    UiStatus create_required_feedback = 14;
+    UiStatus create_required_feedback = 13;
+    UiStatus delete_feedback = 14;
+    UiStatus read_feedback = 15;
+    UiStatus create_update_delete_feedback_my = 16;
+    
 }

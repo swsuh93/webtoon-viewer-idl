@@ -118,9 +118,9 @@ export interface ProjectDetail {
   projectProcesses: ProjectProcess[];
   /** 프로젝트 활동 요약 */
   projectActivitySummary?: ProjectActivitySummary | undefined;
-  createTime:
-    | Date
-    | undefined;
+  createTime: Date | undefined;
+  skipEpisodeCount: number;
+  applyStudioDefaultRole: boolean;
   /** me */
   me?:
     | ProjectUser
@@ -578,6 +578,10 @@ export interface PublishLinkImage {
 export interface PageProcessIdWithType {
   pageProcessId: number | undefined;
   createType: PageProcessOutputCreateType;
+  filename: string;
+  key: string;
+  height?: number | undefined;
+  width?: number | undefined;
 }
 
 export interface EpisodeSnapshot {
@@ -587,6 +591,9 @@ export interface EpisodeSnapshot {
   status: Status;
   cutCount?: number | undefined;
   code: string;
+  createUser: User | undefined;
+  completeUser?: UserAndTime | undefined;
+  finalizeUser?: UserAndTime | undefined;
   createTime: Date | undefined;
 }
 
@@ -614,6 +621,8 @@ export interface StudioSimple {
   thumbnailFile: UploadFile | undefined;
   owner?: StudioOwner | undefined;
   me?: StudioUser | undefined;
+  managerProjectDefaultRole?: Role | undefined;
+  memberProjectDefaultRole?: Role | undefined;
 }
 
 export interface Role {
@@ -705,17 +714,17 @@ export interface ReactionStatistic {
   reaction: string;
   count: number;
   containsMe?: boolean | undefined;
-  reactionUsers: ReactionUser[];
-}
-
-export interface ReactionUser {
-  user: User | undefined;
-  createTime: Date | undefined;
+  reactionUsers: UserAndTime[];
 }
 
 export interface Tag {
   id: number;
   name: string;
+}
+
+export interface UserAndTime {
+  user: User | undefined;
+  time: Date | undefined;
 }
 
 function createBaseUser(): User {
@@ -1239,6 +1248,8 @@ function createBaseProjectDetail(): ProjectDetail {
     projectProcesses: [],
     projectActivitySummary: undefined,
     createTime: undefined,
+    skipEpisodeCount: 0,
+    applyStudioDefaultRole: false,
     me: undefined,
     studio: undefined,
   };
@@ -1266,6 +1277,12 @@ export const ProjectDetail = {
     }
     if (message.createTime !== undefined) {
       Timestamp.encode(toTimestamp(message.createTime), writer.uint32(58).fork()).ldelim();
+    }
+    if (message.skipEpisodeCount !== 0) {
+      writer.uint32(64).int32(message.skipEpisodeCount);
+    }
+    if (message.applyStudioDefaultRole !== false) {
+      writer.uint32(72).bool(message.applyStudioDefaultRole);
     }
     if (message.me !== undefined) {
       ProjectUser.encode(message.me, writer.uint32(162).fork()).ldelim();
@@ -1332,6 +1349,20 @@ export const ProjectDetail = {
 
           message.createTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
           continue;
+        case 8:
+          if (tag !== 64) {
+            break;
+          }
+
+          message.skipEpisodeCount = reader.int32();
+          continue;
+        case 9:
+          if (tag !== 72) {
+            break;
+          }
+
+          message.applyStudioDefaultRole = reader.bool();
+          continue;
         case 20:
           if (tag !== 162) {
             break;
@@ -1368,6 +1399,10 @@ export const ProjectDetail = {
         ? ProjectActivitySummary.fromJSON(object.projectActivitySummary)
         : undefined,
       createTime: isSet(object.createTime) ? fromJsonTimestamp(object.createTime) : undefined,
+      skipEpisodeCount: isSet(object.skipEpisodeCount) ? globalThis.Number(object.skipEpisodeCount) : 0,
+      applyStudioDefaultRole: isSet(object.applyStudioDefaultRole)
+        ? globalThis.Boolean(object.applyStudioDefaultRole)
+        : false,
       me: isSet(object.me) ? ProjectUser.fromJSON(object.me) : undefined,
       studio: isSet(object.studio) ? StudioSimple.fromJSON(object.studio) : undefined,
     };
@@ -1396,6 +1431,12 @@ export const ProjectDetail = {
     if (message.createTime !== undefined) {
       obj.createTime = message.createTime.toISOString();
     }
+    if (message.skipEpisodeCount !== undefined) {
+      obj.skipEpisodeCount = Math.round(message.skipEpisodeCount);
+    }
+    if (message.applyStudioDefaultRole !== undefined) {
+      obj.applyStudioDefaultRole = message.applyStudioDefaultRole;
+    }
     if (message.me !== undefined) {
       obj.me = ProjectUser.toJSON(message.me);
     }
@@ -1422,6 +1463,8 @@ export const ProjectDetail = {
         ? ProjectActivitySummary.fromPartial(object.projectActivitySummary)
         : undefined;
     message.createTime = object.createTime ?? undefined;
+    message.skipEpisodeCount = object.skipEpisodeCount ?? 0;
+    message.applyStudioDefaultRole = object.applyStudioDefaultRole ?? false;
     message.me = (object.me !== undefined && object.me !== null) ? ProjectUser.fromPartial(object.me) : undefined;
     message.studio = (object.studio !== undefined && object.studio !== null)
       ? StudioSimple.fromPartial(object.studio)
@@ -6203,7 +6246,7 @@ export const PublishLinkImage = {
 };
 
 function createBasePageProcessIdWithType(): PageProcessIdWithType {
-  return { pageProcessId: undefined, createType: 0 };
+  return { pageProcessId: undefined, createType: 0, filename: "", key: "", height: undefined, width: undefined };
 }
 
 export const PageProcessIdWithType = {
@@ -6213,6 +6256,18 @@ export const PageProcessIdWithType = {
     }
     if (message.createType !== 0) {
       writer.uint32(16).int32(message.createType);
+    }
+    if (message.filename !== "") {
+      writer.uint32(26).string(message.filename);
+    }
+    if (message.key !== "") {
+      writer.uint32(34).string(message.key);
+    }
+    if (message.height !== undefined) {
+      writer.uint32(40).int32(message.height);
+    }
+    if (message.width !== undefined) {
+      writer.uint32(48).int32(message.width);
     }
     return writer;
   },
@@ -6238,6 +6293,34 @@ export const PageProcessIdWithType = {
 
           message.createType = reader.int32() as any;
           continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.filename = reader.string();
+          continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.key = reader.string();
+          continue;
+        case 5:
+          if (tag !== 40) {
+            break;
+          }
+
+          message.height = reader.int32();
+          continue;
+        case 6:
+          if (tag !== 48) {
+            break;
+          }
+
+          message.width = reader.int32();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -6251,6 +6334,10 @@ export const PageProcessIdWithType = {
     return {
       pageProcessId: isSet(object.pageProcessId) ? Number(object.pageProcessId) : undefined,
       createType: isSet(object.createType) ? pageProcessOutputCreateTypeFromJSON(object.createType) : 0,
+      filename: isSet(object.filename) ? globalThis.String(object.filename) : "",
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      height: isSet(object.height) ? globalThis.Number(object.height) : undefined,
+      width: isSet(object.width) ? globalThis.Number(object.width) : undefined,
     };
   },
 
@@ -6262,6 +6349,18 @@ export const PageProcessIdWithType = {
     if (message.createType !== undefined) {
       obj.createType = pageProcessOutputCreateTypeToJSON(message.createType);
     }
+    if (message.filename !== undefined) {
+      obj.filename = message.filename;
+    }
+    if (message.key !== undefined) {
+      obj.key = message.key;
+    }
+    if (message.height !== undefined) {
+      obj.height = Math.round(message.height);
+    }
+    if (message.width !== undefined) {
+      obj.width = Math.round(message.width);
+    }
     return obj;
   },
 
@@ -6272,12 +6371,27 @@ export const PageProcessIdWithType = {
     const message = createBasePageProcessIdWithType();
     message.pageProcessId = object.pageProcessId ?? undefined;
     message.createType = object.createType ?? 0;
+    message.filename = object.filename ?? "";
+    message.key = object.key ?? "";
+    message.height = object.height ?? undefined;
+    message.width = object.width ?? undefined;
     return message;
   },
 };
 
 function createBaseEpisodeSnapshot(): EpisodeSnapshot {
-  return { id: 0, title: "", description: undefined, status: 0, cutCount: undefined, code: "", createTime: undefined };
+  return {
+    id: 0,
+    title: "",
+    description: undefined,
+    status: 0,
+    cutCount: undefined,
+    code: "",
+    createUser: undefined,
+    completeUser: undefined,
+    finalizeUser: undefined,
+    createTime: undefined,
+  };
 }
 
 export const EpisodeSnapshot = {
@@ -6300,8 +6414,17 @@ export const EpisodeSnapshot = {
     if (message.code !== "") {
       writer.uint32(50).string(message.code);
     }
+    if (message.createUser !== undefined) {
+      User.encode(message.createUser, writer.uint32(58).fork()).ldelim();
+    }
+    if (message.completeUser !== undefined) {
+      UserAndTime.encode(message.completeUser, writer.uint32(66).fork()).ldelim();
+    }
+    if (message.finalizeUser !== undefined) {
+      UserAndTime.encode(message.finalizeUser, writer.uint32(74).fork()).ldelim();
+    }
     if (message.createTime !== undefined) {
-      Timestamp.encode(toTimestamp(message.createTime), writer.uint32(90).fork()).ldelim();
+      Timestamp.encode(toTimestamp(message.createTime), writer.uint32(82).fork()).ldelim();
     }
     return writer;
   },
@@ -6355,8 +6478,29 @@ export const EpisodeSnapshot = {
 
           message.code = reader.string();
           continue;
-        case 11:
-          if (tag !== 90) {
+        case 7:
+          if (tag !== 58) {
+            break;
+          }
+
+          message.createUser = User.decode(reader, reader.uint32());
+          continue;
+        case 8:
+          if (tag !== 66) {
+            break;
+          }
+
+          message.completeUser = UserAndTime.decode(reader, reader.uint32());
+          continue;
+        case 9:
+          if (tag !== 74) {
+            break;
+          }
+
+          message.finalizeUser = UserAndTime.decode(reader, reader.uint32());
+          continue;
+        case 10:
+          if (tag !== 82) {
             break;
           }
 
@@ -6379,6 +6523,9 @@ export const EpisodeSnapshot = {
       status: isSet(object.status) ? statusFromJSON(object.status) : 0,
       cutCount: isSet(object.cutCount) ? globalThis.Number(object.cutCount) : undefined,
       code: isSet(object.code) ? globalThis.String(object.code) : "",
+      createUser: isSet(object.createUser) ? User.fromJSON(object.createUser) : undefined,
+      completeUser: isSet(object.completeUser) ? UserAndTime.fromJSON(object.completeUser) : undefined,
+      finalizeUser: isSet(object.finalizeUser) ? UserAndTime.fromJSON(object.finalizeUser) : undefined,
       createTime: isSet(object.createTime) ? fromJsonTimestamp(object.createTime) : undefined,
     };
   },
@@ -6403,6 +6550,15 @@ export const EpisodeSnapshot = {
     if (message.code !== undefined) {
       obj.code = message.code;
     }
+    if (message.createUser !== undefined) {
+      obj.createUser = User.toJSON(message.createUser);
+    }
+    if (message.completeUser !== undefined) {
+      obj.completeUser = UserAndTime.toJSON(message.completeUser);
+    }
+    if (message.finalizeUser !== undefined) {
+      obj.finalizeUser = UserAndTime.toJSON(message.finalizeUser);
+    }
     if (message.createTime !== undefined) {
       obj.createTime = message.createTime.toISOString();
     }
@@ -6420,6 +6576,15 @@ export const EpisodeSnapshot = {
     message.status = object.status ?? 0;
     message.cutCount = object.cutCount ?? undefined;
     message.code = object.code ?? "";
+    message.createUser = (object.createUser !== undefined && object.createUser !== null)
+      ? User.fromPartial(object.createUser)
+      : undefined;
+    message.completeUser = (object.completeUser !== undefined && object.completeUser !== null)
+      ? UserAndTime.fromPartial(object.completeUser)
+      : undefined;
+    message.finalizeUser = (object.finalizeUser !== undefined && object.finalizeUser !== null)
+      ? UserAndTime.fromPartial(object.finalizeUser)
+      : undefined;
     message.createTime = object.createTime ?? undefined;
     return message;
   },
@@ -6701,7 +6866,16 @@ export const Studio = {
 };
 
 function createBaseStudioSimple(): StudioSimple {
-  return { id: 0, createTime: undefined, name: "", thumbnailFile: undefined, owner: undefined, me: undefined };
+  return {
+    id: 0,
+    createTime: undefined,
+    name: "",
+    thumbnailFile: undefined,
+    owner: undefined,
+    me: undefined,
+    managerProjectDefaultRole: undefined,
+    memberProjectDefaultRole: undefined,
+  };
 }
 
 export const StudioSimple = {
@@ -6723,6 +6897,12 @@ export const StudioSimple = {
     }
     if (message.me !== undefined) {
       StudioUser.encode(message.me, writer.uint32(50).fork()).ldelim();
+    }
+    if (message.managerProjectDefaultRole !== undefined) {
+      Role.encode(message.managerProjectDefaultRole, writer.uint32(58).fork()).ldelim();
+    }
+    if (message.memberProjectDefaultRole !== undefined) {
+      Role.encode(message.memberProjectDefaultRole, writer.uint32(66).fork()).ldelim();
     }
     return writer;
   },
@@ -6776,6 +6956,20 @@ export const StudioSimple = {
 
           message.me = StudioUser.decode(reader, reader.uint32());
           continue;
+        case 7:
+          if (tag !== 58) {
+            break;
+          }
+
+          message.managerProjectDefaultRole = Role.decode(reader, reader.uint32());
+          continue;
+        case 8:
+          if (tag !== 66) {
+            break;
+          }
+
+          message.memberProjectDefaultRole = Role.decode(reader, reader.uint32());
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -6793,6 +6987,12 @@ export const StudioSimple = {
       thumbnailFile: isSet(object.thumbnailFile) ? UploadFile.fromJSON(object.thumbnailFile) : undefined,
       owner: isSet(object.owner) ? StudioOwner.fromJSON(object.owner) : undefined,
       me: isSet(object.me) ? StudioUser.fromJSON(object.me) : undefined,
+      managerProjectDefaultRole: isSet(object.managerProjectDefaultRole)
+        ? Role.fromJSON(object.managerProjectDefaultRole)
+        : undefined,
+      memberProjectDefaultRole: isSet(object.memberProjectDefaultRole)
+        ? Role.fromJSON(object.memberProjectDefaultRole)
+        : undefined,
     };
   },
 
@@ -6816,6 +7016,12 @@ export const StudioSimple = {
     if (message.me !== undefined) {
       obj.me = StudioUser.toJSON(message.me);
     }
+    if (message.managerProjectDefaultRole !== undefined) {
+      obj.managerProjectDefaultRole = Role.toJSON(message.managerProjectDefaultRole);
+    }
+    if (message.memberProjectDefaultRole !== undefined) {
+      obj.memberProjectDefaultRole = Role.toJSON(message.memberProjectDefaultRole);
+    }
     return obj;
   },
 
@@ -6834,6 +7040,14 @@ export const StudioSimple = {
       ? StudioOwner.fromPartial(object.owner)
       : undefined;
     message.me = (object.me !== undefined && object.me !== null) ? StudioUser.fromPartial(object.me) : undefined;
+    message.managerProjectDefaultRole =
+      (object.managerProjectDefaultRole !== undefined && object.managerProjectDefaultRole !== null)
+        ? Role.fromPartial(object.managerProjectDefaultRole)
+        : undefined;
+    message.memberProjectDefaultRole =
+      (object.memberProjectDefaultRole !== undefined && object.memberProjectDefaultRole !== null)
+        ? Role.fromPartial(object.memberProjectDefaultRole)
+        : undefined;
     return message;
   },
 };
@@ -8145,7 +8359,7 @@ export const ReactionStatistic = {
       writer.uint32(24).bool(message.containsMe);
     }
     for (const v of message.reactionUsers) {
-      ReactionUser.encode(v!, writer.uint32(34).fork()).ldelim();
+      UserAndTime.encode(v!, writer.uint32(34).fork()).ldelim();
     }
     return writer;
   },
@@ -8183,7 +8397,7 @@ export const ReactionStatistic = {
             break;
           }
 
-          message.reactionUsers.push(ReactionUser.decode(reader, reader.uint32()));
+          message.reactionUsers.push(UserAndTime.decode(reader, reader.uint32()));
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -8200,7 +8414,7 @@ export const ReactionStatistic = {
       count: isSet(object.count) ? globalThis.Number(object.count) : 0,
       containsMe: isSet(object.containsMe) ? globalThis.Boolean(object.containsMe) : undefined,
       reactionUsers: globalThis.Array.isArray(object?.reactionUsers)
-        ? object.reactionUsers.map((e: any) => ReactionUser.fromJSON(e))
+        ? object.reactionUsers.map((e: any) => UserAndTime.fromJSON(e))
         : [],
     };
   },
@@ -8217,7 +8431,7 @@ export const ReactionStatistic = {
       obj.containsMe = message.containsMe;
     }
     if (message.reactionUsers?.length) {
-      obj.reactionUsers = message.reactionUsers.map((e) => ReactionUser.toJSON(e));
+      obj.reactionUsers = message.reactionUsers.map((e) => UserAndTime.toJSON(e));
     }
     return obj;
   },
@@ -8230,81 +8444,7 @@ export const ReactionStatistic = {
     message.reaction = object.reaction ?? "";
     message.count = object.count ?? 0;
     message.containsMe = object.containsMe ?? undefined;
-    message.reactionUsers = object.reactionUsers?.map((e) => ReactionUser.fromPartial(e)) || [];
-    return message;
-  },
-};
-
-function createBaseReactionUser(): ReactionUser {
-  return { user: undefined, createTime: undefined };
-}
-
-export const ReactionUser = {
-  encode(message: ReactionUser, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.user !== undefined) {
-      User.encode(message.user, writer.uint32(10).fork()).ldelim();
-    }
-    if (message.createTime !== undefined) {
-      Timestamp.encode(toTimestamp(message.createTime), writer.uint32(18).fork()).ldelim();
-    }
-    return writer;
-  },
-
-  decode(input: _m0.Reader | Uint8Array, length?: number): ReactionUser {
-    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseReactionUser();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1:
-          if (tag !== 10) {
-            break;
-          }
-
-          message.user = User.decode(reader, reader.uint32());
-          continue;
-        case 2:
-          if (tag !== 18) {
-            break;
-          }
-
-          message.createTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
-          continue;
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skipType(tag & 7);
-    }
-    return message;
-  },
-
-  fromJSON(object: any): ReactionUser {
-    return {
-      user: isSet(object.user) ? User.fromJSON(object.user) : undefined,
-      createTime: isSet(object.createTime) ? fromJsonTimestamp(object.createTime) : undefined,
-    };
-  },
-
-  toJSON(message: ReactionUser): unknown {
-    const obj: any = {};
-    if (message.user !== undefined) {
-      obj.user = User.toJSON(message.user);
-    }
-    if (message.createTime !== undefined) {
-      obj.createTime = message.createTime.toISOString();
-    }
-    return obj;
-  },
-
-  create<I extends Exact<DeepPartial<ReactionUser>, I>>(base?: I): ReactionUser {
-    return ReactionUser.fromPartial(base ?? ({} as any));
-  },
-  fromPartial<I extends Exact<DeepPartial<ReactionUser>, I>>(object: I): ReactionUser {
-    const message = createBaseReactionUser();
-    message.user = (object.user !== undefined && object.user !== null) ? User.fromPartial(object.user) : undefined;
-    message.createTime = object.createTime ?? undefined;
+    message.reactionUsers = object.reactionUsers?.map((e) => UserAndTime.fromPartial(e)) || [];
     return message;
   },
 };
@@ -8379,6 +8519,80 @@ export const Tag = {
     const message = createBaseTag();
     message.id = object.id ?? 0;
     message.name = object.name ?? "";
+    return message;
+  },
+};
+
+function createBaseUserAndTime(): UserAndTime {
+  return { user: undefined, time: undefined };
+}
+
+export const UserAndTime = {
+  encode(message: UserAndTime, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.user !== undefined) {
+      User.encode(message.user, writer.uint32(10).fork()).ldelim();
+    }
+    if (message.time !== undefined) {
+      Timestamp.encode(toTimestamp(message.time), writer.uint32(18).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): UserAndTime {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseUserAndTime();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.user = User.decode(reader, reader.uint32());
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.time = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): UserAndTime {
+    return {
+      user: isSet(object.user) ? User.fromJSON(object.user) : undefined,
+      time: isSet(object.time) ? fromJsonTimestamp(object.time) : undefined,
+    };
+  },
+
+  toJSON(message: UserAndTime): unknown {
+    const obj: any = {};
+    if (message.user !== undefined) {
+      obj.user = User.toJSON(message.user);
+    }
+    if (message.time !== undefined) {
+      obj.time = message.time.toISOString();
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<UserAndTime>, I>>(base?: I): UserAndTime {
+    return UserAndTime.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<UserAndTime>, I>>(object: I): UserAndTime {
+    const message = createBaseUserAndTime();
+    message.user = (object.user !== undefined && object.user !== null) ? User.fromPartial(object.user) : undefined;
+    message.time = object.time ?? undefined;
     return message;
   },
 };
