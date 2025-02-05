@@ -70,6 +70,20 @@ export interface GetUserByEmailRequest {
   email: string;
 }
 
+export interface GetResetPasswordRequest {
+  token: string;
+}
+
+export interface GetResetPasswordResponse {
+  email: string;
+  nickname: string;
+}
+
+export interface UpdateUserPasswordByResetPasswordRequest {
+  token: string;
+  newPassword: string;
+}
+
 function createBaseCreateUserRequest(): CreateUserRequest {
   return { email: "", password: "", nickname: "" };
 }
@@ -776,6 +790,215 @@ export const GetUserByEmailRequest = {
   },
 };
 
+function createBaseGetResetPasswordRequest(): GetResetPasswordRequest {
+  return { token: "" };
+}
+
+export const GetResetPasswordRequest = {
+  encode(message: GetResetPasswordRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.token !== "") {
+      writer.uint32(10).string(message.token);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): GetResetPasswordRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseGetResetPasswordRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.token = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): GetResetPasswordRequest {
+    return { token: isSet(object.token) ? globalThis.String(object.token) : "" };
+  },
+
+  toJSON(message: GetResetPasswordRequest): unknown {
+    const obj: any = {};
+    if (message.token !== undefined) {
+      obj.token = message.token;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<GetResetPasswordRequest>, I>>(base?: I): GetResetPasswordRequest {
+    return GetResetPasswordRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<GetResetPasswordRequest>, I>>(object: I): GetResetPasswordRequest {
+    const message = createBaseGetResetPasswordRequest();
+    message.token = object.token ?? "";
+    return message;
+  },
+};
+
+function createBaseGetResetPasswordResponse(): GetResetPasswordResponse {
+  return { email: "", nickname: "" };
+}
+
+export const GetResetPasswordResponse = {
+  encode(message: GetResetPasswordResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.email !== "") {
+      writer.uint32(10).string(message.email);
+    }
+    if (message.nickname !== "") {
+      writer.uint32(18).string(message.nickname);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): GetResetPasswordResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseGetResetPasswordResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.email = reader.string();
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.nickname = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): GetResetPasswordResponse {
+    return {
+      email: isSet(object.email) ? globalThis.String(object.email) : "",
+      nickname: isSet(object.nickname) ? globalThis.String(object.nickname) : "",
+    };
+  },
+
+  toJSON(message: GetResetPasswordResponse): unknown {
+    const obj: any = {};
+    if (message.email !== undefined) {
+      obj.email = message.email;
+    }
+    if (message.nickname !== undefined) {
+      obj.nickname = message.nickname;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<GetResetPasswordResponse>, I>>(base?: I): GetResetPasswordResponse {
+    return GetResetPasswordResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<GetResetPasswordResponse>, I>>(object: I): GetResetPasswordResponse {
+    const message = createBaseGetResetPasswordResponse();
+    message.email = object.email ?? "";
+    message.nickname = object.nickname ?? "";
+    return message;
+  },
+};
+
+function createBaseUpdateUserPasswordByResetPasswordRequest(): UpdateUserPasswordByResetPasswordRequest {
+  return { token: "", newPassword: "" };
+}
+
+export const UpdateUserPasswordByResetPasswordRequest = {
+  encode(message: UpdateUserPasswordByResetPasswordRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.token !== "") {
+      writer.uint32(10).string(message.token);
+    }
+    if (message.newPassword !== "") {
+      writer.uint32(18).string(message.newPassword);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): UpdateUserPasswordByResetPasswordRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseUpdateUserPasswordByResetPasswordRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.token = reader.string();
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.newPassword = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): UpdateUserPasswordByResetPasswordRequest {
+    return {
+      token: isSet(object.token) ? globalThis.String(object.token) : "",
+      newPassword: isSet(object.newPassword) ? globalThis.String(object.newPassword) : "",
+    };
+  },
+
+  toJSON(message: UpdateUserPasswordByResetPasswordRequest): unknown {
+    const obj: any = {};
+    if (message.token !== undefined) {
+      obj.token = message.token;
+    }
+    if (message.newPassword !== undefined) {
+      obj.newPassword = message.newPassword;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<UpdateUserPasswordByResetPasswordRequest>, I>>(
+    base?: I,
+  ): UpdateUserPasswordByResetPasswordRequest {
+    return UpdateUserPasswordByResetPasswordRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<UpdateUserPasswordByResetPasswordRequest>, I>>(
+    object: I,
+  ): UpdateUserPasswordByResetPasswordRequest {
+    const message = createBaseUpdateUserPasswordByResetPasswordRequest();
+    message.token = object.token ?? "";
+    message.newPassword = object.newPassword ?? "";
+    return message;
+  },
+};
+
 export interface UserService {
   CreateUser(request: CreateUserRequest): Promise<User>;
   UpdateUser(request: UpdateUserRequest): Promise<User>;
@@ -786,6 +1009,9 @@ export interface UserService {
   RefreshAccessToken(request: RefreshAccessTokenRequest): Promise<RefreshAccessTokenResponse>;
   UpdateUserSetting(request: UpdateUserSettingRequest): Promise<User>;
   GetUserByEmail(request: GetUserByEmailRequest): Promise<User>;
+  RequestResetPassword(request: GetUserByEmailRequest): Promise<Empty>;
+  GetResetPassword(request: GetResetPasswordRequest): Promise<GetResetPasswordResponse>;
+  UpdateUserPasswordByResetPassword(request: UpdateUserPasswordByResetPasswordRequest): Promise<Empty>;
 }
 
 export const UserServiceServiceName = "webtoon_viewer.rpc.v1.UserService";
@@ -804,6 +1030,9 @@ export class UserServiceClientImpl implements UserService {
     this.RefreshAccessToken = this.RefreshAccessToken.bind(this);
     this.UpdateUserSetting = this.UpdateUserSetting.bind(this);
     this.GetUserByEmail = this.GetUserByEmail.bind(this);
+    this.RequestResetPassword = this.RequestResetPassword.bind(this);
+    this.GetResetPassword = this.GetResetPassword.bind(this);
+    this.UpdateUserPasswordByResetPassword = this.UpdateUserPasswordByResetPassword.bind(this);
   }
   CreateUser(request: CreateUserRequest): Promise<User> {
     const data = CreateUserRequest.encode(request).finish();
@@ -857,6 +1086,24 @@ export class UserServiceClientImpl implements UserService {
     const data = GetUserByEmailRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "GetUserByEmail", data);
     return promise.then((data) => User.decode(_m0.Reader.create(data)));
+  }
+
+  RequestResetPassword(request: GetUserByEmailRequest): Promise<Empty> {
+    const data = GetUserByEmailRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "RequestResetPassword", data);
+    return promise.then((data) => Empty.decode(_m0.Reader.create(data)));
+  }
+
+  GetResetPassword(request: GetResetPasswordRequest): Promise<GetResetPasswordResponse> {
+    const data = GetResetPasswordRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "GetResetPassword", data);
+    return promise.then((data) => GetResetPasswordResponse.decode(_m0.Reader.create(data)));
+  }
+
+  UpdateUserPasswordByResetPassword(request: UpdateUserPasswordByResetPasswordRequest): Promise<Empty> {
+    const data = UpdateUserPasswordByResetPasswordRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "UpdateUserPasswordByResetPassword", data);
+    return promise.then((data) => Empty.decode(_m0.Reader.create(data)));
   }
 }
 
