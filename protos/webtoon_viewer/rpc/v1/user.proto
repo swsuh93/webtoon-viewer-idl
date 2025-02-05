@@ -71,6 +71,7 @@ service UserService {
     rpc RequestResetPassword(GetUserByEmailRequest) returns (google.protobuf.Empty) {
         option (google.api.http) = {
             post: "/v1/users/reset-password"
+            body: "*"
         };
     }
 
@@ -83,6 +84,7 @@ service UserService {
     rpc UpdateUserPasswordByResetPassword(UpdateUserPasswordByResetPasswordRequest) returns (google.protobuf.Empty) {
         option (google.api.http) = {
             patch: "/v1/users/reset-password"
+            body: "*"
         };
     }
 }
