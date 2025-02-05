@@ -67,6 +67,26 @@ service UserService {
             get: "/v1/users/email"
         };
     }
+
+    rpc RequestResetPassword(GetUserByEmailRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            post: "/v1/users/reset-password"
+            body: "*"
+        };
+    }
+
+    rpc GetResetPassword(GetResetPasswordRequest) returns (GetResetPasswordResponse) {
+        option (google.api.http) = {
+            get: "/v1/users/reset-password"
+        };
+    }
+
+    rpc UpdateUserPasswordByResetPassword(UpdateUserPasswordByResetPasswordRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            patch: "/v1/users/reset-password"
+            body: "*"
+        };
+    }
 }
 
 message CreateUserRequest {
@@ -126,4 +146,18 @@ message UpdateUserSettingRequest {
 
 message GetUserByEmailRequest {
     string email = 1;
+}
+
+message GetResetPasswordRequest {
+    string token = 1;
+}
+
+message GetResetPasswordResponse {
+    string email = 1;
+    string nickname = 2;
+}
+
+message UpdateUserPasswordByResetPasswordRequest {
+    string token = 1;
+    string new_password = 2;
 }
