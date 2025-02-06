@@ -3181,7 +3181,7 @@ export interface ProjectService {
   UpdateEpisodeProcessActiveBatch(
     request: UpdateEpisodeProcessActiveBatchRequest,
   ): Promise<UpdateEpisodeProcessActiveBatchResponse>;
-  GetProjectUserCheck(request: GetProjectUserCheckRequest): Promise<Empty>;
+  ProjectUserCheck(request: GetProjectUserCheckRequest): Promise<Empty>;
 }
 
 export const ProjectServiceServiceName = "webtoon_viewer.rpc.v1.ProjectService";
@@ -3211,7 +3211,7 @@ export class ProjectServiceClientImpl implements ProjectService {
     this.DeleteEpisodeProcess = this.DeleteEpisodeProcess.bind(this);
     this.UpdateEpisodeProcessActive = this.UpdateEpisodeProcessActive.bind(this);
     this.UpdateEpisodeProcessActiveBatch = this.UpdateEpisodeProcessActiveBatch.bind(this);
-    this.GetProjectUserCheck = this.GetProjectUserCheck.bind(this);
+    this.ProjectUserCheck = this.ProjectUserCheck.bind(this);
   }
   GetProject(request: GetProjectRequest): Promise<ProjectDetail> {
     const data = GetProjectRequest.encode(request).finish();
@@ -3335,9 +3335,9 @@ export class ProjectServiceClientImpl implements ProjectService {
     return promise.then((data) => UpdateEpisodeProcessActiveBatchResponse.decode(_m0.Reader.create(data)));
   }
 
-  GetProjectUserCheck(request: GetProjectUserCheckRequest): Promise<Empty> {
+  ProjectUserCheck(request: GetProjectUserCheckRequest): Promise<Empty> {
     const data = GetProjectUserCheckRequest.encode(request).finish();
-    const promise = this.rpc.request(this.service, "GetProjectUserCheck", data);
+    const promise = this.rpc.request(this.service, "ProjectUserCheck", data);
     return promise.then((data) => Empty.decode(_m0.Reader.create(data)));
   }
 }

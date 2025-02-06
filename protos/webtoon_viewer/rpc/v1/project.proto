@@ -159,9 +159,10 @@ service ProjectService {
         };
     };
 
-    rpc GetProjectUserCheck(GetProjectUserCheckRequest) returns (google.protobuf.Empty) {
+    rpc ProjectUserCheck(GetProjectUserCheckRequest) returns (google.protobuf.Empty) {
         option (google.api.http) = {
-            get: "/v1/projects/{project_id}/users/check"
+            post: "/v1/projects/{project_id}/users/check"
+            body: "*"
         };
     };
 }
