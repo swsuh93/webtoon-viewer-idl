@@ -92,6 +92,9 @@ export interface ListStudioProjectInviteMembersRequest {
   /** 파라미터 */
   studioId: number;
   projectId: number;
+  keyword?:
+    | string
+    | undefined;
   /** 리스트 호출시 시작 인덱스 (파라미터) */
   skip: number;
   /** 한번에 요청하는 최대 개수 (파라미터) */
@@ -1032,7 +1035,7 @@ export const ListStudioUserProjectsResponse = {
 };
 
 function createBaseListStudioProjectInviteMembersRequest(): ListStudioProjectInviteMembersRequest {
-  return { studioId: 0, projectId: 0, skip: 0, limit: 0 };
+  return { studioId: 0, projectId: 0, keyword: undefined, skip: 0, limit: 0 };
 }
 
 export const ListStudioProjectInviteMembersRequest = {
@@ -1042,6 +1045,9 @@ export const ListStudioProjectInviteMembersRequest = {
     }
     if (message.projectId !== 0) {
       writer.uint32(16).int64(message.projectId);
+    }
+    if (message.keyword !== undefined) {
+      writer.uint32(26).string(message.keyword);
     }
     if (message.skip !== 0) {
       writer.uint32(88).int32(message.skip);
@@ -1073,6 +1079,13 @@ export const ListStudioProjectInviteMembersRequest = {
 
           message.projectId = longToNumber(reader.int64() as Long);
           continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.keyword = reader.string();
+          continue;
         case 11:
           if (tag !== 88) {
             break;
@@ -1100,6 +1113,7 @@ export const ListStudioProjectInviteMembersRequest = {
     return {
       studioId: isSet(object.studioId) ? globalThis.Number(object.studioId) : 0,
       projectId: isSet(object.projectId) ? globalThis.Number(object.projectId) : 0,
+      keyword: isSet(object.keyword) ? globalThis.String(object.keyword) : undefined,
       skip: isSet(object.skip) ? globalThis.Number(object.skip) : 0,
       limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
     };
@@ -1112,6 +1126,9 @@ export const ListStudioProjectInviteMembersRequest = {
     }
     if (message.projectId !== undefined) {
       obj.projectId = Math.round(message.projectId);
+    }
+    if (message.keyword !== undefined) {
+      obj.keyword = message.keyword;
     }
     if (message.skip !== undefined) {
       obj.skip = Math.round(message.skip);
@@ -1133,6 +1150,7 @@ export const ListStudioProjectInviteMembersRequest = {
     const message = createBaseListStudioProjectInviteMembersRequest();
     message.studioId = object.studioId ?? 0;
     message.projectId = object.projectId ?? 0;
+    message.keyword = object.keyword ?? undefined;
     message.skip = object.skip ?? 0;
     message.limit = object.limit ?? 0;
     return message;
