@@ -295,6 +295,11 @@ export interface UpdateEpisodeProcessActiveBatchResponse {
   totalCount: number;
 }
 
+export interface GetProjectUserCheckRequest {
+  projectId: number;
+  email: string;
+}
+
 function createBaseGetProjectRequest(): GetProjectRequest {
   return { projectId: 0 };
 }
@@ -3061,6 +3066,80 @@ export const UpdateEpisodeProcessActiveBatchResponse = {
   },
 };
 
+function createBaseGetProjectUserCheckRequest(): GetProjectUserCheckRequest {
+  return { projectId: 0, email: "" };
+}
+
+export const GetProjectUserCheckRequest = {
+  encode(message: GetProjectUserCheckRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.projectId !== 0) {
+      writer.uint32(8).int64(message.projectId);
+    }
+    if (message.email !== "") {
+      writer.uint32(18).string(message.email);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): GetProjectUserCheckRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseGetProjectUserCheckRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.projectId = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.email = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): GetProjectUserCheckRequest {
+    return {
+      projectId: isSet(object.projectId) ? globalThis.Number(object.projectId) : 0,
+      email: isSet(object.email) ? globalThis.String(object.email) : "",
+    };
+  },
+
+  toJSON(message: GetProjectUserCheckRequest): unknown {
+    const obj: any = {};
+    if (message.projectId !== undefined) {
+      obj.projectId = Math.round(message.projectId);
+    }
+    if (message.email !== undefined) {
+      obj.email = message.email;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<GetProjectUserCheckRequest>, I>>(base?: I): GetProjectUserCheckRequest {
+    return GetProjectUserCheckRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<GetProjectUserCheckRequest>, I>>(object: I): GetProjectUserCheckRequest {
+    const message = createBaseGetProjectUserCheckRequest();
+    message.projectId = object.projectId ?? 0;
+    message.email = object.email ?? "";
+    return message;
+  },
+};
+
 export interface ProjectService {
   /** 프로젝트 상세 정보 조회 */
   GetProject(request: GetProjectRequest): Promise<ProjectDetail>;
@@ -3102,6 +3181,7 @@ export interface ProjectService {
   UpdateEpisodeProcessActiveBatch(
     request: UpdateEpisodeProcessActiveBatchRequest,
   ): Promise<UpdateEpisodeProcessActiveBatchResponse>;
+  GetProjectUserCheck(request: GetProjectUserCheckRequest): Promise<Empty>;
 }
 
 export const ProjectServiceServiceName = "webtoon_viewer.rpc.v1.ProjectService";
@@ -3131,6 +3211,7 @@ export class ProjectServiceClientImpl implements ProjectService {
     this.DeleteEpisodeProcess = this.DeleteEpisodeProcess.bind(this);
     this.UpdateEpisodeProcessActive = this.UpdateEpisodeProcessActive.bind(this);
     this.UpdateEpisodeProcessActiveBatch = this.UpdateEpisodeProcessActiveBatch.bind(this);
+    this.GetProjectUserCheck = this.GetProjectUserCheck.bind(this);
   }
   GetProject(request: GetProjectRequest): Promise<ProjectDetail> {
     const data = GetProjectRequest.encode(request).finish();
@@ -3252,6 +3333,12 @@ export class ProjectServiceClientImpl implements ProjectService {
     const data = UpdateEpisodeProcessActiveBatchRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "UpdateEpisodeProcessActiveBatch", data);
     return promise.then((data) => UpdateEpisodeProcessActiveBatchResponse.decode(_m0.Reader.create(data)));
+  }
+
+  GetProjectUserCheck(request: GetProjectUserCheckRequest): Promise<Empty> {
+    const data = GetProjectUserCheckRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "GetProjectUserCheck", data);
+    return promise.then((data) => Empty.decode(_m0.Reader.create(data)));
   }
 }
 

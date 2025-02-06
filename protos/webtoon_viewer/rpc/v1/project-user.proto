@@ -42,6 +42,12 @@ service ProjectUserService {
         };
     };
 
+    rpc BatchUpdateProjectUser(BatchUpdateProjectUserRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            patch: "/v1/project-users"
+            body: "*"
+        };
+    };
 }
 
 message GetProjectUserRequest {
@@ -92,3 +98,8 @@ message UpdateProjectProcessUserRequest {
     optional int64 role_id = 3;
 }
 
+message BatchUpdateProjectUserRequest {
+    optional int64 project_role_id = 1;
+    repeated int64 project_user_ids = 2;
+    repeated ProjectProcessRole project_process_roles = 3;
+}

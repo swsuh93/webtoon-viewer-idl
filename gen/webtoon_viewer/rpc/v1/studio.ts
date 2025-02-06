@@ -88,6 +88,16 @@ export interface ListStudioUserProjectsResponse {
   projects: Project[];
 }
 
+export interface ListStudioProjectInviteMembersRequest {
+  /** 파라미터 */
+  studioId: number;
+  projectId: number;
+  /** 리스트 호출시 시작 인덱스 (파라미터) */
+  skip: number;
+  /** 한번에 요청하는 최대 개수 (파라미터) */
+  limit: number;
+}
+
 function createBaseGetStudioRequest(): GetStudioRequest {
   return { studioId: 0 };
 }
@@ -1021,6 +1031,114 @@ export const ListStudioUserProjectsResponse = {
   },
 };
 
+function createBaseListStudioProjectInviteMembersRequest(): ListStudioProjectInviteMembersRequest {
+  return { studioId: 0, projectId: 0, skip: 0, limit: 0 };
+}
+
+export const ListStudioProjectInviteMembersRequest = {
+  encode(message: ListStudioProjectInviteMembersRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.studioId !== 0) {
+      writer.uint32(8).int64(message.studioId);
+    }
+    if (message.projectId !== 0) {
+      writer.uint32(16).int64(message.projectId);
+    }
+    if (message.skip !== 0) {
+      writer.uint32(88).int32(message.skip);
+    }
+    if (message.limit !== 0) {
+      writer.uint32(96).int32(message.limit);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): ListStudioProjectInviteMembersRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseListStudioProjectInviteMembersRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.studioId = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.projectId = longToNumber(reader.int64() as Long);
+          continue;
+        case 11:
+          if (tag !== 88) {
+            break;
+          }
+
+          message.skip = reader.int32();
+          continue;
+        case 12:
+          if (tag !== 96) {
+            break;
+          }
+
+          message.limit = reader.int32();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ListStudioProjectInviteMembersRequest {
+    return {
+      studioId: isSet(object.studioId) ? globalThis.Number(object.studioId) : 0,
+      projectId: isSet(object.projectId) ? globalThis.Number(object.projectId) : 0,
+      skip: isSet(object.skip) ? globalThis.Number(object.skip) : 0,
+      limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
+    };
+  },
+
+  toJSON(message: ListStudioProjectInviteMembersRequest): unknown {
+    const obj: any = {};
+    if (message.studioId !== undefined) {
+      obj.studioId = Math.round(message.studioId);
+    }
+    if (message.projectId !== undefined) {
+      obj.projectId = Math.round(message.projectId);
+    }
+    if (message.skip !== undefined) {
+      obj.skip = Math.round(message.skip);
+    }
+    if (message.limit !== undefined) {
+      obj.limit = Math.round(message.limit);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ListStudioProjectInviteMembersRequest>, I>>(
+    base?: I,
+  ): ListStudioProjectInviteMembersRequest {
+    return ListStudioProjectInviteMembersRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ListStudioProjectInviteMembersRequest>, I>>(
+    object: I,
+  ): ListStudioProjectInviteMembersRequest {
+    const message = createBaseListStudioProjectInviteMembersRequest();
+    message.studioId = object.studioId ?? 0;
+    message.projectId = object.projectId ?? 0;
+    message.skip = object.skip ?? 0;
+    message.limit = object.limit ?? 0;
+    return message;
+  },
+};
+
 export interface StudioService {
   GetStudio(request: GetStudioRequest): Promise<Studio>;
   ListStudios(request: ListStudiosRequest): Promise<ListStudiosResponse>;
@@ -1030,6 +1148,7 @@ export interface StudioService {
   /** 구성원 리스트 조회 */
   ListStudioUsers(request: ListStudioUsersRequest): Promise<ListStudioUsersResponse>;
   ListStudioUserProjects(request: ListStudioUserProjectsRequest): Promise<ListStudioUserProjectsResponse>;
+  ListStudioProjectInviteMembers(request: ListStudioProjectInviteMembersRequest): Promise<ListStudioUsersResponse>;
 }
 
 export const StudioServiceServiceName = "webtoon_viewer.rpc.v1.StudioService";
@@ -1046,6 +1165,7 @@ export class StudioServiceClientImpl implements StudioService {
     this.DeleteStudio = this.DeleteStudio.bind(this);
     this.ListStudioUsers = this.ListStudioUsers.bind(this);
     this.ListStudioUserProjects = this.ListStudioUserProjects.bind(this);
+    this.ListStudioProjectInviteMembers = this.ListStudioProjectInviteMembers.bind(this);
   }
   GetStudio(request: GetStudioRequest): Promise<Studio> {
     const data = GetStudioRequest.encode(request).finish();
@@ -1087,6 +1207,12 @@ export class StudioServiceClientImpl implements StudioService {
     const data = ListStudioUserProjectsRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "ListStudioUserProjects", data);
     return promise.then((data) => ListStudioUserProjectsResponse.decode(_m0.Reader.create(data)));
+  }
+
+  ListStudioProjectInviteMembers(request: ListStudioProjectInviteMembersRequest): Promise<ListStudioUsersResponse> {
+    const data = ListStudioProjectInviteMembersRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "ListStudioProjectInviteMembers", data);
+    return promise.then((data) => ListStudioUsersResponse.decode(_m0.Reader.create(data)));
   }
 }
 
