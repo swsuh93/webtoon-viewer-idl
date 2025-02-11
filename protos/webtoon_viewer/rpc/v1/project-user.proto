@@ -99,7 +99,8 @@ message UpdateProjectProcessUserRequest {
 }
 
 message BatchUpdateProjectUserRequest {
-    optional int64 project_role_id = 1;
-    repeated int64 project_user_ids = 2;
-    repeated ProjectProcessRole project_process_roles = 3;
+    int64 project_id = 1;
+    optional int64 project_role_id = 2;
+    repeated int64 project_user_ids = 3;
+    repeated ProjectProcessRole project_process_roles = 4;
 }
