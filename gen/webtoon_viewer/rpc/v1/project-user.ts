@@ -63,6 +63,11 @@ export interface BatchUpdateProjectUserRequest {
   projectProcessRoles: ProjectProcessRole[];
 }
 
+export interface BatchDeleteProjectUserRequest {
+  projectId: number;
+  projectUserIds: number[];
+}
+
 function createBaseGetProjectUserRequest(): GetProjectUserRequest {
   return { projectUserId: 0 };
 }
@@ -811,6 +816,96 @@ export const BatchUpdateProjectUserRequest = {
   },
 };
 
+function createBaseBatchDeleteProjectUserRequest(): BatchDeleteProjectUserRequest {
+  return { projectId: 0, projectUserIds: [] };
+}
+
+export const BatchDeleteProjectUserRequest = {
+  encode(message: BatchDeleteProjectUserRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.projectId !== 0) {
+      writer.uint32(8).int64(message.projectId);
+    }
+    writer.uint32(18).fork();
+    for (const v of message.projectUserIds) {
+      writer.int64(v);
+    }
+    writer.ldelim();
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): BatchDeleteProjectUserRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseBatchDeleteProjectUserRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.projectId = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag === 16) {
+            message.projectUserIds.push(longToNumber(reader.int64() as Long));
+
+            continue;
+          }
+
+          if (tag === 18) {
+            const end2 = reader.uint32() + reader.pos;
+            while (reader.pos < end2) {
+              message.projectUserIds.push(longToNumber(reader.int64() as Long));
+            }
+
+            continue;
+          }
+
+          break;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): BatchDeleteProjectUserRequest {
+    return {
+      projectId: isSet(object.projectId) ? globalThis.Number(object.projectId) : 0,
+      projectUserIds: globalThis.Array.isArray(object?.projectUserIds)
+        ? object.projectUserIds.map((e: any) => globalThis.Number(e))
+        : [],
+    };
+  },
+
+  toJSON(message: BatchDeleteProjectUserRequest): unknown {
+    const obj: any = {};
+    if (message.projectId !== undefined) {
+      obj.projectId = Math.round(message.projectId);
+    }
+    if (message.projectUserIds?.length) {
+      obj.projectUserIds = message.projectUserIds.map((e) => Math.round(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<BatchDeleteProjectUserRequest>, I>>(base?: I): BatchDeleteProjectUserRequest {
+    return BatchDeleteProjectUserRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<BatchDeleteProjectUserRequest>, I>>(
+    object: I,
+  ): BatchDeleteProjectUserRequest {
+    const message = createBaseBatchDeleteProjectUserRequest();
+    message.projectId = object.projectId ?? 0;
+    message.projectUserIds = object.projectUserIds?.map((e) => e) || [];
+    return message;
+  },
+};
+
 export interface ProjectUserService {
   GetProjectUser(request: GetProjectUserRequest): Promise<ProjectUser>;
   CreateProjectUser(request: CreateProjectUserRequest): Promise<CreateProjectUserResponse>;
@@ -818,6 +913,7 @@ export interface ProjectUserService {
   UpdateProjectProcessUser(request: UpdateProjectProcessUserRequest): Promise<ProjectUser>;
   DeleteProjectUser(request: DeleteProjectUserRequest): Promise<Empty>;
   BatchUpdateProjectUser(request: BatchUpdateProjectUserRequest): Promise<Empty>;
+  BatchDeleteProjectUser(request: BatchDeleteProjectUserRequest): Promise<Empty>;
 }
 
 export const ProjectUserServiceServiceName = "webtoon_viewer.rpc.v1.ProjectUserService";
@@ -833,6 +929,7 @@ export class ProjectUserServiceClientImpl implements ProjectUserService {
     this.UpdateProjectProcessUser = this.UpdateProjectProcessUser.bind(this);
     this.DeleteProjectUser = this.DeleteProjectUser.bind(this);
     this.BatchUpdateProjectUser = this.BatchUpdateProjectUser.bind(this);
+    this.BatchDeleteProjectUser = this.BatchDeleteProjectUser.bind(this);
   }
   GetProjectUser(request: GetProjectUserRequest): Promise<ProjectUser> {
     const data = GetProjectUserRequest.encode(request).finish();
@@ -867,6 +964,12 @@ export class ProjectUserServiceClientImpl implements ProjectUserService {
   BatchUpdateProjectUser(request: BatchUpdateProjectUserRequest): Promise<Empty> {
     const data = BatchUpdateProjectUserRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "BatchUpdateProjectUser", data);
+    return promise.then((data) => Empty.decode(_m0.Reader.create(data)));
+  }
+
+  BatchDeleteProjectUser(request: BatchDeleteProjectUserRequest): Promise<Empty> {
+    const data = BatchDeleteProjectUserRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "BatchDeleteProjectUser", data);
     return promise.then((data) => Empty.decode(_m0.Reader.create(data)));
   }
 }
