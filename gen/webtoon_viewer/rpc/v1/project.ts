@@ -217,6 +217,7 @@ export interface ListProjectUsersRequest {
 
 export interface ListProjectUsersResponse {
   totalCount: number;
+  possibleSelectCount: number;
   projectUsers: ProjectUser[];
 }
 
@@ -1898,7 +1899,7 @@ export const ListProjectUsersRequest = {
 };
 
 function createBaseListProjectUsersResponse(): ListProjectUsersResponse {
-  return { totalCount: 0, projectUsers: [] };
+  return { totalCount: 0, possibleSelectCount: 0, projectUsers: [] };
 }
 
 export const ListProjectUsersResponse = {
@@ -1906,8 +1907,11 @@ export const ListProjectUsersResponse = {
     if (message.totalCount !== 0) {
       writer.uint32(8).int32(message.totalCount);
     }
+    if (message.possibleSelectCount !== 0) {
+      writer.uint32(16).int32(message.possibleSelectCount);
+    }
     for (const v of message.projectUsers) {
-      ProjectUser.encode(v!, writer.uint32(18).fork()).ldelim();
+      ProjectUser.encode(v!, writer.uint32(26).fork()).ldelim();
     }
     return writer;
   },
@@ -1927,7 +1931,14 @@ export const ListProjectUsersResponse = {
           message.totalCount = reader.int32();
           continue;
         case 2:
-          if (tag !== 18) {
+          if (tag !== 16) {
+            break;
+          }
+
+          message.possibleSelectCount = reader.int32();
+          continue;
+        case 3:
+          if (tag !== 26) {
             break;
           }
 
@@ -1945,6 +1956,7 @@ export const ListProjectUsersResponse = {
   fromJSON(object: any): ListProjectUsersResponse {
     return {
       totalCount: isSet(object.totalCount) ? globalThis.Number(object.totalCount) : 0,
+      possibleSelectCount: isSet(object.possibleSelectCount) ? globalThis.Number(object.possibleSelectCount) : 0,
       projectUsers: globalThis.Array.isArray(object?.projectUsers)
         ? object.projectUsers.map((e: any) => ProjectUser.fromJSON(e))
         : [],
@@ -1955,6 +1967,9 @@ export const ListProjectUsersResponse = {
     const obj: any = {};
     if (message.totalCount !== undefined) {
       obj.totalCount = Math.round(message.totalCount);
+    }
+    if (message.possibleSelectCount !== undefined) {
+      obj.possibleSelectCount = Math.round(message.possibleSelectCount);
     }
     if (message.projectUsers?.length) {
       obj.projectUsers = message.projectUsers.map((e) => ProjectUser.toJSON(e));
@@ -1968,6 +1983,7 @@ export const ListProjectUsersResponse = {
   fromPartial<I extends Exact<DeepPartial<ListProjectUsersResponse>, I>>(object: I): ListProjectUsersResponse {
     const message = createBaseListProjectUsersResponse();
     message.totalCount = object.totalCount ?? 0;
+    message.possibleSelectCount = object.possibleSelectCount ?? 0;
     message.projectUsers = object.projectUsers?.map((e) => ProjectUser.fromPartial(e)) || [];
     return message;
   },

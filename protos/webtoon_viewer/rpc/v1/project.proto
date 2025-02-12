@@ -343,7 +343,8 @@ message ListProjectUsersRequest {
 
 message ListProjectUsersResponse {
     int32 total_count = 1;
-    repeated ProjectUser project_users = 2;
+    int32 possible_select_count = 2;
+    repeated ProjectUser project_users = 3;
 }
 
 message ListProjectProcessesRequest {
