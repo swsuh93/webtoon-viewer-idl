@@ -159,6 +159,12 @@ service ProjectService {
         };
     };
 
+    rpc ProjectUserCheck(GetProjectUserCheckRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            post: "/v1/projects/{project_id}/users/check"
+            body: "*"
+        };
+    };
 }
 
 
@@ -337,7 +343,8 @@ message ListProjectUsersRequest {
 
 message ListProjectUsersResponse {
     int32 total_count = 1;
-    repeated ProjectUser project_users = 2;
+    int32 possible_select_count = 2;
+    repeated ProjectUser project_users = 3;
 }
 
 message ListProjectProcessesRequest {
@@ -415,3 +422,11 @@ message UpdateEpisodeProcessActiveBatchRequest {
 message UpdateEpisodeProcessActiveBatchResponse {
     int32 total_count = 1;
 }
+
+message GetProjectUserCheckRequest {
+    int64 project_id = 1;
+    string email = 2;
+}
+
+
+

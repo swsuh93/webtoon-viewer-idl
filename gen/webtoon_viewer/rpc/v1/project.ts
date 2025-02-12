@@ -217,6 +217,7 @@ export interface ListProjectUsersRequest {
 
 export interface ListProjectUsersResponse {
   totalCount: number;
+  possibleSelectCount: number;
   projectUsers: ProjectUser[];
 }
 
@@ -293,6 +294,11 @@ export interface UpdateEpisodeProcessActiveBatchRequest {
 
 export interface UpdateEpisodeProcessActiveBatchResponse {
   totalCount: number;
+}
+
+export interface GetProjectUserCheckRequest {
+  projectId: number;
+  email: string;
 }
 
 function createBaseGetProjectRequest(): GetProjectRequest {
@@ -1893,7 +1899,7 @@ export const ListProjectUsersRequest = {
 };
 
 function createBaseListProjectUsersResponse(): ListProjectUsersResponse {
-  return { totalCount: 0, projectUsers: [] };
+  return { totalCount: 0, possibleSelectCount: 0, projectUsers: [] };
 }
 
 export const ListProjectUsersResponse = {
@@ -1901,8 +1907,11 @@ export const ListProjectUsersResponse = {
     if (message.totalCount !== 0) {
       writer.uint32(8).int32(message.totalCount);
     }
+    if (message.possibleSelectCount !== 0) {
+      writer.uint32(16).int32(message.possibleSelectCount);
+    }
     for (const v of message.projectUsers) {
-      ProjectUser.encode(v!, writer.uint32(18).fork()).ldelim();
+      ProjectUser.encode(v!, writer.uint32(26).fork()).ldelim();
     }
     return writer;
   },
@@ -1922,7 +1931,14 @@ export const ListProjectUsersResponse = {
           message.totalCount = reader.int32();
           continue;
         case 2:
-          if (tag !== 18) {
+          if (tag !== 16) {
+            break;
+          }
+
+          message.possibleSelectCount = reader.int32();
+          continue;
+        case 3:
+          if (tag !== 26) {
             break;
           }
 
@@ -1940,6 +1956,7 @@ export const ListProjectUsersResponse = {
   fromJSON(object: any): ListProjectUsersResponse {
     return {
       totalCount: isSet(object.totalCount) ? globalThis.Number(object.totalCount) : 0,
+      possibleSelectCount: isSet(object.possibleSelectCount) ? globalThis.Number(object.possibleSelectCount) : 0,
       projectUsers: globalThis.Array.isArray(object?.projectUsers)
         ? object.projectUsers.map((e: any) => ProjectUser.fromJSON(e))
         : [],
@@ -1950,6 +1967,9 @@ export const ListProjectUsersResponse = {
     const obj: any = {};
     if (message.totalCount !== undefined) {
       obj.totalCount = Math.round(message.totalCount);
+    }
+    if (message.possibleSelectCount !== undefined) {
+      obj.possibleSelectCount = Math.round(message.possibleSelectCount);
     }
     if (message.projectUsers?.length) {
       obj.projectUsers = message.projectUsers.map((e) => ProjectUser.toJSON(e));
@@ -1963,6 +1983,7 @@ export const ListProjectUsersResponse = {
   fromPartial<I extends Exact<DeepPartial<ListProjectUsersResponse>, I>>(object: I): ListProjectUsersResponse {
     const message = createBaseListProjectUsersResponse();
     message.totalCount = object.totalCount ?? 0;
+    message.possibleSelectCount = object.possibleSelectCount ?? 0;
     message.projectUsers = object.projectUsers?.map((e) => ProjectUser.fromPartial(e)) || [];
     return message;
   },
@@ -3061,6 +3082,80 @@ export const UpdateEpisodeProcessActiveBatchResponse = {
   },
 };
 
+function createBaseGetProjectUserCheckRequest(): GetProjectUserCheckRequest {
+  return { projectId: 0, email: "" };
+}
+
+export const GetProjectUserCheckRequest = {
+  encode(message: GetProjectUserCheckRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.projectId !== 0) {
+      writer.uint32(8).int64(message.projectId);
+    }
+    if (message.email !== "") {
+      writer.uint32(18).string(message.email);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): GetProjectUserCheckRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseGetProjectUserCheckRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.projectId = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.email = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): GetProjectUserCheckRequest {
+    return {
+      projectId: isSet(object.projectId) ? globalThis.Number(object.projectId) : 0,
+      email: isSet(object.email) ? globalThis.String(object.email) : "",
+    };
+  },
+
+  toJSON(message: GetProjectUserCheckRequest): unknown {
+    const obj: any = {};
+    if (message.projectId !== undefined) {
+      obj.projectId = Math.round(message.projectId);
+    }
+    if (message.email !== undefined) {
+      obj.email = message.email;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<GetProjectUserCheckRequest>, I>>(base?: I): GetProjectUserCheckRequest {
+    return GetProjectUserCheckRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<GetProjectUserCheckRequest>, I>>(object: I): GetProjectUserCheckRequest {
+    const message = createBaseGetProjectUserCheckRequest();
+    message.projectId = object.projectId ?? 0;
+    message.email = object.email ?? "";
+    return message;
+  },
+};
+
 export interface ProjectService {
   /** 프로젝트 상세 정보 조회 */
   GetProject(request: GetProjectRequest): Promise<ProjectDetail>;
@@ -3102,6 +3197,7 @@ export interface ProjectService {
   UpdateEpisodeProcessActiveBatch(
     request: UpdateEpisodeProcessActiveBatchRequest,
   ): Promise<UpdateEpisodeProcessActiveBatchResponse>;
+  ProjectUserCheck(request: GetProjectUserCheckRequest): Promise<Empty>;
 }
 
 export const ProjectServiceServiceName = "webtoon_viewer.rpc.v1.ProjectService";
@@ -3131,6 +3227,7 @@ export class ProjectServiceClientImpl implements ProjectService {
     this.DeleteEpisodeProcess = this.DeleteEpisodeProcess.bind(this);
     this.UpdateEpisodeProcessActive = this.UpdateEpisodeProcessActive.bind(this);
     this.UpdateEpisodeProcessActiveBatch = this.UpdateEpisodeProcessActiveBatch.bind(this);
+    this.ProjectUserCheck = this.ProjectUserCheck.bind(this);
   }
   GetProject(request: GetProjectRequest): Promise<ProjectDetail> {
     const data = GetProjectRequest.encode(request).finish();
@@ -3252,6 +3349,12 @@ export class ProjectServiceClientImpl implements ProjectService {
     const data = UpdateEpisodeProcessActiveBatchRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "UpdateEpisodeProcessActiveBatch", data);
     return promise.then((data) => UpdateEpisodeProcessActiveBatchResponse.decode(_m0.Reader.create(data)));
+  }
+
+  ProjectUserCheck(request: GetProjectUserCheckRequest): Promise<Empty> {
+    const data = GetProjectUserCheckRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "ProjectUserCheck", data);
+    return promise.then((data) => Empty.decode(_m0.Reader.create(data)));
   }
 }
 
