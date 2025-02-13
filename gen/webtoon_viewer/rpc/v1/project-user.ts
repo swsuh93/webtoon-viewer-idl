@@ -56,11 +56,16 @@ export interface UpdateProjectProcessUserRequest {
   roleId?: number | undefined;
 }
 
+export interface UpdateProjectProcessRole {
+  projectProcessId: number;
+  roleId?: number | undefined;
+}
+
 export interface BatchUpdateProjectUserRequest {
   projectId: number;
   projectRoleId?: number | undefined;
   projectUserIds: number[];
-  projectProcessRoles: ProjectProcessRole[];
+  projectProcessRoles: UpdateProjectProcessRole[];
 }
 
 export interface BatchDeleteProjectUserRequest {
@@ -694,6 +699,80 @@ export const UpdateProjectProcessUserRequest = {
   },
 };
 
+function createBaseUpdateProjectProcessRole(): UpdateProjectProcessRole {
+  return { projectProcessId: 0, roleId: undefined };
+}
+
+export const UpdateProjectProcessRole = {
+  encode(message: UpdateProjectProcessRole, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.projectProcessId !== 0) {
+      writer.uint32(8).int64(message.projectProcessId);
+    }
+    if (message.roleId !== undefined) {
+      writer.uint32(16).int64(message.roleId);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): UpdateProjectProcessRole {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseUpdateProjectProcessRole();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.projectProcessId = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.roleId = longToNumber(reader.int64() as Long);
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): UpdateProjectProcessRole {
+    return {
+      projectProcessId: isSet(object.projectProcessId) ? globalThis.Number(object.projectProcessId) : 0,
+      roleId: isSet(object.roleId) ? globalThis.Number(object.roleId) : undefined,
+    };
+  },
+
+  toJSON(message: UpdateProjectProcessRole): unknown {
+    const obj: any = {};
+    if (message.projectProcessId !== undefined) {
+      obj.projectProcessId = Math.round(message.projectProcessId);
+    }
+    if (message.roleId !== undefined) {
+      obj.roleId = Math.round(message.roleId);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<UpdateProjectProcessRole>, I>>(base?: I): UpdateProjectProcessRole {
+    return UpdateProjectProcessRole.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<UpdateProjectProcessRole>, I>>(object: I): UpdateProjectProcessRole {
+    const message = createBaseUpdateProjectProcessRole();
+    message.projectProcessId = object.projectProcessId ?? 0;
+    message.roleId = object.roleId ?? undefined;
+    return message;
+  },
+};
+
 function createBaseBatchUpdateProjectUserRequest(): BatchUpdateProjectUserRequest {
   return { projectId: 0, projectRoleId: undefined, projectUserIds: [], projectProcessRoles: [] };
 }
@@ -712,7 +791,7 @@ export const BatchUpdateProjectUserRequest = {
     }
     writer.ldelim();
     for (const v of message.projectProcessRoles) {
-      ProjectProcessRole.encode(v!, writer.uint32(34).fork()).ldelim();
+      UpdateProjectProcessRole.encode(v!, writer.uint32(34).fork()).ldelim();
     }
     return writer;
   },
@@ -760,7 +839,7 @@ export const BatchUpdateProjectUserRequest = {
             break;
           }
 
-          message.projectProcessRoles.push(ProjectProcessRole.decode(reader, reader.uint32()));
+          message.projectProcessRoles.push(UpdateProjectProcessRole.decode(reader, reader.uint32()));
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -779,7 +858,7 @@ export const BatchUpdateProjectUserRequest = {
         ? object.projectUserIds.map((e: any) => globalThis.Number(e))
         : [],
       projectProcessRoles: globalThis.Array.isArray(object?.projectProcessRoles)
-        ? object.projectProcessRoles.map((e: any) => ProjectProcessRole.fromJSON(e))
+        ? object.projectProcessRoles.map((e: any) => UpdateProjectProcessRole.fromJSON(e))
         : [],
     };
   },
@@ -796,7 +875,7 @@ export const BatchUpdateProjectUserRequest = {
       obj.projectUserIds = message.projectUserIds.map((e) => Math.round(e));
     }
     if (message.projectProcessRoles?.length) {
-      obj.projectProcessRoles = message.projectProcessRoles.map((e) => ProjectProcessRole.toJSON(e));
+      obj.projectProcessRoles = message.projectProcessRoles.map((e) => UpdateProjectProcessRole.toJSON(e));
     }
     return obj;
   },
@@ -811,7 +890,7 @@ export const BatchUpdateProjectUserRequest = {
     message.projectId = object.projectId ?? 0;
     message.projectRoleId = object.projectRoleId ?? undefined;
     message.projectUserIds = object.projectUserIds?.map((e) => e) || [];
-    message.projectProcessRoles = object.projectProcessRoles?.map((e) => ProjectProcessRole.fromPartial(e)) || [];
+    message.projectProcessRoles = object.projectProcessRoles?.map((e) => UpdateProjectProcessRole.fromPartial(e)) || [];
     return message;
   },
 };
