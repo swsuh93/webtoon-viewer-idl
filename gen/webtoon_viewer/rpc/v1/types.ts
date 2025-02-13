@@ -222,6 +222,7 @@ export interface EpisodeProcessStatus {
   feedbackTotalCount: number;
   feedbackTodoCount: number;
   snapshotCount: number;
+  projectProcessId?: number | undefined;
 }
 
 export interface EpisodeViewHistory {
@@ -2282,7 +2283,15 @@ export const EpisodeThumbnail = {
 };
 
 function createBaseEpisodeProcessStatus(): EpisodeProcessStatus {
-  return { episodeProcessId: 0, name: "", status: 0, feedbackTotalCount: 0, feedbackTodoCount: 0, snapshotCount: 0 };
+  return {
+    episodeProcessId: 0,
+    name: "",
+    status: 0,
+    feedbackTotalCount: 0,
+    feedbackTodoCount: 0,
+    snapshotCount: 0,
+    projectProcessId: undefined,
+  };
 }
 
 export const EpisodeProcessStatus = {
@@ -2304,6 +2313,9 @@ export const EpisodeProcessStatus = {
     }
     if (message.snapshotCount !== 0) {
       writer.uint32(48).int32(message.snapshotCount);
+    }
+    if (message.projectProcessId !== undefined) {
+      writer.uint32(56).int64(message.projectProcessId);
     }
     return writer;
   },
@@ -2357,6 +2369,13 @@ export const EpisodeProcessStatus = {
 
           message.snapshotCount = reader.int32();
           continue;
+        case 7:
+          if (tag !== 56) {
+            break;
+          }
+
+          message.projectProcessId = longToNumber(reader.int64() as Long);
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -2374,6 +2393,7 @@ export const EpisodeProcessStatus = {
       feedbackTotalCount: isSet(object.feedbackTotalCount) ? globalThis.Number(object.feedbackTotalCount) : 0,
       feedbackTodoCount: isSet(object.feedbackTodoCount) ? globalThis.Number(object.feedbackTodoCount) : 0,
       snapshotCount: isSet(object.snapshotCount) ? globalThis.Number(object.snapshotCount) : 0,
+      projectProcessId: isSet(object.projectProcessId) ? globalThis.Number(object.projectProcessId) : undefined,
     };
   },
 
@@ -2397,6 +2417,9 @@ export const EpisodeProcessStatus = {
     if (message.snapshotCount !== undefined) {
       obj.snapshotCount = Math.round(message.snapshotCount);
     }
+    if (message.projectProcessId !== undefined) {
+      obj.projectProcessId = Math.round(message.projectProcessId);
+    }
     return obj;
   },
 
@@ -2411,6 +2434,7 @@ export const EpisodeProcessStatus = {
     message.feedbackTotalCount = object.feedbackTotalCount ?? 0;
     message.feedbackTodoCount = object.feedbackTodoCount ?? 0;
     message.snapshotCount = object.snapshotCount ?? 0;
+    message.projectProcessId = object.projectProcessId ?? undefined;
     return message;
   },
 };
