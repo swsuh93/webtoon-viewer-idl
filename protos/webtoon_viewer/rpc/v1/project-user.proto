@@ -42,6 +42,19 @@ service ProjectUserService {
         };
     };
 
+    rpc BatchUpdateProjectUser(BatchUpdateProjectUserRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            patch: "/v1/project-users"
+            body: "*"
+        };
+    };
+
+    rpc BatchDeleteProjectUser(BatchDeleteProjectUserRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            post: "/v1/project-users/batch-delete"
+            body: "*"
+        };
+    };
 }
 
 message GetProjectUserRequest {
@@ -92,3 +105,19 @@ message UpdateProjectProcessUserRequest {
     optional int64 role_id = 3;
 }
 
+message UpdateProjectProcessRole {
+    int64 project_process_id = 1;
+    optional int64 role_id = 2;
+}
+
+message BatchUpdateProjectUserRequest {
+    int64 project_id = 1;
+    optional int64 project_role_id = 2;
+    repeated int64 project_user_ids = 3;
+    repeated UpdateProjectProcessRole project_process_roles = 4;
+}
+
+message BatchDeleteProjectUserRequest {
+    int64 project_id = 1;
+    repeated int64 project_user_ids = 2;
+}
