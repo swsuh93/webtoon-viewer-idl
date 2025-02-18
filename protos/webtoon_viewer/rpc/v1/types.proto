@@ -515,8 +515,9 @@ message PageProcessIdWithType {
     PageProcessOutputCreateType create_type = 2;   
     string filename = 3;
     string key = 4; 
-    optional int32 height = 5;
-    optional int32 width = 6;
+    int32 size = 5;
+    optional int32 height = 6;
+    optional int32 width = 7;
 }
 
 message EpisodeSnapshot {
