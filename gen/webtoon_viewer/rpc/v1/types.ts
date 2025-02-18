@@ -581,6 +581,7 @@ export interface PageProcessIdWithType {
   createType: PageProcessOutputCreateType;
   filename: string;
   key: string;
+  size: number;
   height?: number | undefined;
   width?: number | undefined;
 }
@@ -6270,7 +6271,15 @@ export const PublishLinkImage = {
 };
 
 function createBasePageProcessIdWithType(): PageProcessIdWithType {
-  return { pageProcessId: undefined, createType: 0, filename: "", key: "", height: undefined, width: undefined };
+  return {
+    pageProcessId: undefined,
+    createType: 0,
+    filename: "",
+    key: "",
+    size: 0,
+    height: undefined,
+    width: undefined,
+  };
 }
 
 export const PageProcessIdWithType = {
@@ -6287,11 +6296,14 @@ export const PageProcessIdWithType = {
     if (message.key !== "") {
       writer.uint32(34).string(message.key);
     }
+    if (message.size !== 0) {
+      writer.uint32(40).int32(message.size);
+    }
     if (message.height !== undefined) {
-      writer.uint32(40).int32(message.height);
+      writer.uint32(48).int32(message.height);
     }
     if (message.width !== undefined) {
-      writer.uint32(48).int32(message.width);
+      writer.uint32(56).int32(message.width);
     }
     return writer;
   },
@@ -6336,10 +6348,17 @@ export const PageProcessIdWithType = {
             break;
           }
 
-          message.height = reader.int32();
+          message.size = reader.int32();
           continue;
         case 6:
           if (tag !== 48) {
+            break;
+          }
+
+          message.height = reader.int32();
+          continue;
+        case 7:
+          if (tag !== 56) {
             break;
           }
 
@@ -6360,6 +6379,7 @@ export const PageProcessIdWithType = {
       createType: isSet(object.createType) ? pageProcessOutputCreateTypeFromJSON(object.createType) : 0,
       filename: isSet(object.filename) ? globalThis.String(object.filename) : "",
       key: isSet(object.key) ? globalThis.String(object.key) : "",
+      size: isSet(object.size) ? globalThis.Number(object.size) : 0,
       height: isSet(object.height) ? globalThis.Number(object.height) : undefined,
       width: isSet(object.width) ? globalThis.Number(object.width) : undefined,
     };
@@ -6379,6 +6399,9 @@ export const PageProcessIdWithType = {
     if (message.key !== undefined) {
       obj.key = message.key;
     }
+    if (message.size !== undefined) {
+      obj.size = Math.round(message.size);
+    }
     if (message.height !== undefined) {
       obj.height = Math.round(message.height);
     }
@@ -6397,6 +6420,7 @@ export const PageProcessIdWithType = {
     message.createType = object.createType ?? 0;
     message.filename = object.filename ?? "";
     message.key = object.key ?? "";
+    message.size = object.size ?? 0;
     message.height = object.height ?? undefined;
     message.width = object.width ?? undefined;
     return message;
