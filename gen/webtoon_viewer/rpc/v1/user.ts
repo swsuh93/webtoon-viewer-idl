@@ -84,6 +84,33 @@ export interface UpdateUserPasswordByResetPasswordRequest {
   newPassword: string;
 }
 
+export interface UserAlarm {
+  id: number;
+  isServiceAlarm: boolean;
+  isWebPush: boolean;
+  isEmail: boolean;
+  isMemtion: boolean;
+  isFeedback: boolean;
+  isComment: boolean;
+  isEpisodeProcess: boolean;
+  isInvite: boolean;
+  isNotice: boolean;
+  isUpdateNotice: boolean;
+}
+
+export interface UpdateUserAlarmRequest {
+  isServiceAlarm?: boolean | undefined;
+  isWebPush?: boolean | undefined;
+  isEmail?: boolean | undefined;
+  isMemtion?: boolean | undefined;
+  isFeedback?: boolean | undefined;
+  isComment?: boolean | undefined;
+  isEpisodeProcess?: boolean | undefined;
+  isInvite?: boolean | undefined;
+  isNotice?: boolean | undefined;
+  isUpdateNotice?: boolean | undefined;
+}
+
 function createBaseCreateUserRequest(): CreateUserRequest {
   return { email: "", password: "", nickname: "" };
 }
@@ -999,6 +1026,432 @@ export const UpdateUserPasswordByResetPasswordRequest = {
   },
 };
 
+function createBaseUserAlarm(): UserAlarm {
+  return {
+    id: 0,
+    isServiceAlarm: false,
+    isWebPush: false,
+    isEmail: false,
+    isMemtion: false,
+    isFeedback: false,
+    isComment: false,
+    isEpisodeProcess: false,
+    isInvite: false,
+    isNotice: false,
+    isUpdateNotice: false,
+  };
+}
+
+export const UserAlarm = {
+  encode(message: UserAlarm, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.id !== 0) {
+      writer.uint32(8).int64(message.id);
+    }
+    if (message.isServiceAlarm !== false) {
+      writer.uint32(16).bool(message.isServiceAlarm);
+    }
+    if (message.isWebPush !== false) {
+      writer.uint32(24).bool(message.isWebPush);
+    }
+    if (message.isEmail !== false) {
+      writer.uint32(32).bool(message.isEmail);
+    }
+    if (message.isMemtion !== false) {
+      writer.uint32(40).bool(message.isMemtion);
+    }
+    if (message.isFeedback !== false) {
+      writer.uint32(48).bool(message.isFeedback);
+    }
+    if (message.isComment !== false) {
+      writer.uint32(56).bool(message.isComment);
+    }
+    if (message.isEpisodeProcess !== false) {
+      writer.uint32(64).bool(message.isEpisodeProcess);
+    }
+    if (message.isInvite !== false) {
+      writer.uint32(72).bool(message.isInvite);
+    }
+    if (message.isNotice !== false) {
+      writer.uint32(80).bool(message.isNotice);
+    }
+    if (message.isUpdateNotice !== false) {
+      writer.uint32(88).bool(message.isUpdateNotice);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): UserAlarm {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseUserAlarm();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.id = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.isServiceAlarm = reader.bool();
+          continue;
+        case 3:
+          if (tag !== 24) {
+            break;
+          }
+
+          message.isWebPush = reader.bool();
+          continue;
+        case 4:
+          if (tag !== 32) {
+            break;
+          }
+
+          message.isEmail = reader.bool();
+          continue;
+        case 5:
+          if (tag !== 40) {
+            break;
+          }
+
+          message.isMemtion = reader.bool();
+          continue;
+        case 6:
+          if (tag !== 48) {
+            break;
+          }
+
+          message.isFeedback = reader.bool();
+          continue;
+        case 7:
+          if (tag !== 56) {
+            break;
+          }
+
+          message.isComment = reader.bool();
+          continue;
+        case 8:
+          if (tag !== 64) {
+            break;
+          }
+
+          message.isEpisodeProcess = reader.bool();
+          continue;
+        case 9:
+          if (tag !== 72) {
+            break;
+          }
+
+          message.isInvite = reader.bool();
+          continue;
+        case 10:
+          if (tag !== 80) {
+            break;
+          }
+
+          message.isNotice = reader.bool();
+          continue;
+        case 11:
+          if (tag !== 88) {
+            break;
+          }
+
+          message.isUpdateNotice = reader.bool();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): UserAlarm {
+    return {
+      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
+      isServiceAlarm: isSet(object.isServiceAlarm) ? globalThis.Boolean(object.isServiceAlarm) : false,
+      isWebPush: isSet(object.isWebPush) ? globalThis.Boolean(object.isWebPush) : false,
+      isEmail: isSet(object.isEmail) ? globalThis.Boolean(object.isEmail) : false,
+      isMemtion: isSet(object.isMemtion) ? globalThis.Boolean(object.isMemtion) : false,
+      isFeedback: isSet(object.isFeedback) ? globalThis.Boolean(object.isFeedback) : false,
+      isComment: isSet(object.isComment) ? globalThis.Boolean(object.isComment) : false,
+      isEpisodeProcess: isSet(object.isEpisodeProcess) ? globalThis.Boolean(object.isEpisodeProcess) : false,
+      isInvite: isSet(object.isInvite) ? globalThis.Boolean(object.isInvite) : false,
+      isNotice: isSet(object.isNotice) ? globalThis.Boolean(object.isNotice) : false,
+      isUpdateNotice: isSet(object.isUpdateNotice) ? globalThis.Boolean(object.isUpdateNotice) : false,
+    };
+  },
+
+  toJSON(message: UserAlarm): unknown {
+    const obj: any = {};
+    if (message.id !== undefined) {
+      obj.id = Math.round(message.id);
+    }
+    if (message.isServiceAlarm !== undefined) {
+      obj.isServiceAlarm = message.isServiceAlarm;
+    }
+    if (message.isWebPush !== undefined) {
+      obj.isWebPush = message.isWebPush;
+    }
+    if (message.isEmail !== undefined) {
+      obj.isEmail = message.isEmail;
+    }
+    if (message.isMemtion !== undefined) {
+      obj.isMemtion = message.isMemtion;
+    }
+    if (message.isFeedback !== undefined) {
+      obj.isFeedback = message.isFeedback;
+    }
+    if (message.isComment !== undefined) {
+      obj.isComment = message.isComment;
+    }
+    if (message.isEpisodeProcess !== undefined) {
+      obj.isEpisodeProcess = message.isEpisodeProcess;
+    }
+    if (message.isInvite !== undefined) {
+      obj.isInvite = message.isInvite;
+    }
+    if (message.isNotice !== undefined) {
+      obj.isNotice = message.isNotice;
+    }
+    if (message.isUpdateNotice !== undefined) {
+      obj.isUpdateNotice = message.isUpdateNotice;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<UserAlarm>, I>>(base?: I): UserAlarm {
+    return UserAlarm.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<UserAlarm>, I>>(object: I): UserAlarm {
+    const message = createBaseUserAlarm();
+    message.id = object.id ?? 0;
+    message.isServiceAlarm = object.isServiceAlarm ?? false;
+    message.isWebPush = object.isWebPush ?? false;
+    message.isEmail = object.isEmail ?? false;
+    message.isMemtion = object.isMemtion ?? false;
+    message.isFeedback = object.isFeedback ?? false;
+    message.isComment = object.isComment ?? false;
+    message.isEpisodeProcess = object.isEpisodeProcess ?? false;
+    message.isInvite = object.isInvite ?? false;
+    message.isNotice = object.isNotice ?? false;
+    message.isUpdateNotice = object.isUpdateNotice ?? false;
+    return message;
+  },
+};
+
+function createBaseUpdateUserAlarmRequest(): UpdateUserAlarmRequest {
+  return {
+    isServiceAlarm: undefined,
+    isWebPush: undefined,
+    isEmail: undefined,
+    isMemtion: undefined,
+    isFeedback: undefined,
+    isComment: undefined,
+    isEpisodeProcess: undefined,
+    isInvite: undefined,
+    isNotice: undefined,
+    isUpdateNotice: undefined,
+  };
+}
+
+export const UpdateUserAlarmRequest = {
+  encode(message: UpdateUserAlarmRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.isServiceAlarm !== undefined) {
+      writer.uint32(8).bool(message.isServiceAlarm);
+    }
+    if (message.isWebPush !== undefined) {
+      writer.uint32(16).bool(message.isWebPush);
+    }
+    if (message.isEmail !== undefined) {
+      writer.uint32(24).bool(message.isEmail);
+    }
+    if (message.isMemtion !== undefined) {
+      writer.uint32(32).bool(message.isMemtion);
+    }
+    if (message.isFeedback !== undefined) {
+      writer.uint32(40).bool(message.isFeedback);
+    }
+    if (message.isComment !== undefined) {
+      writer.uint32(48).bool(message.isComment);
+    }
+    if (message.isEpisodeProcess !== undefined) {
+      writer.uint32(56).bool(message.isEpisodeProcess);
+    }
+    if (message.isInvite !== undefined) {
+      writer.uint32(64).bool(message.isInvite);
+    }
+    if (message.isNotice !== undefined) {
+      writer.uint32(72).bool(message.isNotice);
+    }
+    if (message.isUpdateNotice !== undefined) {
+      writer.uint32(80).bool(message.isUpdateNotice);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): UpdateUserAlarmRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseUpdateUserAlarmRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.isServiceAlarm = reader.bool();
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.isWebPush = reader.bool();
+          continue;
+        case 3:
+          if (tag !== 24) {
+            break;
+          }
+
+          message.isEmail = reader.bool();
+          continue;
+        case 4:
+          if (tag !== 32) {
+            break;
+          }
+
+          message.isMemtion = reader.bool();
+          continue;
+        case 5:
+          if (tag !== 40) {
+            break;
+          }
+
+          message.isFeedback = reader.bool();
+          continue;
+        case 6:
+          if (tag !== 48) {
+            break;
+          }
+
+          message.isComment = reader.bool();
+          continue;
+        case 7:
+          if (tag !== 56) {
+            break;
+          }
+
+          message.isEpisodeProcess = reader.bool();
+          continue;
+        case 8:
+          if (tag !== 64) {
+            break;
+          }
+
+          message.isInvite = reader.bool();
+          continue;
+        case 9:
+          if (tag !== 72) {
+            break;
+          }
+
+          message.isNotice = reader.bool();
+          continue;
+        case 10:
+          if (tag !== 80) {
+            break;
+          }
+
+          message.isUpdateNotice = reader.bool();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): UpdateUserAlarmRequest {
+    return {
+      isServiceAlarm: isSet(object.isServiceAlarm) ? globalThis.Boolean(object.isServiceAlarm) : undefined,
+      isWebPush: isSet(object.isWebPush) ? globalThis.Boolean(object.isWebPush) : undefined,
+      isEmail: isSet(object.isEmail) ? globalThis.Boolean(object.isEmail) : undefined,
+      isMemtion: isSet(object.isMemtion) ? globalThis.Boolean(object.isMemtion) : undefined,
+      isFeedback: isSet(object.isFeedback) ? globalThis.Boolean(object.isFeedback) : undefined,
+      isComment: isSet(object.isComment) ? globalThis.Boolean(object.isComment) : undefined,
+      isEpisodeProcess: isSet(object.isEpisodeProcess) ? globalThis.Boolean(object.isEpisodeProcess) : undefined,
+      isInvite: isSet(object.isInvite) ? globalThis.Boolean(object.isInvite) : undefined,
+      isNotice: isSet(object.isNotice) ? globalThis.Boolean(object.isNotice) : undefined,
+      isUpdateNotice: isSet(object.isUpdateNotice) ? globalThis.Boolean(object.isUpdateNotice) : undefined,
+    };
+  },
+
+  toJSON(message: UpdateUserAlarmRequest): unknown {
+    const obj: any = {};
+    if (message.isServiceAlarm !== undefined) {
+      obj.isServiceAlarm = message.isServiceAlarm;
+    }
+    if (message.isWebPush !== undefined) {
+      obj.isWebPush = message.isWebPush;
+    }
+    if (message.isEmail !== undefined) {
+      obj.isEmail = message.isEmail;
+    }
+    if (message.isMemtion !== undefined) {
+      obj.isMemtion = message.isMemtion;
+    }
+    if (message.isFeedback !== undefined) {
+      obj.isFeedback = message.isFeedback;
+    }
+    if (message.isComment !== undefined) {
+      obj.isComment = message.isComment;
+    }
+    if (message.isEpisodeProcess !== undefined) {
+      obj.isEpisodeProcess = message.isEpisodeProcess;
+    }
+    if (message.isInvite !== undefined) {
+      obj.isInvite = message.isInvite;
+    }
+    if (message.isNotice !== undefined) {
+      obj.isNotice = message.isNotice;
+    }
+    if (message.isUpdateNotice !== undefined) {
+      obj.isUpdateNotice = message.isUpdateNotice;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<UpdateUserAlarmRequest>, I>>(base?: I): UpdateUserAlarmRequest {
+    return UpdateUserAlarmRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<UpdateUserAlarmRequest>, I>>(object: I): UpdateUserAlarmRequest {
+    const message = createBaseUpdateUserAlarmRequest();
+    message.isServiceAlarm = object.isServiceAlarm ?? undefined;
+    message.isWebPush = object.isWebPush ?? undefined;
+    message.isEmail = object.isEmail ?? undefined;
+    message.isMemtion = object.isMemtion ?? undefined;
+    message.isFeedback = object.isFeedback ?? undefined;
+    message.isComment = object.isComment ?? undefined;
+    message.isEpisodeProcess = object.isEpisodeProcess ?? undefined;
+    message.isInvite = object.isInvite ?? undefined;
+    message.isNotice = object.isNotice ?? undefined;
+    message.isUpdateNotice = object.isUpdateNotice ?? undefined;
+    return message;
+  },
+};
+
 export interface UserService {
   CreateUser(request: CreateUserRequest): Promise<User>;
   UpdateUser(request: UpdateUserRequest): Promise<User>;
@@ -1012,6 +1465,8 @@ export interface UserService {
   RequestResetPassword(request: GetUserByEmailRequest): Promise<Empty>;
   GetResetPassword(request: GetResetPasswordRequest): Promise<GetResetPasswordResponse>;
   UpdateUserPasswordByResetPassword(request: UpdateUserPasswordByResetPasswordRequest): Promise<Empty>;
+  GetUserAlarm(request: Empty): Promise<UserAlarm>;
+  UpdateUserAlarm(request: UpdateUserAlarmRequest): Promise<UserAlarm>;
 }
 
 export const UserServiceServiceName = "webtoon_viewer.rpc.v1.UserService";
@@ -1033,6 +1488,8 @@ export class UserServiceClientImpl implements UserService {
     this.RequestResetPassword = this.RequestResetPassword.bind(this);
     this.GetResetPassword = this.GetResetPassword.bind(this);
     this.UpdateUserPasswordByResetPassword = this.UpdateUserPasswordByResetPassword.bind(this);
+    this.GetUserAlarm = this.GetUserAlarm.bind(this);
+    this.UpdateUserAlarm = this.UpdateUserAlarm.bind(this);
   }
   CreateUser(request: CreateUserRequest): Promise<User> {
     const data = CreateUserRequest.encode(request).finish();
@@ -1104,6 +1561,18 @@ export class UserServiceClientImpl implements UserService {
     const data = UpdateUserPasswordByResetPasswordRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "UpdateUserPasswordByResetPassword", data);
     return promise.then((data) => Empty.decode(_m0.Reader.create(data)));
+  }
+
+  GetUserAlarm(request: Empty): Promise<UserAlarm> {
+    const data = Empty.encode(request).finish();
+    const promise = this.rpc.request(this.service, "GetUserAlarm", data);
+    return promise.then((data) => UserAlarm.decode(_m0.Reader.create(data)));
+  }
+
+  UpdateUserAlarm(request: UpdateUserAlarmRequest): Promise<UserAlarm> {
+    const data = UpdateUserAlarmRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "UpdateUserAlarm", data);
+    return promise.then((data) => UserAlarm.decode(_m0.Reader.create(data)));
   }
 }
 

@@ -87,6 +87,19 @@ service UserService {
             body: "*"
         };
     }
+
+    rpc GetUserAlarm(google.protobuf.Empty) returns (UserAlarm) {
+        option (google.api.http) = {
+            get : "/v1/users/alarm"
+        };
+    }
+    
+    rpc UpdateUserAlarm(UpdateUserAlarmRequest) returns (UserAlarm) {
+        option (google.api.http) = {
+            patch : "/v1/users/alarms/{user_alarm_id}"
+            body : "*"
+        };
+    }
 }
 
 message CreateUserRequest {
@@ -160,4 +173,31 @@ message GetResetPasswordResponse {
 message UpdateUserPasswordByResetPasswordRequest {
     string token = 1;
     string new_password = 2;
+}
+
+message UserAlarm {
+	int64 id = 1;
+	bool is_service_alarm = 2;
+	bool is_web_push = 3;
+	bool is_email = 4;
+	bool is_memtion = 5;
+	bool is_feedback = 6;
+	bool is_comment = 7;
+	bool is_episode_process = 8;
+	bool is_invite = 9;
+	bool is_notice = 10;
+	bool is_update_notice = 11;
+}
+
+message UpdateUserAlarmRequest {
+	optional bool is_service_alarm = 1;
+	optional bool is_web_push = 2;
+	optional bool is_email = 3;
+	optional bool is_memtion = 4;
+	optional bool is_feedback = 5;
+	optional bool is_comment = 6;
+	optional bool is_episode_process = 7;
+	optional bool is_invite = 8;
+	optional bool is_notice = 9;
+	optional bool is_update_notice = 10;
 }

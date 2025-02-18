@@ -301,6 +301,11 @@ export interface GetProjectUserCheckRequest {
   email: string;
 }
 
+export interface UpdateProjectUserAlarmRequest {
+  projectId: number;
+  isAlarm: boolean;
+}
+
 function createBaseGetProjectRequest(): GetProjectRequest {
   return { projectId: 0 };
 }
@@ -3156,6 +3161,82 @@ export const GetProjectUserCheckRequest = {
   },
 };
 
+function createBaseUpdateProjectUserAlarmRequest(): UpdateProjectUserAlarmRequest {
+  return { projectId: 0, isAlarm: false };
+}
+
+export const UpdateProjectUserAlarmRequest = {
+  encode(message: UpdateProjectUserAlarmRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.projectId !== 0) {
+      writer.uint32(8).int64(message.projectId);
+    }
+    if (message.isAlarm !== false) {
+      writer.uint32(16).bool(message.isAlarm);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): UpdateProjectUserAlarmRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseUpdateProjectUserAlarmRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.projectId = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.isAlarm = reader.bool();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): UpdateProjectUserAlarmRequest {
+    return {
+      projectId: isSet(object.projectId) ? globalThis.Number(object.projectId) : 0,
+      isAlarm: isSet(object.isAlarm) ? globalThis.Boolean(object.isAlarm) : false,
+    };
+  },
+
+  toJSON(message: UpdateProjectUserAlarmRequest): unknown {
+    const obj: any = {};
+    if (message.projectId !== undefined) {
+      obj.projectId = Math.round(message.projectId);
+    }
+    if (message.isAlarm !== undefined) {
+      obj.isAlarm = message.isAlarm;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<UpdateProjectUserAlarmRequest>, I>>(base?: I): UpdateProjectUserAlarmRequest {
+    return UpdateProjectUserAlarmRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<UpdateProjectUserAlarmRequest>, I>>(
+    object: I,
+  ): UpdateProjectUserAlarmRequest {
+    const message = createBaseUpdateProjectUserAlarmRequest();
+    message.projectId = object.projectId ?? 0;
+    message.isAlarm = object.isAlarm ?? false;
+    return message;
+  },
+};
+
 export interface ProjectService {
   /** 프로젝트 상세 정보 조회 */
   GetProject(request: GetProjectRequest): Promise<ProjectDetail>;
@@ -3198,6 +3279,7 @@ export interface ProjectService {
     request: UpdateEpisodeProcessActiveBatchRequest,
   ): Promise<UpdateEpisodeProcessActiveBatchResponse>;
   ProjectUserCheck(request: GetProjectUserCheckRequest): Promise<Empty>;
+  UpdateProjectUserAlarm(request: UpdateProjectUserAlarmRequest): Promise<Empty>;
 }
 
 export const ProjectServiceServiceName = "webtoon_viewer.rpc.v1.ProjectService";
@@ -3228,6 +3310,7 @@ export class ProjectServiceClientImpl implements ProjectService {
     this.UpdateEpisodeProcessActive = this.UpdateEpisodeProcessActive.bind(this);
     this.UpdateEpisodeProcessActiveBatch = this.UpdateEpisodeProcessActiveBatch.bind(this);
     this.ProjectUserCheck = this.ProjectUserCheck.bind(this);
+    this.UpdateProjectUserAlarm = this.UpdateProjectUserAlarm.bind(this);
   }
   GetProject(request: GetProjectRequest): Promise<ProjectDetail> {
     const data = GetProjectRequest.encode(request).finish();
@@ -3354,6 +3437,12 @@ export class ProjectServiceClientImpl implements ProjectService {
   ProjectUserCheck(request: GetProjectUserCheckRequest): Promise<Empty> {
     const data = GetProjectUserCheckRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "ProjectUserCheck", data);
+    return promise.then((data) => Empty.decode(_m0.Reader.create(data)));
+  }
+
+  UpdateProjectUserAlarm(request: UpdateProjectUserAlarmRequest): Promise<Empty> {
+    const data = UpdateProjectUserAlarmRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "UpdateProjectUserAlarm", data);
     return promise.then((data) => Empty.decode(_m0.Reader.create(data)));
   }
 }
