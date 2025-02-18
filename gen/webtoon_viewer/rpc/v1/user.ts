@@ -89,7 +89,7 @@ export interface UserAlarm {
   isServiceAlarm: boolean;
   isWebPush: boolean;
   isEmail: boolean;
-  isMemtion: boolean;
+  isMention: boolean;
   isFeedback: boolean;
   isComment: boolean;
   isEpisodeProcess: boolean;
@@ -102,7 +102,7 @@ export interface UpdateUserAlarmRequest {
   isServiceAlarm?: boolean | undefined;
   isWebPush?: boolean | undefined;
   isEmail?: boolean | undefined;
-  isMemtion?: boolean | undefined;
+  isMention?: boolean | undefined;
   isFeedback?: boolean | undefined;
   isComment?: boolean | undefined;
   isEpisodeProcess?: boolean | undefined;
@@ -1032,7 +1032,7 @@ function createBaseUserAlarm(): UserAlarm {
     isServiceAlarm: false,
     isWebPush: false,
     isEmail: false,
-    isMemtion: false,
+    isMention: false,
     isFeedback: false,
     isComment: false,
     isEpisodeProcess: false,
@@ -1056,8 +1056,8 @@ export const UserAlarm = {
     if (message.isEmail !== false) {
       writer.uint32(32).bool(message.isEmail);
     }
-    if (message.isMemtion !== false) {
-      writer.uint32(40).bool(message.isMemtion);
+    if (message.isMention !== false) {
+      writer.uint32(40).bool(message.isMention);
     }
     if (message.isFeedback !== false) {
       writer.uint32(48).bool(message.isFeedback);
@@ -1120,7 +1120,7 @@ export const UserAlarm = {
             break;
           }
 
-          message.isMemtion = reader.bool();
+          message.isMention = reader.bool();
           continue;
         case 6:
           if (tag !== 48) {
@@ -1179,7 +1179,7 @@ export const UserAlarm = {
       isServiceAlarm: isSet(object.isServiceAlarm) ? globalThis.Boolean(object.isServiceAlarm) : false,
       isWebPush: isSet(object.isWebPush) ? globalThis.Boolean(object.isWebPush) : false,
       isEmail: isSet(object.isEmail) ? globalThis.Boolean(object.isEmail) : false,
-      isMemtion: isSet(object.isMemtion) ? globalThis.Boolean(object.isMemtion) : false,
+      isMention: isSet(object.isMention) ? globalThis.Boolean(object.isMention) : false,
       isFeedback: isSet(object.isFeedback) ? globalThis.Boolean(object.isFeedback) : false,
       isComment: isSet(object.isComment) ? globalThis.Boolean(object.isComment) : false,
       isEpisodeProcess: isSet(object.isEpisodeProcess) ? globalThis.Boolean(object.isEpisodeProcess) : false,
@@ -1203,8 +1203,8 @@ export const UserAlarm = {
     if (message.isEmail !== undefined) {
       obj.isEmail = message.isEmail;
     }
-    if (message.isMemtion !== undefined) {
-      obj.isMemtion = message.isMemtion;
+    if (message.isMention !== undefined) {
+      obj.isMention = message.isMention;
     }
     if (message.isFeedback !== undefined) {
       obj.isFeedback = message.isFeedback;
@@ -1236,7 +1236,7 @@ export const UserAlarm = {
     message.isServiceAlarm = object.isServiceAlarm ?? false;
     message.isWebPush = object.isWebPush ?? false;
     message.isEmail = object.isEmail ?? false;
-    message.isMemtion = object.isMemtion ?? false;
+    message.isMention = object.isMention ?? false;
     message.isFeedback = object.isFeedback ?? false;
     message.isComment = object.isComment ?? false;
     message.isEpisodeProcess = object.isEpisodeProcess ?? false;
@@ -1252,7 +1252,7 @@ function createBaseUpdateUserAlarmRequest(): UpdateUserAlarmRequest {
     isServiceAlarm: undefined,
     isWebPush: undefined,
     isEmail: undefined,
-    isMemtion: undefined,
+    isMention: undefined,
     isFeedback: undefined,
     isComment: undefined,
     isEpisodeProcess: undefined,
@@ -1273,8 +1273,8 @@ export const UpdateUserAlarmRequest = {
     if (message.isEmail !== undefined) {
       writer.uint32(24).bool(message.isEmail);
     }
-    if (message.isMemtion !== undefined) {
-      writer.uint32(32).bool(message.isMemtion);
+    if (message.isMention !== undefined) {
+      writer.uint32(32).bool(message.isMention);
     }
     if (message.isFeedback !== undefined) {
       writer.uint32(40).bool(message.isFeedback);
@@ -1330,7 +1330,7 @@ export const UpdateUserAlarmRequest = {
             break;
           }
 
-          message.isMemtion = reader.bool();
+          message.isMention = reader.bool();
           continue;
         case 5:
           if (tag !== 40) {
@@ -1388,7 +1388,7 @@ export const UpdateUserAlarmRequest = {
       isServiceAlarm: isSet(object.isServiceAlarm) ? globalThis.Boolean(object.isServiceAlarm) : undefined,
       isWebPush: isSet(object.isWebPush) ? globalThis.Boolean(object.isWebPush) : undefined,
       isEmail: isSet(object.isEmail) ? globalThis.Boolean(object.isEmail) : undefined,
-      isMemtion: isSet(object.isMemtion) ? globalThis.Boolean(object.isMemtion) : undefined,
+      isMention: isSet(object.isMention) ? globalThis.Boolean(object.isMention) : undefined,
       isFeedback: isSet(object.isFeedback) ? globalThis.Boolean(object.isFeedback) : undefined,
       isComment: isSet(object.isComment) ? globalThis.Boolean(object.isComment) : undefined,
       isEpisodeProcess: isSet(object.isEpisodeProcess) ? globalThis.Boolean(object.isEpisodeProcess) : undefined,
@@ -1409,8 +1409,8 @@ export const UpdateUserAlarmRequest = {
     if (message.isEmail !== undefined) {
       obj.isEmail = message.isEmail;
     }
-    if (message.isMemtion !== undefined) {
-      obj.isMemtion = message.isMemtion;
+    if (message.isMention !== undefined) {
+      obj.isMention = message.isMention;
     }
     if (message.isFeedback !== undefined) {
       obj.isFeedback = message.isFeedback;
@@ -1441,7 +1441,7 @@ export const UpdateUserAlarmRequest = {
     message.isServiceAlarm = object.isServiceAlarm ?? undefined;
     message.isWebPush = object.isWebPush ?? undefined;
     message.isEmail = object.isEmail ?? undefined;
-    message.isMemtion = object.isMemtion ?? undefined;
+    message.isMention = object.isMention ?? undefined;
     message.isFeedback = object.isFeedback ?? undefined;
     message.isComment = object.isComment ?? undefined;
     message.isEpisodeProcess = object.isEpisodeProcess ?? undefined;
