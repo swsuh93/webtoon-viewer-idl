@@ -1120,65 +1120,69 @@ export function pageProcessOutputDeletableStatusToJSON(object: PageProcessOutput
 }
 
 export enum AlarmType {
-  ALARM_TYPE_REQUEST_FEEDBACK_MENTION = 0,
-  ALARM_TYPE_REQUEST_COMMENT_MENTION = 1,
-  ALARM_TYPE_REQUEST_POST_MENTION = 2,
-  ALARM_TYPE_CREATE_FEEDBACK_COMMENT = 3,
-  ALARM_TYPE_CREATE_POST_COMMENT = 4,
-  ALARM_TYPE_CREATE_JOIN_FEEDBACK_COMMENT = 5,
-  ALARM_TYPE_CREATE_JOIN_POST_COMMENT = 6,
-  ALARM_TYPE_CREATE_FEEDBACK = 7,
-  ALARM_TYPE_UPDATE_FEEDBACK = 8,
-  ALARM_TYPE_UPDATE_EPISODE_PROCESS_STATUS = 9,
-  ALARM_TYPE_INVITE_USER_JOIN_STUDIO = 10,
-  ALARM_TYPE_INVITE_USER_JOIN_PROJECT = 11,
-  ALARM_TYPE_INVITE_FOR_STUDIO = 12,
-  ALARM_TYPE_INVITE_FOR_PROJECT = 13,
+  ALARM_TYPE_UNSPECIFIED = 0,
+  ALARM_TYPE_REQUEST_FEEDBACK_MENTION = 1,
+  ALARM_TYPE_REQUEST_COMMENT_MENTION = 2,
+  ALARM_TYPE_REQUEST_POST_MENTION = 3,
+  ALARM_TYPE_CREATE_FEEDBACK_COMMENT = 4,
+  ALARM_TYPE_CREATE_POST_COMMENT = 5,
+  ALARM_TYPE_CREATE_JOIN_FEEDBACK_COMMENT = 6,
+  ALARM_TYPE_CREATE_JOIN_POST_COMMENT = 7,
+  ALARM_TYPE_CREATE_FEEDBACK = 8,
+  ALARM_TYPE_UPDATE_FEEDBACK = 9,
+  ALARM_TYPE_UPDATE_EPISODE_PROCESS_STATUS = 10,
+  ALARM_TYPE_INVITE_USER_JOIN_STUDIO = 11,
+  ALARM_TYPE_INVITE_USER_JOIN_PROJECT = 12,
+  ALARM_TYPE_INVITE_FOR_STUDIO = 13,
+  ALARM_TYPE_INVITE_FOR_PROJECT = 14,
   UNRECOGNIZED = -1,
 }
 
 export function alarmTypeFromJSON(object: any): AlarmType {
   switch (object) {
     case 0:
+    case "ALARM_TYPE_UNSPECIFIED":
+      return AlarmType.ALARM_TYPE_UNSPECIFIED;
+    case 1:
     case "ALARM_TYPE_REQUEST_FEEDBACK_MENTION":
       return AlarmType.ALARM_TYPE_REQUEST_FEEDBACK_MENTION;
-    case 1:
+    case 2:
     case "ALARM_TYPE_REQUEST_COMMENT_MENTION":
       return AlarmType.ALARM_TYPE_REQUEST_COMMENT_MENTION;
-    case 2:
+    case 3:
     case "ALARM_TYPE_REQUEST_POST_MENTION":
       return AlarmType.ALARM_TYPE_REQUEST_POST_MENTION;
-    case 3:
+    case 4:
     case "ALARM_TYPE_CREATE_FEEDBACK_COMMENT":
       return AlarmType.ALARM_TYPE_CREATE_FEEDBACK_COMMENT;
-    case 4:
+    case 5:
     case "ALARM_TYPE_CREATE_POST_COMMENT":
       return AlarmType.ALARM_TYPE_CREATE_POST_COMMENT;
-    case 5:
+    case 6:
     case "ALARM_TYPE_CREATE_JOIN_FEEDBACK_COMMENT":
       return AlarmType.ALARM_TYPE_CREATE_JOIN_FEEDBACK_COMMENT;
-    case 6:
+    case 7:
     case "ALARM_TYPE_CREATE_JOIN_POST_COMMENT":
       return AlarmType.ALARM_TYPE_CREATE_JOIN_POST_COMMENT;
-    case 7:
+    case 8:
     case "ALARM_TYPE_CREATE_FEEDBACK":
       return AlarmType.ALARM_TYPE_CREATE_FEEDBACK;
-    case 8:
+    case 9:
     case "ALARM_TYPE_UPDATE_FEEDBACK":
       return AlarmType.ALARM_TYPE_UPDATE_FEEDBACK;
-    case 9:
+    case 10:
     case "ALARM_TYPE_UPDATE_EPISODE_PROCESS_STATUS":
       return AlarmType.ALARM_TYPE_UPDATE_EPISODE_PROCESS_STATUS;
-    case 10:
+    case 11:
     case "ALARM_TYPE_INVITE_USER_JOIN_STUDIO":
       return AlarmType.ALARM_TYPE_INVITE_USER_JOIN_STUDIO;
-    case 11:
+    case 12:
     case "ALARM_TYPE_INVITE_USER_JOIN_PROJECT":
       return AlarmType.ALARM_TYPE_INVITE_USER_JOIN_PROJECT;
-    case 12:
+    case 13:
     case "ALARM_TYPE_INVITE_FOR_STUDIO":
       return AlarmType.ALARM_TYPE_INVITE_FOR_STUDIO;
-    case 13:
+    case 14:
     case "ALARM_TYPE_INVITE_FOR_PROJECT":
       return AlarmType.ALARM_TYPE_INVITE_FOR_PROJECT;
     case -1:
@@ -1190,34 +1194,36 @@ export function alarmTypeFromJSON(object: any): AlarmType {
 
 export function alarmTypeToJSON(object: AlarmType): number {
   switch (object) {
-    case AlarmType.ALARM_TYPE_REQUEST_FEEDBACK_MENTION:
+    case AlarmType.ALARM_TYPE_UNSPECIFIED:
       return 0;
-    case AlarmType.ALARM_TYPE_REQUEST_COMMENT_MENTION:
+    case AlarmType.ALARM_TYPE_REQUEST_FEEDBACK_MENTION:
       return 1;
-    case AlarmType.ALARM_TYPE_REQUEST_POST_MENTION:
+    case AlarmType.ALARM_TYPE_REQUEST_COMMENT_MENTION:
       return 2;
-    case AlarmType.ALARM_TYPE_CREATE_FEEDBACK_COMMENT:
+    case AlarmType.ALARM_TYPE_REQUEST_POST_MENTION:
       return 3;
-    case AlarmType.ALARM_TYPE_CREATE_POST_COMMENT:
+    case AlarmType.ALARM_TYPE_CREATE_FEEDBACK_COMMENT:
       return 4;
-    case AlarmType.ALARM_TYPE_CREATE_JOIN_FEEDBACK_COMMENT:
+    case AlarmType.ALARM_TYPE_CREATE_POST_COMMENT:
       return 5;
-    case AlarmType.ALARM_TYPE_CREATE_JOIN_POST_COMMENT:
+    case AlarmType.ALARM_TYPE_CREATE_JOIN_FEEDBACK_COMMENT:
       return 6;
-    case AlarmType.ALARM_TYPE_CREATE_FEEDBACK:
+    case AlarmType.ALARM_TYPE_CREATE_JOIN_POST_COMMENT:
       return 7;
-    case AlarmType.ALARM_TYPE_UPDATE_FEEDBACK:
+    case AlarmType.ALARM_TYPE_CREATE_FEEDBACK:
       return 8;
-    case AlarmType.ALARM_TYPE_UPDATE_EPISODE_PROCESS_STATUS:
+    case AlarmType.ALARM_TYPE_UPDATE_FEEDBACK:
       return 9;
-    case AlarmType.ALARM_TYPE_INVITE_USER_JOIN_STUDIO:
+    case AlarmType.ALARM_TYPE_UPDATE_EPISODE_PROCESS_STATUS:
       return 10;
-    case AlarmType.ALARM_TYPE_INVITE_USER_JOIN_PROJECT:
+    case AlarmType.ALARM_TYPE_INVITE_USER_JOIN_STUDIO:
       return 11;
-    case AlarmType.ALARM_TYPE_INVITE_FOR_STUDIO:
+    case AlarmType.ALARM_TYPE_INVITE_USER_JOIN_PROJECT:
       return 12;
-    case AlarmType.ALARM_TYPE_INVITE_FOR_PROJECT:
+    case AlarmType.ALARM_TYPE_INVITE_FOR_STUDIO:
       return 13;
+    case AlarmType.ALARM_TYPE_INVITE_FOR_PROJECT:
+      return 14;
     case AlarmType.UNRECOGNIZED:
     default:
       return -1;
@@ -1225,39 +1231,47 @@ export function alarmTypeToJSON(object: AlarmType): number {
 }
 
 export enum AlarmTarget {
-  ALARM_TARGET_NOTICE = 0,
-  ALARM_TARGET_STUDIO = 1,
-  ALARM_TARGET_FEEDBACK = 2,
-  ALARM_TARGET_COMMENT = 3,
-  ALARM_TARGET_POST = 4,
-  ALARM_TARGET_EPISODE_PROCESS = 5,
-  ALARM_TARGET_PROJECT = 6,
+  ALARM_TARGET_UNSPECIFIED = 0,
+  ALARM_TARGET_NOTICE = 1,
+  ALARM_TARGET_STUDIO = 2,
+  ALARM_TARGET_FEEDBACK = 3,
+  ALARM_TARGET_COMMENT = 4,
+  ALARM_TARGET_POST = 5,
+  ALARM_TARGET_EPISODE_PROCESS = 6,
+  ALARM_TARGET_PROJECT = 7,
+  ALARM_TARGET_MENTION = 8,
   UNRECOGNIZED = -1,
 }
 
 export function alarmTargetFromJSON(object: any): AlarmTarget {
   switch (object) {
     case 0:
+    case "ALARM_TARGET_UNSPECIFIED":
+      return AlarmTarget.ALARM_TARGET_UNSPECIFIED;
+    case 1:
     case "ALARM_TARGET_NOTICE":
       return AlarmTarget.ALARM_TARGET_NOTICE;
-    case 1:
+    case 2:
     case "ALARM_TARGET_STUDIO":
       return AlarmTarget.ALARM_TARGET_STUDIO;
-    case 2:
+    case 3:
     case "ALARM_TARGET_FEEDBACK":
       return AlarmTarget.ALARM_TARGET_FEEDBACK;
-    case 3:
+    case 4:
     case "ALARM_TARGET_COMMENT":
       return AlarmTarget.ALARM_TARGET_COMMENT;
-    case 4:
+    case 5:
     case "ALARM_TARGET_POST":
       return AlarmTarget.ALARM_TARGET_POST;
-    case 5:
+    case 6:
     case "ALARM_TARGET_EPISODE_PROCESS":
       return AlarmTarget.ALARM_TARGET_EPISODE_PROCESS;
-    case 6:
+    case 7:
     case "ALARM_TARGET_PROJECT":
       return AlarmTarget.ALARM_TARGET_PROJECT;
+    case 8:
+    case "ALARM_TARGET_MENTION":
+      return AlarmTarget.ALARM_TARGET_MENTION;
     case -1:
     case "UNRECOGNIZED":
     default:
@@ -1267,20 +1281,24 @@ export function alarmTargetFromJSON(object: any): AlarmTarget {
 
 export function alarmTargetToJSON(object: AlarmTarget): number {
   switch (object) {
-    case AlarmTarget.ALARM_TARGET_NOTICE:
+    case AlarmTarget.ALARM_TARGET_UNSPECIFIED:
       return 0;
-    case AlarmTarget.ALARM_TARGET_STUDIO:
+    case AlarmTarget.ALARM_TARGET_NOTICE:
       return 1;
-    case AlarmTarget.ALARM_TARGET_FEEDBACK:
+    case AlarmTarget.ALARM_TARGET_STUDIO:
       return 2;
-    case AlarmTarget.ALARM_TARGET_COMMENT:
+    case AlarmTarget.ALARM_TARGET_FEEDBACK:
       return 3;
-    case AlarmTarget.ALARM_TARGET_POST:
+    case AlarmTarget.ALARM_TARGET_COMMENT:
       return 4;
-    case AlarmTarget.ALARM_TARGET_EPISODE_PROCESS:
+    case AlarmTarget.ALARM_TARGET_POST:
       return 5;
-    case AlarmTarget.ALARM_TARGET_PROJECT:
+    case AlarmTarget.ALARM_TARGET_EPISODE_PROCESS:
       return 6;
+    case AlarmTarget.ALARM_TARGET_PROJECT:
+      return 7;
+    case AlarmTarget.ALARM_TARGET_MENTION:
+      return 8;
     case AlarmTarget.UNRECOGNIZED:
     default:
       return -1;
