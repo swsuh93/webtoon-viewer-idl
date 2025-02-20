@@ -437,6 +437,6 @@ message GetProjectUserCheckRequest {
 
 message UpdateProjectUserAlarmRequest {
 	int64 project_id = 1;
-	bool is_active = 2;
+	bool is_alarm = 2;
 }
 

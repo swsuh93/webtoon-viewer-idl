@@ -663,6 +663,7 @@ export interface ProjectUser {
   user?: User | undefined;
   role: Role | undefined;
   userStatus: UserStatus;
+  isAlarm: boolean;
   projectProcessUsers: ProjectProcessUser[];
 }
 
@@ -7524,6 +7525,7 @@ function createBaseProjectUser(): ProjectUser {
     user: undefined,
     role: undefined,
     userStatus: 0,
+    isAlarm: false,
     projectProcessUsers: [],
   };
 }
@@ -7554,8 +7556,11 @@ export const ProjectUser = {
     if (message.userStatus !== 0) {
       writer.uint32(64).int32(message.userStatus);
     }
+    if (message.isAlarm !== false) {
+      writer.uint32(72).bool(message.isAlarm);
+    }
     for (const v of message.projectProcessUsers) {
-      ProjectProcessUser.encode(v!, writer.uint32(74).fork()).ldelim();
+      ProjectProcessUser.encode(v!, writer.uint32(82).fork()).ldelim();
     }
     return writer;
   },
@@ -7624,7 +7629,14 @@ export const ProjectUser = {
           message.userStatus = reader.int32() as any;
           continue;
         case 9:
-          if (tag !== 74) {
+          if (tag !== 72) {
+            break;
+          }
+
+          message.isAlarm = reader.bool();
+          continue;
+        case 10:
+          if (tag !== 82) {
             break;
           }
 
@@ -7649,6 +7661,7 @@ export const ProjectUser = {
       user: isSet(object.user) ? User.fromJSON(object.user) : undefined,
       role: isSet(object.role) ? Role.fromJSON(object.role) : undefined,
       userStatus: isSet(object.userStatus) ? userStatusFromJSON(object.userStatus) : 0,
+      isAlarm: isSet(object.isAlarm) ? globalThis.Boolean(object.isAlarm) : false,
       projectProcessUsers: globalThis.Array.isArray(object?.projectProcessUsers)
         ? object.projectProcessUsers.map((e: any) => ProjectProcessUser.fromJSON(e))
         : [],
@@ -7681,6 +7694,9 @@ export const ProjectUser = {
     if (message.userStatus !== undefined) {
       obj.userStatus = userStatusToJSON(message.userStatus);
     }
+    if (message.isAlarm !== undefined) {
+      obj.isAlarm = message.isAlarm;
+    }
     if (message.projectProcessUsers?.length) {
       obj.projectProcessUsers = message.projectProcessUsers.map((e) => ProjectProcessUser.toJSON(e));
     }
@@ -7700,6 +7716,7 @@ export const ProjectUser = {
     message.user = (object.user !== undefined && object.user !== null) ? User.fromPartial(object.user) : undefined;
     message.role = (object.role !== undefined && object.role !== null) ? Role.fromPartial(object.role) : undefined;
     message.userStatus = object.userStatus ?? 0;
+    message.isAlarm = object.isAlarm ?? false;
     message.projectProcessUsers = object.projectProcessUsers?.map((e) => ProjectProcessUser.fromPartial(e)) || [];
     return message;
   },
