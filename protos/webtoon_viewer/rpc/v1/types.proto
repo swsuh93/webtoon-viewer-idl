@@ -47,7 +47,7 @@ message Project {
     UploadFile upload_file = 4;
 
     // me 
-    optional ProjectUser me = 20;
+    optional ProjectUser.Me me = 20;
     // 스튜디오
     optional Studio.Simple studio = 21;
 
@@ -71,7 +71,7 @@ message Project {
         bool apply_studio_default_role = 9;
         
         // me 
-        optional ProjectUser me = 20;
+        optional ProjectUser.Me me = 20;
         // 스튜디오
         optional Studio.Simple studio = 21;
     }
@@ -597,9 +597,22 @@ message ProjectUser {
     optional User user = 6;
     Role role = 7;
     UserStatus user_status = 8;
-    bool is_alarm = 9;
 
     repeated ProjectProcessUser project_process_users = 10;
+
+    message Me {
+        int64 id = 1;
+        string email = 2;
+        google.protobuf.Timestamp create_time = 3;
+        optional google.protobuf.Timestamp complete_time = 4;
+        optional google.protobuf.Timestamp expire_time = 5;
+        optional User user = 6;
+        Role role = 7;
+        UserStatus user_status = 8;
+        bool is_alarm = 9;
+
+        repeated ProjectProcessUser project_process_users = 10;
+    }
 }
 
 message ProjectProcessUser {
