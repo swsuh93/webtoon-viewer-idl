@@ -303,7 +303,7 @@ export interface GetProjectUserCheckRequest {
 
 export interface UpdateProjectUserAlarmRequest {
   projectId: number;
-  isAlarm: boolean;
+  isAllowAlarm: boolean;
 }
 
 function createBaseGetProjectRequest(): GetProjectRequest {
@@ -3162,7 +3162,7 @@ export const GetProjectUserCheckRequest = {
 };
 
 function createBaseUpdateProjectUserAlarmRequest(): UpdateProjectUserAlarmRequest {
-  return { projectId: 0, isAlarm: false };
+  return { projectId: 0, isAllowAlarm: false };
 }
 
 export const UpdateProjectUserAlarmRequest = {
@@ -3170,8 +3170,8 @@ export const UpdateProjectUserAlarmRequest = {
     if (message.projectId !== 0) {
       writer.uint32(8).int64(message.projectId);
     }
-    if (message.isAlarm !== false) {
-      writer.uint32(16).bool(message.isAlarm);
+    if (message.isAllowAlarm !== false) {
+      writer.uint32(16).bool(message.isAllowAlarm);
     }
     return writer;
   },
@@ -3195,7 +3195,7 @@ export const UpdateProjectUserAlarmRequest = {
             break;
           }
 
-          message.isAlarm = reader.bool();
+          message.isAllowAlarm = reader.bool();
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -3209,7 +3209,7 @@ export const UpdateProjectUserAlarmRequest = {
   fromJSON(object: any): UpdateProjectUserAlarmRequest {
     return {
       projectId: isSet(object.projectId) ? globalThis.Number(object.projectId) : 0,
-      isAlarm: isSet(object.isAlarm) ? globalThis.Boolean(object.isAlarm) : false,
+      isAllowAlarm: isSet(object.isAllowAlarm) ? globalThis.Boolean(object.isAllowAlarm) : false,
     };
   },
 
@@ -3218,8 +3218,8 @@ export const UpdateProjectUserAlarmRequest = {
     if (message.projectId !== undefined) {
       obj.projectId = Math.round(message.projectId);
     }
-    if (message.isAlarm !== undefined) {
-      obj.isAlarm = message.isAlarm;
+    if (message.isAllowAlarm !== undefined) {
+      obj.isAllowAlarm = message.isAllowAlarm;
     }
     return obj;
   },
@@ -3232,7 +3232,7 @@ export const UpdateProjectUserAlarmRequest = {
   ): UpdateProjectUserAlarmRequest {
     const message = createBaseUpdateProjectUserAlarmRequest();
     message.projectId = object.projectId ?? 0;
-    message.isAlarm = object.isAlarm ?? false;
+    message.isAllowAlarm = object.isAllowAlarm ?? false;
     return message;
   },
 };
