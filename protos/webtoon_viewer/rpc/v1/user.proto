@@ -88,15 +88,15 @@ service UserService {
         };
     }
 
-    rpc GetUserAlarm(google.protobuf.Empty) returns (UserAlarm) {
+    rpc GetUserAlarmSetting(google.protobuf.Empty) returns (UserAlarmSetting) {
         option (google.api.http) = {
-            get : "/v1/users/alarm"
+            get : "/v1/users/alarm-setting"
         };
     }
     
-    rpc UpdateUserAlarm(UpdateUserAlarmRequest) returns (UserAlarm) {
+    rpc UpdateUserAlarmSetting(UpdateUserAlarmSettingRequest) returns (UserAlarmSetting) {
         option (google.api.http) = {
-            patch : "/v1/users/alarms/{user_alarm_id}"
+            patch : "/v1/users/alarms-setting/{user_alarm_setting_id}"
             body : "*"
         };
     }
@@ -175,27 +175,27 @@ message UpdateUserPasswordByResetPasswordRequest {
     string new_password = 2;
 }
 
-message UserAlarm {
+message UserAlarmSetting {
 	int64 id = 1;
-	bool is_web_push = 2;
-	bool is_email = 3;
-	bool is_mention = 4;
-	bool is_feedback = 5;
-	bool is_comment = 6;
-	bool is_episode_process = 7;
-	bool is_invite = 8;
-	bool is_notice = 9;
-	bool is_update_notice = 10;
+	bool is_allow_web_push = 2;
+	bool is_allow_email = 3;
+	bool is_allow_mention = 4;
+	bool is_allow_feedback = 5;
+	bool is_allow_comment = 6;
+	bool is_allow_episode_process = 7;
+	bool is_allow_invite = 8;
+	bool is_allow_notice = 9;
+	bool is_allow_update_notice = 10;
 }
 
-message UpdateUserAlarmRequest {
-	optional bool is_web_push = 1;
-	optional bool is_email = 2;
-	optional bool is_mention = 3;
-	optional bool is_feedback = 4;
-	optional bool is_comment = 5;
-	optional bool is_episode_process = 6;
-	optional bool is_invite = 7;
-	optional bool is_notice = 8;
-	optional bool is_update_notice = 9;
+message UpdateUserAlarmSettingRequest {
+	optional bool is_allow_web_push = 1;
+	optional bool is_allow_email = 2;
+	optional bool is_allow_mention = 3;
+	optional bool is_allow_feedback = 4;
+	optional bool is_allow_comment = 5;
+	optional bool is_allow_episode_process = 6;
+	optional bool is_allow_invite = 7;
+	optional bool is_allow_notice = 8;
+	optional bool is_allow_update_notice = 9;
 }
