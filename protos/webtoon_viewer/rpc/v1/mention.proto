@@ -1,0 +1,31 @@
+syntax = "proto3";
+package webtoon_viewer.rpc.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+
+import "webtoon_viewer/rpc/v1/enum.proto";
+import "webtoon_viewer/rpc/v1/types.proto";
+import "google/protobuf/timestamp.proto";
+
+service MentionService {
+    rpc ListMentionTarget(ListMentionTargetRequest) returns (ListMentionTargetResponse) {
+        option (google.api.http) = {
+            get : "/v1/mentions"
+        };		
+    }
+}
+
+message ListMentionTargetRequest {
+	MentionTarget target = 1;
+	int64 target_id = 2;
+	string keyword = 3;
+	
+	int32 skip = 4;
+	int32 limit = 5;
+}
+
+message ListMentionTargetResponse {
+	int32 totalCount = 1;
+	repeated User users = 2; 
+}

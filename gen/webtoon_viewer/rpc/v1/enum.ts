@@ -1355,3 +1355,42 @@ export function alarmLinkToJSON(object: AlarmLink): number {
       return -1;
   }
 }
+
+export enum MentionTarget {
+  MENTION_TARGET_UNSPECIFIED = 0,
+  MENTION_TARGET_STUDIO = 1,
+  MENTION_TARGET_PROJECT = 2,
+  UNRECOGNIZED = -1,
+}
+
+export function mentionTargetFromJSON(object: any): MentionTarget {
+  switch (object) {
+    case 0:
+    case "MENTION_TARGET_UNSPECIFIED":
+      return MentionTarget.MENTION_TARGET_UNSPECIFIED;
+    case 1:
+    case "MENTION_TARGET_STUDIO":
+      return MentionTarget.MENTION_TARGET_STUDIO;
+    case 2:
+    case "MENTION_TARGET_PROJECT":
+      return MentionTarget.MENTION_TARGET_PROJECT;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return MentionTarget.UNRECOGNIZED;
+  }
+}
+
+export function mentionTargetToJSON(object: MentionTarget): number {
+  switch (object) {
+    case MentionTarget.MENTION_TARGET_UNSPECIFIED:
+      return 0;
+    case MentionTarget.MENTION_TARGET_STUDIO:
+      return 1;
+    case MentionTarget.MENTION_TARGET_PROJECT:
+      return 2;
+    case MentionTarget.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}

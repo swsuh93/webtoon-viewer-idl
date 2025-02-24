@@ -74,6 +74,7 @@ message CreateFeedbackRequest {
     optional File drawing_image = 9;    
     optional File drawing_file = 10;
     repeated string tags = 11;
+    repeated int64 mentions = 12;
 }
 
 message DeleteFeedbackRequest {

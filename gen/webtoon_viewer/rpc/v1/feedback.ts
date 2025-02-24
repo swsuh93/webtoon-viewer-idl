@@ -40,6 +40,7 @@ export interface CreateFeedbackRequest {
   drawingImage?: File | undefined;
   drawingFile?: File | undefined;
   tags: string[];
+  mentions: number[];
 }
 
 export interface DeleteFeedbackRequest {
@@ -107,6 +108,7 @@ function createBaseCreateFeedbackRequest(): CreateFeedbackRequest {
     drawingImage: undefined,
     drawingFile: undefined,
     tags: [],
+    mentions: [],
   };
 }
 
@@ -145,6 +147,11 @@ export const CreateFeedbackRequest = {
     for (const v of message.tags) {
       writer.uint32(90).string(v!);
     }
+    writer.uint32(98).fork();
+    for (const v of message.mentions) {
+      writer.int64(v);
+    }
+    writer.ldelim();
     return writer;
   },
 
@@ -232,6 +239,23 @@ export const CreateFeedbackRequest = {
 
           message.tags.push(reader.string());
           continue;
+        case 12:
+          if (tag === 96) {
+            message.mentions.push(longToNumber(reader.int64() as Long));
+
+            continue;
+          }
+
+          if (tag === 98) {
+            const end2 = reader.uint32() + reader.pos;
+            while (reader.pos < end2) {
+              message.mentions.push(longToNumber(reader.int64() as Long));
+            }
+
+            continue;
+          }
+
+          break;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -254,6 +278,7 @@ export const CreateFeedbackRequest = {
       drawingImage: isSet(object.drawingImage) ? File.fromJSON(object.drawingImage) : undefined,
       drawingFile: isSet(object.drawingFile) ? File.fromJSON(object.drawingFile) : undefined,
       tags: globalThis.Array.isArray(object?.tags) ? object.tags.map((e: any) => globalThis.String(e)) : [],
+      mentions: globalThis.Array.isArray(object?.mentions) ? object.mentions.map((e: any) => globalThis.Number(e)) : [],
     };
   },
 
@@ -292,6 +317,9 @@ export const CreateFeedbackRequest = {
     if (message.tags?.length) {
       obj.tags = message.tags;
     }
+    if (message.mentions?.length) {
+      obj.mentions = message.mentions.map((e) => Math.round(e));
+    }
     return obj;
   },
 
@@ -317,6 +345,7 @@ export const CreateFeedbackRequest = {
       ? File.fromPartial(object.drawingFile)
       : undefined;
     message.tags = object.tags?.map((e) => e) || [];
+    message.mentions = object.mentions?.map((e) => e) || [];
     return message;
   },
 };
