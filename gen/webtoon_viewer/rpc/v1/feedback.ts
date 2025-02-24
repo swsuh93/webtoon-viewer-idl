@@ -93,6 +93,7 @@ export interface UpdateFeedbackRequest {
   drawingFile?: File | undefined;
   feedbackLevel: FeedbackLevel;
   tags: string[];
+  mentions: number[];
 }
 
 function createBaseCreateFeedbackRequest(): CreateFeedbackRequest {
@@ -791,6 +792,7 @@ function createBaseUpdateFeedbackRequest(): UpdateFeedbackRequest {
     drawingFile: undefined,
     feedbackLevel: 0,
     tags: [],
+    mentions: [],
   };
 }
 
@@ -820,6 +822,11 @@ export const UpdateFeedbackRequest = {
     for (const v of message.tags) {
       writer.uint32(66).string(v!);
     }
+    writer.uint32(74).fork();
+    for (const v of message.mentions) {
+      writer.int64(v);
+    }
+    writer.ldelim();
     return writer;
   },
 
@@ -886,6 +893,23 @@ export const UpdateFeedbackRequest = {
 
           message.tags.push(reader.string());
           continue;
+        case 9:
+          if (tag === 72) {
+            message.mentions.push(longToNumber(reader.int64() as Long));
+
+            continue;
+          }
+
+          if (tag === 74) {
+            const end2 = reader.uint32() + reader.pos;
+            while (reader.pos < end2) {
+              message.mentions.push(longToNumber(reader.int64() as Long));
+            }
+
+            continue;
+          }
+
+          break;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -905,6 +929,7 @@ export const UpdateFeedbackRequest = {
       drawingFile: isSet(object.drawingFile) ? File.fromJSON(object.drawingFile) : undefined,
       feedbackLevel: isSet(object.feedbackLevel) ? feedbackLevelFromJSON(object.feedbackLevel) : 0,
       tags: globalThis.Array.isArray(object?.tags) ? object.tags.map((e: any) => globalThis.String(e)) : [],
+      mentions: globalThis.Array.isArray(object?.mentions) ? object.mentions.map((e: any) => globalThis.Number(e)) : [],
     };
   },
 
@@ -934,6 +959,9 @@ export const UpdateFeedbackRequest = {
     if (message.tags?.length) {
       obj.tags = message.tags;
     }
+    if (message.mentions?.length) {
+      obj.mentions = message.mentions.map((e) => Math.round(e));
+    }
     return obj;
   },
 
@@ -954,6 +982,7 @@ export const UpdateFeedbackRequest = {
       : undefined;
     message.feedbackLevel = object.feedbackLevel ?? 0;
     message.tags = object.tags?.map((e) => e) || [];
+    message.mentions = object.mentions?.map((e) => e) || [];
     return message;
   },
 };

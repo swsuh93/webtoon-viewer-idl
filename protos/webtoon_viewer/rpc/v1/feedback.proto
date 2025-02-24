@@ -129,4 +129,5 @@ message UpdateFeedbackRequest {
 
     FeedbackLevel feedback_level = 7;
     repeated string tags = 8;
+    repeated int64 mentions = 9;
 }

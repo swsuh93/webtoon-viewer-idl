@@ -51,7 +51,7 @@ message CreateCommentRequest {
     optional File image = 6;    
     optional File file = 7;
     repeated string tags = 8;
-    repeated int64 mentions= 9;
+    repeated int64 mentions = 9;
 }
 
 message DeleteCommentRequest {
@@ -72,6 +72,7 @@ message UpdateCommentRequest {
     optional File file = 6;
 
     repeated string tags = 7;
+    repeated int64 mentions = 8;
 }
 
 message ListCommentsRequest {

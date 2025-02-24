@@ -48,6 +48,7 @@ export interface UpdateCommentRequest {
   image?: File | undefined;
   file?: File | undefined;
   tags: string[];
+  mentions: number[];
 }
 
 export interface ListCommentsRequest {
@@ -339,6 +340,7 @@ function createBaseUpdateCommentRequest(): UpdateCommentRequest {
     image: undefined,
     file: undefined,
     tags: [],
+    mentions: [],
   };
 }
 
@@ -365,6 +367,11 @@ export const UpdateCommentRequest = {
     for (const v of message.tags) {
       writer.uint32(58).string(v!);
     }
+    writer.uint32(66).fork();
+    for (const v of message.mentions) {
+      writer.int64(v);
+    }
+    writer.ldelim();
     return writer;
   },
 
@@ -424,6 +431,23 @@ export const UpdateCommentRequest = {
 
           message.tags.push(reader.string());
           continue;
+        case 8:
+          if (tag === 64) {
+            message.mentions.push(longToNumber(reader.int64() as Long));
+
+            continue;
+          }
+
+          if (tag === 66) {
+            const end2 = reader.uint32() + reader.pos;
+            while (reader.pos < end2) {
+              message.mentions.push(longToNumber(reader.int64() as Long));
+            }
+
+            continue;
+          }
+
+          break;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -442,6 +466,7 @@ export const UpdateCommentRequest = {
       image: isSet(object.image) ? File.fromJSON(object.image) : undefined,
       file: isSet(object.file) ? File.fromJSON(object.file) : undefined,
       tags: globalThis.Array.isArray(object?.tags) ? object.tags.map((e: any) => globalThis.String(e)) : [],
+      mentions: globalThis.Array.isArray(object?.mentions) ? object.mentions.map((e: any) => globalThis.Number(e)) : [],
     };
   },
 
@@ -468,6 +493,9 @@ export const UpdateCommentRequest = {
     if (message.tags?.length) {
       obj.tags = message.tags;
     }
+    if (message.mentions?.length) {
+      obj.mentions = message.mentions.map((e) => Math.round(e));
+    }
     return obj;
   },
 
@@ -483,6 +511,7 @@ export const UpdateCommentRequest = {
     message.image = (object.image !== undefined && object.image !== null) ? File.fromPartial(object.image) : undefined;
     message.file = (object.file !== undefined && object.file !== null) ? File.fromPartial(object.file) : undefined;
     message.tags = object.tags?.map((e) => e) || [];
+    message.mentions = object.mentions?.map((e) => e) || [];
     return message;
   },
 };
