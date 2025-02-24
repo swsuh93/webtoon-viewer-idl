@@ -609,7 +609,7 @@ message ProjectUser {
         optional User user = 6;
         Role role = 7;
         UserStatus user_status = 8;
-        bool is_alarm = 9;
+        bool is_allow_alarm = 9;
 
         repeated ProjectProcessUser project_process_users = 10;
     }
