@@ -42,7 +42,7 @@ service UserService {
         };
     };
 
-    rpc GetMe(google.protobuf.Empty) returns (User) {
+    rpc GetMe(google.protobuf.Empty) returns (User.Me) {
         option (google.api.http) = {
             get: "/v1/users/me"
         };

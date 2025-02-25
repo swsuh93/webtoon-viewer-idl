@@ -18,6 +18,22 @@ message User {
     optional UploadFile thumbnail_file = 9;
 
     optional UserSetting user_setting = 10;
+
+    message Me {
+        int64 id = 1;
+        // 로그인 아이디
+        string email = 2;
+        // 회원 닉네임
+        string nickname = 3;
+
+        // 읽이 않은 알림 수 
+        int32 unread_alarm_count = 8;
+
+        // 회원 썸네일 이미지 
+        optional UploadFile thumbnail_file = 9;
+
+        UserSetting user_setting = 10;
+    }
 }
 
 message UserSetting {

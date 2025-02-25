@@ -9,7 +9,7 @@ import Long from "long";
 import _m0 from "protobufjs/minimal";
 import { Empty } from "../../../google/protobuf/empty";
 import { File } from "./file";
-import { User, UserViewerSetting } from "./types";
+import { User, UserMe, UserViewerSetting } from "./types";
 
 export interface CreateUserRequest {
   /** 로그인 아이디 */
@@ -1432,7 +1432,7 @@ export interface UserService {
   UpdateUserPassword(request: UpdateUserPasswordRequest): Promise<Empty>;
   UpdateUserThumbnail(request: UpdateUserThumbnailRequest): Promise<User>;
   Login(request: LoginRequest): Promise<LoginResponse>;
-  GetMe(request: Empty): Promise<User>;
+  GetMe(request: Empty): Promise<UserMe>;
   RefreshAccessToken(request: RefreshAccessTokenRequest): Promise<RefreshAccessTokenResponse>;
   UpdateUserSetting(request: UpdateUserSettingRequest): Promise<User>;
   GetUserByEmail(request: GetUserByEmailRequest): Promise<User>;
@@ -1495,10 +1495,10 @@ export class UserServiceClientImpl implements UserService {
     return promise.then((data) => LoginResponse.decode(_m0.Reader.create(data)));
   }
 
-  GetMe(request: Empty): Promise<User> {
+  GetMe(request: Empty): Promise<UserMe> {
     const data = Empty.encode(request).finish();
     const promise = this.rpc.request(this.service, "GetMe", data);
-    return promise.then((data) => User.decode(_m0.Reader.create(data)));
+    return promise.then((data) => UserMe.decode(_m0.Reader.create(data)));
   }
 
   RefreshAccessToken(request: RefreshAccessTokenRequest): Promise<RefreshAccessTokenResponse> {

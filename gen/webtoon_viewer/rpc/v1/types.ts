@@ -68,6 +68,19 @@ export interface User {
   userSetting?: UserSetting | undefined;
 }
 
+export interface UserMe {
+  id: number;
+  /** 로그인 아이디 */
+  email: string;
+  /** 회원 닉네임 */
+  nickname: string;
+  /** 읽이 않은 알림 수 */
+  unreadAlarmCount: number;
+  /** 회원 썸네일 이미지 */
+  thumbnailFile?: UploadFile | undefined;
+  userSetting: UserSetting | undefined;
+}
+
 export interface UserSetting {
   id: number;
   userViewerSetting?: UserViewerSetting | undefined;
@@ -855,6 +868,144 @@ export const User = {
     message.id = object.id ?? 0;
     message.email = object.email ?? "";
     message.nickname = object.nickname ?? "";
+    message.thumbnailFile = (object.thumbnailFile !== undefined && object.thumbnailFile !== null)
+      ? UploadFile.fromPartial(object.thumbnailFile)
+      : undefined;
+    message.userSetting = (object.userSetting !== undefined && object.userSetting !== null)
+      ? UserSetting.fromPartial(object.userSetting)
+      : undefined;
+    return message;
+  },
+};
+
+function createBaseUserMe(): UserMe {
+  return { id: 0, email: "", nickname: "", unreadAlarmCount: 0, thumbnailFile: undefined, userSetting: undefined };
+}
+
+export const UserMe = {
+  encode(message: UserMe, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.id !== 0) {
+      writer.uint32(8).int64(message.id);
+    }
+    if (message.email !== "") {
+      writer.uint32(18).string(message.email);
+    }
+    if (message.nickname !== "") {
+      writer.uint32(26).string(message.nickname);
+    }
+    if (message.unreadAlarmCount !== 0) {
+      writer.uint32(64).int32(message.unreadAlarmCount);
+    }
+    if (message.thumbnailFile !== undefined) {
+      UploadFile.encode(message.thumbnailFile, writer.uint32(74).fork()).ldelim();
+    }
+    if (message.userSetting !== undefined) {
+      UserSetting.encode(message.userSetting, writer.uint32(82).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): UserMe {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseUserMe();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.id = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.email = reader.string();
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.nickname = reader.string();
+          continue;
+        case 8:
+          if (tag !== 64) {
+            break;
+          }
+
+          message.unreadAlarmCount = reader.int32();
+          continue;
+        case 9:
+          if (tag !== 74) {
+            break;
+          }
+
+          message.thumbnailFile = UploadFile.decode(reader, reader.uint32());
+          continue;
+        case 10:
+          if (tag !== 82) {
+            break;
+          }
+
+          message.userSetting = UserSetting.decode(reader, reader.uint32());
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): UserMe {
+    return {
+      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
+      email: isSet(object.email) ? globalThis.String(object.email) : "",
+      nickname: isSet(object.nickname) ? globalThis.String(object.nickname) : "",
+      unreadAlarmCount: isSet(object.unreadAlarmCount) ? globalThis.Number(object.unreadAlarmCount) : 0,
+      thumbnailFile: isSet(object.thumbnailFile) ? UploadFile.fromJSON(object.thumbnailFile) : undefined,
+      userSetting: isSet(object.userSetting) ? UserSetting.fromJSON(object.userSetting) : undefined,
+    };
+  },
+
+  toJSON(message: UserMe): unknown {
+    const obj: any = {};
+    if (message.id !== undefined) {
+      obj.id = Math.round(message.id);
+    }
+    if (message.email !== undefined) {
+      obj.email = message.email;
+    }
+    if (message.nickname !== undefined) {
+      obj.nickname = message.nickname;
+    }
+    if (message.unreadAlarmCount !== undefined) {
+      obj.unreadAlarmCount = Math.round(message.unreadAlarmCount);
+    }
+    if (message.thumbnailFile !== undefined) {
+      obj.thumbnailFile = UploadFile.toJSON(message.thumbnailFile);
+    }
+    if (message.userSetting !== undefined) {
+      obj.userSetting = UserSetting.toJSON(message.userSetting);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<UserMe>, I>>(base?: I): UserMe {
+    return UserMe.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<UserMe>, I>>(object: I): UserMe {
+    const message = createBaseUserMe();
+    message.id = object.id ?? 0;
+    message.email = object.email ?? "";
+    message.nickname = object.nickname ?? "";
+    message.unreadAlarmCount = object.unreadAlarmCount ?? 0;
     message.thumbnailFile = (object.thumbnailFile !== undefined && object.thumbnailFile !== null)
       ? UploadFile.fromPartial(object.thumbnailFile)
       : undefined;
