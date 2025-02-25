@@ -39,6 +39,11 @@ export interface KeyValue {
   value: string;
 }
 
+export interface UpdateAlarmRequest {
+  alarmId: number;
+  isRead: boolean;
+}
+
 export interface DeleteAlarmRequest {
   alarmId: number;
 }
@@ -472,6 +477,80 @@ export const KeyValue = {
   },
 };
 
+function createBaseUpdateAlarmRequest(): UpdateAlarmRequest {
+  return { alarmId: 0, isRead: false };
+}
+
+export const UpdateAlarmRequest = {
+  encode(message: UpdateAlarmRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.alarmId !== 0) {
+      writer.uint32(8).int64(message.alarmId);
+    }
+    if (message.isRead !== false) {
+      writer.uint32(16).bool(message.isRead);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): UpdateAlarmRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseUpdateAlarmRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.alarmId = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.isRead = reader.bool();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): UpdateAlarmRequest {
+    return {
+      alarmId: isSet(object.alarmId) ? globalThis.Number(object.alarmId) : 0,
+      isRead: isSet(object.isRead) ? globalThis.Boolean(object.isRead) : false,
+    };
+  },
+
+  toJSON(message: UpdateAlarmRequest): unknown {
+    const obj: any = {};
+    if (message.alarmId !== undefined) {
+      obj.alarmId = Math.round(message.alarmId);
+    }
+    if (message.isRead !== undefined) {
+      obj.isRead = message.isRead;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<UpdateAlarmRequest>, I>>(base?: I): UpdateAlarmRequest {
+    return UpdateAlarmRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<UpdateAlarmRequest>, I>>(object: I): UpdateAlarmRequest {
+    const message = createBaseUpdateAlarmRequest();
+    message.alarmId = object.alarmId ?? 0;
+    message.isRead = object.isRead ?? false;
+    return message;
+  },
+};
+
 function createBaseDeleteAlarmRequest(): DeleteAlarmRequest {
   return { alarmId: 0 };
 }
@@ -531,7 +610,8 @@ export const DeleteAlarmRequest = {
 
 export interface AlarmService {
   ListAlarm(request: ListAlarmRequest): Promise<ListAlarmResponse>;
-  DeleteAlarm(request: DeleteAlarmRequest): Promise<Empty>;
+  UpdateAlarm(request: UpdateAlarmRequest): Promise<Alarm>;
+  UpdateAllAlarmRead(request: Empty): Promise<Empty>;
 }
 
 export const AlarmServiceServiceName = "webtoon_viewer.rpc.v1.AlarmService";
@@ -542,7 +622,8 @@ export class AlarmServiceClientImpl implements AlarmService {
     this.service = opts?.service || AlarmServiceServiceName;
     this.rpc = rpc;
     this.ListAlarm = this.ListAlarm.bind(this);
-    this.DeleteAlarm = this.DeleteAlarm.bind(this);
+    this.UpdateAlarm = this.UpdateAlarm.bind(this);
+    this.UpdateAllAlarmRead = this.UpdateAllAlarmRead.bind(this);
   }
   ListAlarm(request: ListAlarmRequest): Promise<ListAlarmResponse> {
     const data = ListAlarmRequest.encode(request).finish();
@@ -550,9 +631,15 @@ export class AlarmServiceClientImpl implements AlarmService {
     return promise.then((data) => ListAlarmResponse.decode(_m0.Reader.create(data)));
   }
 
-  DeleteAlarm(request: DeleteAlarmRequest): Promise<Empty> {
-    const data = DeleteAlarmRequest.encode(request).finish();
-    const promise = this.rpc.request(this.service, "DeleteAlarm", data);
+  UpdateAlarm(request: UpdateAlarmRequest): Promise<Alarm> {
+    const data = UpdateAlarmRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "UpdateAlarm", data);
+    return promise.then((data) => Alarm.decode(_m0.Reader.create(data)));
+  }
+
+  UpdateAllAlarmRead(request: Empty): Promise<Empty> {
+    const data = Empty.encode(request).finish();
+    const promise = this.rpc.request(this.service, "UpdateAllAlarmRead", data);
     return promise.then((data) => Empty.decode(_m0.Reader.create(data)));
   }
 }

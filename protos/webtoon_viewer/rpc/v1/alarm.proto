@@ -13,14 +13,23 @@ service AlarmService {
         option (google.api.http) = {
             get : "/v1/alarms"
         };		
-    }
+    };
 
-    rpc DeleteAlarm(DeleteAlarmRequest) returns (google.protobuf.Empty) {
-        option (google.api.http) = {
-            delete : "/v1/alarms/{alarm_id}"
-        };
-    }
+	rpc UpdateAlarm(UpdateAlarmRequest) returns (Alarm) {
+		option (google.api.http) = {
+			patch : "/v1/alarms/{alarm_id}"
+			body : "*"
+		};
+   }; 
+	   
+	rpc UpdateAllAlarmRead(google.protobuf.Empty) returns (google.protobuf.Empty) {
+		option (google.api.http) = {
+			patch : "/v1/alarms/"
+			body : "*"
+		};
+	};
 }
+
 
 message ListAlarmRequest {
 	optional bool is_read = 1;
@@ -49,6 +58,11 @@ message Alarm {
 message KeyValue {
 	string key = 1;
 	string value = 2;
+}
+
+message UpdateAlarmRequest {
+	int64 alarm_id = 1;
+	bool is_read = 2;
 }
 
 message DeleteAlarmRequest {
