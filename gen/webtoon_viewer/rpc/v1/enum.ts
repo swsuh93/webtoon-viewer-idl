@@ -1233,7 +1233,6 @@ export enum AlarmTarget {
   ALARM_TARGET_POST = 5,
   ALARM_TARGET_EPISODE_PROCESS = 6,
   ALARM_TARGET_PROJECT = 7,
-  ALARM_TARGET_MENTION = 8,
   UNRECOGNIZED = -1,
 }
 
@@ -1263,9 +1262,6 @@ export function alarmTargetFromJSON(object: any): AlarmTarget {
     case 7:
     case "ALARM_TARGET_PROJECT":
       return AlarmTarget.ALARM_TARGET_PROJECT;
-    case 8:
-    case "ALARM_TARGET_MENTION":
-      return AlarmTarget.ALARM_TARGET_MENTION;
     case -1:
     case "UNRECOGNIZED":
     default:
@@ -1291,8 +1287,6 @@ export function alarmTargetToJSON(object: AlarmTarget): number {
       return 6;
     case AlarmTarget.ALARM_TARGET_PROJECT:
       return 7;
-    case AlarmTarget.ALARM_TARGET_MENTION:
-      return 8;
     case AlarmTarget.UNRECOGNIZED:
     default:
       return -1;
