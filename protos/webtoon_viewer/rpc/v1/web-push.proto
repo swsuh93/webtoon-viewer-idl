@@ -16,9 +16,9 @@ service WebPushService {
         };		
     };
 
-	rpc DeleteWebPush(DeleteWebPushRequest) returns (google.protobuf.Empty) {
+	rpc UpdateWebPushDeleteTime(UpdateWebPushDeleteTimeRequest) returns (google.protobuf.Empty) {
         option (google.api.http) = {
-            put: "/v1/web-push"
+            patch: "/v1/web-push"
 			body: "*"
         };		
     }
@@ -30,7 +30,7 @@ message RegistWebPushRequest {
 	string at = 3;
 }
 
-message DeleteWebPushRequest {
+message UpdateWebPushDeleteTimeRequest {
 	string endpoint = 1;
 	string pd = 2;
 	string at = 3;

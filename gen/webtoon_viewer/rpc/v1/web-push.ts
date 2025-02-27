@@ -14,7 +14,7 @@ export interface RegistWebPushRequest {
   at: string;
 }
 
-export interface DeleteWebPushRequest {
+export interface UpdateWebPushDeleteTimeRequest {
   endpoint: string;
   pd: string;
   at: string;
@@ -109,12 +109,12 @@ export const RegistWebPushRequest = {
   },
 };
 
-function createBaseDeleteWebPushRequest(): DeleteWebPushRequest {
+function createBaseUpdateWebPushDeleteTimeRequest(): UpdateWebPushDeleteTimeRequest {
   return { endpoint: "", pd: "", at: "" };
 }
 
-export const DeleteWebPushRequest = {
-  encode(message: DeleteWebPushRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+export const UpdateWebPushDeleteTimeRequest = {
+  encode(message: UpdateWebPushDeleteTimeRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
     if (message.endpoint !== "") {
       writer.uint32(10).string(message.endpoint);
     }
@@ -127,10 +127,10 @@ export const DeleteWebPushRequest = {
     return writer;
   },
 
-  decode(input: _m0.Reader | Uint8Array, length?: number): DeleteWebPushRequest {
+  decode(input: _m0.Reader | Uint8Array, length?: number): UpdateWebPushDeleteTimeRequest {
     const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
     let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseDeleteWebPushRequest();
+    const message = createBaseUpdateWebPushDeleteTimeRequest();
     while (reader.pos < end) {
       const tag = reader.uint32();
       switch (tag >>> 3) {
@@ -164,7 +164,7 @@ export const DeleteWebPushRequest = {
     return message;
   },
 
-  fromJSON(object: any): DeleteWebPushRequest {
+  fromJSON(object: any): UpdateWebPushDeleteTimeRequest {
     return {
       endpoint: isSet(object.endpoint) ? globalThis.String(object.endpoint) : "",
       pd: isSet(object.pd) ? globalThis.String(object.pd) : "",
@@ -172,7 +172,7 @@ export const DeleteWebPushRequest = {
     };
   },
 
-  toJSON(message: DeleteWebPushRequest): unknown {
+  toJSON(message: UpdateWebPushDeleteTimeRequest): unknown {
     const obj: any = {};
     if (message.endpoint !== undefined) {
       obj.endpoint = message.endpoint;
@@ -186,11 +186,13 @@ export const DeleteWebPushRequest = {
     return obj;
   },
 
-  create<I extends Exact<DeepPartial<DeleteWebPushRequest>, I>>(base?: I): DeleteWebPushRequest {
-    return DeleteWebPushRequest.fromPartial(base ?? ({} as any));
+  create<I extends Exact<DeepPartial<UpdateWebPushDeleteTimeRequest>, I>>(base?: I): UpdateWebPushDeleteTimeRequest {
+    return UpdateWebPushDeleteTimeRequest.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<DeleteWebPushRequest>, I>>(object: I): DeleteWebPushRequest {
-    const message = createBaseDeleteWebPushRequest();
+  fromPartial<I extends Exact<DeepPartial<UpdateWebPushDeleteTimeRequest>, I>>(
+    object: I,
+  ): UpdateWebPushDeleteTimeRequest {
+    const message = createBaseUpdateWebPushDeleteTimeRequest();
     message.endpoint = object.endpoint ?? "";
     message.pd = object.pd ?? "";
     message.at = object.at ?? "";
@@ -200,7 +202,7 @@ export const DeleteWebPushRequest = {
 
 export interface WebPushService {
   RegistWebPush(request: RegistWebPushRequest): Promise<Empty>;
-  DeleteWebPush(request: DeleteWebPushRequest): Promise<Empty>;
+  UpdateWebPushDeleteTime(request: UpdateWebPushDeleteTimeRequest): Promise<Empty>;
 }
 
 export const WebPushServiceServiceName = "webtoon_viewer.rpc.v1.WebPushService";
@@ -211,7 +213,7 @@ export class WebPushServiceClientImpl implements WebPushService {
     this.service = opts?.service || WebPushServiceServiceName;
     this.rpc = rpc;
     this.RegistWebPush = this.RegistWebPush.bind(this);
-    this.DeleteWebPush = this.DeleteWebPush.bind(this);
+    this.UpdateWebPushDeleteTime = this.UpdateWebPushDeleteTime.bind(this);
   }
   RegistWebPush(request: RegistWebPushRequest): Promise<Empty> {
     const data = RegistWebPushRequest.encode(request).finish();
@@ -219,9 +221,9 @@ export class WebPushServiceClientImpl implements WebPushService {
     return promise.then((data) => Empty.decode(_m0.Reader.create(data)));
   }
 
-  DeleteWebPush(request: DeleteWebPushRequest): Promise<Empty> {
-    const data = DeleteWebPushRequest.encode(request).finish();
-    const promise = this.rpc.request(this.service, "DeleteWebPush", data);
+  UpdateWebPushDeleteTime(request: UpdateWebPushDeleteTimeRequest): Promise<Empty> {
+    const data = UpdateWebPushDeleteTimeRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "UpdateWebPushDeleteTime", data);
     return promise.then((data) => Empty.decode(_m0.Reader.create(data)));
   }
 }
