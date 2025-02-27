@@ -33,6 +33,8 @@ message User {
         optional UploadFile thumbnail_file = 9;
 
         UserSetting user_setting = 10;
+        
+        bool is_allow_web_push =  11;
     }
 }
 

@@ -79,6 +79,7 @@ export interface UserMe {
   /** 회원 썸네일 이미지 */
   thumbnailFile?: UploadFile | undefined;
   userSetting: UserSetting | undefined;
+  isAllowWebPush: boolean;
 }
 
 export interface UserSetting {
@@ -879,7 +880,15 @@ export const User = {
 };
 
 function createBaseUserMe(): UserMe {
-  return { id: 0, email: "", nickname: "", unreadAlarmCount: 0, thumbnailFile: undefined, userSetting: undefined };
+  return {
+    id: 0,
+    email: "",
+    nickname: "",
+    unreadAlarmCount: 0,
+    thumbnailFile: undefined,
+    userSetting: undefined,
+    isAllowWebPush: false,
+  };
 }
 
 export const UserMe = {
@@ -901,6 +910,9 @@ export const UserMe = {
     }
     if (message.userSetting !== undefined) {
       UserSetting.encode(message.userSetting, writer.uint32(82).fork()).ldelim();
+    }
+    if (message.isAllowWebPush !== false) {
+      writer.uint32(88).bool(message.isAllowWebPush);
     }
     return writer;
   },
@@ -954,6 +966,13 @@ export const UserMe = {
 
           message.userSetting = UserSetting.decode(reader, reader.uint32());
           continue;
+        case 11:
+          if (tag !== 88) {
+            break;
+          }
+
+          message.isAllowWebPush = reader.bool();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -971,6 +990,7 @@ export const UserMe = {
       unreadAlarmCount: isSet(object.unreadAlarmCount) ? globalThis.Number(object.unreadAlarmCount) : 0,
       thumbnailFile: isSet(object.thumbnailFile) ? UploadFile.fromJSON(object.thumbnailFile) : undefined,
       userSetting: isSet(object.userSetting) ? UserSetting.fromJSON(object.userSetting) : undefined,
+      isAllowWebPush: isSet(object.isAllowWebPush) ? globalThis.Boolean(object.isAllowWebPush) : false,
     };
   },
 
@@ -994,6 +1014,9 @@ export const UserMe = {
     if (message.userSetting !== undefined) {
       obj.userSetting = UserSetting.toJSON(message.userSetting);
     }
+    if (message.isAllowWebPush !== undefined) {
+      obj.isAllowWebPush = message.isAllowWebPush;
+    }
     return obj;
   },
 
@@ -1012,6 +1035,7 @@ export const UserMe = {
     message.userSetting = (object.userSetting !== undefined && object.userSetting !== null)
       ? UserSetting.fromPartial(object.userSetting)
       : undefined;
+    message.isAllowWebPush = object.isAllowWebPush ?? false;
     return message;
   },
 };
