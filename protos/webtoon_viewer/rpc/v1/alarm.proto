@@ -28,6 +28,12 @@ service AlarmService {
 			body : "*"
 		};
 	};
+
+	rpc DeleteAlarm(DeleteAlarmRequest) returns (google.protobuf.Empty) {
+		option (google.api.http) = {
+			delete : "/v1/alarms/{alarm_id}"
+		};
+	};
 }
 
 

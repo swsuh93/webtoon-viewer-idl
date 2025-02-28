@@ -612,6 +612,7 @@ export interface AlarmService {
   ListAlarm(request: ListAlarmRequest): Promise<ListAlarmResponse>;
   UpdateAlarm(request: UpdateAlarmRequest): Promise<Alarm>;
   UpdateAllAlarmRead(request: Empty): Promise<Empty>;
+  DeleteAlarm(request: DeleteAlarmRequest): Promise<Empty>;
 }
 
 export const AlarmServiceServiceName = "webtoon_viewer.rpc.v1.AlarmService";
@@ -624,6 +625,7 @@ export class AlarmServiceClientImpl implements AlarmService {
     this.ListAlarm = this.ListAlarm.bind(this);
     this.UpdateAlarm = this.UpdateAlarm.bind(this);
     this.UpdateAllAlarmRead = this.UpdateAllAlarmRead.bind(this);
+    this.DeleteAlarm = this.DeleteAlarm.bind(this);
   }
   ListAlarm(request: ListAlarmRequest): Promise<ListAlarmResponse> {
     const data = ListAlarmRequest.encode(request).finish();
@@ -640,6 +642,12 @@ export class AlarmServiceClientImpl implements AlarmService {
   UpdateAllAlarmRead(request: Empty): Promise<Empty> {
     const data = Empty.encode(request).finish();
     const promise = this.rpc.request(this.service, "UpdateAllAlarmRead", data);
+    return promise.then((data) => Empty.decode(_m0.Reader.create(data)));
+  }
+
+  DeleteAlarm(request: DeleteAlarmRequest): Promise<Empty> {
+    const data = DeleteAlarmRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "DeleteAlarm", data);
     return promise.then((data) => Empty.decode(_m0.Reader.create(data)));
   }
 }
