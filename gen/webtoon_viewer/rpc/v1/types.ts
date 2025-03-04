@@ -79,7 +79,7 @@ export interface UserMe {
   /** 회원 썸네일 이미지 */
   thumbnailFile?: UploadFile | undefined;
   userSetting: UserSetting | undefined;
-  isAllowWebPush: boolean;
+  isAllowWebPush?: boolean | undefined;
 }
 
 export interface UserSetting {
@@ -887,7 +887,7 @@ function createBaseUserMe(): UserMe {
     unreadAlarmCount: 0,
     thumbnailFile: undefined,
     userSetting: undefined,
-    isAllowWebPush: false,
+    isAllowWebPush: undefined,
   };
 }
 
@@ -911,7 +911,7 @@ export const UserMe = {
     if (message.userSetting !== undefined) {
       UserSetting.encode(message.userSetting, writer.uint32(82).fork()).ldelim();
     }
-    if (message.isAllowWebPush !== false) {
+    if (message.isAllowWebPush !== undefined) {
       writer.uint32(88).bool(message.isAllowWebPush);
     }
     return writer;
@@ -990,7 +990,7 @@ export const UserMe = {
       unreadAlarmCount: isSet(object.unreadAlarmCount) ? globalThis.Number(object.unreadAlarmCount) : 0,
       thumbnailFile: isSet(object.thumbnailFile) ? UploadFile.fromJSON(object.thumbnailFile) : undefined,
       userSetting: isSet(object.userSetting) ? UserSetting.fromJSON(object.userSetting) : undefined,
-      isAllowWebPush: isSet(object.isAllowWebPush) ? globalThis.Boolean(object.isAllowWebPush) : false,
+      isAllowWebPush: isSet(object.isAllowWebPush) ? globalThis.Boolean(object.isAllowWebPush) : undefined,
     };
   },
 
@@ -1035,7 +1035,7 @@ export const UserMe = {
     message.userSetting = (object.userSetting !== undefined && object.userSetting !== null)
       ? UserSetting.fromPartial(object.userSetting)
       : undefined;
-    message.isAllowWebPush = object.isAllowWebPush ?? false;
+    message.isAllowWebPush = object.isAllowWebPush ?? undefined;
     return message;
   },
 };

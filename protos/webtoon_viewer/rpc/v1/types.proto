@@ -34,7 +34,7 @@ message User {
 
         UserSetting user_setting = 10;
         
-        bool is_allow_web_push =  11;
+        optional bool is_allow_web_push =  11;
     }
 }
 
