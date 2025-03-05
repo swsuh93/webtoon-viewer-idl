@@ -468,6 +468,8 @@ export interface Feedback {
   commentCount: number;
   /** 댓글 포함 피드백에 포함된 태그들 */
   tags: Tag[];
+  /** 댓글 포함 피드백에 포함된 멘션들 */
+  mentions: Mention[];
   reactionStatistics: ReactionStatistic[];
 }
 
@@ -754,6 +756,11 @@ export interface Tag {
 export interface UserAndTime {
   user: User | undefined;
   time: Date | undefined;
+}
+
+export interface Mention {
+  id: number;
+  name: string;
 }
 
 function createBaseUser(): User {
@@ -4490,6 +4497,7 @@ function createBaseFeedback(): Feedback {
     confirmUser: undefined,
     commentCount: 0,
     tags: [],
+    mentions: [],
     reactionStatistics: [],
   };
 }
@@ -4534,6 +4542,9 @@ export const Feedback = {
     }
     for (const v of message.tags) {
       Tag.encode(v!, writer.uint32(106).fork()).ldelim();
+    }
+    for (const v of message.mentions) {
+      Mention.encode(v!, writer.uint32(114).fork()).ldelim();
     }
     for (const v of message.reactionStatistics) {
       ReactionStatistic.encode(v!, writer.uint32(162).fork()).ldelim();
@@ -4639,6 +4650,13 @@ export const Feedback = {
 
           message.tags.push(Tag.decode(reader, reader.uint32()));
           continue;
+        case 14:
+          if (tag !== 114) {
+            break;
+          }
+
+          message.mentions.push(Mention.decode(reader, reader.uint32()));
+          continue;
         case 20:
           if (tag !== 162) {
             break;
@@ -4670,6 +4688,7 @@ export const Feedback = {
       confirmUser: isSet(object.confirmUser) ? User.fromJSON(object.confirmUser) : undefined,
       commentCount: isSet(object.commentCount) ? globalThis.Number(object.commentCount) : 0,
       tags: globalThis.Array.isArray(object?.tags) ? object.tags.map((e: any) => Tag.fromJSON(e)) : [],
+      mentions: globalThis.Array.isArray(object?.mentions) ? object.mentions.map((e: any) => Mention.fromJSON(e)) : [],
       reactionStatistics: globalThis.Array.isArray(object?.reactionStatistics)
         ? object.reactionStatistics.map((e: any) => ReactionStatistic.fromJSON(e))
         : [],
@@ -4717,6 +4736,9 @@ export const Feedback = {
     if (message.tags?.length) {
       obj.tags = message.tags.map((e) => Tag.toJSON(e));
     }
+    if (message.mentions?.length) {
+      obj.mentions = message.mentions.map((e) => Mention.toJSON(e));
+    }
     if (message.reactionStatistics?.length) {
       obj.reactionStatistics = message.reactionStatistics.map((e) => ReactionStatistic.toJSON(e));
     }
@@ -4753,6 +4775,7 @@ export const Feedback = {
       : undefined;
     message.commentCount = object.commentCount ?? 0;
     message.tags = object.tags?.map((e) => Tag.fromPartial(e)) || [];
+    message.mentions = object.mentions?.map((e) => Mention.fromPartial(e)) || [];
     message.reactionStatistics = object.reactionStatistics?.map((e) => ReactionStatistic.fromPartial(e)) || [];
     return message;
   },
@@ -9036,6 +9059,80 @@ export const UserAndTime = {
     const message = createBaseUserAndTime();
     message.user = (object.user !== undefined && object.user !== null) ? User.fromPartial(object.user) : undefined;
     message.time = object.time ?? undefined;
+    return message;
+  },
+};
+
+function createBaseMention(): Mention {
+  return { id: 0, name: "" };
+}
+
+export const Mention = {
+  encode(message: Mention, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.id !== 0) {
+      writer.uint32(8).int64(message.id);
+    }
+    if (message.name !== "") {
+      writer.uint32(18).string(message.name);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): Mention {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseMention();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.id = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.name = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): Mention {
+    return {
+      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+    };
+  },
+
+  toJSON(message: Mention): unknown {
+    const obj: any = {};
+    if (message.id !== undefined) {
+      obj.id = Math.round(message.id);
+    }
+    if (message.name !== undefined) {
+      obj.name = message.name;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<Mention>, I>>(base?: I): Mention {
+    return Mention.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<Mention>, I>>(object: I): Mention {
+    const message = createBaseMention();
+    message.id = object.id ?? 0;
+    message.name = object.name ?? "";
     return message;
   },
 };

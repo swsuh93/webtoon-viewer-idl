@@ -402,6 +402,9 @@ message Feedback {
     // 댓글 포함 피드백에 포함된 태그들
     repeated Tag tags = 13;
 
+    // 댓글 포함 피드백에 포함된 멘션들
+    repeated Mention mentions = 14;
+
     repeated ReactionStatistic reaction_statistics = 20;
 }
 
@@ -694,4 +697,9 @@ message Tag {
 message UserAndTime {
     User user = 1;
     google.protobuf.Timestamp time = 2;
+}
+
+message Mention {
+    int64 id = 1;
+    string name = 2;
 }
