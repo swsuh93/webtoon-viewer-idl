@@ -18,6 +18,24 @@ message User {
     optional UploadFile thumbnail_file = 9;
 
     optional UserSetting user_setting = 10;
+
+    message Me {
+        int64 id = 1;
+        // 로그인 아이디
+        string email = 2;
+        // 회원 닉네임
+        string nickname = 3;
+
+        // 읽이 않은 알림 수 
+        int32 unread_alarm_count = 8;
+
+        // 회원 썸네일 이미지 
+        optional UploadFile thumbnail_file = 9;
+
+        UserSetting user_setting = 10;
+        
+        optional bool is_allow_web_push =  11;
+    }
 }
 
 message UserSetting {
@@ -47,7 +65,7 @@ message Project {
     UploadFile upload_file = 4;
 
     // me 
-    optional ProjectUser me = 20;
+    optional ProjectUser.Me me = 20;
     // 스튜디오
     optional Studio.Simple studio = 21;
 
@@ -71,7 +89,7 @@ message Project {
         bool apply_studio_default_role = 9;
         
         // me 
-        optional ProjectUser me = 20;
+        optional ProjectUser.Me me = 20;
         // 스튜디오
         optional Studio.Simple studio = 21;
     }
@@ -384,6 +402,9 @@ message Feedback {
     // 댓글 포함 피드백에 포함된 태그들
     repeated Tag tags = 13;
 
+    // 댓글 포함 피드백에 포함된 멘션들
+    repeated Mention mentions = 14;
+
     repeated ReactionStatistic reaction_statistics = 20;
 }
 
@@ -598,7 +619,21 @@ message ProjectUser {
     Role role = 7;
     UserStatus user_status = 8;
 
-    repeated ProjectProcessUser project_process_users = 9;
+    repeated ProjectProcessUser project_process_users = 10;
+
+    message Me {
+        int64 id = 1;
+        string email = 2;
+        google.protobuf.Timestamp create_time = 3;
+        optional google.protobuf.Timestamp complete_time = 4;
+        optional google.protobuf.Timestamp expire_time = 5;
+        optional User user = 6;
+        Role role = 7;
+        UserStatus user_status = 8;
+        bool is_allow_alarm = 9;
+
+        repeated ProjectProcessUser project_process_users = 10;
+    }
 }
 
 message ProjectProcessUser {
@@ -662,4 +697,9 @@ message Tag {
 message UserAndTime {
     User user = 1;
     google.protobuf.Timestamp time = 2;
+}
+
+message Mention {
+    int64 id = 1;
+    string name = 2;
 }
