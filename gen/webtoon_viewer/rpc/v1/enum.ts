@@ -1134,6 +1134,7 @@ export enum AlarmType {
   ALARM_TYPE_JOIN_PROJECT_USER = 11,
   ALARM_TYPE_INVITED_STUDIO = 12,
   ALARM_TYPE_INVITED_PROJECT = 13,
+  ALARM_TYPE_COMPLETE_SNAPSHOT = 14,
   UNRECOGNIZED = -1,
 }
 
@@ -1181,6 +1182,9 @@ export function alarmTypeFromJSON(object: any): AlarmType {
     case 13:
     case "ALARM_TYPE_INVITED_PROJECT":
       return AlarmType.ALARM_TYPE_INVITED_PROJECT;
+    case 14:
+    case "ALARM_TYPE_COMPLETE_SNAPSHOT":
+      return AlarmType.ALARM_TYPE_COMPLETE_SNAPSHOT;
     case -1:
     case "UNRECOGNIZED":
     default:
@@ -1218,6 +1222,8 @@ export function alarmTypeToJSON(object: AlarmType): number {
       return 12;
     case AlarmType.ALARM_TYPE_INVITED_PROJECT:
       return 13;
+    case AlarmType.ALARM_TYPE_COMPLETE_SNAPSHOT:
+      return 14;
     case AlarmType.UNRECOGNIZED:
     default:
       return -1;
@@ -1233,6 +1239,7 @@ export enum AlarmTarget {
   ALARM_TARGET_POST = 5,
   ALARM_TARGET_EPISODE_PROCESS = 6,
   ALARM_TARGET_PROJECT = 7,
+  ALARM_TARGET_SNAPSHOT = 8,
   UNRECOGNIZED = -1,
 }
 
@@ -1262,6 +1269,9 @@ export function alarmTargetFromJSON(object: any): AlarmTarget {
     case 7:
     case "ALARM_TARGET_PROJECT":
       return AlarmTarget.ALARM_TARGET_PROJECT;
+    case 8:
+    case "ALARM_TARGET_SNAPSHOT":
+      return AlarmTarget.ALARM_TARGET_SNAPSHOT;
     case -1:
     case "UNRECOGNIZED":
     default:
@@ -1287,6 +1297,8 @@ export function alarmTargetToJSON(object: AlarmTarget): number {
       return 6;
     case AlarmTarget.ALARM_TARGET_PROJECT:
       return 7;
+    case AlarmTarget.ALARM_TARGET_SNAPSHOT:
+      return 8;
     case AlarmTarget.UNRECOGNIZED:
     default:
       return -1;
@@ -1299,6 +1311,7 @@ export enum AlarmLink {
   ALARM_LINK_PROJECT = 2,
   ALARM_LINK_EPISODE_PROCESS = 3,
   ALARM_LINK_FEEDBACK = 4,
+  ALARM_LINK_SNAPSHOT = 5,
   UNRECOGNIZED = -1,
 }
 
@@ -1319,6 +1332,9 @@ export function alarmLinkFromJSON(object: any): AlarmLink {
     case 4:
     case "ALARM_LINK_FEEDBACK":
       return AlarmLink.ALARM_LINK_FEEDBACK;
+    case 5:
+    case "ALARM_LINK_SNAPSHOT":
+      return AlarmLink.ALARM_LINK_SNAPSHOT;
     case -1:
     case "UNRECOGNIZED":
     default:
@@ -1338,6 +1354,8 @@ export function alarmLinkToJSON(object: AlarmLink): number {
       return 3;
     case AlarmLink.ALARM_LINK_FEEDBACK:
       return 4;
+    case AlarmLink.ALARM_LINK_SNAPSHOT:
+      return 5;
     case AlarmLink.UNRECOGNIZED:
     default:
       return -1;
