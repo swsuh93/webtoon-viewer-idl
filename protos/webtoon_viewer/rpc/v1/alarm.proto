@@ -87,7 +87,7 @@ message CreateNoticeAlarmRequest {
 	string description = 3;
 	string url = 4;
 
-	NoticeAlarmReceiveTarget target = 11;
+	optional NoticeAlarmReceiveTarget target = 11;
 	repeated int64 target_ids = 12;
 }
 

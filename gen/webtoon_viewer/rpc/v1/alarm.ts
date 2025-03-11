@@ -61,7 +61,7 @@ export interface CreateNoticeAlarmRequest {
   title: string;
   description: string;
   url: string;
-  target: NoticeAlarmReceiveTarget;
+  target?: NoticeAlarmReceiveTarget | undefined;
   targetIds: number[];
 }
 
@@ -630,7 +630,7 @@ export const DeleteAlarmRequest = {
 };
 
 function createBaseCreateNoticeAlarmRequest(): CreateNoticeAlarmRequest {
-  return { type: 0, title: "", description: "", url: "", target: 0, targetIds: [] };
+  return { type: 0, title: "", description: "", url: "", target: undefined, targetIds: [] };
 }
 
 export const CreateNoticeAlarmRequest = {
@@ -647,7 +647,7 @@ export const CreateNoticeAlarmRequest = {
     if (message.url !== "") {
       writer.uint32(34).string(message.url);
     }
-    if (message.target !== 0) {
+    if (message.target !== undefined) {
       writer.uint32(88).int32(message.target);
     }
     writer.uint32(98).fork();
@@ -732,7 +732,7 @@ export const CreateNoticeAlarmRequest = {
       title: isSet(object.title) ? globalThis.String(object.title) : "",
       description: isSet(object.description) ? globalThis.String(object.description) : "",
       url: isSet(object.url) ? globalThis.String(object.url) : "",
-      target: isSet(object.target) ? noticeAlarmReceiveTargetFromJSON(object.target) : 0,
+      target: isSet(object.target) ? noticeAlarmReceiveTargetFromJSON(object.target) : undefined,
       targetIds: globalThis.Array.isArray(object?.targetIds)
         ? object.targetIds.map((e: any) => globalThis.Number(e))
         : [],
@@ -771,7 +771,7 @@ export const CreateNoticeAlarmRequest = {
     message.title = object.title ?? "";
     message.description = object.description ?? "";
     message.url = object.url ?? "";
-    message.target = object.target ?? 0;
+    message.target = object.target ?? undefined;
     message.targetIds = object.targetIds?.map((e) => e) || [];
     return message;
   },
