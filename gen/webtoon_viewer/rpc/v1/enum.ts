@@ -1240,6 +1240,7 @@ export enum AlarmTarget {
   ALARM_TARGET_EPISODE_PROCESS = 6,
   ALARM_TARGET_PROJECT = 7,
   ALARM_TARGET_SNAPSHOT = 8,
+  ALARM_TARGET_NOTICE_SERVICE_UPDATE = 9,
   UNRECOGNIZED = -1,
 }
 
@@ -1272,6 +1273,9 @@ export function alarmTargetFromJSON(object: any): AlarmTarget {
     case 8:
     case "ALARM_TARGET_SNAPSHOT":
       return AlarmTarget.ALARM_TARGET_SNAPSHOT;
+    case 9:
+    case "ALARM_TARGET_NOTICE_SERVICE_UPDATE":
+      return AlarmTarget.ALARM_TARGET_NOTICE_SERVICE_UPDATE;
     case -1:
     case "UNRECOGNIZED":
     default:
@@ -1299,6 +1303,8 @@ export function alarmTargetToJSON(object: AlarmTarget): number {
       return 7;
     case AlarmTarget.ALARM_TARGET_SNAPSHOT:
       return 8;
+    case AlarmTarget.ALARM_TARGET_NOTICE_SERVICE_UPDATE:
+      return 9;
     case AlarmTarget.UNRECOGNIZED:
     default:
       return -1;
@@ -1444,6 +1450,7 @@ export enum NoticeAlarmReceiveTarget {
   NOTICE_ALARM_RECEIVE_TARGET_UNSPECIFIED = 0,
   NOTICE_ALARM_RECEIVE_TARGET_STUDIO = 1,
   NOTICE_ALARM_RECEIVE_TARGET_PROJECT = 2,
+  NOTICE_ALARM_RECEIVE_TARGET_USER = 3,
   UNRECOGNIZED = -1,
 }
 
@@ -1458,6 +1465,9 @@ export function noticeAlarmReceiveTargetFromJSON(object: any): NoticeAlarmReceiv
     case 2:
     case "NOTICE_ALARM_RECEIVE_TARGET_PROJECT":
       return NoticeAlarmReceiveTarget.NOTICE_ALARM_RECEIVE_TARGET_PROJECT;
+    case 3:
+    case "NOTICE_ALARM_RECEIVE_TARGET_USER":
+      return NoticeAlarmReceiveTarget.NOTICE_ALARM_RECEIVE_TARGET_USER;
     case -1:
     case "UNRECOGNIZED":
     default:
@@ -1473,6 +1483,8 @@ export function noticeAlarmReceiveTargetToJSON(object: NoticeAlarmReceiveTarget)
       return 1;
     case NoticeAlarmReceiveTarget.NOTICE_ALARM_RECEIVE_TARGET_PROJECT:
       return 2;
+    case NoticeAlarmReceiveTarget.NOTICE_ALARM_RECEIVE_TARGET_USER:
+      return 3;
     case NoticeAlarmReceiveTarget.UNRECOGNIZED:
     default:
       return -1;
