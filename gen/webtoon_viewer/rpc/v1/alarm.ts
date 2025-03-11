@@ -39,7 +39,7 @@ export interface Alarm {
   arrTarget: KeyValue[];
   link: string;
   createTime: Date | undefined;
-  actionUser: User | undefined;
+  actionUser?: User | undefined;
 }
 
 export interface KeyValue {

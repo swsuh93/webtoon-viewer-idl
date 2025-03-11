@@ -64,7 +64,7 @@ message Alarm {
 	repeated KeyValue arr_target = 5;
 	string link = 6;
 	google.protobuf.Timestamp create_time = 7;
-	User actionUser = 10;
+	optional User actionUser = 10;
 }
 
 message KeyValue {
