@@ -1400,3 +1400,81 @@ export function mentionTargetToJSON(object: MentionTarget): number {
       return -1;
   }
 }
+
+export enum NoticeAlarmType {
+  NOTICE_ALARM_TYPE_UNSPECIFIED = 0,
+  NOTICE_ALARM_TYPE_DEFAULT = 1,
+  NOTICE_ALARM_TYPE_SERVICE_UPDATE = 2,
+  UNRECOGNIZED = -1,
+}
+
+export function noticeAlarmTypeFromJSON(object: any): NoticeAlarmType {
+  switch (object) {
+    case 0:
+    case "NOTICE_ALARM_TYPE_UNSPECIFIED":
+      return NoticeAlarmType.NOTICE_ALARM_TYPE_UNSPECIFIED;
+    case 1:
+    case "NOTICE_ALARM_TYPE_DEFAULT":
+      return NoticeAlarmType.NOTICE_ALARM_TYPE_DEFAULT;
+    case 2:
+    case "NOTICE_ALARM_TYPE_SERVICE_UPDATE":
+      return NoticeAlarmType.NOTICE_ALARM_TYPE_SERVICE_UPDATE;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return NoticeAlarmType.UNRECOGNIZED;
+  }
+}
+
+export function noticeAlarmTypeToJSON(object: NoticeAlarmType): number {
+  switch (object) {
+    case NoticeAlarmType.NOTICE_ALARM_TYPE_UNSPECIFIED:
+      return 0;
+    case NoticeAlarmType.NOTICE_ALARM_TYPE_DEFAULT:
+      return 1;
+    case NoticeAlarmType.NOTICE_ALARM_TYPE_SERVICE_UPDATE:
+      return 2;
+    case NoticeAlarmType.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}
+
+export enum NoticeAlarmReceiveTarget {
+  NOTICE_ALARM_RECEIVE_TARGET_UNSPECIFIED = 0,
+  NOTICE_ALARM_RECEIVE_TARGET_STUDIO = 1,
+  NOTICE_ALARM_RECEIVE_TARGET_PROJECT = 2,
+  UNRECOGNIZED = -1,
+}
+
+export function noticeAlarmReceiveTargetFromJSON(object: any): NoticeAlarmReceiveTarget {
+  switch (object) {
+    case 0:
+    case "NOTICE_ALARM_RECEIVE_TARGET_UNSPECIFIED":
+      return NoticeAlarmReceiveTarget.NOTICE_ALARM_RECEIVE_TARGET_UNSPECIFIED;
+    case 1:
+    case "NOTICE_ALARM_RECEIVE_TARGET_STUDIO":
+      return NoticeAlarmReceiveTarget.NOTICE_ALARM_RECEIVE_TARGET_STUDIO;
+    case 2:
+    case "NOTICE_ALARM_RECEIVE_TARGET_PROJECT":
+      return NoticeAlarmReceiveTarget.NOTICE_ALARM_RECEIVE_TARGET_PROJECT;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return NoticeAlarmReceiveTarget.UNRECOGNIZED;
+  }
+}
+
+export function noticeAlarmReceiveTargetToJSON(object: NoticeAlarmReceiveTarget): number {
+  switch (object) {
+    case NoticeAlarmReceiveTarget.NOTICE_ALARM_RECEIVE_TARGET_UNSPECIFIED:
+      return 0;
+    case NoticeAlarmReceiveTarget.NOTICE_ALARM_RECEIVE_TARGET_STUDIO:
+      return 1;
+    case NoticeAlarmReceiveTarget.NOTICE_ALARM_RECEIVE_TARGET_PROJECT:
+      return 2;
+    case NoticeAlarmReceiveTarget.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}
