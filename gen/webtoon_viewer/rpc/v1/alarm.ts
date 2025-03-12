@@ -9,6 +9,14 @@ import Long from "long";
 import _m0 from "protobufjs/minimal";
 import { Empty } from "../../../google/protobuf/empty";
 import { Timestamp } from "../../../google/protobuf/timestamp";
+import {
+  NoticeAlarmReceiveTarget,
+  noticeAlarmReceiveTargetFromJSON,
+  noticeAlarmReceiveTargetToJSON,
+  NoticeAlarmType,
+  noticeAlarmTypeFromJSON,
+  noticeAlarmTypeToJSON,
+} from "./enum";
 import { User } from "./types";
 
 export interface ListAlarmRequest {
@@ -31,7 +39,7 @@ export interface Alarm {
   arrTarget: KeyValue[];
   link: string;
   createTime: Date | undefined;
-  actionUser: User | undefined;
+  actionUser?: User | undefined;
 }
 
 export interface KeyValue {
@@ -46,6 +54,19 @@ export interface UpdateAlarmRequest {
 
 export interface DeleteAlarmRequest {
   alarmId: number;
+}
+
+export interface CreateNoticeAlarmRequest {
+  type: NoticeAlarmType;
+  title: string;
+  description: string;
+  url: string;
+  target?: NoticeAlarmReceiveTarget | undefined;
+  targetIds: number[];
+}
+
+export interface CreateNoticeAlarmResponse {
+  sendCount: number;
 }
 
 function createBaseListAlarmRequest(): ListAlarmRequest {
@@ -608,11 +629,217 @@ export const DeleteAlarmRequest = {
   },
 };
 
+function createBaseCreateNoticeAlarmRequest(): CreateNoticeAlarmRequest {
+  return { type: 0, title: "", description: "", url: "", target: undefined, targetIds: [] };
+}
+
+export const CreateNoticeAlarmRequest = {
+  encode(message: CreateNoticeAlarmRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.type !== 0) {
+      writer.uint32(8).int32(message.type);
+    }
+    if (message.title !== "") {
+      writer.uint32(18).string(message.title);
+    }
+    if (message.description !== "") {
+      writer.uint32(26).string(message.description);
+    }
+    if (message.url !== "") {
+      writer.uint32(34).string(message.url);
+    }
+    if (message.target !== undefined) {
+      writer.uint32(88).int32(message.target);
+    }
+    writer.uint32(98).fork();
+    for (const v of message.targetIds) {
+      writer.int64(v);
+    }
+    writer.ldelim();
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): CreateNoticeAlarmRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseCreateNoticeAlarmRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.type = reader.int32() as any;
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.title = reader.string();
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.description = reader.string();
+          continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.url = reader.string();
+          continue;
+        case 11:
+          if (tag !== 88) {
+            break;
+          }
+
+          message.target = reader.int32() as any;
+          continue;
+        case 12:
+          if (tag === 96) {
+            message.targetIds.push(longToNumber(reader.int64() as Long));
+
+            continue;
+          }
+
+          if (tag === 98) {
+            const end2 = reader.uint32() + reader.pos;
+            while (reader.pos < end2) {
+              message.targetIds.push(longToNumber(reader.int64() as Long));
+            }
+
+            continue;
+          }
+
+          break;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): CreateNoticeAlarmRequest {
+    return {
+      type: isSet(object.type) ? noticeAlarmTypeFromJSON(object.type) : 0,
+      title: isSet(object.title) ? globalThis.String(object.title) : "",
+      description: isSet(object.description) ? globalThis.String(object.description) : "",
+      url: isSet(object.url) ? globalThis.String(object.url) : "",
+      target: isSet(object.target) ? noticeAlarmReceiveTargetFromJSON(object.target) : undefined,
+      targetIds: globalThis.Array.isArray(object?.targetIds)
+        ? object.targetIds.map((e: any) => globalThis.Number(e))
+        : [],
+    };
+  },
+
+  toJSON(message: CreateNoticeAlarmRequest): unknown {
+    const obj: any = {};
+    if (message.type !== undefined) {
+      obj.type = noticeAlarmTypeToJSON(message.type);
+    }
+    if (message.title !== undefined) {
+      obj.title = message.title;
+    }
+    if (message.description !== undefined) {
+      obj.description = message.description;
+    }
+    if (message.url !== undefined) {
+      obj.url = message.url;
+    }
+    if (message.target !== undefined) {
+      obj.target = noticeAlarmReceiveTargetToJSON(message.target);
+    }
+    if (message.targetIds?.length) {
+      obj.targetIds = message.targetIds.map((e) => Math.round(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<CreateNoticeAlarmRequest>, I>>(base?: I): CreateNoticeAlarmRequest {
+    return CreateNoticeAlarmRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<CreateNoticeAlarmRequest>, I>>(object: I): CreateNoticeAlarmRequest {
+    const message = createBaseCreateNoticeAlarmRequest();
+    message.type = object.type ?? 0;
+    message.title = object.title ?? "";
+    message.description = object.description ?? "";
+    message.url = object.url ?? "";
+    message.target = object.target ?? undefined;
+    message.targetIds = object.targetIds?.map((e) => e) || [];
+    return message;
+  },
+};
+
+function createBaseCreateNoticeAlarmResponse(): CreateNoticeAlarmResponse {
+  return { sendCount: 0 };
+}
+
+export const CreateNoticeAlarmResponse = {
+  encode(message: CreateNoticeAlarmResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.sendCount !== 0) {
+      writer.uint32(8).int32(message.sendCount);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): CreateNoticeAlarmResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseCreateNoticeAlarmResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.sendCount = reader.int32();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): CreateNoticeAlarmResponse {
+    return { sendCount: isSet(object.sendCount) ? globalThis.Number(object.sendCount) : 0 };
+  },
+
+  toJSON(message: CreateNoticeAlarmResponse): unknown {
+    const obj: any = {};
+    if (message.sendCount !== undefined) {
+      obj.sendCount = Math.round(message.sendCount);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<CreateNoticeAlarmResponse>, I>>(base?: I): CreateNoticeAlarmResponse {
+    return CreateNoticeAlarmResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<CreateNoticeAlarmResponse>, I>>(object: I): CreateNoticeAlarmResponse {
+    const message = createBaseCreateNoticeAlarmResponse();
+    message.sendCount = object.sendCount ?? 0;
+    return message;
+  },
+};
+
 export interface AlarmService {
   ListAlarm(request: ListAlarmRequest): Promise<ListAlarmResponse>;
   UpdateAlarm(request: UpdateAlarmRequest): Promise<Alarm>;
   UpdateAllAlarmRead(request: Empty): Promise<Empty>;
   DeleteAlarm(request: DeleteAlarmRequest): Promise<Empty>;
+  CreateNoticeAlarm(request: CreateNoticeAlarmRequest): Promise<CreateNoticeAlarmResponse>;
 }
 
 export const AlarmServiceServiceName = "webtoon_viewer.rpc.v1.AlarmService";
@@ -626,6 +853,7 @@ export class AlarmServiceClientImpl implements AlarmService {
     this.UpdateAlarm = this.UpdateAlarm.bind(this);
     this.UpdateAllAlarmRead = this.UpdateAllAlarmRead.bind(this);
     this.DeleteAlarm = this.DeleteAlarm.bind(this);
+    this.CreateNoticeAlarm = this.CreateNoticeAlarm.bind(this);
   }
   ListAlarm(request: ListAlarmRequest): Promise<ListAlarmResponse> {
     const data = ListAlarmRequest.encode(request).finish();
@@ -649,6 +877,12 @@ export class AlarmServiceClientImpl implements AlarmService {
     const data = DeleteAlarmRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "DeleteAlarm", data);
     return promise.then((data) => Empty.decode(_m0.Reader.create(data)));
+  }
+
+  CreateNoticeAlarm(request: CreateNoticeAlarmRequest): Promise<CreateNoticeAlarmResponse> {
+    const data = CreateNoticeAlarmRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "CreateNoticeAlarm", data);
+    return promise.then((data) => CreateNoticeAlarmResponse.decode(_m0.Reader.create(data)));
   }
 }
 
