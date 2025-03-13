@@ -1,0 +1,37 @@
+syntax = "proto3";
+package webtoon_viewer.rpc.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+
+import "webtoon_viewer/rpc/v1/enum.proto";
+import "webtoon_viewer/rpc/v1/types.proto";
+import "google/protobuf/timestamp.proto";
+
+service WebPushService {
+    rpc RegistWebPush(RegistWebPushRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            put: "/v1/web-push"
+			body: "*"
+        };		
+    };
+
+	rpc UpdateWebPushDeleteTime(UpdateWebPushDeleteTimeRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            patch: "/v1/web-push"
+			body: "*"
+        };		
+    }
+}
+
+message RegistWebPushRequest {
+	string endpoint = 1;
+	string pd = 2;
+	string at = 3;
+}
+
+message UpdateWebPushDeleteTimeRequest {
+	string endpoint = 1;
+	string pd = 2;
+	string at = 3;
+}

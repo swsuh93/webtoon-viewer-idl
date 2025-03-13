@@ -1118,3 +1118,375 @@ export function pageProcessOutputDeletableStatusToJSON(object: PageProcessOutput
       return -1;
   }
 }
+
+export enum AlarmType {
+  ALARM_TYPE_UNSPECIFIED = 0,
+  ALARM_TYPE_NOTICE = 1,
+  ALARM_TYPE_MENTION_FEEDBACK = 2,
+  ALARM_TYPE_MENTION_COMMENT = 3,
+  ALARM_TYPE_MENTION_POST = 4,
+  ALARM_TYPE_CREATE_FEEDBACK = 5,
+  ALARM_TYPE_CREATE_FEEDBACK_COMMENT = 6,
+  ALARM_TYPE_CREATE_POST_COMMENT = 7,
+  ALARM_TYPE_UPDATE_FEEDBACK_STATUS = 8,
+  ALARM_TYPE_UPDATE_EPISODE_PROCESS_STATUS = 9,
+  ALARM_TYPE_JOIN_STUDIO_USER = 10,
+  ALARM_TYPE_JOIN_PROJECT_USER = 11,
+  ALARM_TYPE_INVITED_STUDIO = 12,
+  ALARM_TYPE_INVITED_PROJECT = 13,
+  ALARM_TYPE_COMPLETE_SNAPSHOT = 14,
+  UNRECOGNIZED = -1,
+}
+
+export function alarmTypeFromJSON(object: any): AlarmType {
+  switch (object) {
+    case 0:
+    case "ALARM_TYPE_UNSPECIFIED":
+      return AlarmType.ALARM_TYPE_UNSPECIFIED;
+    case 1:
+    case "ALARM_TYPE_NOTICE":
+      return AlarmType.ALARM_TYPE_NOTICE;
+    case 2:
+    case "ALARM_TYPE_MENTION_FEEDBACK":
+      return AlarmType.ALARM_TYPE_MENTION_FEEDBACK;
+    case 3:
+    case "ALARM_TYPE_MENTION_COMMENT":
+      return AlarmType.ALARM_TYPE_MENTION_COMMENT;
+    case 4:
+    case "ALARM_TYPE_MENTION_POST":
+      return AlarmType.ALARM_TYPE_MENTION_POST;
+    case 5:
+    case "ALARM_TYPE_CREATE_FEEDBACK":
+      return AlarmType.ALARM_TYPE_CREATE_FEEDBACK;
+    case 6:
+    case "ALARM_TYPE_CREATE_FEEDBACK_COMMENT":
+      return AlarmType.ALARM_TYPE_CREATE_FEEDBACK_COMMENT;
+    case 7:
+    case "ALARM_TYPE_CREATE_POST_COMMENT":
+      return AlarmType.ALARM_TYPE_CREATE_POST_COMMENT;
+    case 8:
+    case "ALARM_TYPE_UPDATE_FEEDBACK_STATUS":
+      return AlarmType.ALARM_TYPE_UPDATE_FEEDBACK_STATUS;
+    case 9:
+    case "ALARM_TYPE_UPDATE_EPISODE_PROCESS_STATUS":
+      return AlarmType.ALARM_TYPE_UPDATE_EPISODE_PROCESS_STATUS;
+    case 10:
+    case "ALARM_TYPE_JOIN_STUDIO_USER":
+      return AlarmType.ALARM_TYPE_JOIN_STUDIO_USER;
+    case 11:
+    case "ALARM_TYPE_JOIN_PROJECT_USER":
+      return AlarmType.ALARM_TYPE_JOIN_PROJECT_USER;
+    case 12:
+    case "ALARM_TYPE_INVITED_STUDIO":
+      return AlarmType.ALARM_TYPE_INVITED_STUDIO;
+    case 13:
+    case "ALARM_TYPE_INVITED_PROJECT":
+      return AlarmType.ALARM_TYPE_INVITED_PROJECT;
+    case 14:
+    case "ALARM_TYPE_COMPLETE_SNAPSHOT":
+      return AlarmType.ALARM_TYPE_COMPLETE_SNAPSHOT;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return AlarmType.UNRECOGNIZED;
+  }
+}
+
+export function alarmTypeToJSON(object: AlarmType): number {
+  switch (object) {
+    case AlarmType.ALARM_TYPE_UNSPECIFIED:
+      return 0;
+    case AlarmType.ALARM_TYPE_NOTICE:
+      return 1;
+    case AlarmType.ALARM_TYPE_MENTION_FEEDBACK:
+      return 2;
+    case AlarmType.ALARM_TYPE_MENTION_COMMENT:
+      return 3;
+    case AlarmType.ALARM_TYPE_MENTION_POST:
+      return 4;
+    case AlarmType.ALARM_TYPE_CREATE_FEEDBACK:
+      return 5;
+    case AlarmType.ALARM_TYPE_CREATE_FEEDBACK_COMMENT:
+      return 6;
+    case AlarmType.ALARM_TYPE_CREATE_POST_COMMENT:
+      return 7;
+    case AlarmType.ALARM_TYPE_UPDATE_FEEDBACK_STATUS:
+      return 8;
+    case AlarmType.ALARM_TYPE_UPDATE_EPISODE_PROCESS_STATUS:
+      return 9;
+    case AlarmType.ALARM_TYPE_JOIN_STUDIO_USER:
+      return 10;
+    case AlarmType.ALARM_TYPE_JOIN_PROJECT_USER:
+      return 11;
+    case AlarmType.ALARM_TYPE_INVITED_STUDIO:
+      return 12;
+    case AlarmType.ALARM_TYPE_INVITED_PROJECT:
+      return 13;
+    case AlarmType.ALARM_TYPE_COMPLETE_SNAPSHOT:
+      return 14;
+    case AlarmType.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}
+
+export enum AlarmTarget {
+  ALARM_TARGET_UNSPECIFIED = 0,
+  ALARM_TARGET_NOTICE = 1,
+  ALARM_TARGET_STUDIO = 2,
+  ALARM_TARGET_FEEDBACK = 3,
+  ALARM_TARGET_COMMENT = 4,
+  ALARM_TARGET_POST = 5,
+  ALARM_TARGET_EPISODE_PROCESS = 6,
+  ALARM_TARGET_PROJECT = 7,
+  ALARM_TARGET_SNAPSHOT = 8,
+  ALARM_TARGET_NOTICE_SERVICE_UPDATE = 9,
+  UNRECOGNIZED = -1,
+}
+
+export function alarmTargetFromJSON(object: any): AlarmTarget {
+  switch (object) {
+    case 0:
+    case "ALARM_TARGET_UNSPECIFIED":
+      return AlarmTarget.ALARM_TARGET_UNSPECIFIED;
+    case 1:
+    case "ALARM_TARGET_NOTICE":
+      return AlarmTarget.ALARM_TARGET_NOTICE;
+    case 2:
+    case "ALARM_TARGET_STUDIO":
+      return AlarmTarget.ALARM_TARGET_STUDIO;
+    case 3:
+    case "ALARM_TARGET_FEEDBACK":
+      return AlarmTarget.ALARM_TARGET_FEEDBACK;
+    case 4:
+    case "ALARM_TARGET_COMMENT":
+      return AlarmTarget.ALARM_TARGET_COMMENT;
+    case 5:
+    case "ALARM_TARGET_POST":
+      return AlarmTarget.ALARM_TARGET_POST;
+    case 6:
+    case "ALARM_TARGET_EPISODE_PROCESS":
+      return AlarmTarget.ALARM_TARGET_EPISODE_PROCESS;
+    case 7:
+    case "ALARM_TARGET_PROJECT":
+      return AlarmTarget.ALARM_TARGET_PROJECT;
+    case 8:
+    case "ALARM_TARGET_SNAPSHOT":
+      return AlarmTarget.ALARM_TARGET_SNAPSHOT;
+    case 9:
+    case "ALARM_TARGET_NOTICE_SERVICE_UPDATE":
+      return AlarmTarget.ALARM_TARGET_NOTICE_SERVICE_UPDATE;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return AlarmTarget.UNRECOGNIZED;
+  }
+}
+
+export function alarmTargetToJSON(object: AlarmTarget): number {
+  switch (object) {
+    case AlarmTarget.ALARM_TARGET_UNSPECIFIED:
+      return 0;
+    case AlarmTarget.ALARM_TARGET_NOTICE:
+      return 1;
+    case AlarmTarget.ALARM_TARGET_STUDIO:
+      return 2;
+    case AlarmTarget.ALARM_TARGET_FEEDBACK:
+      return 3;
+    case AlarmTarget.ALARM_TARGET_COMMENT:
+      return 4;
+    case AlarmTarget.ALARM_TARGET_POST:
+      return 5;
+    case AlarmTarget.ALARM_TARGET_EPISODE_PROCESS:
+      return 6;
+    case AlarmTarget.ALARM_TARGET_PROJECT:
+      return 7;
+    case AlarmTarget.ALARM_TARGET_SNAPSHOT:
+      return 8;
+    case AlarmTarget.ALARM_TARGET_NOTICE_SERVICE_UPDATE:
+      return 9;
+    case AlarmTarget.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}
+
+export enum AlarmLink {
+  ALARM_LINK_UNSPECIFIED = 0,
+  ALARM_LINK_STUDIO = 1,
+  ALARM_LINK_PROJECT = 2,
+  ALARM_LINK_EPISODE_PROCESS = 3,
+  ALARM_LINK_FEEDBACK = 4,
+  ALARM_LINK_SNAPSHOT = 5,
+  UNRECOGNIZED = -1,
+}
+
+export function alarmLinkFromJSON(object: any): AlarmLink {
+  switch (object) {
+    case 0:
+    case "ALARM_LINK_UNSPECIFIED":
+      return AlarmLink.ALARM_LINK_UNSPECIFIED;
+    case 1:
+    case "ALARM_LINK_STUDIO":
+      return AlarmLink.ALARM_LINK_STUDIO;
+    case 2:
+    case "ALARM_LINK_PROJECT":
+      return AlarmLink.ALARM_LINK_PROJECT;
+    case 3:
+    case "ALARM_LINK_EPISODE_PROCESS":
+      return AlarmLink.ALARM_LINK_EPISODE_PROCESS;
+    case 4:
+    case "ALARM_LINK_FEEDBACK":
+      return AlarmLink.ALARM_LINK_FEEDBACK;
+    case 5:
+    case "ALARM_LINK_SNAPSHOT":
+      return AlarmLink.ALARM_LINK_SNAPSHOT;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return AlarmLink.UNRECOGNIZED;
+  }
+}
+
+export function alarmLinkToJSON(object: AlarmLink): number {
+  switch (object) {
+    case AlarmLink.ALARM_LINK_UNSPECIFIED:
+      return 0;
+    case AlarmLink.ALARM_LINK_STUDIO:
+      return 1;
+    case AlarmLink.ALARM_LINK_PROJECT:
+      return 2;
+    case AlarmLink.ALARM_LINK_EPISODE_PROCESS:
+      return 3;
+    case AlarmLink.ALARM_LINK_FEEDBACK:
+      return 4;
+    case AlarmLink.ALARM_LINK_SNAPSHOT:
+      return 5;
+    case AlarmLink.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}
+
+export enum MentionTarget {
+  MENTION_TARGET_UNSPECIFIED = 0,
+  MENTION_TARGET_STUDIO = 1,
+  MENTION_TARGET_PROJECT = 2,
+  UNRECOGNIZED = -1,
+}
+
+export function mentionTargetFromJSON(object: any): MentionTarget {
+  switch (object) {
+    case 0:
+    case "MENTION_TARGET_UNSPECIFIED":
+      return MentionTarget.MENTION_TARGET_UNSPECIFIED;
+    case 1:
+    case "MENTION_TARGET_STUDIO":
+      return MentionTarget.MENTION_TARGET_STUDIO;
+    case 2:
+    case "MENTION_TARGET_PROJECT":
+      return MentionTarget.MENTION_TARGET_PROJECT;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return MentionTarget.UNRECOGNIZED;
+  }
+}
+
+export function mentionTargetToJSON(object: MentionTarget): number {
+  switch (object) {
+    case MentionTarget.MENTION_TARGET_UNSPECIFIED:
+      return 0;
+    case MentionTarget.MENTION_TARGET_STUDIO:
+      return 1;
+    case MentionTarget.MENTION_TARGET_PROJECT:
+      return 2;
+    case MentionTarget.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}
+
+export enum NoticeAlarmType {
+  NOTICE_ALARM_TYPE_UNSPECIFIED = 0,
+  NOTICE_ALARM_TYPE_DEFAULT = 1,
+  NOTICE_ALARM_TYPE_SERVICE_UPDATE = 2,
+  UNRECOGNIZED = -1,
+}
+
+export function noticeAlarmTypeFromJSON(object: any): NoticeAlarmType {
+  switch (object) {
+    case 0:
+    case "NOTICE_ALARM_TYPE_UNSPECIFIED":
+      return NoticeAlarmType.NOTICE_ALARM_TYPE_UNSPECIFIED;
+    case 1:
+    case "NOTICE_ALARM_TYPE_DEFAULT":
+      return NoticeAlarmType.NOTICE_ALARM_TYPE_DEFAULT;
+    case 2:
+    case "NOTICE_ALARM_TYPE_SERVICE_UPDATE":
+      return NoticeAlarmType.NOTICE_ALARM_TYPE_SERVICE_UPDATE;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return NoticeAlarmType.UNRECOGNIZED;
+  }
+}
+
+export function noticeAlarmTypeToJSON(object: NoticeAlarmType): number {
+  switch (object) {
+    case NoticeAlarmType.NOTICE_ALARM_TYPE_UNSPECIFIED:
+      return 0;
+    case NoticeAlarmType.NOTICE_ALARM_TYPE_DEFAULT:
+      return 1;
+    case NoticeAlarmType.NOTICE_ALARM_TYPE_SERVICE_UPDATE:
+      return 2;
+    case NoticeAlarmType.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}
+
+export enum NoticeAlarmReceiveTarget {
+  NOTICE_ALARM_RECEIVE_TARGET_UNSPECIFIED = 0,
+  NOTICE_ALARM_RECEIVE_TARGET_STUDIO = 1,
+  NOTICE_ALARM_RECEIVE_TARGET_PROJECT = 2,
+  NOTICE_ALARM_RECEIVE_TARGET_USER = 3,
+  UNRECOGNIZED = -1,
+}
+
+export function noticeAlarmReceiveTargetFromJSON(object: any): NoticeAlarmReceiveTarget {
+  switch (object) {
+    case 0:
+    case "NOTICE_ALARM_RECEIVE_TARGET_UNSPECIFIED":
+      return NoticeAlarmReceiveTarget.NOTICE_ALARM_RECEIVE_TARGET_UNSPECIFIED;
+    case 1:
+    case "NOTICE_ALARM_RECEIVE_TARGET_STUDIO":
+      return NoticeAlarmReceiveTarget.NOTICE_ALARM_RECEIVE_TARGET_STUDIO;
+    case 2:
+    case "NOTICE_ALARM_RECEIVE_TARGET_PROJECT":
+      return NoticeAlarmReceiveTarget.NOTICE_ALARM_RECEIVE_TARGET_PROJECT;
+    case 3:
+    case "NOTICE_ALARM_RECEIVE_TARGET_USER":
+      return NoticeAlarmReceiveTarget.NOTICE_ALARM_RECEIVE_TARGET_USER;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return NoticeAlarmReceiveTarget.UNRECOGNIZED;
+  }
+}
+
+export function noticeAlarmReceiveTargetToJSON(object: NoticeAlarmReceiveTarget): number {
+  switch (object) {
+    case NoticeAlarmReceiveTarget.NOTICE_ALARM_RECEIVE_TARGET_UNSPECIFIED:
+      return 0;
+    case NoticeAlarmReceiveTarget.NOTICE_ALARM_RECEIVE_TARGET_STUDIO:
+      return 1;
+    case NoticeAlarmReceiveTarget.NOTICE_ALARM_RECEIVE_TARGET_PROJECT:
+      return 2;
+    case NoticeAlarmReceiveTarget.NOTICE_ALARM_RECEIVE_TARGET_USER:
+      return 3;
+    case NoticeAlarmReceiveTarget.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}
