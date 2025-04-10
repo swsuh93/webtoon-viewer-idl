@@ -1,0 +1,23 @@
+syntax = "proto3";
+package webtoon_viewer.rpc.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+
+
+service CdnService {
+    rpc GetCdnSignedCookie(google.protobuf.Empty) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            get: "/v1/cdns/signed-cookie"
+        };
+    };
+    rpc ValidateCdnSignedCookie(google.protobuf.Empty) returns (ValidateCdnSignedCookieResponse) {
+        option (google.api.http) = {
+            get: "/v1/cdns/signed-cookie/validate"
+        };
+    };
+}
+
+message ValidateCdnSignedCookieResponse {
+    bool is_valide = 1;
+}
