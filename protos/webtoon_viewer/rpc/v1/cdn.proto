@@ -16,8 +16,30 @@ service CdnService {
             get: "/v1/cdns/signed-cookie/validate"
         };
     };
+    rpc GetCdnSignedCookieForPublishLink(GetCdnSignedCookieForPublishLinkRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            get: "/v1/cdns/signed-cookie/{publish_link_uid}"
+        };
+    };
+    rpc ValidateCdnSignedCookieForPublishLink(ValidateCdnSignedCookieForPublishLinkRequest) returns (ValidateCdnSignedCookieForPublishLinkResponse) {
+        option (google.api.http) = {
+            get: "/v1/cdns/signed-cookie/validate/{publish_link_uid}"
+        };
+    };
 }
 
 message ValidateCdnSignedCookieResponse {
+    bool is_valide = 1;
+}
+
+message GetCdnSignedCookieForPublishLinkRequest{
+    string publish_link_uid = 1;
+}
+
+message ValidateCdnSignedCookieForPublishLinkRequest{
+    string publish_link_uid = 1;
+}
+
+message ValidateCdnSignedCookieForPublishLinkResponse {
     bool is_valide = 1;
 }

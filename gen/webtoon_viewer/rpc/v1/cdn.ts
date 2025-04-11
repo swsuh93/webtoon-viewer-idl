@@ -12,6 +12,18 @@ export interface ValidateCdnSignedCookieResponse {
   isValide: boolean;
 }
 
+export interface GetCdnSignedCookieForPublishLinkRequest {
+  publishLinkUid: string;
+}
+
+export interface ValidateCdnSignedCookieForPublishLinkRequest {
+  publishLinkUid: string;
+}
+
+export interface ValidateCdnSignedCookieForPublishLinkResponse {
+  isValide: boolean;
+}
+
 function createBaseValidateCdnSignedCookieResponse(): ValidateCdnSignedCookieResponse {
   return { isValide: false };
 }
@@ -71,9 +83,196 @@ export const ValidateCdnSignedCookieResponse = {
   },
 };
 
+function createBaseGetCdnSignedCookieForPublishLinkRequest(): GetCdnSignedCookieForPublishLinkRequest {
+  return { publishLinkUid: "" };
+}
+
+export const GetCdnSignedCookieForPublishLinkRequest = {
+  encode(message: GetCdnSignedCookieForPublishLinkRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.publishLinkUid !== "") {
+      writer.uint32(10).string(message.publishLinkUid);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): GetCdnSignedCookieForPublishLinkRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseGetCdnSignedCookieForPublishLinkRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.publishLinkUid = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): GetCdnSignedCookieForPublishLinkRequest {
+    return { publishLinkUid: isSet(object.publishLinkUid) ? globalThis.String(object.publishLinkUid) : "" };
+  },
+
+  toJSON(message: GetCdnSignedCookieForPublishLinkRequest): unknown {
+    const obj: any = {};
+    if (message.publishLinkUid !== undefined) {
+      obj.publishLinkUid = message.publishLinkUid;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<GetCdnSignedCookieForPublishLinkRequest>, I>>(
+    base?: I,
+  ): GetCdnSignedCookieForPublishLinkRequest {
+    return GetCdnSignedCookieForPublishLinkRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<GetCdnSignedCookieForPublishLinkRequest>, I>>(
+    object: I,
+  ): GetCdnSignedCookieForPublishLinkRequest {
+    const message = createBaseGetCdnSignedCookieForPublishLinkRequest();
+    message.publishLinkUid = object.publishLinkUid ?? "";
+    return message;
+  },
+};
+
+function createBaseValidateCdnSignedCookieForPublishLinkRequest(): ValidateCdnSignedCookieForPublishLinkRequest {
+  return { publishLinkUid: "" };
+}
+
+export const ValidateCdnSignedCookieForPublishLinkRequest = {
+  encode(message: ValidateCdnSignedCookieForPublishLinkRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.publishLinkUid !== "") {
+      writer.uint32(10).string(message.publishLinkUid);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): ValidateCdnSignedCookieForPublishLinkRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseValidateCdnSignedCookieForPublishLinkRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.publishLinkUid = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ValidateCdnSignedCookieForPublishLinkRequest {
+    return { publishLinkUid: isSet(object.publishLinkUid) ? globalThis.String(object.publishLinkUid) : "" };
+  },
+
+  toJSON(message: ValidateCdnSignedCookieForPublishLinkRequest): unknown {
+    const obj: any = {};
+    if (message.publishLinkUid !== undefined) {
+      obj.publishLinkUid = message.publishLinkUid;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ValidateCdnSignedCookieForPublishLinkRequest>, I>>(
+    base?: I,
+  ): ValidateCdnSignedCookieForPublishLinkRequest {
+    return ValidateCdnSignedCookieForPublishLinkRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ValidateCdnSignedCookieForPublishLinkRequest>, I>>(
+    object: I,
+  ): ValidateCdnSignedCookieForPublishLinkRequest {
+    const message = createBaseValidateCdnSignedCookieForPublishLinkRequest();
+    message.publishLinkUid = object.publishLinkUid ?? "";
+    return message;
+  },
+};
+
+function createBaseValidateCdnSignedCookieForPublishLinkResponse(): ValidateCdnSignedCookieForPublishLinkResponse {
+  return { isValide: false };
+}
+
+export const ValidateCdnSignedCookieForPublishLinkResponse = {
+  encode(message: ValidateCdnSignedCookieForPublishLinkResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.isValide !== false) {
+      writer.uint32(8).bool(message.isValide);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): ValidateCdnSignedCookieForPublishLinkResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseValidateCdnSignedCookieForPublishLinkResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.isValide = reader.bool();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ValidateCdnSignedCookieForPublishLinkResponse {
+    return { isValide: isSet(object.isValide) ? globalThis.Boolean(object.isValide) : false };
+  },
+
+  toJSON(message: ValidateCdnSignedCookieForPublishLinkResponse): unknown {
+    const obj: any = {};
+    if (message.isValide !== undefined) {
+      obj.isValide = message.isValide;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ValidateCdnSignedCookieForPublishLinkResponse>, I>>(
+    base?: I,
+  ): ValidateCdnSignedCookieForPublishLinkResponse {
+    return ValidateCdnSignedCookieForPublishLinkResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ValidateCdnSignedCookieForPublishLinkResponse>, I>>(
+    object: I,
+  ): ValidateCdnSignedCookieForPublishLinkResponse {
+    const message = createBaseValidateCdnSignedCookieForPublishLinkResponse();
+    message.isValide = object.isValide ?? false;
+    return message;
+  },
+};
+
 export interface CdnService {
   GetCdnSignedCookie(request: Empty): Promise<Empty>;
   ValidateCdnSignedCookie(request: Empty): Promise<ValidateCdnSignedCookieResponse>;
+  GetCdnSignedCookieForPublishLink(request: GetCdnSignedCookieForPublishLinkRequest): Promise<Empty>;
+  ValidateCdnSignedCookieForPublishLink(
+    request: ValidateCdnSignedCookieForPublishLinkRequest,
+  ): Promise<ValidateCdnSignedCookieForPublishLinkResponse>;
 }
 
 export const CdnServiceServiceName = "webtoon_viewer.rpc.v1.CdnService";
@@ -85,6 +284,8 @@ export class CdnServiceClientImpl implements CdnService {
     this.rpc = rpc;
     this.GetCdnSignedCookie = this.GetCdnSignedCookie.bind(this);
     this.ValidateCdnSignedCookie = this.ValidateCdnSignedCookie.bind(this);
+    this.GetCdnSignedCookieForPublishLink = this.GetCdnSignedCookieForPublishLink.bind(this);
+    this.ValidateCdnSignedCookieForPublishLink = this.ValidateCdnSignedCookieForPublishLink.bind(this);
   }
   GetCdnSignedCookie(request: Empty): Promise<Empty> {
     const data = Empty.encode(request).finish();
@@ -96,6 +297,20 @@ export class CdnServiceClientImpl implements CdnService {
     const data = Empty.encode(request).finish();
     const promise = this.rpc.request(this.service, "ValidateCdnSignedCookie", data);
     return promise.then((data) => ValidateCdnSignedCookieResponse.decode(_m0.Reader.create(data)));
+  }
+
+  GetCdnSignedCookieForPublishLink(request: GetCdnSignedCookieForPublishLinkRequest): Promise<Empty> {
+    const data = GetCdnSignedCookieForPublishLinkRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "GetCdnSignedCookieForPublishLink", data);
+    return promise.then((data) => Empty.decode(_m0.Reader.create(data)));
+  }
+
+  ValidateCdnSignedCookieForPublishLink(
+    request: ValidateCdnSignedCookieForPublishLinkRequest,
+  ): Promise<ValidateCdnSignedCookieForPublishLinkResponse> {
+    const data = ValidateCdnSignedCookieForPublishLinkRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "ValidateCdnSignedCookieForPublishLink", data);
+    return promise.then((data) => ValidateCdnSignedCookieForPublishLinkResponse.decode(_m0.Reader.create(data)));
   }
 }
 
