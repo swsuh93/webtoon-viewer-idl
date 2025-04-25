@@ -31,7 +31,6 @@ export interface ListAlarmRequest {
 }
 
 export interface ListAlarmResponse {
-  totalCount: number;
   unreadCount: number;
   alarms: Alarm[];
 }
@@ -208,19 +207,16 @@ export const ListAlarmRequest = {
 };
 
 function createBaseListAlarmResponse(): ListAlarmResponse {
-  return { totalCount: 0, unreadCount: 0, alarms: [] };
+  return { unreadCount: 0, alarms: [] };
 }
 
 export const ListAlarmResponse = {
   encode(message: ListAlarmResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.totalCount !== 0) {
-      writer.uint32(8).int32(message.totalCount);
-    }
     if (message.unreadCount !== 0) {
-      writer.uint32(16).int32(message.unreadCount);
+      writer.uint32(8).int32(message.unreadCount);
     }
     for (const v of message.alarms) {
-      Alarm.encode(v!, writer.uint32(26).fork()).ldelim();
+      Alarm.encode(v!, writer.uint32(18).fork()).ldelim();
     }
     return writer;
   },
@@ -237,17 +233,10 @@ export const ListAlarmResponse = {
             break;
           }
 
-          message.totalCount = reader.int32();
-          continue;
-        case 2:
-          if (tag !== 16) {
-            break;
-          }
-
           message.unreadCount = reader.int32();
           continue;
-        case 3:
-          if (tag !== 26) {
+        case 2:
+          if (tag !== 18) {
             break;
           }
 
@@ -264,7 +253,6 @@ export const ListAlarmResponse = {
 
   fromJSON(object: any): ListAlarmResponse {
     return {
-      totalCount: isSet(object.totalCount) ? globalThis.Number(object.totalCount) : 0,
       unreadCount: isSet(object.unreadCount) ? globalThis.Number(object.unreadCount) : 0,
       alarms: globalThis.Array.isArray(object?.alarms) ? object.alarms.map((e: any) => Alarm.fromJSON(e)) : [],
     };
@@ -272,9 +260,6 @@ export const ListAlarmResponse = {
 
   toJSON(message: ListAlarmResponse): unknown {
     const obj: any = {};
-    if (message.totalCount !== undefined) {
-      obj.totalCount = Math.round(message.totalCount);
-    }
     if (message.unreadCount !== undefined) {
       obj.unreadCount = Math.round(message.unreadCount);
     }
@@ -289,7 +274,6 @@ export const ListAlarmResponse = {
   },
   fromPartial<I extends Exact<DeepPartial<ListAlarmResponse>, I>>(object: I): ListAlarmResponse {
     const message = createBaseListAlarmResponse();
-    message.totalCount = object.totalCount ?? 0;
     message.unreadCount = object.unreadCount ?? 0;
     message.alarms = object.alarms?.map((e) => Alarm.fromPartial(e)) || [];
     return message;

@@ -54,9 +54,8 @@ message ListAlarmRequest {
 }
 
 message ListAlarmResponse {
-	int32 totalCount = 1;
-	int32 unreadCount = 2;
-	repeated Alarm alarms = 3;
+	int32 unreadCount = 1;
+	repeated Alarm alarms = 2;
 }
 
 message Alarm {
