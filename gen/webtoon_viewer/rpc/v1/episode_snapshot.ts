@@ -37,6 +37,7 @@ export interface CreateEpisodeSnapshotRequest {
   description?: string | undefined;
   status?: Status | undefined;
   info: EpisodeSnapshotInfo[];
+  participantUserIds: number[];
 }
 
 export interface EpisodeSnapshotInfo {
@@ -50,6 +51,7 @@ export interface UpdateEpisodeSnapshotRequest {
   episodeSnapshotId: number;
   title?: string | undefined;
   description?: string | undefined;
+  participantUserIds: number[];
 }
 
 export interface DeleteEpisodeSnapshotRequest {
@@ -279,7 +281,15 @@ export const GetEpisodeSnapshotResponse = {
 };
 
 function createBaseCreateEpisodeSnapshotRequest(): CreateEpisodeSnapshotRequest {
-  return { episodeId: 0, episodeProcessId: 0, title: "", description: undefined, status: undefined, info: [] };
+  return {
+    episodeId: 0,
+    episodeProcessId: 0,
+    title: "",
+    description: undefined,
+    status: undefined,
+    info: [],
+    participantUserIds: [],
+  };
 }
 
 export const CreateEpisodeSnapshotRequest = {
@@ -302,6 +312,11 @@ export const CreateEpisodeSnapshotRequest = {
     for (const v of message.info) {
       EpisodeSnapshotInfo.encode(v!, writer.uint32(50).fork()).ldelim();
     }
+    writer.uint32(58).fork();
+    for (const v of message.participantUserIds) {
+      writer.int64(v);
+    }
+    writer.ldelim();
     return writer;
   },
 
@@ -354,6 +369,23 @@ export const CreateEpisodeSnapshotRequest = {
 
           message.info.push(EpisodeSnapshotInfo.decode(reader, reader.uint32()));
           continue;
+        case 7:
+          if (tag === 56) {
+            message.participantUserIds.push(longToNumber(reader.int64() as Long));
+
+            continue;
+          }
+
+          if (tag === 58) {
+            const end2 = reader.uint32() + reader.pos;
+            while (reader.pos < end2) {
+              message.participantUserIds.push(longToNumber(reader.int64() as Long));
+            }
+
+            continue;
+          }
+
+          break;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -371,6 +403,9 @@ export const CreateEpisodeSnapshotRequest = {
       description: isSet(object.description) ? globalThis.String(object.description) : undefined,
       status: isSet(object.status) ? statusFromJSON(object.status) : undefined,
       info: globalThis.Array.isArray(object?.info) ? object.info.map((e: any) => EpisodeSnapshotInfo.fromJSON(e)) : [],
+      participantUserIds: globalThis.Array.isArray(object?.participantUserIds)
+        ? object.participantUserIds.map((e: any) => globalThis.Number(e))
+        : [],
     };
   },
 
@@ -394,6 +429,9 @@ export const CreateEpisodeSnapshotRequest = {
     if (message.info?.length) {
       obj.info = message.info.map((e) => EpisodeSnapshotInfo.toJSON(e));
     }
+    if (message.participantUserIds?.length) {
+      obj.participantUserIds = message.participantUserIds.map((e) => Math.round(e));
+    }
     return obj;
   },
 
@@ -408,6 +446,7 @@ export const CreateEpisodeSnapshotRequest = {
     message.description = object.description ?? undefined;
     message.status = object.status ?? undefined;
     message.info = object.info?.map((e) => EpisodeSnapshotInfo.fromPartial(e)) || [];
+    message.participantUserIds = object.participantUserIds?.map((e) => e) || [];
     return message;
   },
 };
@@ -502,7 +541,7 @@ export const EpisodeSnapshotInfo = {
 };
 
 function createBaseUpdateEpisodeSnapshotRequest(): UpdateEpisodeSnapshotRequest {
-  return { episodeSnapshotId: 0, title: undefined, description: undefined };
+  return { episodeSnapshotId: 0, title: undefined, description: undefined, participantUserIds: [] };
 }
 
 export const UpdateEpisodeSnapshotRequest = {
@@ -516,6 +555,11 @@ export const UpdateEpisodeSnapshotRequest = {
     if (message.description !== undefined) {
       writer.uint32(26).string(message.description);
     }
+    writer.uint32(34).fork();
+    for (const v of message.participantUserIds) {
+      writer.int64(v);
+    }
+    writer.ldelim();
     return writer;
   },
 
@@ -547,6 +591,23 @@ export const UpdateEpisodeSnapshotRequest = {
 
           message.description = reader.string();
           continue;
+        case 4:
+          if (tag === 32) {
+            message.participantUserIds.push(longToNumber(reader.int64() as Long));
+
+            continue;
+          }
+
+          if (tag === 34) {
+            const end2 = reader.uint32() + reader.pos;
+            while (reader.pos < end2) {
+              message.participantUserIds.push(longToNumber(reader.int64() as Long));
+            }
+
+            continue;
+          }
+
+          break;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -561,6 +622,9 @@ export const UpdateEpisodeSnapshotRequest = {
       episodeSnapshotId: isSet(object.episodeSnapshotId) ? globalThis.Number(object.episodeSnapshotId) : 0,
       title: isSet(object.title) ? globalThis.String(object.title) : undefined,
       description: isSet(object.description) ? globalThis.String(object.description) : undefined,
+      participantUserIds: globalThis.Array.isArray(object?.participantUserIds)
+        ? object.participantUserIds.map((e: any) => globalThis.Number(e))
+        : [],
     };
   },
 
@@ -575,6 +639,9 @@ export const UpdateEpisodeSnapshotRequest = {
     if (message.description !== undefined) {
       obj.description = message.description;
     }
+    if (message.participantUserIds?.length) {
+      obj.participantUserIds = message.participantUserIds.map((e) => Math.round(e));
+    }
     return obj;
   },
 
@@ -586,6 +653,7 @@ export const UpdateEpisodeSnapshotRequest = {
     message.episodeSnapshotId = object.episodeSnapshotId ?? 0;
     message.title = object.title ?? undefined;
     message.description = object.description ?? undefined;
+    message.participantUserIds = object.participantUserIds?.map((e) => e) || [];
     return message;
   },
 };
