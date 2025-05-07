@@ -45,15 +45,17 @@ service AlarmService {
 
 message ListAlarmRequest {
 	optional bool is_read = 1;
+	optional int64 project_id = 2;
+	repeated AlarmType alarm_types = 3;
+
 	
-	int32 skip = 2;
-	int32 limit = 3;
+	int32 skip = 11;
+	int32 limit = 12;
 }
 
 message ListAlarmResponse {
-	int32 totalCount = 1;
-	int32 unreadCount = 2;
-	repeated Alarm alarms = 3;
+	int32 unreadCount = 1;
+	repeated Alarm alarms = 2;
 }
 
 message Alarm {

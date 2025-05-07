@@ -98,6 +98,7 @@ message CreateEpisodeSnapshotRequest {
     optional string description = 4;
     optional Status status = 5;
     repeated EpisodeSnapshotInfo info = 6;
+    repeated int64 participant_user_ids = 7;
 }
 
 message EpisodeSnapshotInfo {
@@ -111,6 +112,7 @@ message UpdateEpisodeSnapshotRequest {
     int64 episode_snapshot_id = 1;
     optional string title = 2;
     optional string description = 3;
+    repeated int64 participant_user_ids = 4;
 }
 
 message DeleteEpisodeSnapshotRequest {

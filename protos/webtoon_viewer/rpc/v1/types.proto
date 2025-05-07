@@ -552,6 +552,7 @@ message EpisodeSnapshot {
     optional UserAndTime complete_user = 8;
     optional UserAndTime finalize_user = 9;
     google.protobuf.Timestamp create_time = 10;
+    repeated User participant_users = 11;
 }
 
 message FeedbackCountByStatus {
