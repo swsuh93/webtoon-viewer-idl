@@ -613,6 +613,7 @@ export interface EpisodeSnapshot {
   completeUser?: UserAndTime | undefined;
   finalizeUser?: UserAndTime | undefined;
   createTime: Date | undefined;
+  participantUsers: User[];
 }
 
 export interface FeedbackCountByStatus {
@@ -6650,6 +6651,7 @@ function createBaseEpisodeSnapshot(): EpisodeSnapshot {
     completeUser: undefined,
     finalizeUser: undefined,
     createTime: undefined,
+    participantUsers: [],
   };
 }
 
@@ -6684,6 +6686,9 @@ export const EpisodeSnapshot = {
     }
     if (message.createTime !== undefined) {
       Timestamp.encode(toTimestamp(message.createTime), writer.uint32(82).fork()).ldelim();
+    }
+    for (const v of message.participantUsers) {
+      User.encode(v!, writer.uint32(90).fork()).ldelim();
     }
     return writer;
   },
@@ -6765,6 +6770,13 @@ export const EpisodeSnapshot = {
 
           message.createTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
           continue;
+        case 11:
+          if (tag !== 90) {
+            break;
+          }
+
+          message.participantUsers.push(User.decode(reader, reader.uint32()));
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -6786,6 +6798,9 @@ export const EpisodeSnapshot = {
       completeUser: isSet(object.completeUser) ? UserAndTime.fromJSON(object.completeUser) : undefined,
       finalizeUser: isSet(object.finalizeUser) ? UserAndTime.fromJSON(object.finalizeUser) : undefined,
       createTime: isSet(object.createTime) ? fromJsonTimestamp(object.createTime) : undefined,
+      participantUsers: globalThis.Array.isArray(object?.participantUsers)
+        ? object.participantUsers.map((e: any) => User.fromJSON(e))
+        : [],
     };
   },
 
@@ -6821,6 +6836,9 @@ export const EpisodeSnapshot = {
     if (message.createTime !== undefined) {
       obj.createTime = message.createTime.toISOString();
     }
+    if (message.participantUsers?.length) {
+      obj.participantUsers = message.participantUsers.map((e) => User.toJSON(e));
+    }
     return obj;
   },
 
@@ -6845,6 +6863,7 @@ export const EpisodeSnapshot = {
       ? UserAndTime.fromPartial(object.finalizeUser)
       : undefined;
     message.createTime = object.createTime ?? undefined;
+    message.participantUsers = object.participantUsers?.map((e) => User.fromPartial(e)) || [];
     return message;
   },
 };
