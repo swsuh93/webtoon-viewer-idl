@@ -64,6 +64,11 @@ message Project {
     // 프로젝트 썸네일
     UploadFile upload_file = 4;
 
+    // 프로젝트 태그
+    repeated ProjectTag tags = 5;
+    // 프로젝트 연재처
+	repeated ProjectPublishPlatform publish_platforms = 6;
+
     // me 
     optional ProjectUser.Me me = 20;
     // 스튜디오
@@ -80,13 +85,21 @@ message Project {
         UploadFile upload_file = 4;
         // 프로젝트에 등록 된 공정 별 진행 상황(완료)
         repeated ProjectProcess project_processes = 5;
-        // 프로젝트 활동 요약
-        optional ProjectActivitySummary project_activity_summary = 6;
+
         google.protobuf.Timestamp create_time = 7;
 
         int32 skip_episode_count = 8;
 
         bool apply_studio_default_role = 9;
+
+        // 프로젝트 에피소드 요약 정보
+        ProjectEpisodeSummary project_episode_summary = 10;
+
+        // 프로젝트 태그
+		repeated ProjectTag tags = 11;
+
+        // 프로젝트 연재처
+		repeated ProjectPublishPlatform publish_platforms = 12;
         
         // me 
         optional ProjectUser.Me me = 20;
@@ -95,19 +108,19 @@ message Project {
     }
 }
 
-message ProjectActivitySummary {
-    // 프로젝트에 등록 된 회차 수
+message ProjectEpisodeSummary {
+    // 전체 회차 수
     int32 total_episode_count = 1;
-    // 프로젝트에 등록된 페이지 수
-    int32 total_episode_page_count = 2;
-    // 프로젝트에 등록된 결과물 수 
-    int32 total_page_process_output_count = 3;
-    // 프로젝트에 등록된 피드백 수 
-    int32 total_feedback_count = 4;
-    // 프로젝트에 등록된 프로젝트 히스토리 수
-    int32 total_project_history_count = 5;
-
-}
+    // 마감 회차 수
+    int32 completed_episode_count = 2;
+    // 진행중 회차 수
+    int32 process_episode_count = 3;
+    
+    // 최근 마감 회차 id
+    int64 recent_completed_episode_id = 4;
+    // 최근 마감 회차 name
+    int64 recent_completed_episode_name = 5;
+  }
 
 message Episode {
 
