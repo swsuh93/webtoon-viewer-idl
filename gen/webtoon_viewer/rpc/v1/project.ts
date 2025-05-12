@@ -8,6 +8,7 @@
 import Long from "long";
 import _m0 from "protobufjs/minimal";
 import { Empty } from "../../../google/protobuf/empty";
+import { Timestamp } from "../../../google/protobuf/timestamp";
 import {
   ProjectSortType,
   projectSortTypeFromJSON,
@@ -77,12 +78,20 @@ export interface CreateProjectRequest {
   projectProcesses: CreateProjectProcess[];
   skipEpisodeCount?: number | undefined;
   applyStudioDefaultRole: boolean;
+  projectPlatforms: CreateUpdateProjectPlatform[];
   studioId?: number | undefined;
 }
 
 export interface CreateProjectProcess {
   processId: number;
   rating: number;
+}
+
+export interface CreateUpdateProjectPlatform {
+  projectPublishPlatformId?: number | undefined;
+  studioPublishPlatformId: number;
+  url?: string | undefined;
+  startDate?: Date | undefined;
 }
 
 export interface UpdateProjectRequest {
@@ -101,6 +110,7 @@ export interface UpdateProjectRequest {
   studioId?: number | undefined;
   skipEpisodeCount?: number | undefined;
   applyStudioDefaultRole?: boolean | undefined;
+  projectPlatforms: CreateUpdateProjectPlatform[];
 }
 
 export interface DeleteProjectRequest {
@@ -584,6 +594,7 @@ function createBaseCreateProjectRequest(): CreateProjectRequest {
     projectProcesses: [],
     skipEpisodeCount: undefined,
     applyStudioDefaultRole: false,
+    projectPlatforms: [],
     studioId: undefined,
   };
 }
@@ -607,6 +618,9 @@ export const CreateProjectRequest = {
     }
     if (message.applyStudioDefaultRole !== false) {
       writer.uint32(48).bool(message.applyStudioDefaultRole);
+    }
+    for (const v of message.projectPlatforms) {
+      CreateUpdateProjectPlatform.encode(v!, writer.uint32(58).fork()).ldelim();
     }
     if (message.studioId !== undefined) {
       writer.uint32(88).int64(message.studioId);
@@ -663,6 +677,13 @@ export const CreateProjectRequest = {
 
           message.applyStudioDefaultRole = reader.bool();
           continue;
+        case 7:
+          if (tag !== 58) {
+            break;
+          }
+
+          message.projectPlatforms.push(CreateUpdateProjectPlatform.decode(reader, reader.uint32()));
+          continue;
         case 11:
           if (tag !== 88) {
             break;
@@ -691,6 +712,9 @@ export const CreateProjectRequest = {
       applyStudioDefaultRole: isSet(object.applyStudioDefaultRole)
         ? globalThis.Boolean(object.applyStudioDefaultRole)
         : false,
+      projectPlatforms: globalThis.Array.isArray(object?.projectPlatforms)
+        ? object.projectPlatforms.map((e: any) => CreateUpdateProjectPlatform.fromJSON(e))
+        : [],
       studioId: isSet(object.studioId) ? globalThis.Number(object.studioId) : undefined,
     };
   },
@@ -715,6 +739,9 @@ export const CreateProjectRequest = {
     if (message.applyStudioDefaultRole !== undefined) {
       obj.applyStudioDefaultRole = message.applyStudioDefaultRole;
     }
+    if (message.projectPlatforms?.length) {
+      obj.projectPlatforms = message.projectPlatforms.map((e) => CreateUpdateProjectPlatform.toJSON(e));
+    }
     if (message.studioId !== undefined) {
       obj.studioId = Math.round(message.studioId);
     }
@@ -732,6 +759,7 @@ export const CreateProjectRequest = {
     message.projectProcesses = object.projectProcesses?.map((e) => CreateProjectProcess.fromPartial(e)) || [];
     message.skipEpisodeCount = object.skipEpisodeCount ?? undefined;
     message.applyStudioDefaultRole = object.applyStudioDefaultRole ?? false;
+    message.projectPlatforms = object.projectPlatforms?.map((e) => CreateUpdateProjectPlatform.fromPartial(e)) || [];
     message.studioId = object.studioId ?? undefined;
     return message;
   },
@@ -811,6 +839,114 @@ export const CreateProjectProcess = {
   },
 };
 
+function createBaseCreateUpdateProjectPlatform(): CreateUpdateProjectPlatform {
+  return { projectPublishPlatformId: undefined, studioPublishPlatformId: 0, url: undefined, startDate: undefined };
+}
+
+export const CreateUpdateProjectPlatform = {
+  encode(message: CreateUpdateProjectPlatform, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.projectPublishPlatformId !== undefined) {
+      writer.uint32(8).int64(message.projectPublishPlatformId);
+    }
+    if (message.studioPublishPlatformId !== 0) {
+      writer.uint32(16).int64(message.studioPublishPlatformId);
+    }
+    if (message.url !== undefined) {
+      writer.uint32(26).string(message.url);
+    }
+    if (message.startDate !== undefined) {
+      Timestamp.encode(toTimestamp(message.startDate), writer.uint32(34).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): CreateUpdateProjectPlatform {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseCreateUpdateProjectPlatform();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.projectPublishPlatformId = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.studioPublishPlatformId = longToNumber(reader.int64() as Long);
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.url = reader.string();
+          continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.startDate = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): CreateUpdateProjectPlatform {
+    return {
+      projectPublishPlatformId: isSet(object.projectPublishPlatformId)
+        ? globalThis.Number(object.projectPublishPlatformId)
+        : undefined,
+      studioPublishPlatformId: isSet(object.studioPublishPlatformId)
+        ? globalThis.Number(object.studioPublishPlatformId)
+        : 0,
+      url: isSet(object.url) ? globalThis.String(object.url) : undefined,
+      startDate: isSet(object.startDate) ? fromJsonTimestamp(object.startDate) : undefined,
+    };
+  },
+
+  toJSON(message: CreateUpdateProjectPlatform): unknown {
+    const obj: any = {};
+    if (message.projectPublishPlatformId !== undefined) {
+      obj.projectPublishPlatformId = Math.round(message.projectPublishPlatformId);
+    }
+    if (message.studioPublishPlatformId !== undefined) {
+      obj.studioPublishPlatformId = Math.round(message.studioPublishPlatformId);
+    }
+    if (message.url !== undefined) {
+      obj.url = message.url;
+    }
+    if (message.startDate !== undefined) {
+      obj.startDate = message.startDate.toISOString();
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<CreateUpdateProjectPlatform>, I>>(base?: I): CreateUpdateProjectPlatform {
+    return CreateUpdateProjectPlatform.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<CreateUpdateProjectPlatform>, I>>(object: I): CreateUpdateProjectPlatform {
+    const message = createBaseCreateUpdateProjectPlatform();
+    message.projectPublishPlatformId = object.projectPublishPlatformId ?? undefined;
+    message.studioPublishPlatformId = object.studioPublishPlatformId ?? 0;
+    message.url = object.url ?? undefined;
+    message.startDate = object.startDate ?? undefined;
+    return message;
+  },
+};
+
 function createBaseUpdateProjectRequest(): UpdateProjectRequest {
   return {
     projectId: 0,
@@ -820,6 +956,7 @@ function createBaseUpdateProjectRequest(): UpdateProjectRequest {
     studioId: undefined,
     skipEpisodeCount: undefined,
     applyStudioDefaultRole: undefined,
+    projectPlatforms: [],
   };
 }
 
@@ -845,6 +982,9 @@ export const UpdateProjectRequest = {
     }
     if (message.applyStudioDefaultRole !== undefined) {
       writer.uint32(56).bool(message.applyStudioDefaultRole);
+    }
+    for (const v of message.projectPlatforms) {
+      CreateUpdateProjectPlatform.encode(v!, writer.uint32(66).fork()).ldelim();
     }
     return writer;
   },
@@ -905,6 +1045,13 @@ export const UpdateProjectRequest = {
 
           message.applyStudioDefaultRole = reader.bool();
           continue;
+        case 8:
+          if (tag !== 66) {
+            break;
+          }
+
+          message.projectPlatforms.push(CreateUpdateProjectPlatform.decode(reader, reader.uint32()));
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -925,6 +1072,9 @@ export const UpdateProjectRequest = {
       applyStudioDefaultRole: isSet(object.applyStudioDefaultRole)
         ? globalThis.Boolean(object.applyStudioDefaultRole)
         : undefined,
+      projectPlatforms: globalThis.Array.isArray(object?.projectPlatforms)
+        ? object.projectPlatforms.map((e: any) => CreateUpdateProjectPlatform.fromJSON(e))
+        : [],
     };
   },
 
@@ -951,6 +1101,9 @@ export const UpdateProjectRequest = {
     if (message.applyStudioDefaultRole !== undefined) {
       obj.applyStudioDefaultRole = message.applyStudioDefaultRole;
     }
+    if (message.projectPlatforms?.length) {
+      obj.projectPlatforms = message.projectPlatforms.map((e) => CreateUpdateProjectPlatform.toJSON(e));
+    }
     return obj;
   },
 
@@ -966,6 +1119,7 @@ export const UpdateProjectRequest = {
     message.studioId = object.studioId ?? undefined;
     message.skipEpisodeCount = object.skipEpisodeCount ?? undefined;
     message.applyStudioDefaultRole = object.applyStudioDefaultRole ?? undefined;
+    message.projectPlatforms = object.projectPlatforms?.map((e) => CreateUpdateProjectPlatform.fromPartial(e)) || [];
     return message;
   },
 };
@@ -3554,6 +3708,28 @@ type DeepPartial<T> = T extends Builtin ? T
 type KeysOfUnion<T> = T extends T ? keyof T : never;
 type Exact<P, I extends P> = P extends Builtin ? P
   : P & { [K in keyof P]: Exact<P[K], I[K]> } & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
+
+function toTimestamp(date: Date): Timestamp {
+  const seconds = Math.trunc(date.getTime() / 1_000);
+  const nanos = (date.getTime() % 1_000) * 1_000_000;
+  return { seconds, nanos };
+}
+
+function fromTimestamp(t: Timestamp): Date {
+  let millis = (t.seconds || 0) * 1_000;
+  millis += (t.nanos || 0) / 1_000_000;
+  return new globalThis.Date(millis);
+}
+
+function fromJsonTimestamp(o: any): Date {
+  if (o instanceof globalThis.Date) {
+    return o;
+  } else if (typeof o === "string") {
+    return new globalThis.Date(o);
+  } else {
+    return fromTimestamp(Timestamp.fromJSON(o));
+  }
+}
 
 function longToNumber(long: Long): number {
   if (long.gt(globalThis.Number.MAX_SAFE_INTEGER)) {

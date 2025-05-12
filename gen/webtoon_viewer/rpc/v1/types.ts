@@ -765,6 +765,29 @@ export interface Mention {
   name: string;
 }
 
+/** 연재처 */
+export interface PublishPlatform {
+  id: number;
+  name: string;
+  icon?: UploadFile | undefined;
+  isPublish: boolean;
+}
+
+/** 스튜디오 연재처 */
+export interface StudioPublishPlatform {
+  id: number;
+  icon?: UploadFile | undefined;
+  publishPlatform: PublishPlatform | undefined;
+}
+
+/** 프로젝트 연재처 */
+export interface ProjectPublishPlatform {
+  id: number;
+  studioPublishPlatform: StudioPublishPlatform | undefined;
+  url?: string | undefined;
+  startDate?: Date | undefined;
+}
+
 function createBaseUser(): User {
   return { id: 0, email: "", nickname: "", thumbnailFile: undefined, userSetting: undefined };
 }
@@ -9169,6 +9192,314 @@ export const Mention = {
     const message = createBaseMention();
     message.id = object.id ?? 0;
     message.name = object.name ?? "";
+    return message;
+  },
+};
+
+function createBasePublishPlatform(): PublishPlatform {
+  return { id: 0, name: "", icon: undefined, isPublish: false };
+}
+
+export const PublishPlatform = {
+  encode(message: PublishPlatform, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.id !== 0) {
+      writer.uint32(8).int64(message.id);
+    }
+    if (message.name !== "") {
+      writer.uint32(18).string(message.name);
+    }
+    if (message.icon !== undefined) {
+      UploadFile.encode(message.icon, writer.uint32(26).fork()).ldelim();
+    }
+    if (message.isPublish !== false) {
+      writer.uint32(32).bool(message.isPublish);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): PublishPlatform {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBasePublishPlatform();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.id = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.name = reader.string();
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.icon = UploadFile.decode(reader, reader.uint32());
+          continue;
+        case 4:
+          if (tag !== 32) {
+            break;
+          }
+
+          message.isPublish = reader.bool();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): PublishPlatform {
+    return {
+      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      icon: isSet(object.icon) ? UploadFile.fromJSON(object.icon) : undefined,
+      isPublish: isSet(object.isPublish) ? globalThis.Boolean(object.isPublish) : false,
+    };
+  },
+
+  toJSON(message: PublishPlatform): unknown {
+    const obj: any = {};
+    if (message.id !== undefined) {
+      obj.id = Math.round(message.id);
+    }
+    if (message.name !== undefined) {
+      obj.name = message.name;
+    }
+    if (message.icon !== undefined) {
+      obj.icon = UploadFile.toJSON(message.icon);
+    }
+    if (message.isPublish !== undefined) {
+      obj.isPublish = message.isPublish;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<PublishPlatform>, I>>(base?: I): PublishPlatform {
+    return PublishPlatform.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<PublishPlatform>, I>>(object: I): PublishPlatform {
+    const message = createBasePublishPlatform();
+    message.id = object.id ?? 0;
+    message.name = object.name ?? "";
+    message.icon = (object.icon !== undefined && object.icon !== null)
+      ? UploadFile.fromPartial(object.icon)
+      : undefined;
+    message.isPublish = object.isPublish ?? false;
+    return message;
+  },
+};
+
+function createBaseStudioPublishPlatform(): StudioPublishPlatform {
+  return { id: 0, icon: undefined, publishPlatform: undefined };
+}
+
+export const StudioPublishPlatform = {
+  encode(message: StudioPublishPlatform, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.id !== 0) {
+      writer.uint32(8).int64(message.id);
+    }
+    if (message.icon !== undefined) {
+      UploadFile.encode(message.icon, writer.uint32(18).fork()).ldelim();
+    }
+    if (message.publishPlatform !== undefined) {
+      PublishPlatform.encode(message.publishPlatform, writer.uint32(26).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): StudioPublishPlatform {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseStudioPublishPlatform();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.id = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.icon = UploadFile.decode(reader, reader.uint32());
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.publishPlatform = PublishPlatform.decode(reader, reader.uint32());
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): StudioPublishPlatform {
+    return {
+      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
+      icon: isSet(object.icon) ? UploadFile.fromJSON(object.icon) : undefined,
+      publishPlatform: isSet(object.publishPlatform) ? PublishPlatform.fromJSON(object.publishPlatform) : undefined,
+    };
+  },
+
+  toJSON(message: StudioPublishPlatform): unknown {
+    const obj: any = {};
+    if (message.id !== undefined) {
+      obj.id = Math.round(message.id);
+    }
+    if (message.icon !== undefined) {
+      obj.icon = UploadFile.toJSON(message.icon);
+    }
+    if (message.publishPlatform !== undefined) {
+      obj.publishPlatform = PublishPlatform.toJSON(message.publishPlatform);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<StudioPublishPlatform>, I>>(base?: I): StudioPublishPlatform {
+    return StudioPublishPlatform.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<StudioPublishPlatform>, I>>(object: I): StudioPublishPlatform {
+    const message = createBaseStudioPublishPlatform();
+    message.id = object.id ?? 0;
+    message.icon = (object.icon !== undefined && object.icon !== null)
+      ? UploadFile.fromPartial(object.icon)
+      : undefined;
+    message.publishPlatform = (object.publishPlatform !== undefined && object.publishPlatform !== null)
+      ? PublishPlatform.fromPartial(object.publishPlatform)
+      : undefined;
+    return message;
+  },
+};
+
+function createBaseProjectPublishPlatform(): ProjectPublishPlatform {
+  return { id: 0, studioPublishPlatform: undefined, url: undefined, startDate: undefined };
+}
+
+export const ProjectPublishPlatform = {
+  encode(message: ProjectPublishPlatform, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.id !== 0) {
+      writer.uint32(8).int64(message.id);
+    }
+    if (message.studioPublishPlatform !== undefined) {
+      StudioPublishPlatform.encode(message.studioPublishPlatform, writer.uint32(18).fork()).ldelim();
+    }
+    if (message.url !== undefined) {
+      writer.uint32(26).string(message.url);
+    }
+    if (message.startDate !== undefined) {
+      Timestamp.encode(toTimestamp(message.startDate), writer.uint32(34).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): ProjectPublishPlatform {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseProjectPublishPlatform();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.id = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.studioPublishPlatform = StudioPublishPlatform.decode(reader, reader.uint32());
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.url = reader.string();
+          continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.startDate = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ProjectPublishPlatform {
+    return {
+      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
+      studioPublishPlatform: isSet(object.studioPublishPlatform)
+        ? StudioPublishPlatform.fromJSON(object.studioPublishPlatform)
+        : undefined,
+      url: isSet(object.url) ? globalThis.String(object.url) : undefined,
+      startDate: isSet(object.startDate) ? fromJsonTimestamp(object.startDate) : undefined,
+    };
+  },
+
+  toJSON(message: ProjectPublishPlatform): unknown {
+    const obj: any = {};
+    if (message.id !== undefined) {
+      obj.id = Math.round(message.id);
+    }
+    if (message.studioPublishPlatform !== undefined) {
+      obj.studioPublishPlatform = StudioPublishPlatform.toJSON(message.studioPublishPlatform);
+    }
+    if (message.url !== undefined) {
+      obj.url = message.url;
+    }
+    if (message.startDate !== undefined) {
+      obj.startDate = message.startDate.toISOString();
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ProjectPublishPlatform>, I>>(base?: I): ProjectPublishPlatform {
+    return ProjectPublishPlatform.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ProjectPublishPlatform>, I>>(object: I): ProjectPublishPlatform {
+    const message = createBaseProjectPublishPlatform();
+    message.id = object.id ?? 0;
+    message.studioPublishPlatform =
+      (object.studioPublishPlatform !== undefined && object.studioPublishPlatform !== null)
+        ? StudioPublishPlatform.fromPartial(object.studioPublishPlatform)
+        : undefined;
+    message.url = object.url ?? undefined;
+    message.startDate = object.startDate ?? undefined;
     return message;
   },
 };

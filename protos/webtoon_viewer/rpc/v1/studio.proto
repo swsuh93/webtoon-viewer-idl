@@ -59,6 +59,30 @@ service StudioService {
             get: "/v1/studios/{studio_id}/project/{project_id}/invite-members"
         };
     };
+
+    // 스튜디오 연재처 추가 
+    rpc CreateStudioPublishPlatform(CreateStudioPublishPlatformRequest) returns (StudioPublishPlatform) {
+        option (google.api.http) = {
+            post : "/v1/studios/{studio_id}/publish-platform"
+            body : "*"
+        };
+    }
+
+    // 스튜디오 연재처 수정
+    rpc UpdateStudioPublishPlatform(UpdateStudioPublishPlatformRequest) returns (StudioPublishPlatform) {
+        option (google.api.http) = {
+            patch : "/v1/studios/{studio_id}/publish-platform/{studio_publish_platform_id}"
+            body: "*"
+        };
+    }
+
+    // 스튜디오 연재처 리스트
+    rpc ListStudioPublishPlatforms(ListStudioPublishPlatformsRequest) returns (ListStudioPublishPlatformsResponse) {
+        option (google.api.http) = {
+            get : "/v1/studios/{studio_id}/publish-platform"
+            body : "*"
+        };	
+    }
 }
 
 message GetStudioRequest {
@@ -153,4 +177,26 @@ message ListStudioProjectInviteMembersRequest {
     int32 skip = 11;
     // 한번에 요청하는 최대 개수 (파라미터)
     int32 limit = 12;
+}
+
+message CreateStudioPublishPlatformRequest {
+    int64 publish_platform_id = 1;
+    optional File file = 2;
+}
+
+message UpdateStudioPublishPlatformRequest {
+    int64 studio_publish_platform_id = 1;
+    optional File icon = 2;
+}
+
+message ListStudioPublishPlatformsRequest {
+    optional string name = 1;
+
+    int32 skip = 11;
+    int32 limit = 12;
+}
+
+message ListStudioPublishPlatformsResponse {
+	int32 total_count = 1;
+	repeated StudioPublishPlatform studio_publish_platforms = 2;
 }

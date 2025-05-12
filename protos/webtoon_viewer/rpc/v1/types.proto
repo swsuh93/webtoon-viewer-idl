@@ -705,3 +705,26 @@ message Mention {
     int64 id = 1;
     string name = 2;
 }
+
+// 연재처
+message PublishPlatform {
+	int64 id = 1;
+	string name = 2;
+	optional UploadFile icon = 3;
+	bool is_publish = 4;
+}
+
+// 스튜디오 연재처
+message StudioPublishPlatform {
+	int64 id = 1;
+	optional UploadFile icon = 2;
+	PublishPlatform publish_platform = 3;
+}
+
+// 프로젝트 연재처 
+message ProjectPublishPlatform {
+	int64 id = 1;
+	StudioPublishPlatform studio_publish_platform = 2;
+	optional string url = 3;
+	optional google.protobuf.Timestamp start_date = 4;
+}
