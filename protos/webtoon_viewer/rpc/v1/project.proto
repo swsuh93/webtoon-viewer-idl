@@ -236,6 +236,8 @@ message CreateProjectRequest {
 
     repeated CreateUpdateProjectPlatform project_platforms = 7;
 
+    repeated ProjectTag tags = 8;
+
     optional int64 studio_id = 11;
 }
 
@@ -268,6 +270,8 @@ message UpdateProjectRequest {
     optional bool apply_studio_default_role = 7;
 
     repeated CreateUpdateProjectPlatform project_platforms = 8;
+
+    repeated ProjectTag tags = 9;
 }
 
 message DeleteProjectRequest {

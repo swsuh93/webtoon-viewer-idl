@@ -788,6 +788,11 @@ export interface ProjectPublishPlatform {
   startDate?: Date | undefined;
 }
 
+export interface ProjectTag {
+  id: number;
+  name: string;
+}
+
 function createBaseUser(): User {
   return { id: 0, email: "", nickname: "", thumbnailFile: undefined, userSetting: undefined };
 }
@@ -9500,6 +9505,80 @@ export const ProjectPublishPlatform = {
         : undefined;
     message.url = object.url ?? undefined;
     message.startDate = object.startDate ?? undefined;
+    return message;
+  },
+};
+
+function createBaseProjectTag(): ProjectTag {
+  return { id: 0, name: "" };
+}
+
+export const ProjectTag = {
+  encode(message: ProjectTag, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.id !== 0) {
+      writer.uint32(8).int64(message.id);
+    }
+    if (message.name !== "") {
+      writer.uint32(18).string(message.name);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): ProjectTag {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseProjectTag();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.id = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.name = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ProjectTag {
+    return {
+      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+    };
+  },
+
+  toJSON(message: ProjectTag): unknown {
+    const obj: any = {};
+    if (message.id !== undefined) {
+      obj.id = Math.round(message.id);
+    }
+    if (message.name !== undefined) {
+      obj.name = message.name;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ProjectTag>, I>>(base?: I): ProjectTag {
+    return ProjectTag.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ProjectTag>, I>>(object: I): ProjectTag {
+    const message = createBaseProjectTag();
+    message.id = object.id ?? 0;
+    message.name = object.name ?? "";
     return message;
   },
 };

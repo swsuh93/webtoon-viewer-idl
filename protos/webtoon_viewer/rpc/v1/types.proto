@@ -728,3 +728,8 @@ message ProjectPublishPlatform {
 	optional string url = 3;
 	optional google.protobuf.Timestamp start_date = 4;
 }
+
+message ProjectTag {
+	int64 id = 1;
+	string name = 2;
+}

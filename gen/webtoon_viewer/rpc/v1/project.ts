@@ -27,6 +27,7 @@ import {
   ProjectDetail,
   ProjectHistory,
   ProjectProcess,
+  ProjectTag,
   ProjectUser,
 } from "./types";
 
@@ -79,6 +80,7 @@ export interface CreateProjectRequest {
   skipEpisodeCount?: number | undefined;
   applyStudioDefaultRole: boolean;
   projectPlatforms: CreateUpdateProjectPlatform[];
+  tags: ProjectTag[];
   studioId?: number | undefined;
 }
 
@@ -111,6 +113,7 @@ export interface UpdateProjectRequest {
   skipEpisodeCount?: number | undefined;
   applyStudioDefaultRole?: boolean | undefined;
   projectPlatforms: CreateUpdateProjectPlatform[];
+  tags: ProjectTag[];
 }
 
 export interface DeleteProjectRequest {
@@ -595,6 +598,7 @@ function createBaseCreateProjectRequest(): CreateProjectRequest {
     skipEpisodeCount: undefined,
     applyStudioDefaultRole: false,
     projectPlatforms: [],
+    tags: [],
     studioId: undefined,
   };
 }
@@ -621,6 +625,9 @@ export const CreateProjectRequest = {
     }
     for (const v of message.projectPlatforms) {
       CreateUpdateProjectPlatform.encode(v!, writer.uint32(58).fork()).ldelim();
+    }
+    for (const v of message.tags) {
+      ProjectTag.encode(v!, writer.uint32(66).fork()).ldelim();
     }
     if (message.studioId !== undefined) {
       writer.uint32(88).int64(message.studioId);
@@ -684,6 +691,13 @@ export const CreateProjectRequest = {
 
           message.projectPlatforms.push(CreateUpdateProjectPlatform.decode(reader, reader.uint32()));
           continue;
+        case 8:
+          if (tag !== 66) {
+            break;
+          }
+
+          message.tags.push(ProjectTag.decode(reader, reader.uint32()));
+          continue;
         case 11:
           if (tag !== 88) {
             break;
@@ -715,6 +729,7 @@ export const CreateProjectRequest = {
       projectPlatforms: globalThis.Array.isArray(object?.projectPlatforms)
         ? object.projectPlatforms.map((e: any) => CreateUpdateProjectPlatform.fromJSON(e))
         : [],
+      tags: globalThis.Array.isArray(object?.tags) ? object.tags.map((e: any) => ProjectTag.fromJSON(e)) : [],
       studioId: isSet(object.studioId) ? globalThis.Number(object.studioId) : undefined,
     };
   },
@@ -742,6 +757,9 @@ export const CreateProjectRequest = {
     if (message.projectPlatforms?.length) {
       obj.projectPlatforms = message.projectPlatforms.map((e) => CreateUpdateProjectPlatform.toJSON(e));
     }
+    if (message.tags?.length) {
+      obj.tags = message.tags.map((e) => ProjectTag.toJSON(e));
+    }
     if (message.studioId !== undefined) {
       obj.studioId = Math.round(message.studioId);
     }
@@ -760,6 +778,7 @@ export const CreateProjectRequest = {
     message.skipEpisodeCount = object.skipEpisodeCount ?? undefined;
     message.applyStudioDefaultRole = object.applyStudioDefaultRole ?? false;
     message.projectPlatforms = object.projectPlatforms?.map((e) => CreateUpdateProjectPlatform.fromPartial(e)) || [];
+    message.tags = object.tags?.map((e) => ProjectTag.fromPartial(e)) || [];
     message.studioId = object.studioId ?? undefined;
     return message;
   },
@@ -957,6 +976,7 @@ function createBaseUpdateProjectRequest(): UpdateProjectRequest {
     skipEpisodeCount: undefined,
     applyStudioDefaultRole: undefined,
     projectPlatforms: [],
+    tags: [],
   };
 }
 
@@ -985,6 +1005,9 @@ export const UpdateProjectRequest = {
     }
     for (const v of message.projectPlatforms) {
       CreateUpdateProjectPlatform.encode(v!, writer.uint32(66).fork()).ldelim();
+    }
+    for (const v of message.tags) {
+      ProjectTag.encode(v!, writer.uint32(74).fork()).ldelim();
     }
     return writer;
   },
@@ -1052,6 +1075,13 @@ export const UpdateProjectRequest = {
 
           message.projectPlatforms.push(CreateUpdateProjectPlatform.decode(reader, reader.uint32()));
           continue;
+        case 9:
+          if (tag !== 74) {
+            break;
+          }
+
+          message.tags.push(ProjectTag.decode(reader, reader.uint32()));
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -1075,6 +1105,7 @@ export const UpdateProjectRequest = {
       projectPlatforms: globalThis.Array.isArray(object?.projectPlatforms)
         ? object.projectPlatforms.map((e: any) => CreateUpdateProjectPlatform.fromJSON(e))
         : [],
+      tags: globalThis.Array.isArray(object?.tags) ? object.tags.map((e: any) => ProjectTag.fromJSON(e)) : [],
     };
   },
 
@@ -1104,6 +1135,9 @@ export const UpdateProjectRequest = {
     if (message.projectPlatforms?.length) {
       obj.projectPlatforms = message.projectPlatforms.map((e) => CreateUpdateProjectPlatform.toJSON(e));
     }
+    if (message.tags?.length) {
+      obj.tags = message.tags.map((e) => ProjectTag.toJSON(e));
+    }
     return obj;
   },
 
@@ -1120,6 +1154,7 @@ export const UpdateProjectRequest = {
     message.skipEpisodeCount = object.skipEpisodeCount ?? undefined;
     message.applyStudioDefaultRole = object.applyStudioDefaultRole ?? undefined;
     message.projectPlatforms = object.projectPlatforms?.map((e) => CreateUpdateProjectPlatform.fromPartial(e)) || [];
+    message.tags = object.tags?.map((e) => ProjectTag.fromPartial(e)) || [];
     return message;
   },
 };
