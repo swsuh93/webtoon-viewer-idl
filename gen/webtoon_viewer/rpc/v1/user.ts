@@ -9,7 +9,7 @@ import Long from "long";
 import _m0 from "protobufjs/minimal";
 import { Empty } from "../../../google/protobuf/empty";
 import { File } from "./file";
-import { User, UserMe, UserViewerSetting } from "./types";
+import { Project, User, UserMe, UserViewerSetting } from "./types";
 
 export interface CreateUserRequest {
   /** 로그인 아이디 */
@@ -107,6 +107,16 @@ export interface UpdateUserAlarmSettingRequest {
   isAllowInvite?: boolean | undefined;
   isAllowNotice?: boolean | undefined;
   isAllowUpdateNotice?: boolean | undefined;
+}
+
+export interface ListProjectUserFavoritesRequest {
+  skip: number;
+  limit: number;
+}
+
+export interface ListProjectUserFavoritesResponse {
+  totalCount: number;
+  projects: Project[];
 }
 
 function createBaseCreateUserRequest(): CreateUserRequest {
@@ -1426,6 +1436,160 @@ export const UpdateUserAlarmSettingRequest = {
   },
 };
 
+function createBaseListProjectUserFavoritesRequest(): ListProjectUserFavoritesRequest {
+  return { skip: 0, limit: 0 };
+}
+
+export const ListProjectUserFavoritesRequest = {
+  encode(message: ListProjectUserFavoritesRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.skip !== 0) {
+      writer.uint32(88).int32(message.skip);
+    }
+    if (message.limit !== 0) {
+      writer.uint32(96).int32(message.limit);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): ListProjectUserFavoritesRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseListProjectUserFavoritesRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 11:
+          if (tag !== 88) {
+            break;
+          }
+
+          message.skip = reader.int32();
+          continue;
+        case 12:
+          if (tag !== 96) {
+            break;
+          }
+
+          message.limit = reader.int32();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ListProjectUserFavoritesRequest {
+    return {
+      skip: isSet(object.skip) ? globalThis.Number(object.skip) : 0,
+      limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
+    };
+  },
+
+  toJSON(message: ListProjectUserFavoritesRequest): unknown {
+    const obj: any = {};
+    if (message.skip !== undefined) {
+      obj.skip = Math.round(message.skip);
+    }
+    if (message.limit !== undefined) {
+      obj.limit = Math.round(message.limit);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ListProjectUserFavoritesRequest>, I>>(base?: I): ListProjectUserFavoritesRequest {
+    return ListProjectUserFavoritesRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ListProjectUserFavoritesRequest>, I>>(
+    object: I,
+  ): ListProjectUserFavoritesRequest {
+    const message = createBaseListProjectUserFavoritesRequest();
+    message.skip = object.skip ?? 0;
+    message.limit = object.limit ?? 0;
+    return message;
+  },
+};
+
+function createBaseListProjectUserFavoritesResponse(): ListProjectUserFavoritesResponse {
+  return { totalCount: 0, projects: [] };
+}
+
+export const ListProjectUserFavoritesResponse = {
+  encode(message: ListProjectUserFavoritesResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.totalCount !== 0) {
+      writer.uint32(8).int32(message.totalCount);
+    }
+    for (const v of message.projects) {
+      Project.encode(v!, writer.uint32(18).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): ListProjectUserFavoritesResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseListProjectUserFavoritesResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.totalCount = reader.int32();
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.projects.push(Project.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ListProjectUserFavoritesResponse {
+    return {
+      totalCount: isSet(object.totalCount) ? globalThis.Number(object.totalCount) : 0,
+      projects: globalThis.Array.isArray(object?.projects) ? object.projects.map((e: any) => Project.fromJSON(e)) : [],
+    };
+  },
+
+  toJSON(message: ListProjectUserFavoritesResponse): unknown {
+    const obj: any = {};
+    if (message.totalCount !== undefined) {
+      obj.totalCount = Math.round(message.totalCount);
+    }
+    if (message.projects?.length) {
+      obj.projects = message.projects.map((e) => Project.toJSON(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ListProjectUserFavoritesResponse>, I>>(
+    base?: I,
+  ): ListProjectUserFavoritesResponse {
+    return ListProjectUserFavoritesResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ListProjectUserFavoritesResponse>, I>>(
+    object: I,
+  ): ListProjectUserFavoritesResponse {
+    const message = createBaseListProjectUserFavoritesResponse();
+    message.totalCount = object.totalCount ?? 0;
+    message.projects = object.projects?.map((e) => Project.fromPartial(e)) || [];
+    return message;
+  },
+};
+
 export interface UserService {
   CreateUser(request: CreateUserRequest): Promise<User>;
   UpdateUser(request: UpdateUserRequest): Promise<User>;
@@ -1441,6 +1605,8 @@ export interface UserService {
   UpdateUserPasswordByResetPassword(request: UpdateUserPasswordByResetPasswordRequest): Promise<Empty>;
   GetUserAlarmSetting(request: Empty): Promise<UserAlarmSetting>;
   UpdateUserAlarmSetting(request: UpdateUserAlarmSettingRequest): Promise<UserAlarmSetting>;
+  /** 나의 즐겨찾기 프로젝트 리스트 */
+  ListProjectUserFavorites(request: ListProjectUserFavoritesRequest): Promise<ListProjectUserFavoritesResponse>;
 }
 
 export const UserServiceServiceName = "webtoon_viewer.rpc.v1.UserService";
@@ -1464,6 +1630,7 @@ export class UserServiceClientImpl implements UserService {
     this.UpdateUserPasswordByResetPassword = this.UpdateUserPasswordByResetPassword.bind(this);
     this.GetUserAlarmSetting = this.GetUserAlarmSetting.bind(this);
     this.UpdateUserAlarmSetting = this.UpdateUserAlarmSetting.bind(this);
+    this.ListProjectUserFavorites = this.ListProjectUserFavorites.bind(this);
   }
   CreateUser(request: CreateUserRequest): Promise<User> {
     const data = CreateUserRequest.encode(request).finish();
@@ -1547,6 +1714,12 @@ export class UserServiceClientImpl implements UserService {
     const data = UpdateUserAlarmSettingRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "UpdateUserAlarmSetting", data);
     return promise.then((data) => UserAlarmSetting.decode(_m0.Reader.create(data)));
+  }
+
+  ListProjectUserFavorites(request: ListProjectUserFavoritesRequest): Promise<ListProjectUserFavoritesResponse> {
+    const data = ListProjectUserFavoritesRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "ListProjectUserFavorites", data);
+    return promise.then((data) => ListProjectUserFavoritesResponse.decode(_m0.Reader.create(data)));
   }
 }
 

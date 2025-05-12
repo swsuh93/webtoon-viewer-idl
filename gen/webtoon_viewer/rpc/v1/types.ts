@@ -693,6 +693,7 @@ export interface ProjectUserMe {
   role: Role | undefined;
   userStatus: UserStatus;
   isAllowAlarm: boolean;
+  isFavorite: boolean;
   projectProcessUsers: ProjectProcessUser[];
 }
 
@@ -7946,6 +7947,7 @@ function createBaseProjectUserMe(): ProjectUserMe {
     role: undefined,
     userStatus: 0,
     isAllowAlarm: false,
+    isFavorite: false,
     projectProcessUsers: [],
   };
 }
@@ -7979,8 +7981,11 @@ export const ProjectUserMe = {
     if (message.isAllowAlarm !== false) {
       writer.uint32(72).bool(message.isAllowAlarm);
     }
+    if (message.isFavorite !== false) {
+      writer.uint32(80).bool(message.isFavorite);
+    }
     for (const v of message.projectProcessUsers) {
-      ProjectProcessUser.encode(v!, writer.uint32(82).fork()).ldelim();
+      ProjectProcessUser.encode(v!, writer.uint32(170).fork()).ldelim();
     }
     return writer;
   },
@@ -8056,7 +8061,14 @@ export const ProjectUserMe = {
           message.isAllowAlarm = reader.bool();
           continue;
         case 10:
-          if (tag !== 82) {
+          if (tag !== 80) {
+            break;
+          }
+
+          message.isFavorite = reader.bool();
+          continue;
+        case 21:
+          if (tag !== 170) {
             break;
           }
 
@@ -8082,6 +8094,7 @@ export const ProjectUserMe = {
       role: isSet(object.role) ? Role.fromJSON(object.role) : undefined,
       userStatus: isSet(object.userStatus) ? userStatusFromJSON(object.userStatus) : 0,
       isAllowAlarm: isSet(object.isAllowAlarm) ? globalThis.Boolean(object.isAllowAlarm) : false,
+      isFavorite: isSet(object.isFavorite) ? globalThis.Boolean(object.isFavorite) : false,
       projectProcessUsers: globalThis.Array.isArray(object?.projectProcessUsers)
         ? object.projectProcessUsers.map((e: any) => ProjectProcessUser.fromJSON(e))
         : [],
@@ -8117,6 +8130,9 @@ export const ProjectUserMe = {
     if (message.isAllowAlarm !== undefined) {
       obj.isAllowAlarm = message.isAllowAlarm;
     }
+    if (message.isFavorite !== undefined) {
+      obj.isFavorite = message.isFavorite;
+    }
     if (message.projectProcessUsers?.length) {
       obj.projectProcessUsers = message.projectProcessUsers.map((e) => ProjectProcessUser.toJSON(e));
     }
@@ -8137,6 +8153,7 @@ export const ProjectUserMe = {
     message.role = (object.role !== undefined && object.role !== null) ? Role.fromPartial(object.role) : undefined;
     message.userStatus = object.userStatus ?? 0;
     message.isAllowAlarm = object.isAllowAlarm ?? false;
+    message.isFavorite = object.isFavorite ?? false;
     message.projectProcessUsers = object.projectProcessUsers?.map((e) => ProjectProcessUser.fromPartial(e)) || [];
     return message;
   },

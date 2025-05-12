@@ -306,6 +306,11 @@ export interface UpdateProjectUserAlarmRequest {
   isAllowAlarm: boolean;
 }
 
+export interface UpdateProjectUserFavoriteRequest {
+  projectId: number;
+  isFavorite: boolean;
+}
+
 function createBaseGetProjectRequest(): GetProjectRequest {
   return { projectId: 0 };
 }
@@ -3237,6 +3242,84 @@ export const UpdateProjectUserAlarmRequest = {
   },
 };
 
+function createBaseUpdateProjectUserFavoriteRequest(): UpdateProjectUserFavoriteRequest {
+  return { projectId: 0, isFavorite: false };
+}
+
+export const UpdateProjectUserFavoriteRequest = {
+  encode(message: UpdateProjectUserFavoriteRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.projectId !== 0) {
+      writer.uint32(8).int64(message.projectId);
+    }
+    if (message.isFavorite !== false) {
+      writer.uint32(16).bool(message.isFavorite);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): UpdateProjectUserFavoriteRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseUpdateProjectUserFavoriteRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.projectId = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.isFavorite = reader.bool();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): UpdateProjectUserFavoriteRequest {
+    return {
+      projectId: isSet(object.projectId) ? globalThis.Number(object.projectId) : 0,
+      isFavorite: isSet(object.isFavorite) ? globalThis.Boolean(object.isFavorite) : false,
+    };
+  },
+
+  toJSON(message: UpdateProjectUserFavoriteRequest): unknown {
+    const obj: any = {};
+    if (message.projectId !== undefined) {
+      obj.projectId = Math.round(message.projectId);
+    }
+    if (message.isFavorite !== undefined) {
+      obj.isFavorite = message.isFavorite;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<UpdateProjectUserFavoriteRequest>, I>>(
+    base?: I,
+  ): UpdateProjectUserFavoriteRequest {
+    return UpdateProjectUserFavoriteRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<UpdateProjectUserFavoriteRequest>, I>>(
+    object: I,
+  ): UpdateProjectUserFavoriteRequest {
+    const message = createBaseUpdateProjectUserFavoriteRequest();
+    message.projectId = object.projectId ?? 0;
+    message.isFavorite = object.isFavorite ?? false;
+    return message;
+  },
+};
+
 export interface ProjectService {
   /** 프로젝트 상세 정보 조회 */
   GetProject(request: GetProjectRequest): Promise<ProjectDetail>;
@@ -3280,6 +3363,8 @@ export interface ProjectService {
   ): Promise<UpdateEpisodeProcessActiveBatchResponse>;
   ProjectUserCheck(request: GetProjectUserCheckRequest): Promise<Empty>;
   UpdateProjectUserAlarm(request: UpdateProjectUserAlarmRequest): Promise<Empty>;
+  /** 즐겨찾기 등록 / 해제 */
+  UpdateProjectUserFavorite(request: UpdateProjectUserFavoriteRequest): Promise<Empty>;
 }
 
 export const ProjectServiceServiceName = "webtoon_viewer.rpc.v1.ProjectService";
@@ -3311,6 +3396,7 @@ export class ProjectServiceClientImpl implements ProjectService {
     this.UpdateEpisodeProcessActiveBatch = this.UpdateEpisodeProcessActiveBatch.bind(this);
     this.ProjectUserCheck = this.ProjectUserCheck.bind(this);
     this.UpdateProjectUserAlarm = this.UpdateProjectUserAlarm.bind(this);
+    this.UpdateProjectUserFavorite = this.UpdateProjectUserFavorite.bind(this);
   }
   GetProject(request: GetProjectRequest): Promise<ProjectDetail> {
     const data = GetProjectRequest.encode(request).finish();
@@ -3443,6 +3529,12 @@ export class ProjectServiceClientImpl implements ProjectService {
   UpdateProjectUserAlarm(request: UpdateProjectUserAlarmRequest): Promise<Empty> {
     const data = UpdateProjectUserAlarmRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "UpdateProjectUserAlarm", data);
+    return promise.then((data) => Empty.decode(_m0.Reader.create(data)));
+  }
+
+  UpdateProjectUserFavorite(request: UpdateProjectUserFavoriteRequest): Promise<Empty> {
+    const data = UpdateProjectUserFavoriteRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "UpdateProjectUserFavorite", data);
     return promise.then((data) => Empty.decode(_m0.Reader.create(data)));
   }
 }

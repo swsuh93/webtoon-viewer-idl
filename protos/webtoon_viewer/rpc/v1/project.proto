@@ -172,6 +172,14 @@ service ProjectService {
             body : "*"
         };	
     }
+
+    // 즐겨찾기 등록 / 해제
+    rpc UpdateProjectUserFavorite(UpdateProjectUserFavoriteRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            patch : "/v1/projects/{project_id}/favorite"
+            body : "*"
+        };	
+    }
 }
 
 
@@ -440,3 +448,7 @@ message UpdateProjectUserAlarmRequest {
 	bool is_allow_alarm = 2;
 }
 
+message UpdateProjectUserFavoriteRequest {
+    int64 project_id = 1;
+    bool is_favorite = 2;
+}

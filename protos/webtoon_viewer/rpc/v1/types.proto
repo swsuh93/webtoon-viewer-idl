@@ -632,8 +632,9 @@ message ProjectUser {
         Role role = 7;
         UserStatus user_status = 8;
         bool is_allow_alarm = 9;
+        bool is_favorite = 10;
 
-        repeated ProjectProcessUser project_process_users = 10;
+        repeated ProjectProcessUser project_process_users = 21;
     }
 }
 
