@@ -102,16 +102,19 @@ export interface ListStudioProjectInviteMembersRequest {
 }
 
 export interface CreateStudioPublishPlatformRequest {
+  studioId: number;
   publishPlatformId: number;
   file?: File | undefined;
 }
 
 export interface UpdateStudioPublishPlatformRequest {
+  studioId: number;
   studioPublishPlatformId: number;
   icon?: File | undefined;
 }
 
 export interface ListStudioPublishPlatformsRequest {
+  studioId: number;
   name?: string | undefined;
   skip: number;
   limit: number;
@@ -1179,16 +1182,19 @@ export const ListStudioProjectInviteMembersRequest = {
 };
 
 function createBaseCreateStudioPublishPlatformRequest(): CreateStudioPublishPlatformRequest {
-  return { publishPlatformId: 0, file: undefined };
+  return { studioId: 0, publishPlatformId: 0, file: undefined };
 }
 
 export const CreateStudioPublishPlatformRequest = {
   encode(message: CreateStudioPublishPlatformRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.studioId !== 0) {
+      writer.uint32(8).int64(message.studioId);
+    }
     if (message.publishPlatformId !== 0) {
-      writer.uint32(8).int64(message.publishPlatformId);
+      writer.uint32(16).int64(message.publishPlatformId);
     }
     if (message.file !== undefined) {
-      File.encode(message.file, writer.uint32(18).fork()).ldelim();
+      File.encode(message.file, writer.uint32(26).fork()).ldelim();
     }
     return writer;
   },
@@ -1205,10 +1211,17 @@ export const CreateStudioPublishPlatformRequest = {
             break;
           }
 
-          message.publishPlatformId = longToNumber(reader.int64() as Long);
+          message.studioId = longToNumber(reader.int64() as Long);
           continue;
         case 2:
-          if (tag !== 18) {
+          if (tag !== 16) {
+            break;
+          }
+
+          message.publishPlatformId = longToNumber(reader.int64() as Long);
+          continue;
+        case 3:
+          if (tag !== 26) {
             break;
           }
 
@@ -1225,6 +1238,7 @@ export const CreateStudioPublishPlatformRequest = {
 
   fromJSON(object: any): CreateStudioPublishPlatformRequest {
     return {
+      studioId: isSet(object.studioId) ? globalThis.Number(object.studioId) : 0,
       publishPlatformId: isSet(object.publishPlatformId) ? globalThis.Number(object.publishPlatformId) : 0,
       file: isSet(object.file) ? File.fromJSON(object.file) : undefined,
     };
@@ -1232,6 +1246,9 @@ export const CreateStudioPublishPlatformRequest = {
 
   toJSON(message: CreateStudioPublishPlatformRequest): unknown {
     const obj: any = {};
+    if (message.studioId !== undefined) {
+      obj.studioId = Math.round(message.studioId);
+    }
     if (message.publishPlatformId !== undefined) {
       obj.publishPlatformId = Math.round(message.publishPlatformId);
     }
@@ -1250,6 +1267,7 @@ export const CreateStudioPublishPlatformRequest = {
     object: I,
   ): CreateStudioPublishPlatformRequest {
     const message = createBaseCreateStudioPublishPlatformRequest();
+    message.studioId = object.studioId ?? 0;
     message.publishPlatformId = object.publishPlatformId ?? 0;
     message.file = (object.file !== undefined && object.file !== null) ? File.fromPartial(object.file) : undefined;
     return message;
@@ -1257,16 +1275,19 @@ export const CreateStudioPublishPlatformRequest = {
 };
 
 function createBaseUpdateStudioPublishPlatformRequest(): UpdateStudioPublishPlatformRequest {
-  return { studioPublishPlatformId: 0, icon: undefined };
+  return { studioId: 0, studioPublishPlatformId: 0, icon: undefined };
 }
 
 export const UpdateStudioPublishPlatformRequest = {
   encode(message: UpdateStudioPublishPlatformRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.studioId !== 0) {
+      writer.uint32(8).int64(message.studioId);
+    }
     if (message.studioPublishPlatformId !== 0) {
-      writer.uint32(8).int64(message.studioPublishPlatformId);
+      writer.uint32(16).int64(message.studioPublishPlatformId);
     }
     if (message.icon !== undefined) {
-      File.encode(message.icon, writer.uint32(18).fork()).ldelim();
+      File.encode(message.icon, writer.uint32(26).fork()).ldelim();
     }
     return writer;
   },
@@ -1283,10 +1304,17 @@ export const UpdateStudioPublishPlatformRequest = {
             break;
           }
 
-          message.studioPublishPlatformId = longToNumber(reader.int64() as Long);
+          message.studioId = longToNumber(reader.int64() as Long);
           continue;
         case 2:
-          if (tag !== 18) {
+          if (tag !== 16) {
+            break;
+          }
+
+          message.studioPublishPlatformId = longToNumber(reader.int64() as Long);
+          continue;
+        case 3:
+          if (tag !== 26) {
             break;
           }
 
@@ -1303,6 +1331,7 @@ export const UpdateStudioPublishPlatformRequest = {
 
   fromJSON(object: any): UpdateStudioPublishPlatformRequest {
     return {
+      studioId: isSet(object.studioId) ? globalThis.Number(object.studioId) : 0,
       studioPublishPlatformId: isSet(object.studioPublishPlatformId)
         ? globalThis.Number(object.studioPublishPlatformId)
         : 0,
@@ -1312,6 +1341,9 @@ export const UpdateStudioPublishPlatformRequest = {
 
   toJSON(message: UpdateStudioPublishPlatformRequest): unknown {
     const obj: any = {};
+    if (message.studioId !== undefined) {
+      obj.studioId = Math.round(message.studioId);
+    }
     if (message.studioPublishPlatformId !== undefined) {
       obj.studioPublishPlatformId = Math.round(message.studioPublishPlatformId);
     }
@@ -1330,6 +1362,7 @@ export const UpdateStudioPublishPlatformRequest = {
     object: I,
   ): UpdateStudioPublishPlatformRequest {
     const message = createBaseUpdateStudioPublishPlatformRequest();
+    message.studioId = object.studioId ?? 0;
     message.studioPublishPlatformId = object.studioPublishPlatformId ?? 0;
     message.icon = (object.icon !== undefined && object.icon !== null) ? File.fromPartial(object.icon) : undefined;
     return message;
@@ -1337,13 +1370,16 @@ export const UpdateStudioPublishPlatformRequest = {
 };
 
 function createBaseListStudioPublishPlatformsRequest(): ListStudioPublishPlatformsRequest {
-  return { name: undefined, skip: 0, limit: 0 };
+  return { studioId: 0, name: undefined, skip: 0, limit: 0 };
 }
 
 export const ListStudioPublishPlatformsRequest = {
   encode(message: ListStudioPublishPlatformsRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.studioId !== 0) {
+      writer.uint32(8).int64(message.studioId);
+    }
     if (message.name !== undefined) {
-      writer.uint32(10).string(message.name);
+      writer.uint32(18).string(message.name);
     }
     if (message.skip !== 0) {
       writer.uint32(88).int32(message.skip);
@@ -1362,7 +1398,14 @@ export const ListStudioPublishPlatformsRequest = {
       const tag = reader.uint32();
       switch (tag >>> 3) {
         case 1:
-          if (tag !== 10) {
+          if (tag !== 8) {
+            break;
+          }
+
+          message.studioId = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 18) {
             break;
           }
 
@@ -1393,6 +1436,7 @@ export const ListStudioPublishPlatformsRequest = {
 
   fromJSON(object: any): ListStudioPublishPlatformsRequest {
     return {
+      studioId: isSet(object.studioId) ? globalThis.Number(object.studioId) : 0,
       name: isSet(object.name) ? globalThis.String(object.name) : undefined,
       skip: isSet(object.skip) ? globalThis.Number(object.skip) : 0,
       limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
@@ -1401,6 +1445,9 @@ export const ListStudioPublishPlatformsRequest = {
 
   toJSON(message: ListStudioPublishPlatformsRequest): unknown {
     const obj: any = {};
+    if (message.studioId !== undefined) {
+      obj.studioId = Math.round(message.studioId);
+    }
     if (message.name !== undefined) {
       obj.name = message.name;
     }
@@ -1422,6 +1469,7 @@ export const ListStudioPublishPlatformsRequest = {
     object: I,
   ): ListStudioPublishPlatformsRequest {
     const message = createBaseListStudioPublishPlatformsRequest();
+    message.studioId = object.studioId ?? 0;
     message.name = object.name ?? undefined;
     message.skip = object.skip ?? 0;
     message.limit = object.limit ?? 0;
