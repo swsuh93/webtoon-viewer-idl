@@ -105,7 +105,7 @@ export interface CreateStudioPublishPlatformRequest {
   studioId: number;
   publishPlatformId?: number | undefined;
   name?: string | undefined;
-  file?: File | undefined;
+  icon?: File | undefined;
 }
 
 export interface UpdateStudioPublishPlatformRequest {
@@ -1183,7 +1183,7 @@ export const ListStudioProjectInviteMembersRequest = {
 };
 
 function createBaseCreateStudioPublishPlatformRequest(): CreateStudioPublishPlatformRequest {
-  return { studioId: 0, publishPlatformId: undefined, name: undefined, file: undefined };
+  return { studioId: 0, publishPlatformId: undefined, name: undefined, icon: undefined };
 }
 
 export const CreateStudioPublishPlatformRequest = {
@@ -1197,8 +1197,8 @@ export const CreateStudioPublishPlatformRequest = {
     if (message.name !== undefined) {
       writer.uint32(26).string(message.name);
     }
-    if (message.file !== undefined) {
-      File.encode(message.file, writer.uint32(34).fork()).ldelim();
+    if (message.icon !== undefined) {
+      File.encode(message.icon, writer.uint32(34).fork()).ldelim();
     }
     return writer;
   },
@@ -1236,7 +1236,7 @@ export const CreateStudioPublishPlatformRequest = {
             break;
           }
 
-          message.file = File.decode(reader, reader.uint32());
+          message.icon = File.decode(reader, reader.uint32());
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -1252,7 +1252,7 @@ export const CreateStudioPublishPlatformRequest = {
       studioId: isSet(object.studioId) ? globalThis.Number(object.studioId) : 0,
       publishPlatformId: isSet(object.publishPlatformId) ? globalThis.Number(object.publishPlatformId) : undefined,
       name: isSet(object.name) ? globalThis.String(object.name) : undefined,
-      file: isSet(object.file) ? File.fromJSON(object.file) : undefined,
+      icon: isSet(object.icon) ? File.fromJSON(object.icon) : undefined,
     };
   },
 
@@ -1267,8 +1267,8 @@ export const CreateStudioPublishPlatformRequest = {
     if (message.name !== undefined) {
       obj.name = message.name;
     }
-    if (message.file !== undefined) {
-      obj.file = File.toJSON(message.file);
+    if (message.icon !== undefined) {
+      obj.icon = File.toJSON(message.icon);
     }
     return obj;
   },
@@ -1285,7 +1285,7 @@ export const CreateStudioPublishPlatformRequest = {
     message.studioId = object.studioId ?? 0;
     message.publishPlatformId = object.publishPlatformId ?? undefined;
     message.name = object.name ?? undefined;
-    message.file = (object.file !== undefined && object.file !== null) ? File.fromPartial(object.file) : undefined;
+    message.icon = (object.icon !== undefined && object.icon !== null) ? File.fromPartial(object.icon) : undefined;
     return message;
   },
 };
