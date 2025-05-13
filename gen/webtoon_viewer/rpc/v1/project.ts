@@ -26,6 +26,7 @@ import {
   Project,
   ProjectDetail,
   ProjectHistory,
+  ProjectList,
   ProjectProcess,
   ProjectUser,
 } from "./types";
@@ -52,7 +53,7 @@ export interface ListProjectsRequest {
 
 export interface ListProjectsResponse {
   /** 프로젝트 배열 */
-  projects: Project[];
+  projects: ProjectList[];
   totalCount: number;
 }
 
@@ -593,7 +594,7 @@ function createBaseListProjectsResponse(): ListProjectsResponse {
 export const ListProjectsResponse = {
   encode(message: ListProjectsResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
     for (const v of message.projects) {
-      Project.encode(v!, writer.uint32(10).fork()).ldelim();
+      ProjectList.encode(v!, writer.uint32(10).fork()).ldelim();
     }
     if (message.totalCount !== 0) {
       writer.uint32(16).int32(message.totalCount);
@@ -613,7 +614,7 @@ export const ListProjectsResponse = {
             break;
           }
 
-          message.projects.push(Project.decode(reader, reader.uint32()));
+          message.projects.push(ProjectList.decode(reader, reader.uint32()));
           continue;
         case 2:
           if (tag !== 16) {
@@ -633,7 +634,9 @@ export const ListProjectsResponse = {
 
   fromJSON(object: any): ListProjectsResponse {
     return {
-      projects: globalThis.Array.isArray(object?.projects) ? object.projects.map((e: any) => Project.fromJSON(e)) : [],
+      projects: globalThis.Array.isArray(object?.projects)
+        ? object.projects.map((e: any) => ProjectList.fromJSON(e))
+        : [],
       totalCount: isSet(object.totalCount) ? globalThis.Number(object.totalCount) : 0,
     };
   },
@@ -641,7 +644,7 @@ export const ListProjectsResponse = {
   toJSON(message: ListProjectsResponse): unknown {
     const obj: any = {};
     if (message.projects?.length) {
-      obj.projects = message.projects.map((e) => Project.toJSON(e));
+      obj.projects = message.projects.map((e) => ProjectList.toJSON(e));
     }
     if (message.totalCount !== undefined) {
       obj.totalCount = Math.round(message.totalCount);
@@ -654,7 +657,7 @@ export const ListProjectsResponse = {
   },
   fromPartial<I extends Exact<DeepPartial<ListProjectsResponse>, I>>(object: I): ListProjectsResponse {
     const message = createBaseListProjectsResponse();
-    message.projects = object.projects?.map((e) => Project.fromPartial(e)) || [];
+    message.projects = object.projects?.map((e) => ProjectList.fromPartial(e)) || [];
     message.totalCount = object.totalCount ?? 0;
     return message;
   },

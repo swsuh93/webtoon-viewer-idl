@@ -109,6 +109,25 @@ export interface Project {
   uploadFile:
     | UploadFile
     | undefined;
+  /** me */
+  me?:
+    | ProjectUserMe
+    | undefined;
+  /** 스튜디오 */
+  studio?: StudioSimple | undefined;
+}
+
+export interface ProjectList {
+  /** 프로젝트 id */
+  id: number;
+  /** 프로젝트 이름 */
+  name: string;
+  /** 프로젝트 약어 */
+  abbreviation: string;
+  /** 프로젝트 썸네일 */
+  uploadFile:
+    | UploadFile
+    | undefined;
   /** 프로젝트 태그 */
   tags: ProjectTag[];
   /** 프로젝트 연재처 */
@@ -1339,6 +1358,144 @@ export const UserViewerSetting = {
 };
 
 function createBaseProject(): Project {
+  return { id: 0, name: "", abbreviation: "", uploadFile: undefined, me: undefined, studio: undefined };
+}
+
+export const Project = {
+  encode(message: Project, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.id !== 0) {
+      writer.uint32(8).int64(message.id);
+    }
+    if (message.name !== "") {
+      writer.uint32(18).string(message.name);
+    }
+    if (message.abbreviation !== "") {
+      writer.uint32(26).string(message.abbreviation);
+    }
+    if (message.uploadFile !== undefined) {
+      UploadFile.encode(message.uploadFile, writer.uint32(34).fork()).ldelim();
+    }
+    if (message.me !== undefined) {
+      ProjectUserMe.encode(message.me, writer.uint32(162).fork()).ldelim();
+    }
+    if (message.studio !== undefined) {
+      StudioSimple.encode(message.studio, writer.uint32(170).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): Project {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseProject();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.id = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.name = reader.string();
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.abbreviation = reader.string();
+          continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.uploadFile = UploadFile.decode(reader, reader.uint32());
+          continue;
+        case 20:
+          if (tag !== 162) {
+            break;
+          }
+
+          message.me = ProjectUserMe.decode(reader, reader.uint32());
+          continue;
+        case 21:
+          if (tag !== 170) {
+            break;
+          }
+
+          message.studio = StudioSimple.decode(reader, reader.uint32());
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): Project {
+    return {
+      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      abbreviation: isSet(object.abbreviation) ? globalThis.String(object.abbreviation) : "",
+      uploadFile: isSet(object.uploadFile) ? UploadFile.fromJSON(object.uploadFile) : undefined,
+      me: isSet(object.me) ? ProjectUserMe.fromJSON(object.me) : undefined,
+      studio: isSet(object.studio) ? StudioSimple.fromJSON(object.studio) : undefined,
+    };
+  },
+
+  toJSON(message: Project): unknown {
+    const obj: any = {};
+    if (message.id !== undefined) {
+      obj.id = Math.round(message.id);
+    }
+    if (message.name !== undefined) {
+      obj.name = message.name;
+    }
+    if (message.abbreviation !== undefined) {
+      obj.abbreviation = message.abbreviation;
+    }
+    if (message.uploadFile !== undefined) {
+      obj.uploadFile = UploadFile.toJSON(message.uploadFile);
+    }
+    if (message.me !== undefined) {
+      obj.me = ProjectUserMe.toJSON(message.me);
+    }
+    if (message.studio !== undefined) {
+      obj.studio = StudioSimple.toJSON(message.studio);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<Project>, I>>(base?: I): Project {
+    return Project.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<Project>, I>>(object: I): Project {
+    const message = createBaseProject();
+    message.id = object.id ?? 0;
+    message.name = object.name ?? "";
+    message.abbreviation = object.abbreviation ?? "";
+    message.uploadFile = (object.uploadFile !== undefined && object.uploadFile !== null)
+      ? UploadFile.fromPartial(object.uploadFile)
+      : undefined;
+    message.me = (object.me !== undefined && object.me !== null) ? ProjectUserMe.fromPartial(object.me) : undefined;
+    message.studio = (object.studio !== undefined && object.studio !== null)
+      ? StudioSimple.fromPartial(object.studio)
+      : undefined;
+    return message;
+  },
+};
+
+function createBaseProjectList(): ProjectList {
   return {
     id: 0,
     name: "",
@@ -1351,8 +1508,8 @@ function createBaseProject(): Project {
   };
 }
 
-export const Project = {
-  encode(message: Project, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+export const ProjectList = {
+  encode(message: ProjectList, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
     if (message.id !== 0) {
       writer.uint32(8).int64(message.id);
     }
@@ -1380,10 +1537,10 @@ export const Project = {
     return writer;
   },
 
-  decode(input: _m0.Reader | Uint8Array, length?: number): Project {
+  decode(input: _m0.Reader | Uint8Array, length?: number): ProjectList {
     const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
     let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseProject();
+    const message = createBaseProjectList();
     while (reader.pos < end) {
       const tag = reader.uint32();
       switch (tag >>> 3) {
@@ -1452,7 +1609,7 @@ export const Project = {
     return message;
   },
 
-  fromJSON(object: any): Project {
+  fromJSON(object: any): ProjectList {
     return {
       id: isSet(object.id) ? globalThis.Number(object.id) : 0,
       name: isSet(object.name) ? globalThis.String(object.name) : "",
@@ -1467,7 +1624,7 @@ export const Project = {
     };
   },
 
-  toJSON(message: Project): unknown {
+  toJSON(message: ProjectList): unknown {
     const obj: any = {};
     if (message.id !== undefined) {
       obj.id = Math.round(message.id);
@@ -1496,11 +1653,11 @@ export const Project = {
     return obj;
   },
 
-  create<I extends Exact<DeepPartial<Project>, I>>(base?: I): Project {
-    return Project.fromPartial(base ?? ({} as any));
+  create<I extends Exact<DeepPartial<ProjectList>, I>>(base?: I): ProjectList {
+    return ProjectList.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<Project>, I>>(object: I): Project {
-    const message = createBaseProject();
+  fromPartial<I extends Exact<DeepPartial<ProjectList>, I>>(object: I): ProjectList {
+    const message = createBaseProjectList();
     message.id = object.id ?? 0;
     message.name = object.name ?? "";
     message.abbreviation = object.abbreviation ?? "";

@@ -64,15 +64,31 @@ message Project {
     // 프로젝트 썸네일
     UploadFile upload_file = 4;
 
-    // 프로젝트 태그
-    repeated ProjectTag tags = 5;
-    // 프로젝트 연재처
-	repeated ProjectPublishPlatform publish_platforms = 6;
-
     // me 
     optional ProjectUser.Me me = 20;
     // 스튜디오
     optional Studio.Simple studio = 21;
+
+    message List {
+        // 프로젝트 id
+        int64 id = 1;
+        // 프로젝트 이름
+        string name = 2;
+        // 프로젝트 약어
+        string abbreviation = 3;
+        // 프로젝트 썸네일
+        UploadFile upload_file = 4;
+
+        // 프로젝트 태그
+        repeated ProjectTag tags = 5;
+        // 프로젝트 연재처
+        repeated ProjectPublishPlatform publish_platforms = 6;
+
+        // me 
+        optional ProjectUser.Me me = 20;
+        // 스튜디오
+        optional Studio.Simple studio = 21;
+    }
 
     message Detail {
         // 프로젝트 ID
