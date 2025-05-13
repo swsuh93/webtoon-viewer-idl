@@ -41,7 +41,7 @@ export interface ListProjectsRequest {
   sortDirection: SortDirection;
   /** 조회 (쿼리) */
   keyword?: string | undefined;
-  studioIds?: number | undefined;
+  studioIds: number[];
   publishPlatformIds: number[];
   tags: string[];
   /** 프로젝트 리스트 호출시 시작 인덱스 (쿼리) */
@@ -390,7 +390,7 @@ function createBaseListProjectsRequest(): ListProjectsRequest {
     sortType: 0,
     sortDirection: 0,
     keyword: undefined,
-    studioIds: undefined,
+    studioIds: [],
     publishPlatformIds: [],
     tags: [],
     skip: 0,
@@ -409,9 +409,11 @@ export const ListProjectsRequest = {
     if (message.keyword !== undefined) {
       writer.uint32(26).string(message.keyword);
     }
-    if (message.studioIds !== undefined) {
-      writer.uint32(32).int64(message.studioIds);
+    writer.uint32(34).fork();
+    for (const v of message.studioIds) {
+      writer.int64(v);
     }
+    writer.ldelim();
     writer.uint32(42).fork();
     for (const v of message.publishPlatformIds) {
       writer.int64(v);
@@ -458,12 +460,22 @@ export const ListProjectsRequest = {
           message.keyword = reader.string();
           continue;
         case 4:
-          if (tag !== 32) {
-            break;
+          if (tag === 32) {
+            message.studioIds.push(longToNumber(reader.int64() as Long));
+
+            continue;
           }
 
-          message.studioIds = longToNumber(reader.int64() as Long);
-          continue;
+          if (tag === 34) {
+            const end2 = reader.uint32() + reader.pos;
+            while (reader.pos < end2) {
+              message.studioIds.push(longToNumber(reader.int64() as Long));
+            }
+
+            continue;
+          }
+
+          break;
         case 5:
           if (tag === 40) {
             message.publishPlatformIds.push(longToNumber(reader.int64() as Long));
@@ -516,7 +528,9 @@ export const ListProjectsRequest = {
       sortType: isSet(object.sortType) ? projectSortTypeFromJSON(object.sortType) : 0,
       sortDirection: isSet(object.sortDirection) ? sortDirectionFromJSON(object.sortDirection) : 0,
       keyword: isSet(object.keyword) ? globalThis.String(object.keyword) : undefined,
-      studioIds: isSet(object.studioIds) ? globalThis.Number(object.studioIds) : undefined,
+      studioIds: globalThis.Array.isArray(object?.studioIds)
+        ? object.studioIds.map((e: any) => globalThis.Number(e))
+        : [],
       publishPlatformIds: globalThis.Array.isArray(object?.publishPlatformIds)
         ? object.publishPlatformIds.map((e: any) => globalThis.Number(e))
         : [],
@@ -537,8 +551,8 @@ export const ListProjectsRequest = {
     if (message.keyword !== undefined) {
       obj.keyword = message.keyword;
     }
-    if (message.studioIds !== undefined) {
-      obj.studioIds = Math.round(message.studioIds);
+    if (message.studioIds?.length) {
+      obj.studioIds = message.studioIds.map((e) => Math.round(e));
     }
     if (message.publishPlatformIds?.length) {
       obj.publishPlatformIds = message.publishPlatformIds.map((e) => Math.round(e));
@@ -563,7 +577,7 @@ export const ListProjectsRequest = {
     message.sortType = object.sortType ?? 0;
     message.sortDirection = object.sortDirection ?? 0;
     message.keyword = object.keyword ?? undefined;
-    message.studioIds = object.studioIds ?? undefined;
+    message.studioIds = object.studioIds?.map((e) => e) || [];
     message.publishPlatformIds = object.publishPlatformIds?.map((e) => e) || [];
     message.tags = object.tags?.map((e) => e) || [];
     message.skip = object.skip ?? 0;

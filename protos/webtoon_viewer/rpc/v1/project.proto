@@ -197,7 +197,7 @@ message ListProjectsRequest {
 
     // 조회 (쿼리)
     optional string keyword = 3;
-    optional int64 studio_ids = 4;
+    repeated int64 studio_ids = 4;
     repeated int64 publish_platform_ids = 5;
     repeated string tags = 6;
 
