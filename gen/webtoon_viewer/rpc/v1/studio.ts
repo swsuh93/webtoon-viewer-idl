@@ -103,7 +103,8 @@ export interface ListStudioProjectInviteMembersRequest {
 
 export interface CreateStudioPublishPlatformRequest {
   studioId: number;
-  publishPlatformId: number;
+  publishPlatformId?: number | undefined;
+  name?: string | undefined;
   file?: File | undefined;
 }
 
@@ -1182,7 +1183,7 @@ export const ListStudioProjectInviteMembersRequest = {
 };
 
 function createBaseCreateStudioPublishPlatformRequest(): CreateStudioPublishPlatformRequest {
-  return { studioId: 0, publishPlatformId: 0, file: undefined };
+  return { studioId: 0, publishPlatformId: undefined, name: undefined, file: undefined };
 }
 
 export const CreateStudioPublishPlatformRequest = {
@@ -1190,11 +1191,14 @@ export const CreateStudioPublishPlatformRequest = {
     if (message.studioId !== 0) {
       writer.uint32(8).int64(message.studioId);
     }
-    if (message.publishPlatformId !== 0) {
+    if (message.publishPlatformId !== undefined) {
       writer.uint32(16).int64(message.publishPlatformId);
     }
+    if (message.name !== undefined) {
+      writer.uint32(26).string(message.name);
+    }
     if (message.file !== undefined) {
-      File.encode(message.file, writer.uint32(26).fork()).ldelim();
+      File.encode(message.file, writer.uint32(34).fork()).ldelim();
     }
     return writer;
   },
@@ -1225,6 +1229,13 @@ export const CreateStudioPublishPlatformRequest = {
             break;
           }
 
+          message.name = reader.string();
+          continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
           message.file = File.decode(reader, reader.uint32());
           continue;
       }
@@ -1239,7 +1250,8 @@ export const CreateStudioPublishPlatformRequest = {
   fromJSON(object: any): CreateStudioPublishPlatformRequest {
     return {
       studioId: isSet(object.studioId) ? globalThis.Number(object.studioId) : 0,
-      publishPlatformId: isSet(object.publishPlatformId) ? globalThis.Number(object.publishPlatformId) : 0,
+      publishPlatformId: isSet(object.publishPlatformId) ? globalThis.Number(object.publishPlatformId) : undefined,
+      name: isSet(object.name) ? globalThis.String(object.name) : undefined,
       file: isSet(object.file) ? File.fromJSON(object.file) : undefined,
     };
   },
@@ -1251,6 +1263,9 @@ export const CreateStudioPublishPlatformRequest = {
     }
     if (message.publishPlatformId !== undefined) {
       obj.publishPlatformId = Math.round(message.publishPlatformId);
+    }
+    if (message.name !== undefined) {
+      obj.name = message.name;
     }
     if (message.file !== undefined) {
       obj.file = File.toJSON(message.file);
@@ -1268,7 +1283,8 @@ export const CreateStudioPublishPlatformRequest = {
   ): CreateStudioPublishPlatformRequest {
     const message = createBaseCreateStudioPublishPlatformRequest();
     message.studioId = object.studioId ?? 0;
-    message.publishPlatformId = object.publishPlatformId ?? 0;
+    message.publishPlatformId = object.publishPlatformId ?? undefined;
+    message.name = object.name ?? undefined;
     message.file = (object.file !== undefined && object.file !== null) ? File.fromPartial(object.file) : undefined;
     return message;
   },
