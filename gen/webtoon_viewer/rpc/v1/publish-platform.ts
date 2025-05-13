@@ -29,6 +29,7 @@ export interface UpdatePublishPlatformRequest {
 }
 
 export interface ListPublishPlatformsRequest {
+  isMine: boolean;
   name?: string | undefined;
   isPublish?: boolean | undefined;
   studioId?: number | undefined;
@@ -292,19 +293,22 @@ export const UpdatePublishPlatformRequest = {
 };
 
 function createBaseListPublishPlatformsRequest(): ListPublishPlatformsRequest {
-  return { name: undefined, isPublish: undefined, studioId: undefined, skip: 0, limit: 0 };
+  return { isMine: false, name: undefined, isPublish: undefined, studioId: undefined, skip: 0, limit: 0 };
 }
 
 export const ListPublishPlatformsRequest = {
   encode(message: ListPublishPlatformsRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.isMine !== false) {
+      writer.uint32(8).bool(message.isMine);
+    }
     if (message.name !== undefined) {
-      writer.uint32(10).string(message.name);
+      writer.uint32(18).string(message.name);
     }
     if (message.isPublish !== undefined) {
-      writer.uint32(16).bool(message.isPublish);
+      writer.uint32(24).bool(message.isPublish);
     }
     if (message.studioId !== undefined) {
-      writer.uint32(24).int64(message.studioId);
+      writer.uint32(32).int64(message.studioId);
     }
     if (message.skip !== 0) {
       writer.uint32(88).int32(message.skip);
@@ -323,21 +327,28 @@ export const ListPublishPlatformsRequest = {
       const tag = reader.uint32();
       switch (tag >>> 3) {
         case 1:
-          if (tag !== 10) {
+          if (tag !== 8) {
+            break;
+          }
+
+          message.isMine = reader.bool();
+          continue;
+        case 2:
+          if (tag !== 18) {
             break;
           }
 
           message.name = reader.string();
           continue;
-        case 2:
-          if (tag !== 16) {
+        case 3:
+          if (tag !== 24) {
             break;
           }
 
           message.isPublish = reader.bool();
           continue;
-        case 3:
-          if (tag !== 24) {
+        case 4:
+          if (tag !== 32) {
             break;
           }
 
@@ -368,6 +379,7 @@ export const ListPublishPlatformsRequest = {
 
   fromJSON(object: any): ListPublishPlatformsRequest {
     return {
+      isMine: isSet(object.isMine) ? globalThis.Boolean(object.isMine) : false,
       name: isSet(object.name) ? globalThis.String(object.name) : undefined,
       isPublish: isSet(object.isPublish) ? globalThis.Boolean(object.isPublish) : undefined,
       studioId: isSet(object.studioId) ? globalThis.Number(object.studioId) : undefined,
@@ -378,6 +390,9 @@ export const ListPublishPlatformsRequest = {
 
   toJSON(message: ListPublishPlatformsRequest): unknown {
     const obj: any = {};
+    if (message.isMine !== undefined) {
+      obj.isMine = message.isMine;
+    }
     if (message.name !== undefined) {
       obj.name = message.name;
     }
@@ -401,6 +416,7 @@ export const ListPublishPlatformsRequest = {
   },
   fromPartial<I extends Exact<DeepPartial<ListPublishPlatformsRequest>, I>>(object: I): ListPublishPlatformsRequest {
     const message = createBaseListPublishPlatformsRequest();
+    message.isMine = object.isMine ?? false;
     message.name = object.name ?? undefined;
     message.isPublish = object.isPublish ?? undefined;
     message.studioId = object.studioId ?? undefined;

@@ -38,7 +38,6 @@ service PublishPlatformService {
     rpc ListPublishPlatforms(ListPublishPlatformsRequest) returns (ListPublishPlatformsResponse) {
         option (google.api.http) = {
             get : "/v1/publish-platforms"
-            body : "*"
         };	
     }
 }
@@ -61,9 +60,10 @@ message UpdatePublishPlatformRequest {
 }
 
 message ListPublishPlatformsRequest {
-	optional string name = 1;
-	optional bool is_publish = 2;
-	optional int64 studio_id = 3;
+    bool is_mine = 1;
+	optional string name = 2;
+	optional bool is_publish = 3;
+	optional int64 studio_id = 4;
 
     int32 skip = 11;
     int32 limit = 12;
