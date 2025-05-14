@@ -180,9 +180,11 @@ export interface ProjectEpisodeSummary {
   /** 진행중 회차 수 */
   processEpisodeCount: number;
   /** 최근 마감 회차 id */
-  recentCompletedEpisodeId: number;
+  recentCompletedEpisodeId?:
+    | number
+    | undefined;
   /** 최근 마감 회차 name */
-  recentCompletedEpisodeName: string;
+  recentCompletedsEpisodeName?: string | undefined;
 }
 
 export interface Episode {
@@ -1947,8 +1949,8 @@ function createBaseProjectEpisodeSummary(): ProjectEpisodeSummary {
     totalEpisodeCount: 0,
     completedEpisodeCount: 0,
     processEpisodeCount: 0,
-    recentCompletedEpisodeId: 0,
-    recentCompletedEpisodeName: "",
+    recentCompletedEpisodeId: undefined,
+    recentCompletedsEpisodeName: undefined,
   };
 }
 
@@ -1963,11 +1965,11 @@ export const ProjectEpisodeSummary = {
     if (message.processEpisodeCount !== 0) {
       writer.uint32(24).int32(message.processEpisodeCount);
     }
-    if (message.recentCompletedEpisodeId !== 0) {
+    if (message.recentCompletedEpisodeId !== undefined) {
       writer.uint32(32).int64(message.recentCompletedEpisodeId);
     }
-    if (message.recentCompletedEpisodeName !== "") {
-      writer.uint32(42).string(message.recentCompletedEpisodeName);
+    if (message.recentCompletedsEpisodeName !== undefined) {
+      writer.uint32(42).string(message.recentCompletedsEpisodeName);
     }
     return writer;
   },
@@ -2012,7 +2014,7 @@ export const ProjectEpisodeSummary = {
             break;
           }
 
-          message.recentCompletedEpisodeName = reader.string();
+          message.recentCompletedsEpisodeName = reader.string();
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -2030,10 +2032,10 @@ export const ProjectEpisodeSummary = {
       processEpisodeCount: isSet(object.processEpisodeCount) ? globalThis.Number(object.processEpisodeCount) : 0,
       recentCompletedEpisodeId: isSet(object.recentCompletedEpisodeId)
         ? globalThis.Number(object.recentCompletedEpisodeId)
-        : 0,
-      recentCompletedEpisodeName: isSet(object.recentCompletedEpisodeName)
-        ? globalThis.String(object.recentCompletedEpisodeName)
-        : "",
+        : undefined,
+      recentCompletedsEpisodeName: isSet(object.recentCompletedsEpisodeName)
+        ? globalThis.String(object.recentCompletedsEpisodeName)
+        : undefined,
     };
   },
 
@@ -2051,8 +2053,8 @@ export const ProjectEpisodeSummary = {
     if (message.recentCompletedEpisodeId !== undefined) {
       obj.recentCompletedEpisodeId = Math.round(message.recentCompletedEpisodeId);
     }
-    if (message.recentCompletedEpisodeName !== undefined) {
-      obj.recentCompletedEpisodeName = message.recentCompletedEpisodeName;
+    if (message.recentCompletedsEpisodeName !== undefined) {
+      obj.recentCompletedsEpisodeName = message.recentCompletedsEpisodeName;
     }
     return obj;
   },
@@ -2065,8 +2067,8 @@ export const ProjectEpisodeSummary = {
     message.totalEpisodeCount = object.totalEpisodeCount ?? 0;
     message.completedEpisodeCount = object.completedEpisodeCount ?? 0;
     message.processEpisodeCount = object.processEpisodeCount ?? 0;
-    message.recentCompletedEpisodeId = object.recentCompletedEpisodeId ?? 0;
-    message.recentCompletedEpisodeName = object.recentCompletedEpisodeName ?? "";
+    message.recentCompletedEpisodeId = object.recentCompletedEpisodeId ?? undefined;
+    message.recentCompletedsEpisodeName = object.recentCompletedsEpisodeName ?? undefined;
     return message;
   },
 };

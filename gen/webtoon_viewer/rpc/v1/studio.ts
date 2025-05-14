@@ -9,7 +9,7 @@ import Long from "long";
 import _m0 from "protobufjs/minimal";
 import { Empty } from "../../../google/protobuf/empty";
 import { File } from "./file";
-import { Project, Studio, StudioPublishPlatform, StudioUser } from "./types";
+import { Project, PublishPlatform, Studio, StudioPublishPlatform, StudioUser, UploadFile } from "./types";
 
 export interface GetStudioRequest {
   /** 스튜디오 ID (파라미터) */
@@ -123,7 +123,13 @@ export interface ListStudioPublishPlatformsRequest {
 
 export interface ListStudioPublishPlatformsResponse {
   totalCount: number;
-  studioPublishPlatforms: StudioPublishPlatform[];
+  studioPublishPlatforms: StudioPublishPlatformResponse[];
+}
+
+export interface StudioPublishPlatformResponse {
+  id?: number | undefined;
+  icon?: UploadFile | undefined;
+  publishPlatform: PublishPlatform | undefined;
 }
 
 function createBaseGetStudioRequest(): GetStudioRequest {
@@ -1503,7 +1509,7 @@ export const ListStudioPublishPlatformsResponse = {
       writer.uint32(8).int32(message.totalCount);
     }
     for (const v of message.studioPublishPlatforms) {
-      StudioPublishPlatform.encode(v!, writer.uint32(18).fork()).ldelim();
+      StudioPublishPlatformResponse.encode(v!, writer.uint32(18).fork()).ldelim();
     }
     return writer;
   },
@@ -1527,7 +1533,7 @@ export const ListStudioPublishPlatformsResponse = {
             break;
           }
 
-          message.studioPublishPlatforms.push(StudioPublishPlatform.decode(reader, reader.uint32()));
+          message.studioPublishPlatforms.push(StudioPublishPlatformResponse.decode(reader, reader.uint32()));
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -1542,7 +1548,7 @@ export const ListStudioPublishPlatformsResponse = {
     return {
       totalCount: isSet(object.totalCount) ? globalThis.Number(object.totalCount) : 0,
       studioPublishPlatforms: globalThis.Array.isArray(object?.studioPublishPlatforms)
-        ? object.studioPublishPlatforms.map((e: any) => StudioPublishPlatform.fromJSON(e))
+        ? object.studioPublishPlatforms.map((e: any) => StudioPublishPlatformResponse.fromJSON(e))
         : [],
     };
   },
@@ -1553,7 +1559,7 @@ export const ListStudioPublishPlatformsResponse = {
       obj.totalCount = Math.round(message.totalCount);
     }
     if (message.studioPublishPlatforms?.length) {
-      obj.studioPublishPlatforms = message.studioPublishPlatforms.map((e) => StudioPublishPlatform.toJSON(e));
+      obj.studioPublishPlatforms = message.studioPublishPlatforms.map((e) => StudioPublishPlatformResponse.toJSON(e));
     }
     return obj;
   },
@@ -1568,8 +1574,103 @@ export const ListStudioPublishPlatformsResponse = {
   ): ListStudioPublishPlatformsResponse {
     const message = createBaseListStudioPublishPlatformsResponse();
     message.totalCount = object.totalCount ?? 0;
-    message.studioPublishPlatforms = object.studioPublishPlatforms?.map((e) => StudioPublishPlatform.fromPartial(e)) ||
-      [];
+    message.studioPublishPlatforms =
+      object.studioPublishPlatforms?.map((e) => StudioPublishPlatformResponse.fromPartial(e)) || [];
+    return message;
+  },
+};
+
+function createBaseStudioPublishPlatformResponse(): StudioPublishPlatformResponse {
+  return { id: undefined, icon: undefined, publishPlatform: undefined };
+}
+
+export const StudioPublishPlatformResponse = {
+  encode(message: StudioPublishPlatformResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.id !== undefined) {
+      writer.uint32(8).int64(message.id);
+    }
+    if (message.icon !== undefined) {
+      UploadFile.encode(message.icon, writer.uint32(18).fork()).ldelim();
+    }
+    if (message.publishPlatform !== undefined) {
+      PublishPlatform.encode(message.publishPlatform, writer.uint32(26).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): StudioPublishPlatformResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseStudioPublishPlatformResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.id = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.icon = UploadFile.decode(reader, reader.uint32());
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.publishPlatform = PublishPlatform.decode(reader, reader.uint32());
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): StudioPublishPlatformResponse {
+    return {
+      id: isSet(object.id) ? globalThis.Number(object.id) : undefined,
+      icon: isSet(object.icon) ? UploadFile.fromJSON(object.icon) : undefined,
+      publishPlatform: isSet(object.publishPlatform) ? PublishPlatform.fromJSON(object.publishPlatform) : undefined,
+    };
+  },
+
+  toJSON(message: StudioPublishPlatformResponse): unknown {
+    const obj: any = {};
+    if (message.id !== undefined) {
+      obj.id = Math.round(message.id);
+    }
+    if (message.icon !== undefined) {
+      obj.icon = UploadFile.toJSON(message.icon);
+    }
+    if (message.publishPlatform !== undefined) {
+      obj.publishPlatform = PublishPlatform.toJSON(message.publishPlatform);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<StudioPublishPlatformResponse>, I>>(base?: I): StudioPublishPlatformResponse {
+    return StudioPublishPlatformResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<StudioPublishPlatformResponse>, I>>(
+    object: I,
+  ): StudioPublishPlatformResponse {
+    const message = createBaseStudioPublishPlatformResponse();
+    message.id = object.id ?? undefined;
+    message.icon = (object.icon !== undefined && object.icon !== null)
+      ? UploadFile.fromPartial(object.icon)
+      : undefined;
+    message.publishPlatform = (object.publishPlatform !== undefined && object.publishPlatform !== null)
+      ? PublishPlatform.fromPartial(object.publishPlatform)
+      : undefined;
     return message;
   },
 };

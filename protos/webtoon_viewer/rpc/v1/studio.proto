@@ -202,5 +202,11 @@ message ListStudioPublishPlatformsRequest {
 
 message ListStudioPublishPlatformsResponse {
 	int32 total_count = 1;
-	repeated StudioPublishPlatform studio_publish_platforms = 2;
+	repeated StudioPublishPlatformResponse studio_publish_platforms = 2;
+}
+
+message StudioPublishPlatformResponse {
+	optional int64 id = 1;
+	optional UploadFile icon = 2;
+	PublishPlatform publish_platform = 3;
 }

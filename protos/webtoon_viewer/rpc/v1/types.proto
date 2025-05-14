@@ -133,9 +133,9 @@ message ProjectEpisodeSummary {
     int32 process_episode_count = 3;
     
     // 최근 마감 회차 id
-    int64 recent_completed_episode_id = 4;
+    optional int64 recent_completed_episode_id = 4;
     // 최근 마감 회차 name
-    string recent_completed_episode_name = 5;
+    optional string recent_completeds_episode_name = 5;
   }
 
 message Episode {
