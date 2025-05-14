@@ -107,6 +107,13 @@ service UserService {
             get : "/v1/users/project-favorite"
         };	
     }
+
+    // 나의 최근 본 에피소드 리스트
+    rpc ListUserRecentEpisodes(ListUserRecentEpisodesRequest) returns (ListUserRecentEpisodesResponse) {
+        option (google.api.http) = {
+            get : "/v1/users/recent-episode"
+        };	
+    }
 }
 
 message CreateUserRequest {
@@ -216,4 +223,23 @@ message ListProjectUserFavoritesRequest {
 message ListProjectUserFavoritesResponse {
     int32 total_count = 1;
     repeated Project projects = 2;
+}
+
+message ListUserRecentEpisodesRequest {
+    int32 skip = 11;
+    int32 limit = 12;
+}
+  
+message ListUserRecentEpisodesResponse {
+    int32 total_count = 1;
+    repeated UserRecentEpisodeResponse episodes = 2;
+}
+
+message UserRecentEpisodeResponse {
+    int64 id = 1;
+    string display_name = 2;
+    EpisodeThumbnail episode_thumbnail = 3;
+    
+    int64 project_id = 11;
+    string project_name = 12;
 }

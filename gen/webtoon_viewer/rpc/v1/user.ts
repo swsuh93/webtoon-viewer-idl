@@ -9,7 +9,7 @@ import Long from "long";
 import _m0 from "protobufjs/minimal";
 import { Empty } from "../../../google/protobuf/empty";
 import { File } from "./file";
-import { Project, User, UserMe, UserViewerSetting } from "./types";
+import { EpisodeThumbnail, Project, User, UserMe, UserViewerSetting } from "./types";
 
 export interface CreateUserRequest {
   /** 로그인 아이디 */
@@ -117,6 +117,24 @@ export interface ListProjectUserFavoritesRequest {
 export interface ListProjectUserFavoritesResponse {
   totalCount: number;
   projects: Project[];
+}
+
+export interface ListUserRecentEpisodesRequest {
+  skip: number;
+  limit: number;
+}
+
+export interface ListUserRecentEpisodesResponse {
+  totalCount: number;
+  episodes: UserRecentEpisodeResponse[];
+}
+
+export interface UserRecentEpisodeResponse {
+  id: number;
+  displayName: string;
+  episodeThumbnail: EpisodeThumbnail | undefined;
+  projectId: number;
+  projectName: string;
 }
 
 function createBaseCreateUserRequest(): CreateUserRequest {
@@ -1590,6 +1608,281 @@ export const ListProjectUserFavoritesResponse = {
   },
 };
 
+function createBaseListUserRecentEpisodesRequest(): ListUserRecentEpisodesRequest {
+  return { skip: 0, limit: 0 };
+}
+
+export const ListUserRecentEpisodesRequest = {
+  encode(message: ListUserRecentEpisodesRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.skip !== 0) {
+      writer.uint32(88).int32(message.skip);
+    }
+    if (message.limit !== 0) {
+      writer.uint32(96).int32(message.limit);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): ListUserRecentEpisodesRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseListUserRecentEpisodesRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 11:
+          if (tag !== 88) {
+            break;
+          }
+
+          message.skip = reader.int32();
+          continue;
+        case 12:
+          if (tag !== 96) {
+            break;
+          }
+
+          message.limit = reader.int32();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ListUserRecentEpisodesRequest {
+    return {
+      skip: isSet(object.skip) ? globalThis.Number(object.skip) : 0,
+      limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
+    };
+  },
+
+  toJSON(message: ListUserRecentEpisodesRequest): unknown {
+    const obj: any = {};
+    if (message.skip !== undefined) {
+      obj.skip = Math.round(message.skip);
+    }
+    if (message.limit !== undefined) {
+      obj.limit = Math.round(message.limit);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ListUserRecentEpisodesRequest>, I>>(base?: I): ListUserRecentEpisodesRequest {
+    return ListUserRecentEpisodesRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ListUserRecentEpisodesRequest>, I>>(
+    object: I,
+  ): ListUserRecentEpisodesRequest {
+    const message = createBaseListUserRecentEpisodesRequest();
+    message.skip = object.skip ?? 0;
+    message.limit = object.limit ?? 0;
+    return message;
+  },
+};
+
+function createBaseListUserRecentEpisodesResponse(): ListUserRecentEpisodesResponse {
+  return { totalCount: 0, episodes: [] };
+}
+
+export const ListUserRecentEpisodesResponse = {
+  encode(message: ListUserRecentEpisodesResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.totalCount !== 0) {
+      writer.uint32(8).int32(message.totalCount);
+    }
+    for (const v of message.episodes) {
+      UserRecentEpisodeResponse.encode(v!, writer.uint32(18).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): ListUserRecentEpisodesResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseListUserRecentEpisodesResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.totalCount = reader.int32();
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.episodes.push(UserRecentEpisodeResponse.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ListUserRecentEpisodesResponse {
+    return {
+      totalCount: isSet(object.totalCount) ? globalThis.Number(object.totalCount) : 0,
+      episodes: globalThis.Array.isArray(object?.episodes)
+        ? object.episodes.map((e: any) => UserRecentEpisodeResponse.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: ListUserRecentEpisodesResponse): unknown {
+    const obj: any = {};
+    if (message.totalCount !== undefined) {
+      obj.totalCount = Math.round(message.totalCount);
+    }
+    if (message.episodes?.length) {
+      obj.episodes = message.episodes.map((e) => UserRecentEpisodeResponse.toJSON(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ListUserRecentEpisodesResponse>, I>>(base?: I): ListUserRecentEpisodesResponse {
+    return ListUserRecentEpisodesResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ListUserRecentEpisodesResponse>, I>>(
+    object: I,
+  ): ListUserRecentEpisodesResponse {
+    const message = createBaseListUserRecentEpisodesResponse();
+    message.totalCount = object.totalCount ?? 0;
+    message.episodes = object.episodes?.map((e) => UserRecentEpisodeResponse.fromPartial(e)) || [];
+    return message;
+  },
+};
+
+function createBaseUserRecentEpisodeResponse(): UserRecentEpisodeResponse {
+  return { id: 0, displayName: "", episodeThumbnail: undefined, projectId: 0, projectName: "" };
+}
+
+export const UserRecentEpisodeResponse = {
+  encode(message: UserRecentEpisodeResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.id !== 0) {
+      writer.uint32(8).int64(message.id);
+    }
+    if (message.displayName !== "") {
+      writer.uint32(18).string(message.displayName);
+    }
+    if (message.episodeThumbnail !== undefined) {
+      EpisodeThumbnail.encode(message.episodeThumbnail, writer.uint32(26).fork()).ldelim();
+    }
+    if (message.projectId !== 0) {
+      writer.uint32(88).int64(message.projectId);
+    }
+    if (message.projectName !== "") {
+      writer.uint32(98).string(message.projectName);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): UserRecentEpisodeResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseUserRecentEpisodeResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.id = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.displayName = reader.string();
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.episodeThumbnail = EpisodeThumbnail.decode(reader, reader.uint32());
+          continue;
+        case 11:
+          if (tag !== 88) {
+            break;
+          }
+
+          message.projectId = longToNumber(reader.int64() as Long);
+          continue;
+        case 12:
+          if (tag !== 98) {
+            break;
+          }
+
+          message.projectName = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): UserRecentEpisodeResponse {
+    return {
+      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
+      displayName: isSet(object.displayName) ? globalThis.String(object.displayName) : "",
+      episodeThumbnail: isSet(object.episodeThumbnail) ? EpisodeThumbnail.fromJSON(object.episodeThumbnail) : undefined,
+      projectId: isSet(object.projectId) ? globalThis.Number(object.projectId) : 0,
+      projectName: isSet(object.projectName) ? globalThis.String(object.projectName) : "",
+    };
+  },
+
+  toJSON(message: UserRecentEpisodeResponse): unknown {
+    const obj: any = {};
+    if (message.id !== undefined) {
+      obj.id = Math.round(message.id);
+    }
+    if (message.displayName !== undefined) {
+      obj.displayName = message.displayName;
+    }
+    if (message.episodeThumbnail !== undefined) {
+      obj.episodeThumbnail = EpisodeThumbnail.toJSON(message.episodeThumbnail);
+    }
+    if (message.projectId !== undefined) {
+      obj.projectId = Math.round(message.projectId);
+    }
+    if (message.projectName !== undefined) {
+      obj.projectName = message.projectName;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<UserRecentEpisodeResponse>, I>>(base?: I): UserRecentEpisodeResponse {
+    return UserRecentEpisodeResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<UserRecentEpisodeResponse>, I>>(object: I): UserRecentEpisodeResponse {
+    const message = createBaseUserRecentEpisodeResponse();
+    message.id = object.id ?? 0;
+    message.displayName = object.displayName ?? "";
+    message.episodeThumbnail = (object.episodeThumbnail !== undefined && object.episodeThumbnail !== null)
+      ? EpisodeThumbnail.fromPartial(object.episodeThumbnail)
+      : undefined;
+    message.projectId = object.projectId ?? 0;
+    message.projectName = object.projectName ?? "";
+    return message;
+  },
+};
+
 export interface UserService {
   CreateUser(request: CreateUserRequest): Promise<User>;
   UpdateUser(request: UpdateUserRequest): Promise<User>;
@@ -1607,6 +1900,8 @@ export interface UserService {
   UpdateUserAlarmSetting(request: UpdateUserAlarmSettingRequest): Promise<UserAlarmSetting>;
   /** 나의 즐겨찾기 프로젝트 리스트 */
   ListProjectUserFavorites(request: ListProjectUserFavoritesRequest): Promise<ListProjectUserFavoritesResponse>;
+  /** 나의 최근 본 에피소드 리스트 */
+  ListUserRecentEpisodes(request: ListUserRecentEpisodesRequest): Promise<ListUserRecentEpisodesResponse>;
 }
 
 export const UserServiceServiceName = "webtoon_viewer.rpc.v1.UserService";
@@ -1631,6 +1926,7 @@ export class UserServiceClientImpl implements UserService {
     this.GetUserAlarmSetting = this.GetUserAlarmSetting.bind(this);
     this.UpdateUserAlarmSetting = this.UpdateUserAlarmSetting.bind(this);
     this.ListProjectUserFavorites = this.ListProjectUserFavorites.bind(this);
+    this.ListUserRecentEpisodes = this.ListUserRecentEpisodes.bind(this);
   }
   CreateUser(request: CreateUserRequest): Promise<User> {
     const data = CreateUserRequest.encode(request).finish();
@@ -1720,6 +2016,12 @@ export class UserServiceClientImpl implements UserService {
     const data = ListProjectUserFavoritesRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "ListProjectUserFavorites", data);
     return promise.then((data) => ListProjectUserFavoritesResponse.decode(_m0.Reader.create(data)));
+  }
+
+  ListUserRecentEpisodes(request: ListUserRecentEpisodesRequest): Promise<ListUserRecentEpisodesResponse> {
+    const data = ListUserRecentEpisodesRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "ListUserRecentEpisodes", data);
+    return promise.then((data) => ListUserRecentEpisodesResponse.decode(_m0.Reader.create(data)));
   }
 }
 
