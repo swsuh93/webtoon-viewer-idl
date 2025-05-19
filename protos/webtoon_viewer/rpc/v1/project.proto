@@ -181,6 +181,13 @@ service ProjectService {
             body : "*"
         };	
     }
+
+    // 프로젝트 태그 리스트
+    rpc ListProjectTags(ListProjectTagsRequest) returns (ListProjectTagsResponse) {
+        option (google.api.http) = {
+            get: "/v1/projects/project-tag"
+        };
+    };
 }
 
 
@@ -475,4 +482,18 @@ message UpdateProjectUserAlarmRequest {
 message UpdateProjectUserFavoriteRequest {
     int64 project_id = 1;
     bool is_favorite = 2;
+}
+
+message ListProjectTagsRequest {
+    optional string keyword = 1;
+
+    // 리스트 호출시 시작 인덱스 (파라미터)
+    int32 skip = 11;
+    // 한번에 요청하는 최대 개수 (파라미터)
+    int32 limit = 12;
+}
+
+message ListProjectTagsResponse {
+    int32 total_count = 1;
+    repeated ProjectTag project_tags = 3;
 }

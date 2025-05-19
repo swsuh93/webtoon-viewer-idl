@@ -28,6 +28,7 @@ import {
   ProjectHistory,
   ProjectList,
   ProjectProcess,
+  ProjectTag,
   ProjectUser,
 } from "./types";
 
@@ -327,6 +328,21 @@ export interface UpdateProjectUserAlarmRequest {
 export interface UpdateProjectUserFavoriteRequest {
   projectId: number;
   isFavorite: boolean;
+}
+
+export interface ListProjectTagsRequest {
+  keyword?:
+    | string
+    | undefined;
+  /** 리스트 호출시 시작 인덱스 (파라미터) */
+  skip: number;
+  /** 한번에 요청하는 최대 개수 (파라미터) */
+  limit: number;
+}
+
+export interface ListProjectTagsResponse {
+  totalCount: number;
+  projectTags: ProjectTag[];
 }
 
 function createBaseGetProjectRequest(): GetProjectRequest {
@@ -3661,6 +3677,171 @@ export const UpdateProjectUserFavoriteRequest = {
   },
 };
 
+function createBaseListProjectTagsRequest(): ListProjectTagsRequest {
+  return { keyword: undefined, skip: 0, limit: 0 };
+}
+
+export const ListProjectTagsRequest = {
+  encode(message: ListProjectTagsRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.keyword !== undefined) {
+      writer.uint32(10).string(message.keyword);
+    }
+    if (message.skip !== 0) {
+      writer.uint32(88).int32(message.skip);
+    }
+    if (message.limit !== 0) {
+      writer.uint32(96).int32(message.limit);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): ListProjectTagsRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseListProjectTagsRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.keyword = reader.string();
+          continue;
+        case 11:
+          if (tag !== 88) {
+            break;
+          }
+
+          message.skip = reader.int32();
+          continue;
+        case 12:
+          if (tag !== 96) {
+            break;
+          }
+
+          message.limit = reader.int32();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ListProjectTagsRequest {
+    return {
+      keyword: isSet(object.keyword) ? globalThis.String(object.keyword) : undefined,
+      skip: isSet(object.skip) ? globalThis.Number(object.skip) : 0,
+      limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
+    };
+  },
+
+  toJSON(message: ListProjectTagsRequest): unknown {
+    const obj: any = {};
+    if (message.keyword !== undefined) {
+      obj.keyword = message.keyword;
+    }
+    if (message.skip !== undefined) {
+      obj.skip = Math.round(message.skip);
+    }
+    if (message.limit !== undefined) {
+      obj.limit = Math.round(message.limit);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ListProjectTagsRequest>, I>>(base?: I): ListProjectTagsRequest {
+    return ListProjectTagsRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ListProjectTagsRequest>, I>>(object: I): ListProjectTagsRequest {
+    const message = createBaseListProjectTagsRequest();
+    message.keyword = object.keyword ?? undefined;
+    message.skip = object.skip ?? 0;
+    message.limit = object.limit ?? 0;
+    return message;
+  },
+};
+
+function createBaseListProjectTagsResponse(): ListProjectTagsResponse {
+  return { totalCount: 0, projectTags: [] };
+}
+
+export const ListProjectTagsResponse = {
+  encode(message: ListProjectTagsResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.totalCount !== 0) {
+      writer.uint32(8).int32(message.totalCount);
+    }
+    for (const v of message.projectTags) {
+      ProjectTag.encode(v!, writer.uint32(26).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): ListProjectTagsResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseListProjectTagsResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.totalCount = reader.int32();
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.projectTags.push(ProjectTag.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ListProjectTagsResponse {
+    return {
+      totalCount: isSet(object.totalCount) ? globalThis.Number(object.totalCount) : 0,
+      projectTags: globalThis.Array.isArray(object?.projectTags)
+        ? object.projectTags.map((e: any) => ProjectTag.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: ListProjectTagsResponse): unknown {
+    const obj: any = {};
+    if (message.totalCount !== undefined) {
+      obj.totalCount = Math.round(message.totalCount);
+    }
+    if (message.projectTags?.length) {
+      obj.projectTags = message.projectTags.map((e) => ProjectTag.toJSON(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ListProjectTagsResponse>, I>>(base?: I): ListProjectTagsResponse {
+    return ListProjectTagsResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ListProjectTagsResponse>, I>>(object: I): ListProjectTagsResponse {
+    const message = createBaseListProjectTagsResponse();
+    message.totalCount = object.totalCount ?? 0;
+    message.projectTags = object.projectTags?.map((e) => ProjectTag.fromPartial(e)) || [];
+    return message;
+  },
+};
+
 export interface ProjectService {
   /** 프로젝트 상세 정보 조회 */
   GetProject(request: GetProjectRequest): Promise<ProjectDetail>;
@@ -3706,6 +3887,8 @@ export interface ProjectService {
   UpdateProjectUserAlarm(request: UpdateProjectUserAlarmRequest): Promise<Empty>;
   /** 즐겨찾기 등록 / 해제 */
   UpdateProjectUserFavorite(request: UpdateProjectUserFavoriteRequest): Promise<Empty>;
+  /** 프로젝트 태그 리스트 */
+  ListProjectTags(request: ListProjectTagsRequest): Promise<ListProjectTagsResponse>;
 }
 
 export const ProjectServiceServiceName = "webtoon_viewer.rpc.v1.ProjectService";
@@ -3738,6 +3921,7 @@ export class ProjectServiceClientImpl implements ProjectService {
     this.ProjectUserCheck = this.ProjectUserCheck.bind(this);
     this.UpdateProjectUserAlarm = this.UpdateProjectUserAlarm.bind(this);
     this.UpdateProjectUserFavorite = this.UpdateProjectUserFavorite.bind(this);
+    this.ListProjectTags = this.ListProjectTags.bind(this);
   }
   GetProject(request: GetProjectRequest): Promise<ProjectDetail> {
     const data = GetProjectRequest.encode(request).finish();
@@ -3877,6 +4061,12 @@ export class ProjectServiceClientImpl implements ProjectService {
     const data = UpdateProjectUserFavoriteRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "UpdateProjectUserFavorite", data);
     return promise.then((data) => Empty.decode(_m0.Reader.create(data)));
+  }
+
+  ListProjectTags(request: ListProjectTagsRequest): Promise<ListProjectTagsResponse> {
+    const data = ListProjectTagsRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "ListProjectTags", data);
+    return promise.then((data) => ListProjectTagsResponse.decode(_m0.Reader.create(data)));
   }
 }
 
