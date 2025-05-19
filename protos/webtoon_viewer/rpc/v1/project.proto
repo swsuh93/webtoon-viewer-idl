@@ -188,6 +188,14 @@ service ProjectService {
             get: "/v1/projects/project-tag"
         };
     };
+
+    // 회차 일괄 생성
+    rpc BatchCreateEpisode(BatchCreateEpisodeRequest) returns (BatchCreateEpisodeResponse) {
+        option (google.api.http) = {
+            post: "/v1/projects/{project_id}/episodes/batch-create"
+            body: "*"
+        };
+    };
 }
 
 
@@ -324,6 +332,8 @@ message ListEpisodesRequest {
     int64 project_id = 1;
     // 에피소드 회차 + name 조회 
     optional string name = 2;
+    // 에피소드 상태 
+    optional Status status = 3;
 
     // 정렬 순서 (정렬 기준 값)
     SortDirection sort_direction = 10;
@@ -496,4 +506,20 @@ message ListProjectTagsRequest {
 message ListProjectTagsResponse {
     int32 total_count = 1;
     repeated ProjectTag project_tags = 3;
+}
+
+message BatchCreateEpisodeRequest {
+    // 프로젝트 ID (파라미터)
+    int64 project_id = 1;
+    // 시작 회차
+	int32 start_rating = 2;
+    // 끝 회차
+	int32 end_rating = 3;
+}
+
+message BatchCreateEpisodeResponse {
+    // 요청 회차 수
+	int32 request_count = 1;
+    // 생성 회차 수
+    int32 created_count = 2;
 }
