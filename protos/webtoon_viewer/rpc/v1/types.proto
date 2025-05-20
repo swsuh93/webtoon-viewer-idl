@@ -119,6 +119,8 @@ message Project {
 
         // 포함된 결과물 수 
         int32 output_count = 13;
+        // 구성원 수 
+        int32 member_count = 14;
         
         // me 
         optional ProjectUser.Me me = 20;

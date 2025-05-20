@@ -166,6 +166,8 @@ export interface ProjectDetail {
   publishPlatforms: ProjectPublishPlatform[];
   /** 포함된 결과물 수 */
   outputCount: number;
+  /** 구성원 수 */
+  memberCount: number;
   /** me */
   me?:
     | ProjectUserMe
@@ -1692,6 +1694,7 @@ function createBaseProjectDetail(): ProjectDetail {
     tags: [],
     publishPlatforms: [],
     outputCount: 0,
+    memberCount: 0,
     me: undefined,
     studio: undefined,
   };
@@ -1734,6 +1737,9 @@ export const ProjectDetail = {
     }
     if (message.outputCount !== 0) {
       writer.uint32(104).int32(message.outputCount);
+    }
+    if (message.memberCount !== 0) {
+      writer.uint32(112).int32(message.memberCount);
     }
     if (message.me !== undefined) {
       ProjectUserMe.encode(message.me, writer.uint32(162).fork()).ldelim();
@@ -1835,6 +1841,13 @@ export const ProjectDetail = {
 
           message.outputCount = reader.int32();
           continue;
+        case 14:
+          if (tag !== 112) {
+            break;
+          }
+
+          message.memberCount = reader.int32();
+          continue;
         case 20:
           if (tag !== 162) {
             break;
@@ -1880,6 +1893,7 @@ export const ProjectDetail = {
         ? object.publishPlatforms.map((e: any) => ProjectPublishPlatform.fromJSON(e))
         : [],
       outputCount: isSet(object.outputCount) ? globalThis.Number(object.outputCount) : 0,
+      memberCount: isSet(object.memberCount) ? globalThis.Number(object.memberCount) : 0,
       me: isSet(object.me) ? ProjectUserMe.fromJSON(object.me) : undefined,
       studio: isSet(object.studio) ? StudioSimple.fromJSON(object.studio) : undefined,
     };
@@ -1923,6 +1937,9 @@ export const ProjectDetail = {
     if (message.outputCount !== undefined) {
       obj.outputCount = Math.round(message.outputCount);
     }
+    if (message.memberCount !== undefined) {
+      obj.memberCount = Math.round(message.memberCount);
+    }
     if (message.me !== undefined) {
       obj.me = ProjectUserMe.toJSON(message.me);
     }
@@ -1954,6 +1971,7 @@ export const ProjectDetail = {
     message.tags = object.tags?.map((e) => ProjectTag.fromPartial(e)) || [];
     message.publishPlatforms = object.publishPlatforms?.map((e) => ProjectPublishPlatform.fromPartial(e)) || [];
     message.outputCount = object.outputCount ?? 0;
+    message.memberCount = object.memberCount ?? 0;
     message.me = (object.me !== undefined && object.me !== null) ? ProjectUserMe.fromPartial(object.me) : undefined;
     message.studio = (object.studio !== undefined && object.studio !== null)
       ? StudioSimple.fromPartial(object.studio)
