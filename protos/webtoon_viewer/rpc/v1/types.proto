@@ -116,6 +116,9 @@ message Project {
 
         // 프로젝트 연재처
 		repeated ProjectPublishPlatform publish_platforms = 12;
+
+        // 포함된 결과물 수 
+        int32 output_count = 13;
         
         // me 
         optional ProjectUser.Me me = 20;
