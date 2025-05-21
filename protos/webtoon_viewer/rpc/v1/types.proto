@@ -88,6 +88,8 @@ message Project {
         optional ProjectUser.Me me = 20;
         // 스튜디오
         optional Studio.Simple studio = 21;
+        // 썸네일 RGB
+        optional ProjectThumbnailRgb thumbnailRgb = 22;
     }
 
     message Detail {
@@ -127,6 +129,12 @@ message Project {
         // 스튜디오
         optional Studio.Simple studio = 21;
     }
+}
+
+message ProjectThumbnailRgb {
+    int32 r = 1;
+    int32 g = 2;
+    int32 b = 3;
 }
 
 message ProjectEpisodeSummary {

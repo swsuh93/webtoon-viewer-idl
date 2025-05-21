@@ -137,7 +137,11 @@ export interface ProjectList {
     | ProjectUserMe
     | undefined;
   /** 스튜디오 */
-  studio?: StudioSimple | undefined;
+  studio?:
+    | StudioSimple
+    | undefined;
+  /** 썸네일 RGB */
+  thumbnailRgb?: ProjectThumbnailRgb | undefined;
 }
 
 export interface ProjectDetail {
@@ -174,6 +178,12 @@ export interface ProjectDetail {
     | undefined;
   /** 스튜디오 */
   studio?: StudioSimple | undefined;
+}
+
+export interface ProjectThumbnailRgb {
+  r: number;
+  g: number;
+  b: number;
 }
 
 export interface ProjectEpisodeSummary {
@@ -1511,6 +1521,7 @@ function createBaseProjectList(): ProjectList {
     publishPlatforms: [],
     me: undefined,
     studio: undefined,
+    thumbnailRgb: undefined,
   };
 }
 
@@ -1539,6 +1550,9 @@ export const ProjectList = {
     }
     if (message.studio !== undefined) {
       StudioSimple.encode(message.studio, writer.uint32(170).fork()).ldelim();
+    }
+    if (message.thumbnailRgb !== undefined) {
+      ProjectThumbnailRgb.encode(message.thumbnailRgb, writer.uint32(178).fork()).ldelim();
     }
     return writer;
   },
@@ -1606,6 +1620,13 @@ export const ProjectList = {
 
           message.studio = StudioSimple.decode(reader, reader.uint32());
           continue;
+        case 22:
+          if (tag !== 178) {
+            break;
+          }
+
+          message.thumbnailRgb = ProjectThumbnailRgb.decode(reader, reader.uint32());
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -1627,6 +1648,7 @@ export const ProjectList = {
         : [],
       me: isSet(object.me) ? ProjectUserMe.fromJSON(object.me) : undefined,
       studio: isSet(object.studio) ? StudioSimple.fromJSON(object.studio) : undefined,
+      thumbnailRgb: isSet(object.thumbnailRgb) ? ProjectThumbnailRgb.fromJSON(object.thumbnailRgb) : undefined,
     };
   },
 
@@ -1656,6 +1678,9 @@ export const ProjectList = {
     if (message.studio !== undefined) {
       obj.studio = StudioSimple.toJSON(message.studio);
     }
+    if (message.thumbnailRgb !== undefined) {
+      obj.thumbnailRgb = ProjectThumbnailRgb.toJSON(message.thumbnailRgb);
+    }
     return obj;
   },
 
@@ -1675,6 +1700,9 @@ export const ProjectList = {
     message.me = (object.me !== undefined && object.me !== null) ? ProjectUserMe.fromPartial(object.me) : undefined;
     message.studio = (object.studio !== undefined && object.studio !== null)
       ? StudioSimple.fromPartial(object.studio)
+      : undefined;
+    message.thumbnailRgb = (object.thumbnailRgb !== undefined && object.thumbnailRgb !== null)
+      ? ProjectThumbnailRgb.fromPartial(object.thumbnailRgb)
       : undefined;
     return message;
   },
@@ -1976,6 +2004,95 @@ export const ProjectDetail = {
     message.studio = (object.studio !== undefined && object.studio !== null)
       ? StudioSimple.fromPartial(object.studio)
       : undefined;
+    return message;
+  },
+};
+
+function createBaseProjectThumbnailRgb(): ProjectThumbnailRgb {
+  return { r: 0, g: 0, b: 0 };
+}
+
+export const ProjectThumbnailRgb = {
+  encode(message: ProjectThumbnailRgb, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.r !== 0) {
+      writer.uint32(8).int32(message.r);
+    }
+    if (message.g !== 0) {
+      writer.uint32(16).int32(message.g);
+    }
+    if (message.b !== 0) {
+      writer.uint32(24).int32(message.b);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): ProjectThumbnailRgb {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseProjectThumbnailRgb();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.r = reader.int32();
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.g = reader.int32();
+          continue;
+        case 3:
+          if (tag !== 24) {
+            break;
+          }
+
+          message.b = reader.int32();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ProjectThumbnailRgb {
+    return {
+      r: isSet(object.r) ? globalThis.Number(object.r) : 0,
+      g: isSet(object.g) ? globalThis.Number(object.g) : 0,
+      b: isSet(object.b) ? globalThis.Number(object.b) : 0,
+    };
+  },
+
+  toJSON(message: ProjectThumbnailRgb): unknown {
+    const obj: any = {};
+    if (message.r !== undefined) {
+      obj.r = Math.round(message.r);
+    }
+    if (message.g !== undefined) {
+      obj.g = Math.round(message.g);
+    }
+    if (message.b !== undefined) {
+      obj.b = Math.round(message.b);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ProjectThumbnailRgb>, I>>(base?: I): ProjectThumbnailRgb {
+    return ProjectThumbnailRgb.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ProjectThumbnailRgb>, I>>(object: I): ProjectThumbnailRgb {
+    const message = createBaseProjectThumbnailRgb();
+    message.r = object.r ?? 0;
+    message.g = object.g ?? 0;
+    message.b = object.b ?? 0;
     return message;
   },
 };
