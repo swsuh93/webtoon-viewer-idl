@@ -769,6 +769,7 @@ message ProjectPublishPlatform {
 	StudioPublishPlatform studio_publish_platform = 2;
 	optional string url = 3;
 	optional google.protobuf.Timestamp start_date = 4;
+    bool is_private = 5;
 }
 
 message ProjectTag {

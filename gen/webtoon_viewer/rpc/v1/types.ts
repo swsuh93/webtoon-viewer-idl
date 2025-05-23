@@ -831,6 +831,7 @@ export interface ProjectPublishPlatform {
   studioPublishPlatform: StudioPublishPlatform | undefined;
   url?: string | undefined;
   startDate?: Date | undefined;
+  isPrivate: boolean;
 }
 
 export interface ProjectTag {
@@ -9798,7 +9799,7 @@ export const StudioPublishPlatform = {
 };
 
 function createBaseProjectPublishPlatform(): ProjectPublishPlatform {
-  return { id: 0, studioPublishPlatform: undefined, url: undefined, startDate: undefined };
+  return { id: 0, studioPublishPlatform: undefined, url: undefined, startDate: undefined, isPrivate: false };
 }
 
 export const ProjectPublishPlatform = {
@@ -9814,6 +9815,9 @@ export const ProjectPublishPlatform = {
     }
     if (message.startDate !== undefined) {
       Timestamp.encode(toTimestamp(message.startDate), writer.uint32(34).fork()).ldelim();
+    }
+    if (message.isPrivate !== false) {
+      writer.uint32(40).bool(message.isPrivate);
     }
     return writer;
   },
@@ -9853,6 +9857,13 @@ export const ProjectPublishPlatform = {
 
           message.startDate = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
           continue;
+        case 5:
+          if (tag !== 40) {
+            break;
+          }
+
+          message.isPrivate = reader.bool();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -9870,6 +9881,7 @@ export const ProjectPublishPlatform = {
         : undefined,
       url: isSet(object.url) ? globalThis.String(object.url) : undefined,
       startDate: isSet(object.startDate) ? fromJsonTimestamp(object.startDate) : undefined,
+      isPrivate: isSet(object.isPrivate) ? globalThis.Boolean(object.isPrivate) : false,
     };
   },
 
@@ -9887,6 +9899,9 @@ export const ProjectPublishPlatform = {
     if (message.startDate !== undefined) {
       obj.startDate = message.startDate.toISOString();
     }
+    if (message.isPrivate !== undefined) {
+      obj.isPrivate = message.isPrivate;
+    }
     return obj;
   },
 
@@ -9902,6 +9917,7 @@ export const ProjectPublishPlatform = {
         : undefined;
     message.url = object.url ?? undefined;
     message.startDate = object.startDate ?? undefined;
+    message.isPrivate = object.isPrivate ?? false;
     return message;
   },
 };

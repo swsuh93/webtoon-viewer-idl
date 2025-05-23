@@ -261,6 +261,7 @@ message CreateUpdateProjectPlatform {
 	int64 studio_publish_platform_id = 2;
 	optional string url = 3;
 	optional google.protobuf.Timestamp start_date = 4;
+    bool is_private = 5;
 }
 
 message CreateUpdateProjectTag {
