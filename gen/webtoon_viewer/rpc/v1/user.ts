@@ -135,6 +135,7 @@ export interface UserRecentEpisodeResponse {
   episodeThumbnail: EpisodeThumbnail | undefined;
   projectId: number;
   projectName: string;
+  projectAbbreviation: string;
 }
 
 function createBaseCreateUserRequest(): CreateUserRequest {
@@ -1763,7 +1764,14 @@ export const ListUserRecentEpisodesResponse = {
 };
 
 function createBaseUserRecentEpisodeResponse(): UserRecentEpisodeResponse {
-  return { id: 0, displayName: "", episodeThumbnail: undefined, projectId: 0, projectName: "" };
+  return {
+    id: 0,
+    displayName: "",
+    episodeThumbnail: undefined,
+    projectId: 0,
+    projectName: "",
+    projectAbbreviation: "",
+  };
 }
 
 export const UserRecentEpisodeResponse = {
@@ -1782,6 +1790,9 @@ export const UserRecentEpisodeResponse = {
     }
     if (message.projectName !== "") {
       writer.uint32(98).string(message.projectName);
+    }
+    if (message.projectAbbreviation !== "") {
+      writer.uint32(106).string(message.projectAbbreviation);
     }
     return writer;
   },
@@ -1828,6 +1839,13 @@ export const UserRecentEpisodeResponse = {
 
           message.projectName = reader.string();
           continue;
+        case 13:
+          if (tag !== 106) {
+            break;
+          }
+
+          message.projectAbbreviation = reader.string();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -1844,6 +1862,7 @@ export const UserRecentEpisodeResponse = {
       episodeThumbnail: isSet(object.episodeThumbnail) ? EpisodeThumbnail.fromJSON(object.episodeThumbnail) : undefined,
       projectId: isSet(object.projectId) ? globalThis.Number(object.projectId) : 0,
       projectName: isSet(object.projectName) ? globalThis.String(object.projectName) : "",
+      projectAbbreviation: isSet(object.projectAbbreviation) ? globalThis.String(object.projectAbbreviation) : "",
     };
   },
 
@@ -1864,6 +1883,9 @@ export const UserRecentEpisodeResponse = {
     if (message.projectName !== undefined) {
       obj.projectName = message.projectName;
     }
+    if (message.projectAbbreviation !== undefined) {
+      obj.projectAbbreviation = message.projectAbbreviation;
+    }
     return obj;
   },
 
@@ -1879,6 +1901,7 @@ export const UserRecentEpisodeResponse = {
       : undefined;
     message.projectId = object.projectId ?? 0;
     message.projectName = object.projectName ?? "";
+    message.projectAbbreviation = object.projectAbbreviation ?? "";
     return message;
   },
 };
