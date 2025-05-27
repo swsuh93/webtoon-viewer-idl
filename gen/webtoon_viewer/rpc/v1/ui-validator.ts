@@ -36,6 +36,7 @@ export interface GetProjectUiStatusResponse {
   updateProjectMemberRole: UiStatus;
   createUpdateEpisode: UiStatus;
   deleteEpisode: UiStatus;
+  readProjectInfo: UiStatus;
 }
 
 export interface GetEpisodeUiStatusRequest {
@@ -317,6 +318,7 @@ function createBaseGetProjectUiStatusResponse(): GetProjectUiStatusResponse {
     updateProjectMemberRole: 0,
     createUpdateEpisode: 0,
     deleteEpisode: 0,
+    readProjectInfo: 0,
   };
 }
 
@@ -345,6 +347,9 @@ export const GetProjectUiStatusResponse = {
     }
     if (message.deleteEpisode !== 0) {
       writer.uint32(64).int32(message.deleteEpisode);
+    }
+    if (message.readProjectInfo !== 0) {
+      writer.uint32(72).int32(message.readProjectInfo);
     }
     return writer;
   },
@@ -412,6 +417,13 @@ export const GetProjectUiStatusResponse = {
 
           message.deleteEpisode = reader.int32() as any;
           continue;
+        case 9:
+          if (tag !== 72) {
+            break;
+          }
+
+          message.readProjectInfo = reader.int32() as any;
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -433,6 +445,7 @@ export const GetProjectUiStatusResponse = {
         : 0,
       createUpdateEpisode: isSet(object.createUpdateEpisode) ? uiStatusFromJSON(object.createUpdateEpisode) : 0,
       deleteEpisode: isSet(object.deleteEpisode) ? uiStatusFromJSON(object.deleteEpisode) : 0,
+      readProjectInfo: isSet(object.readProjectInfo) ? uiStatusFromJSON(object.readProjectInfo) : 0,
     };
   },
 
@@ -462,6 +475,9 @@ export const GetProjectUiStatusResponse = {
     if (message.deleteEpisode !== undefined) {
       obj.deleteEpisode = uiStatusToJSON(message.deleteEpisode);
     }
+    if (message.readProjectInfo !== undefined) {
+      obj.readProjectInfo = uiStatusToJSON(message.readProjectInfo);
+    }
     return obj;
   },
 
@@ -478,6 +494,7 @@ export const GetProjectUiStatusResponse = {
     message.updateProjectMemberRole = object.updateProjectMemberRole ?? 0;
     message.createUpdateEpisode = object.createUpdateEpisode ?? 0;
     message.deleteEpisode = object.deleteEpisode ?? 0;
+    message.readProjectInfo = object.readProjectInfo ?? 0;
     return message;
   },
 };

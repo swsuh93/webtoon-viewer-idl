@@ -69,6 +69,29 @@ message Project {
     // 스튜디오
     optional Studio.Simple studio = 21;
 
+    message List {
+        // 프로젝트 id
+        int64 id = 1;
+        // 프로젝트 이름
+        string name = 2;
+        // 프로젝트 약어
+        string abbreviation = 3;
+        // 프로젝트 썸네일
+        UploadFile upload_file = 4;
+
+        // 프로젝트 태그
+        repeated ProjectTag tags = 5;
+        // 프로젝트 연재처
+        repeated ProjectPublishPlatform publish_platforms = 6;
+
+        // me 
+        optional ProjectUser.Me me = 20;
+        // 스튜디오
+        optional Studio.Simple studio = 21;
+        // 썸네일 RGB
+        optional ProjectThumbnailRgb thumbnailRgb = 22;
+    }
+
     message Detail {
         // 프로젝트 ID
         int64 id = 1;
@@ -80,13 +103,26 @@ message Project {
         UploadFile upload_file = 4;
         // 프로젝트에 등록 된 공정 별 진행 상황(완료)
         repeated ProjectProcess project_processes = 5;
-        // 프로젝트 활동 요약
-        optional ProjectActivitySummary project_activity_summary = 6;
+
         google.protobuf.Timestamp create_time = 7;
 
         int32 skip_episode_count = 8;
 
         bool apply_studio_default_role = 9;
+
+        // 프로젝트 에피소드 요약 정보
+        ProjectEpisodeSummary project_episode_summary = 10;
+
+        // 프로젝트 태그
+		repeated ProjectTag tags = 11;
+
+        // 프로젝트 연재처
+		repeated ProjectPublishPlatform publish_platforms = 12;
+
+        // 포함된 결과물 수 
+        int32 output_count = 13;
+        // 구성원 수 
+        int32 member_count = 14;
         
         // me 
         optional ProjectUser.Me me = 20;
@@ -95,19 +131,25 @@ message Project {
     }
 }
 
-message ProjectActivitySummary {
-    // 프로젝트에 등록 된 회차 수
-    int32 total_episode_count = 1;
-    // 프로젝트에 등록된 페이지 수
-    int32 total_episode_page_count = 2;
-    // 프로젝트에 등록된 결과물 수 
-    int32 total_page_process_output_count = 3;
-    // 프로젝트에 등록된 피드백 수 
-    int32 total_feedback_count = 4;
-    // 프로젝트에 등록된 프로젝트 히스토리 수
-    int32 total_project_history_count = 5;
-
+message ProjectThumbnailRgb {
+    int32 r = 1;
+    int32 g = 2;
+    int32 b = 3;
 }
+
+message ProjectEpisodeSummary {
+    // 전체 회차 수
+    int32 total_episode_count = 1;
+    // 마감 회차 수
+    int32 completed_episode_count = 2;
+    // 진행중 회차 수
+    int32 process_episode_count = 3;
+    
+    // 최근 마감 회차 id
+    optional int64 recent_completed_episode_id = 4;
+    // 최근 마감 회차 name
+    optional string recent_completed_episode_name = 5;
+  }
 
 message Episode {
 
@@ -632,8 +674,9 @@ message ProjectUser {
         Role role = 7;
         UserStatus user_status = 8;
         bool is_allow_alarm = 9;
+        bool is_favorite = 10;
 
-        repeated ProjectProcessUser project_process_users = 10;
+        repeated ProjectProcessUser project_process_users = 21;
     }
 }
 
@@ -703,4 +746,33 @@ message UserAndTime {
 message Mention {
     int64 id = 1;
     string name = 2;
+}
+
+// 연재처
+message PublishPlatform {
+	int64 id = 1;
+	string name = 2;
+	optional UploadFile icon = 3;
+	bool is_publish = 4;
+}
+
+// 스튜디오 연재처
+message StudioPublishPlatform {
+	int64 id = 1;
+	optional UploadFile icon = 2;
+	PublishPlatform publish_platform = 3;
+}
+
+// 프로젝트 연재처 
+message ProjectPublishPlatform {
+	int64 id = 1;
+	StudioPublishPlatform studio_publish_platform = 2;
+	optional string url = 3;
+	optional google.protobuf.Timestamp start_date = 4;
+    bool is_private = 5;
+}
+
+message ProjectTag {
+	int64 id = 1;
+	string name = 2;
 }

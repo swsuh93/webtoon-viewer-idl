@@ -9,7 +9,7 @@ import Long from "long";
 import _m0 from "protobufjs/minimal";
 import { Empty } from "../../../google/protobuf/empty";
 import { File } from "./file";
-import { Project, Studio, StudioUser } from "./types";
+import { Project, PublishPlatform, Studio, StudioPublishPlatform, StudioUser, UploadFile } from "./types";
 
 export interface GetStudioRequest {
   /** 스튜디오 ID (파라미터) */
@@ -99,6 +99,37 @@ export interface ListStudioProjectInviteMembersRequest {
   skip: number;
   /** 한번에 요청하는 최대 개수 (파라미터) */
   limit: number;
+}
+
+export interface CreateStudioPublishPlatformRequest {
+  studioId: number;
+  publishPlatformId?: number | undefined;
+  name?: string | undefined;
+  icon?: File | undefined;
+}
+
+export interface UpdateStudioPublishPlatformRequest {
+  studioId: number;
+  studioPublishPlatformId: number;
+  icon?: File | undefined;
+}
+
+export interface ListStudioPublishPlatformsRequest {
+  studioId: number;
+  name?: string | undefined;
+  skip: number;
+  limit: number;
+}
+
+export interface ListStudioPublishPlatformsResponse {
+  totalCount: number;
+  studioPublishPlatforms: StudioPublishPlatformResponse[];
+}
+
+export interface StudioPublishPlatformResponse {
+  id?: number | undefined;
+  icon?: UploadFile | undefined;
+  publishPlatform: PublishPlatform | undefined;
 }
 
 function createBaseGetStudioRequest(): GetStudioRequest {
@@ -1157,6 +1188,493 @@ export const ListStudioProjectInviteMembersRequest = {
   },
 };
 
+function createBaseCreateStudioPublishPlatformRequest(): CreateStudioPublishPlatformRequest {
+  return { studioId: 0, publishPlatformId: undefined, name: undefined, icon: undefined };
+}
+
+export const CreateStudioPublishPlatformRequest = {
+  encode(message: CreateStudioPublishPlatformRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.studioId !== 0) {
+      writer.uint32(8).int64(message.studioId);
+    }
+    if (message.publishPlatformId !== undefined) {
+      writer.uint32(16).int64(message.publishPlatformId);
+    }
+    if (message.name !== undefined) {
+      writer.uint32(26).string(message.name);
+    }
+    if (message.icon !== undefined) {
+      File.encode(message.icon, writer.uint32(34).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): CreateStudioPublishPlatformRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseCreateStudioPublishPlatformRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.studioId = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.publishPlatformId = longToNumber(reader.int64() as Long);
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.name = reader.string();
+          continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.icon = File.decode(reader, reader.uint32());
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): CreateStudioPublishPlatformRequest {
+    return {
+      studioId: isSet(object.studioId) ? globalThis.Number(object.studioId) : 0,
+      publishPlatformId: isSet(object.publishPlatformId) ? globalThis.Number(object.publishPlatformId) : undefined,
+      name: isSet(object.name) ? globalThis.String(object.name) : undefined,
+      icon: isSet(object.icon) ? File.fromJSON(object.icon) : undefined,
+    };
+  },
+
+  toJSON(message: CreateStudioPublishPlatformRequest): unknown {
+    const obj: any = {};
+    if (message.studioId !== undefined) {
+      obj.studioId = Math.round(message.studioId);
+    }
+    if (message.publishPlatformId !== undefined) {
+      obj.publishPlatformId = Math.round(message.publishPlatformId);
+    }
+    if (message.name !== undefined) {
+      obj.name = message.name;
+    }
+    if (message.icon !== undefined) {
+      obj.icon = File.toJSON(message.icon);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<CreateStudioPublishPlatformRequest>, I>>(
+    base?: I,
+  ): CreateStudioPublishPlatformRequest {
+    return CreateStudioPublishPlatformRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<CreateStudioPublishPlatformRequest>, I>>(
+    object: I,
+  ): CreateStudioPublishPlatformRequest {
+    const message = createBaseCreateStudioPublishPlatformRequest();
+    message.studioId = object.studioId ?? 0;
+    message.publishPlatformId = object.publishPlatformId ?? undefined;
+    message.name = object.name ?? undefined;
+    message.icon = (object.icon !== undefined && object.icon !== null) ? File.fromPartial(object.icon) : undefined;
+    return message;
+  },
+};
+
+function createBaseUpdateStudioPublishPlatformRequest(): UpdateStudioPublishPlatformRequest {
+  return { studioId: 0, studioPublishPlatformId: 0, icon: undefined };
+}
+
+export const UpdateStudioPublishPlatformRequest = {
+  encode(message: UpdateStudioPublishPlatformRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.studioId !== 0) {
+      writer.uint32(8).int64(message.studioId);
+    }
+    if (message.studioPublishPlatformId !== 0) {
+      writer.uint32(16).int64(message.studioPublishPlatformId);
+    }
+    if (message.icon !== undefined) {
+      File.encode(message.icon, writer.uint32(26).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): UpdateStudioPublishPlatformRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseUpdateStudioPublishPlatformRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.studioId = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.studioPublishPlatformId = longToNumber(reader.int64() as Long);
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.icon = File.decode(reader, reader.uint32());
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): UpdateStudioPublishPlatformRequest {
+    return {
+      studioId: isSet(object.studioId) ? globalThis.Number(object.studioId) : 0,
+      studioPublishPlatformId: isSet(object.studioPublishPlatformId)
+        ? globalThis.Number(object.studioPublishPlatformId)
+        : 0,
+      icon: isSet(object.icon) ? File.fromJSON(object.icon) : undefined,
+    };
+  },
+
+  toJSON(message: UpdateStudioPublishPlatformRequest): unknown {
+    const obj: any = {};
+    if (message.studioId !== undefined) {
+      obj.studioId = Math.round(message.studioId);
+    }
+    if (message.studioPublishPlatformId !== undefined) {
+      obj.studioPublishPlatformId = Math.round(message.studioPublishPlatformId);
+    }
+    if (message.icon !== undefined) {
+      obj.icon = File.toJSON(message.icon);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<UpdateStudioPublishPlatformRequest>, I>>(
+    base?: I,
+  ): UpdateStudioPublishPlatformRequest {
+    return UpdateStudioPublishPlatformRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<UpdateStudioPublishPlatformRequest>, I>>(
+    object: I,
+  ): UpdateStudioPublishPlatformRequest {
+    const message = createBaseUpdateStudioPublishPlatformRequest();
+    message.studioId = object.studioId ?? 0;
+    message.studioPublishPlatformId = object.studioPublishPlatformId ?? 0;
+    message.icon = (object.icon !== undefined && object.icon !== null) ? File.fromPartial(object.icon) : undefined;
+    return message;
+  },
+};
+
+function createBaseListStudioPublishPlatformsRequest(): ListStudioPublishPlatformsRequest {
+  return { studioId: 0, name: undefined, skip: 0, limit: 0 };
+}
+
+export const ListStudioPublishPlatformsRequest = {
+  encode(message: ListStudioPublishPlatformsRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.studioId !== 0) {
+      writer.uint32(8).int64(message.studioId);
+    }
+    if (message.name !== undefined) {
+      writer.uint32(18).string(message.name);
+    }
+    if (message.skip !== 0) {
+      writer.uint32(88).int32(message.skip);
+    }
+    if (message.limit !== 0) {
+      writer.uint32(96).int32(message.limit);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): ListStudioPublishPlatformsRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseListStudioPublishPlatformsRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.studioId = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.name = reader.string();
+          continue;
+        case 11:
+          if (tag !== 88) {
+            break;
+          }
+
+          message.skip = reader.int32();
+          continue;
+        case 12:
+          if (tag !== 96) {
+            break;
+          }
+
+          message.limit = reader.int32();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ListStudioPublishPlatformsRequest {
+    return {
+      studioId: isSet(object.studioId) ? globalThis.Number(object.studioId) : 0,
+      name: isSet(object.name) ? globalThis.String(object.name) : undefined,
+      skip: isSet(object.skip) ? globalThis.Number(object.skip) : 0,
+      limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
+    };
+  },
+
+  toJSON(message: ListStudioPublishPlatformsRequest): unknown {
+    const obj: any = {};
+    if (message.studioId !== undefined) {
+      obj.studioId = Math.round(message.studioId);
+    }
+    if (message.name !== undefined) {
+      obj.name = message.name;
+    }
+    if (message.skip !== undefined) {
+      obj.skip = Math.round(message.skip);
+    }
+    if (message.limit !== undefined) {
+      obj.limit = Math.round(message.limit);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ListStudioPublishPlatformsRequest>, I>>(
+    base?: I,
+  ): ListStudioPublishPlatformsRequest {
+    return ListStudioPublishPlatformsRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ListStudioPublishPlatformsRequest>, I>>(
+    object: I,
+  ): ListStudioPublishPlatformsRequest {
+    const message = createBaseListStudioPublishPlatformsRequest();
+    message.studioId = object.studioId ?? 0;
+    message.name = object.name ?? undefined;
+    message.skip = object.skip ?? 0;
+    message.limit = object.limit ?? 0;
+    return message;
+  },
+};
+
+function createBaseListStudioPublishPlatformsResponse(): ListStudioPublishPlatformsResponse {
+  return { totalCount: 0, studioPublishPlatforms: [] };
+}
+
+export const ListStudioPublishPlatformsResponse = {
+  encode(message: ListStudioPublishPlatformsResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.totalCount !== 0) {
+      writer.uint32(8).int32(message.totalCount);
+    }
+    for (const v of message.studioPublishPlatforms) {
+      StudioPublishPlatformResponse.encode(v!, writer.uint32(18).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): ListStudioPublishPlatformsResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseListStudioPublishPlatformsResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.totalCount = reader.int32();
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.studioPublishPlatforms.push(StudioPublishPlatformResponse.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ListStudioPublishPlatformsResponse {
+    return {
+      totalCount: isSet(object.totalCount) ? globalThis.Number(object.totalCount) : 0,
+      studioPublishPlatforms: globalThis.Array.isArray(object?.studioPublishPlatforms)
+        ? object.studioPublishPlatforms.map((e: any) => StudioPublishPlatformResponse.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: ListStudioPublishPlatformsResponse): unknown {
+    const obj: any = {};
+    if (message.totalCount !== undefined) {
+      obj.totalCount = Math.round(message.totalCount);
+    }
+    if (message.studioPublishPlatforms?.length) {
+      obj.studioPublishPlatforms = message.studioPublishPlatforms.map((e) => StudioPublishPlatformResponse.toJSON(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ListStudioPublishPlatformsResponse>, I>>(
+    base?: I,
+  ): ListStudioPublishPlatformsResponse {
+    return ListStudioPublishPlatformsResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ListStudioPublishPlatformsResponse>, I>>(
+    object: I,
+  ): ListStudioPublishPlatformsResponse {
+    const message = createBaseListStudioPublishPlatformsResponse();
+    message.totalCount = object.totalCount ?? 0;
+    message.studioPublishPlatforms =
+      object.studioPublishPlatforms?.map((e) => StudioPublishPlatformResponse.fromPartial(e)) || [];
+    return message;
+  },
+};
+
+function createBaseStudioPublishPlatformResponse(): StudioPublishPlatformResponse {
+  return { id: undefined, icon: undefined, publishPlatform: undefined };
+}
+
+export const StudioPublishPlatformResponse = {
+  encode(message: StudioPublishPlatformResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.id !== undefined) {
+      writer.uint32(8).int64(message.id);
+    }
+    if (message.icon !== undefined) {
+      UploadFile.encode(message.icon, writer.uint32(18).fork()).ldelim();
+    }
+    if (message.publishPlatform !== undefined) {
+      PublishPlatform.encode(message.publishPlatform, writer.uint32(26).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): StudioPublishPlatformResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseStudioPublishPlatformResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.id = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.icon = UploadFile.decode(reader, reader.uint32());
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.publishPlatform = PublishPlatform.decode(reader, reader.uint32());
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): StudioPublishPlatformResponse {
+    return {
+      id: isSet(object.id) ? globalThis.Number(object.id) : undefined,
+      icon: isSet(object.icon) ? UploadFile.fromJSON(object.icon) : undefined,
+      publishPlatform: isSet(object.publishPlatform) ? PublishPlatform.fromJSON(object.publishPlatform) : undefined,
+    };
+  },
+
+  toJSON(message: StudioPublishPlatformResponse): unknown {
+    const obj: any = {};
+    if (message.id !== undefined) {
+      obj.id = Math.round(message.id);
+    }
+    if (message.icon !== undefined) {
+      obj.icon = UploadFile.toJSON(message.icon);
+    }
+    if (message.publishPlatform !== undefined) {
+      obj.publishPlatform = PublishPlatform.toJSON(message.publishPlatform);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<StudioPublishPlatformResponse>, I>>(base?: I): StudioPublishPlatformResponse {
+    return StudioPublishPlatformResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<StudioPublishPlatformResponse>, I>>(
+    object: I,
+  ): StudioPublishPlatformResponse {
+    const message = createBaseStudioPublishPlatformResponse();
+    message.id = object.id ?? undefined;
+    message.icon = (object.icon !== undefined && object.icon !== null)
+      ? UploadFile.fromPartial(object.icon)
+      : undefined;
+    message.publishPlatform = (object.publishPlatform !== undefined && object.publishPlatform !== null)
+      ? PublishPlatform.fromPartial(object.publishPlatform)
+      : undefined;
+    return message;
+  },
+};
+
 export interface StudioService {
   GetStudio(request: GetStudioRequest): Promise<Studio>;
   ListStudios(request: ListStudiosRequest): Promise<ListStudiosResponse>;
@@ -1167,6 +1685,12 @@ export interface StudioService {
   ListStudioUsers(request: ListStudioUsersRequest): Promise<ListStudioUsersResponse>;
   ListStudioUserProjects(request: ListStudioUserProjectsRequest): Promise<ListStudioUserProjectsResponse>;
   ListStudioProjectInviteMembers(request: ListStudioProjectInviteMembersRequest): Promise<ListStudioUsersResponse>;
+  /** 스튜디오 연재처 추가 */
+  CreateStudioPublishPlatform(request: CreateStudioPublishPlatformRequest): Promise<StudioPublishPlatform>;
+  /** 스튜디오 연재처 수정 */
+  UpdateStudioPublishPlatform(request: UpdateStudioPublishPlatformRequest): Promise<StudioPublishPlatform>;
+  /** 스튜디오 연재처 리스트 */
+  ListStudioPublishPlatforms(request: ListStudioPublishPlatformsRequest): Promise<ListStudioPublishPlatformsResponse>;
 }
 
 export const StudioServiceServiceName = "webtoon_viewer.rpc.v1.StudioService";
@@ -1184,6 +1708,9 @@ export class StudioServiceClientImpl implements StudioService {
     this.ListStudioUsers = this.ListStudioUsers.bind(this);
     this.ListStudioUserProjects = this.ListStudioUserProjects.bind(this);
     this.ListStudioProjectInviteMembers = this.ListStudioProjectInviteMembers.bind(this);
+    this.CreateStudioPublishPlatform = this.CreateStudioPublishPlatform.bind(this);
+    this.UpdateStudioPublishPlatform = this.UpdateStudioPublishPlatform.bind(this);
+    this.ListStudioPublishPlatforms = this.ListStudioPublishPlatforms.bind(this);
   }
   GetStudio(request: GetStudioRequest): Promise<Studio> {
     const data = GetStudioRequest.encode(request).finish();
@@ -1231,6 +1758,24 @@ export class StudioServiceClientImpl implements StudioService {
     const data = ListStudioProjectInviteMembersRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "ListStudioProjectInviteMembers", data);
     return promise.then((data) => ListStudioUsersResponse.decode(_m0.Reader.create(data)));
+  }
+
+  CreateStudioPublishPlatform(request: CreateStudioPublishPlatformRequest): Promise<StudioPublishPlatform> {
+    const data = CreateStudioPublishPlatformRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "CreateStudioPublishPlatform", data);
+    return promise.then((data) => StudioPublishPlatform.decode(_m0.Reader.create(data)));
+  }
+
+  UpdateStudioPublishPlatform(request: UpdateStudioPublishPlatformRequest): Promise<StudioPublishPlatform> {
+    const data = UpdateStudioPublishPlatformRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "UpdateStudioPublishPlatform", data);
+    return promise.then((data) => StudioPublishPlatform.decode(_m0.Reader.create(data)));
+  }
+
+  ListStudioPublishPlatforms(request: ListStudioPublishPlatformsRequest): Promise<ListStudioPublishPlatformsResponse> {
+    const data = ListStudioPublishPlatformsRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "ListStudioPublishPlatforms", data);
+    return promise.then((data) => ListStudioPublishPlatformsResponse.decode(_m0.Reader.create(data)));
   }
 }
 
