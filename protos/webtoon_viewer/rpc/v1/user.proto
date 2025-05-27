@@ -242,4 +242,5 @@ message UserRecentEpisodeResponse {
     
     int64 project_id = 11;
     string project_name = 12;
+    string project_abbreviation = 13;
 }
