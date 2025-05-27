@@ -137,7 +137,11 @@ export interface ProjectList {
     | ProjectUserMe
     | undefined;
   /** 스튜디오 */
-  studio?: StudioSimple | undefined;
+  studio?:
+    | StudioSimple
+    | undefined;
+  /** 썸네일 RGB */
+  thumbnailRgb?: ProjectThumbnailRgb | undefined;
 }
 
 export interface ProjectDetail {
@@ -164,12 +168,22 @@ export interface ProjectDetail {
   tags: ProjectTag[];
   /** 프로젝트 연재처 */
   publishPlatforms: ProjectPublishPlatform[];
+  /** 포함된 결과물 수 */
+  outputCount: number;
+  /** 구성원 수 */
+  memberCount: number;
   /** me */
   me?:
     | ProjectUserMe
     | undefined;
   /** 스튜디오 */
   studio?: StudioSimple | undefined;
+}
+
+export interface ProjectThumbnailRgb {
+  r: number;
+  g: number;
+  b: number;
 }
 
 export interface ProjectEpisodeSummary {
@@ -817,6 +831,7 @@ export interface ProjectPublishPlatform {
   studioPublishPlatform: StudioPublishPlatform | undefined;
   url?: string | undefined;
   startDate?: Date | undefined;
+  isPrivate: boolean;
 }
 
 export interface ProjectTag {
@@ -1507,6 +1522,7 @@ function createBaseProjectList(): ProjectList {
     publishPlatforms: [],
     me: undefined,
     studio: undefined,
+    thumbnailRgb: undefined,
   };
 }
 
@@ -1535,6 +1551,9 @@ export const ProjectList = {
     }
     if (message.studio !== undefined) {
       StudioSimple.encode(message.studio, writer.uint32(170).fork()).ldelim();
+    }
+    if (message.thumbnailRgb !== undefined) {
+      ProjectThumbnailRgb.encode(message.thumbnailRgb, writer.uint32(178).fork()).ldelim();
     }
     return writer;
   },
@@ -1602,6 +1621,13 @@ export const ProjectList = {
 
           message.studio = StudioSimple.decode(reader, reader.uint32());
           continue;
+        case 22:
+          if (tag !== 178) {
+            break;
+          }
+
+          message.thumbnailRgb = ProjectThumbnailRgb.decode(reader, reader.uint32());
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -1623,6 +1649,7 @@ export const ProjectList = {
         : [],
       me: isSet(object.me) ? ProjectUserMe.fromJSON(object.me) : undefined,
       studio: isSet(object.studio) ? StudioSimple.fromJSON(object.studio) : undefined,
+      thumbnailRgb: isSet(object.thumbnailRgb) ? ProjectThumbnailRgb.fromJSON(object.thumbnailRgb) : undefined,
     };
   },
 
@@ -1652,6 +1679,9 @@ export const ProjectList = {
     if (message.studio !== undefined) {
       obj.studio = StudioSimple.toJSON(message.studio);
     }
+    if (message.thumbnailRgb !== undefined) {
+      obj.thumbnailRgb = ProjectThumbnailRgb.toJSON(message.thumbnailRgb);
+    }
     return obj;
   },
 
@@ -1672,6 +1702,9 @@ export const ProjectList = {
     message.studio = (object.studio !== undefined && object.studio !== null)
       ? StudioSimple.fromPartial(object.studio)
       : undefined;
+    message.thumbnailRgb = (object.thumbnailRgb !== undefined && object.thumbnailRgb !== null)
+      ? ProjectThumbnailRgb.fromPartial(object.thumbnailRgb)
+      : undefined;
     return message;
   },
 };
@@ -1689,6 +1722,8 @@ function createBaseProjectDetail(): ProjectDetail {
     projectEpisodeSummary: undefined,
     tags: [],
     publishPlatforms: [],
+    outputCount: 0,
+    memberCount: 0,
     me: undefined,
     studio: undefined,
   };
@@ -1728,6 +1763,12 @@ export const ProjectDetail = {
     }
     for (const v of message.publishPlatforms) {
       ProjectPublishPlatform.encode(v!, writer.uint32(98).fork()).ldelim();
+    }
+    if (message.outputCount !== 0) {
+      writer.uint32(104).int32(message.outputCount);
+    }
+    if (message.memberCount !== 0) {
+      writer.uint32(112).int32(message.memberCount);
     }
     if (message.me !== undefined) {
       ProjectUserMe.encode(message.me, writer.uint32(162).fork()).ldelim();
@@ -1822,6 +1863,20 @@ export const ProjectDetail = {
 
           message.publishPlatforms.push(ProjectPublishPlatform.decode(reader, reader.uint32()));
           continue;
+        case 13:
+          if (tag !== 104) {
+            break;
+          }
+
+          message.outputCount = reader.int32();
+          continue;
+        case 14:
+          if (tag !== 112) {
+            break;
+          }
+
+          message.memberCount = reader.int32();
+          continue;
         case 20:
           if (tag !== 162) {
             break;
@@ -1866,6 +1921,8 @@ export const ProjectDetail = {
       publishPlatforms: globalThis.Array.isArray(object?.publishPlatforms)
         ? object.publishPlatforms.map((e: any) => ProjectPublishPlatform.fromJSON(e))
         : [],
+      outputCount: isSet(object.outputCount) ? globalThis.Number(object.outputCount) : 0,
+      memberCount: isSet(object.memberCount) ? globalThis.Number(object.memberCount) : 0,
       me: isSet(object.me) ? ProjectUserMe.fromJSON(object.me) : undefined,
       studio: isSet(object.studio) ? StudioSimple.fromJSON(object.studio) : undefined,
     };
@@ -1906,6 +1963,12 @@ export const ProjectDetail = {
     if (message.publishPlatforms?.length) {
       obj.publishPlatforms = message.publishPlatforms.map((e) => ProjectPublishPlatform.toJSON(e));
     }
+    if (message.outputCount !== undefined) {
+      obj.outputCount = Math.round(message.outputCount);
+    }
+    if (message.memberCount !== undefined) {
+      obj.memberCount = Math.round(message.memberCount);
+    }
     if (message.me !== undefined) {
       obj.me = ProjectUserMe.toJSON(message.me);
     }
@@ -1936,10 +1999,101 @@ export const ProjectDetail = {
         : undefined;
     message.tags = object.tags?.map((e) => ProjectTag.fromPartial(e)) || [];
     message.publishPlatforms = object.publishPlatforms?.map((e) => ProjectPublishPlatform.fromPartial(e)) || [];
+    message.outputCount = object.outputCount ?? 0;
+    message.memberCount = object.memberCount ?? 0;
     message.me = (object.me !== undefined && object.me !== null) ? ProjectUserMe.fromPartial(object.me) : undefined;
     message.studio = (object.studio !== undefined && object.studio !== null)
       ? StudioSimple.fromPartial(object.studio)
       : undefined;
+    return message;
+  },
+};
+
+function createBaseProjectThumbnailRgb(): ProjectThumbnailRgb {
+  return { r: 0, g: 0, b: 0 };
+}
+
+export const ProjectThumbnailRgb = {
+  encode(message: ProjectThumbnailRgb, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.r !== 0) {
+      writer.uint32(8).int32(message.r);
+    }
+    if (message.g !== 0) {
+      writer.uint32(16).int32(message.g);
+    }
+    if (message.b !== 0) {
+      writer.uint32(24).int32(message.b);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): ProjectThumbnailRgb {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseProjectThumbnailRgb();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.r = reader.int32();
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.g = reader.int32();
+          continue;
+        case 3:
+          if (tag !== 24) {
+            break;
+          }
+
+          message.b = reader.int32();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ProjectThumbnailRgb {
+    return {
+      r: isSet(object.r) ? globalThis.Number(object.r) : 0,
+      g: isSet(object.g) ? globalThis.Number(object.g) : 0,
+      b: isSet(object.b) ? globalThis.Number(object.b) : 0,
+    };
+  },
+
+  toJSON(message: ProjectThumbnailRgb): unknown {
+    const obj: any = {};
+    if (message.r !== undefined) {
+      obj.r = Math.round(message.r);
+    }
+    if (message.g !== undefined) {
+      obj.g = Math.round(message.g);
+    }
+    if (message.b !== undefined) {
+      obj.b = Math.round(message.b);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ProjectThumbnailRgb>, I>>(base?: I): ProjectThumbnailRgb {
+    return ProjectThumbnailRgb.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ProjectThumbnailRgb>, I>>(object: I): ProjectThumbnailRgb {
+    const message = createBaseProjectThumbnailRgb();
+    message.r = object.r ?? 0;
+    message.g = object.g ?? 0;
+    message.b = object.b ?? 0;
     return message;
   },
 };
@@ -9645,7 +9799,7 @@ export const StudioPublishPlatform = {
 };
 
 function createBaseProjectPublishPlatform(): ProjectPublishPlatform {
-  return { id: 0, studioPublishPlatform: undefined, url: undefined, startDate: undefined };
+  return { id: 0, studioPublishPlatform: undefined, url: undefined, startDate: undefined, isPrivate: false };
 }
 
 export const ProjectPublishPlatform = {
@@ -9661,6 +9815,9 @@ export const ProjectPublishPlatform = {
     }
     if (message.startDate !== undefined) {
       Timestamp.encode(toTimestamp(message.startDate), writer.uint32(34).fork()).ldelim();
+    }
+    if (message.isPrivate !== false) {
+      writer.uint32(40).bool(message.isPrivate);
     }
     return writer;
   },
@@ -9700,6 +9857,13 @@ export const ProjectPublishPlatform = {
 
           message.startDate = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
           continue;
+        case 5:
+          if (tag !== 40) {
+            break;
+          }
+
+          message.isPrivate = reader.bool();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -9717,6 +9881,7 @@ export const ProjectPublishPlatform = {
         : undefined,
       url: isSet(object.url) ? globalThis.String(object.url) : undefined,
       startDate: isSet(object.startDate) ? fromJsonTimestamp(object.startDate) : undefined,
+      isPrivate: isSet(object.isPrivate) ? globalThis.Boolean(object.isPrivate) : false,
     };
   },
 
@@ -9734,6 +9899,9 @@ export const ProjectPublishPlatform = {
     if (message.startDate !== undefined) {
       obj.startDate = message.startDate.toISOString();
     }
+    if (message.isPrivate !== undefined) {
+      obj.isPrivate = message.isPrivate;
+    }
     return obj;
   },
 
@@ -9749,6 +9917,7 @@ export const ProjectPublishPlatform = {
         : undefined;
     message.url = object.url ?? undefined;
     message.startDate = object.startDate ?? undefined;
+    message.isPrivate = object.isPrivate ?? false;
     return message;
   },
 };
