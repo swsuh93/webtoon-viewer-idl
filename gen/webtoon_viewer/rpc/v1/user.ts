@@ -8,8 +8,9 @@
 import Long from "long";
 import _m0 from "protobufjs/minimal";
 import { Empty } from "../../../google/protobuf/empty";
+import { Timestamp } from "../../../google/protobuf/timestamp";
 import { File } from "./file";
-import { EpisodeThumbnail, Project, User, UserMe, UserViewerSetting } from "./types";
+import { EpisodeThumbnail, Project, ProjectSchedule, User, UserMe, UserViewerSetting } from "./types";
 
 export interface CreateUserRequest {
   /** 로그인 아이디 */
@@ -136,6 +137,30 @@ export interface UserRecentEpisodeResponse {
   projectId: number;
   projectName: string;
   projectAbbreviation: string;
+}
+
+export interface ListUserProjectSchedulesRequest {
+  projectId?: number | undefined;
+  startDate: Date | undefined;
+  endDate: Date | undefined;
+  projectScheduleTypeId: number[];
+  projectProcessId: number[];
+  isContainsAllRelatedSchedule: boolean;
+  isVisible: boolean;
+  /** 리스트 호출시 시작 인덱스 (파라미터) */
+  skip: number;
+  /** 한번에 요청하는 최대 개수 (파라미터) */
+  limit: number;
+}
+
+export interface ListUserProjectSchedulesResponse {
+  totalCount: number;
+  projectSchedules: ProjectSchedule[];
+}
+
+export interface UpdateUserProjectScheduleVisibleRequest {
+  projectScheduleId: number;
+  isVisible: boolean;
 }
 
 function createBaseCreateUserRequest(): CreateUserRequest {
@@ -1906,6 +1931,385 @@ export const UserRecentEpisodeResponse = {
   },
 };
 
+function createBaseListUserProjectSchedulesRequest(): ListUserProjectSchedulesRequest {
+  return {
+    projectId: undefined,
+    startDate: undefined,
+    endDate: undefined,
+    projectScheduleTypeId: [],
+    projectProcessId: [],
+    isContainsAllRelatedSchedule: false,
+    isVisible: false,
+    skip: 0,
+    limit: 0,
+  };
+}
+
+export const ListUserProjectSchedulesRequest = {
+  encode(message: ListUserProjectSchedulesRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.projectId !== undefined) {
+      writer.uint32(8).int64(message.projectId);
+    }
+    if (message.startDate !== undefined) {
+      Timestamp.encode(toTimestamp(message.startDate), writer.uint32(18).fork()).ldelim();
+    }
+    if (message.endDate !== undefined) {
+      Timestamp.encode(toTimestamp(message.endDate), writer.uint32(26).fork()).ldelim();
+    }
+    writer.uint32(34).fork();
+    for (const v of message.projectScheduleTypeId) {
+      writer.int64(v);
+    }
+    writer.ldelim();
+    writer.uint32(42).fork();
+    for (const v of message.projectProcessId) {
+      writer.int64(v);
+    }
+    writer.ldelim();
+    if (message.isContainsAllRelatedSchedule !== false) {
+      writer.uint32(48).bool(message.isContainsAllRelatedSchedule);
+    }
+    if (message.isVisible !== false) {
+      writer.uint32(56).bool(message.isVisible);
+    }
+    if (message.skip !== 0) {
+      writer.uint32(88).int32(message.skip);
+    }
+    if (message.limit !== 0) {
+      writer.uint32(96).int32(message.limit);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): ListUserProjectSchedulesRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseListUserProjectSchedulesRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.projectId = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.startDate = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.endDate = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+          continue;
+        case 4:
+          if (tag === 32) {
+            message.projectScheduleTypeId.push(longToNumber(reader.int64() as Long));
+
+            continue;
+          }
+
+          if (tag === 34) {
+            const end2 = reader.uint32() + reader.pos;
+            while (reader.pos < end2) {
+              message.projectScheduleTypeId.push(longToNumber(reader.int64() as Long));
+            }
+
+            continue;
+          }
+
+          break;
+        case 5:
+          if (tag === 40) {
+            message.projectProcessId.push(longToNumber(reader.int64() as Long));
+
+            continue;
+          }
+
+          if (tag === 42) {
+            const end2 = reader.uint32() + reader.pos;
+            while (reader.pos < end2) {
+              message.projectProcessId.push(longToNumber(reader.int64() as Long));
+            }
+
+            continue;
+          }
+
+          break;
+        case 6:
+          if (tag !== 48) {
+            break;
+          }
+
+          message.isContainsAllRelatedSchedule = reader.bool();
+          continue;
+        case 7:
+          if (tag !== 56) {
+            break;
+          }
+
+          message.isVisible = reader.bool();
+          continue;
+        case 11:
+          if (tag !== 88) {
+            break;
+          }
+
+          message.skip = reader.int32();
+          continue;
+        case 12:
+          if (tag !== 96) {
+            break;
+          }
+
+          message.limit = reader.int32();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ListUserProjectSchedulesRequest {
+    return {
+      projectId: isSet(object.projectId) ? globalThis.Number(object.projectId) : undefined,
+      startDate: isSet(object.startDate) ? fromJsonTimestamp(object.startDate) : undefined,
+      endDate: isSet(object.endDate) ? fromJsonTimestamp(object.endDate) : undefined,
+      projectScheduleTypeId: globalThis.Array.isArray(object?.projectScheduleTypeId)
+        ? object.projectScheduleTypeId.map((e: any) => globalThis.Number(e))
+        : [],
+      projectProcessId: globalThis.Array.isArray(object?.projectProcessId)
+        ? object.projectProcessId.map((e: any) => globalThis.Number(e))
+        : [],
+      isContainsAllRelatedSchedule: isSet(object.isContainsAllRelatedSchedule)
+        ? globalThis.Boolean(object.isContainsAllRelatedSchedule)
+        : false,
+      isVisible: isSet(object.isVisible) ? globalThis.Boolean(object.isVisible) : false,
+      skip: isSet(object.skip) ? globalThis.Number(object.skip) : 0,
+      limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
+    };
+  },
+
+  toJSON(message: ListUserProjectSchedulesRequest): unknown {
+    const obj: any = {};
+    if (message.projectId !== undefined) {
+      obj.projectId = Math.round(message.projectId);
+    }
+    if (message.startDate !== undefined) {
+      obj.startDate = message.startDate.toISOString();
+    }
+    if (message.endDate !== undefined) {
+      obj.endDate = message.endDate.toISOString();
+    }
+    if (message.projectScheduleTypeId?.length) {
+      obj.projectScheduleTypeId = message.projectScheduleTypeId.map((e) => Math.round(e));
+    }
+    if (message.projectProcessId?.length) {
+      obj.projectProcessId = message.projectProcessId.map((e) => Math.round(e));
+    }
+    if (message.isContainsAllRelatedSchedule !== undefined) {
+      obj.isContainsAllRelatedSchedule = message.isContainsAllRelatedSchedule;
+    }
+    if (message.isVisible !== undefined) {
+      obj.isVisible = message.isVisible;
+    }
+    if (message.skip !== undefined) {
+      obj.skip = Math.round(message.skip);
+    }
+    if (message.limit !== undefined) {
+      obj.limit = Math.round(message.limit);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ListUserProjectSchedulesRequest>, I>>(base?: I): ListUserProjectSchedulesRequest {
+    return ListUserProjectSchedulesRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ListUserProjectSchedulesRequest>, I>>(
+    object: I,
+  ): ListUserProjectSchedulesRequest {
+    const message = createBaseListUserProjectSchedulesRequest();
+    message.projectId = object.projectId ?? undefined;
+    message.startDate = object.startDate ?? undefined;
+    message.endDate = object.endDate ?? undefined;
+    message.projectScheduleTypeId = object.projectScheduleTypeId?.map((e) => e) || [];
+    message.projectProcessId = object.projectProcessId?.map((e) => e) || [];
+    message.isContainsAllRelatedSchedule = object.isContainsAllRelatedSchedule ?? false;
+    message.isVisible = object.isVisible ?? false;
+    message.skip = object.skip ?? 0;
+    message.limit = object.limit ?? 0;
+    return message;
+  },
+};
+
+function createBaseListUserProjectSchedulesResponse(): ListUserProjectSchedulesResponse {
+  return { totalCount: 0, projectSchedules: [] };
+}
+
+export const ListUserProjectSchedulesResponse = {
+  encode(message: ListUserProjectSchedulesResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.totalCount !== 0) {
+      writer.uint32(8).int32(message.totalCount);
+    }
+    for (const v of message.projectSchedules) {
+      ProjectSchedule.encode(v!, writer.uint32(18).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): ListUserProjectSchedulesResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseListUserProjectSchedulesResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.totalCount = reader.int32();
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.projectSchedules.push(ProjectSchedule.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ListUserProjectSchedulesResponse {
+    return {
+      totalCount: isSet(object.totalCount) ? globalThis.Number(object.totalCount) : 0,
+      projectSchedules: globalThis.Array.isArray(object?.projectSchedules)
+        ? object.projectSchedules.map((e: any) => ProjectSchedule.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: ListUserProjectSchedulesResponse): unknown {
+    const obj: any = {};
+    if (message.totalCount !== undefined) {
+      obj.totalCount = Math.round(message.totalCount);
+    }
+    if (message.projectSchedules?.length) {
+      obj.projectSchedules = message.projectSchedules.map((e) => ProjectSchedule.toJSON(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ListUserProjectSchedulesResponse>, I>>(
+    base?: I,
+  ): ListUserProjectSchedulesResponse {
+    return ListUserProjectSchedulesResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ListUserProjectSchedulesResponse>, I>>(
+    object: I,
+  ): ListUserProjectSchedulesResponse {
+    const message = createBaseListUserProjectSchedulesResponse();
+    message.totalCount = object.totalCount ?? 0;
+    message.projectSchedules = object.projectSchedules?.map((e) => ProjectSchedule.fromPartial(e)) || [];
+    return message;
+  },
+};
+
+function createBaseUpdateUserProjectScheduleVisibleRequest(): UpdateUserProjectScheduleVisibleRequest {
+  return { projectScheduleId: 0, isVisible: false };
+}
+
+export const UpdateUserProjectScheduleVisibleRequest = {
+  encode(message: UpdateUserProjectScheduleVisibleRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.projectScheduleId !== 0) {
+      writer.uint32(8).int64(message.projectScheduleId);
+    }
+    if (message.isVisible !== false) {
+      writer.uint32(16).bool(message.isVisible);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): UpdateUserProjectScheduleVisibleRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseUpdateUserProjectScheduleVisibleRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.projectScheduleId = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.isVisible = reader.bool();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): UpdateUserProjectScheduleVisibleRequest {
+    return {
+      projectScheduleId: isSet(object.projectScheduleId) ? globalThis.Number(object.projectScheduleId) : 0,
+      isVisible: isSet(object.isVisible) ? globalThis.Boolean(object.isVisible) : false,
+    };
+  },
+
+  toJSON(message: UpdateUserProjectScheduleVisibleRequest): unknown {
+    const obj: any = {};
+    if (message.projectScheduleId !== undefined) {
+      obj.projectScheduleId = Math.round(message.projectScheduleId);
+    }
+    if (message.isVisible !== undefined) {
+      obj.isVisible = message.isVisible;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<UpdateUserProjectScheduleVisibleRequest>, I>>(
+    base?: I,
+  ): UpdateUserProjectScheduleVisibleRequest {
+    return UpdateUserProjectScheduleVisibleRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<UpdateUserProjectScheduleVisibleRequest>, I>>(
+    object: I,
+  ): UpdateUserProjectScheduleVisibleRequest {
+    const message = createBaseUpdateUserProjectScheduleVisibleRequest();
+    message.projectScheduleId = object.projectScheduleId ?? 0;
+    message.isVisible = object.isVisible ?? false;
+    return message;
+  },
+};
+
 export interface UserService {
   CreateUser(request: CreateUserRequest): Promise<User>;
   UpdateUser(request: UpdateUserRequest): Promise<User>;
@@ -1925,6 +2329,10 @@ export interface UserService {
   ListProjectUserFavorites(request: ListProjectUserFavoritesRequest): Promise<ListProjectUserFavoritesResponse>;
   /** 나의 최근 본 에피소드 리스트 */
   ListUserRecentEpisodes(request: ListUserRecentEpisodesRequest): Promise<ListUserRecentEpisodesResponse>;
+  /** 나의 프로젝트 일정 리스트 */
+  ListUserProjectSchedules(request: ListUserProjectSchedulesRequest): Promise<ListUserProjectSchedulesResponse>;
+  /** 나의 프로젝트 일정 표시 상태 수정 */
+  UpdateUserProjectScheduleVisible(request: UpdateUserProjectScheduleVisibleRequest): Promise<Empty>;
 }
 
 export const UserServiceServiceName = "webtoon_viewer.rpc.v1.UserService";
@@ -1950,6 +2358,8 @@ export class UserServiceClientImpl implements UserService {
     this.UpdateUserAlarmSetting = this.UpdateUserAlarmSetting.bind(this);
     this.ListProjectUserFavorites = this.ListProjectUserFavorites.bind(this);
     this.ListUserRecentEpisodes = this.ListUserRecentEpisodes.bind(this);
+    this.ListUserProjectSchedules = this.ListUserProjectSchedules.bind(this);
+    this.UpdateUserProjectScheduleVisible = this.UpdateUserProjectScheduleVisible.bind(this);
   }
   CreateUser(request: CreateUserRequest): Promise<User> {
     const data = CreateUserRequest.encode(request).finish();
@@ -2046,6 +2456,18 @@ export class UserServiceClientImpl implements UserService {
     const promise = this.rpc.request(this.service, "ListUserRecentEpisodes", data);
     return promise.then((data) => ListUserRecentEpisodesResponse.decode(_m0.Reader.create(data)));
   }
+
+  ListUserProjectSchedules(request: ListUserProjectSchedulesRequest): Promise<ListUserProjectSchedulesResponse> {
+    const data = ListUserProjectSchedulesRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "ListUserProjectSchedules", data);
+    return promise.then((data) => ListUserProjectSchedulesResponse.decode(_m0.Reader.create(data)));
+  }
+
+  UpdateUserProjectScheduleVisible(request: UpdateUserProjectScheduleVisibleRequest): Promise<Empty> {
+    const data = UpdateUserProjectScheduleVisibleRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "UpdateUserProjectScheduleVisible", data);
+    return promise.then((data) => Empty.decode(_m0.Reader.create(data)));
+  }
 }
 
 interface Rpc {
@@ -2063,6 +2485,28 @@ type DeepPartial<T> = T extends Builtin ? T
 type KeysOfUnion<T> = T extends T ? keyof T : never;
 type Exact<P, I extends P> = P extends Builtin ? P
   : P & { [K in keyof P]: Exact<P[K], I[K]> } & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
+
+function toTimestamp(date: Date): Timestamp {
+  const seconds = Math.trunc(date.getTime() / 1_000);
+  const nanos = (date.getTime() % 1_000) * 1_000_000;
+  return { seconds, nanos };
+}
+
+function fromTimestamp(t: Timestamp): Date {
+  let millis = (t.seconds || 0) * 1_000;
+  millis += (t.nanos || 0) / 1_000_000;
+  return new globalThis.Date(millis);
+}
+
+function fromJsonTimestamp(o: any): Date {
+  if (o instanceof globalThis.Date) {
+    return o;
+  } else if (typeof o === "string") {
+    return new globalThis.Date(o);
+  } else {
+    return fromTimestamp(Timestamp.fromJSON(o));
+  }
+}
 
 function longToNumber(long: Long): number {
   if (long.gt(globalThis.Number.MAX_SAFE_INTEGER)) {
