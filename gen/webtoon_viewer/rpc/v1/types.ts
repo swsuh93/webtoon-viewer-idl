@@ -832,6 +832,7 @@ export interface ProjectPublishPlatform {
   url?: string | undefined;
   startDate?: Date | undefined;
   isPrivate: boolean;
+  rating: number;
 }
 
 export interface ProjectTag {
@@ -9799,7 +9800,7 @@ export const StudioPublishPlatform = {
 };
 
 function createBaseProjectPublishPlatform(): ProjectPublishPlatform {
-  return { id: 0, studioPublishPlatform: undefined, url: undefined, startDate: undefined, isPrivate: false };
+  return { id: 0, studioPublishPlatform: undefined, url: undefined, startDate: undefined, isPrivate: false, rating: 0 };
 }
 
 export const ProjectPublishPlatform = {
@@ -9818,6 +9819,9 @@ export const ProjectPublishPlatform = {
     }
     if (message.isPrivate !== false) {
       writer.uint32(40).bool(message.isPrivate);
+    }
+    if (message.rating !== 0) {
+      writer.uint32(48).int32(message.rating);
     }
     return writer;
   },
@@ -9864,6 +9868,13 @@ export const ProjectPublishPlatform = {
 
           message.isPrivate = reader.bool();
           continue;
+        case 6:
+          if (tag !== 48) {
+            break;
+          }
+
+          message.rating = reader.int32();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -9882,6 +9893,7 @@ export const ProjectPublishPlatform = {
       url: isSet(object.url) ? globalThis.String(object.url) : undefined,
       startDate: isSet(object.startDate) ? fromJsonTimestamp(object.startDate) : undefined,
       isPrivate: isSet(object.isPrivate) ? globalThis.Boolean(object.isPrivate) : false,
+      rating: isSet(object.rating) ? globalThis.Number(object.rating) : 0,
     };
   },
 
@@ -9902,6 +9914,9 @@ export const ProjectPublishPlatform = {
     if (message.isPrivate !== undefined) {
       obj.isPrivate = message.isPrivate;
     }
+    if (message.rating !== undefined) {
+      obj.rating = Math.round(message.rating);
+    }
     return obj;
   },
 
@@ -9918,6 +9933,7 @@ export const ProjectPublishPlatform = {
     message.url = object.url ?? undefined;
     message.startDate = object.startDate ?? undefined;
     message.isPrivate = object.isPrivate ?? false;
+    message.rating = object.rating ?? 0;
     return message;
   },
 };

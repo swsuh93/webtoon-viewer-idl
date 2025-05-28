@@ -262,6 +262,7 @@ message CreateUpdateProjectPlatform {
 	optional string url = 3;
 	optional google.protobuf.Timestamp start_date = 4;
     bool is_private = 5;
+    int32 rating = 6;
 }
 
 message CreateUpdateProjectTag {
