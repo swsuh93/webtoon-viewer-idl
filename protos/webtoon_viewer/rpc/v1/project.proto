@@ -3,6 +3,7 @@ package webtoon_viewer.rpc.v1;
 
 import "google/api/annotations.proto";
 import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
 
 import "webtoon_viewer/rpc/v1/types.proto";
 import "webtoon_viewer/rpc/v1/enum.proto";
@@ -172,6 +173,21 @@ service ProjectService {
             body : "*"
         };	
     }
+
+    // 즐겨찾기 등록 / 해제
+    rpc UpdateProjectUserFavorite(UpdateProjectUserFavoriteRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            patch : "/v1/projects/{project_id}/favorite"
+            body : "*"
+        };	
+    }
+
+    // 프로젝트 태그 리스트
+    rpc ListProjectTags(ListProjectTagsRequest) returns (ListProjectTagsResponse) {
+        option (google.api.http) = {
+            get: "/v1/projects/project-tag"
+        };
+    };
 }
 
 
@@ -188,7 +204,10 @@ message ListProjectsRequest {
 
     // 조회 (쿼리)
     optional string keyword = 3;
-    optional string studio_ids = 4;
+    repeated int64 studio_ids = 4;
+    repeated int64 publish_platform_ids = 5;
+    repeated string tags = 6;
+
 
     // 프로젝트 리스트 호출시 시작 인덱스 (쿼리)
     int32 skip = 11;
@@ -199,7 +218,7 @@ message ListProjectsRequest {
 
 message ListProjectsResponse {  
     // 프로젝트 배열
-    repeated Project projects = 1;
+    repeated Project.List projects = 1;
     int32 total_count = 2;
 }
 
@@ -225,12 +244,30 @@ message CreateProjectRequest {
 
     bool apply_studio_default_role = 6;
 
+    repeated CreateUpdateProjectPlatform project_platforms = 7;
+
+    repeated CreateUpdateProjectTag tags = 8;
+
     optional int64 studio_id = 11;
 }
 
 message CreateProjectProcess {
     int64 process_id = 1;
 	int32 rating = 2;
+}
+
+message CreateUpdateProjectPlatform {
+	optional int64 project_publish_platform_id = 1;
+	int64 studio_publish_platform_id = 2;
+	optional string url = 3;
+	optional google.protobuf.Timestamp start_date = 4;
+    bool is_private = 5;
+    int32 rating = 6;
+}
+
+message CreateUpdateProjectTag {
+	optional int64 project_tag_id = 1;
+	string name = 2;
 }
 
 message UpdateProjectRequest {
@@ -248,6 +285,10 @@ message UpdateProjectRequest {
     optional int32 skip_episode_count = 6;
 
     optional bool apply_studio_default_role = 7;
+
+    repeated CreateUpdateProjectPlatform project_platforms = 8;
+
+    repeated CreateUpdateProjectTag tags = 9;
 }
 
 message DeleteProjectRequest {
@@ -440,3 +481,21 @@ message UpdateProjectUserAlarmRequest {
 	bool is_allow_alarm = 2;
 }
 
+message UpdateProjectUserFavoriteRequest {
+    int64 project_id = 1;
+    bool is_favorite = 2;
+}
+
+message ListProjectTagsRequest {
+    optional string keyword = 1;
+
+    // 리스트 호출시 시작 인덱스 (파라미터)
+    int32 skip = 11;
+    // 한번에 요청하는 최대 개수 (파라미터)
+    int32 limit = 12;
+}
+
+message ListProjectTagsResponse {
+    int32 total_count = 1;
+    repeated ProjectTag project_tags = 3;
+}

@@ -1,0 +1,75 @@
+syntax = "proto3";
+package webtoon_viewer.rpc.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+
+import "webtoon_viewer/rpc/v1/enum.proto";
+import "webtoon_viewer/rpc/v1/types.proto";
+import "webtoon_viewer/rpc/v1/file.proto";
+
+
+service PublishPlatformService {
+    // 연재처 추가 
+    rpc CreatePublishPlatform(CreatePublishPlatformRequest) returns (PublishPlatform) {
+        option (google.api.http) = {
+            post : "/v1/publish-platforms"
+            body : "*"
+        };
+    }
+
+    // 연재처 삭제
+    rpc DeletePublishPlatform(DeletePublishPlatformRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            delete : "/v1/publish-platforms/{publish_platform_id}"
+        };
+    }
+
+    // 연재처 수정
+    rpc UpdatePublishPlatform(UpdatePublishPlatformRequest) returns (PublishPlatform) {
+        option (google.api.http) = {
+            patch : "/v1/publish-platforms/{publish_platform_id}"
+            body: "*"
+        };
+    }
+
+    // 연재처 리스트
+    rpc ListPublishPlatforms(ListPublishPlatformsRequest) returns (ListPublishPlatformsResponse) {
+        option (google.api.http) = {
+            get : "/v1/publish-platforms"
+        };	
+    }
+}
+
+message CreatePublishPlatformRequest {
+    string name = 1;
+    bool is_publish = 2;
+    optional File icon = 3;
+}
+
+message DeletePublishPlatformRequest {
+    int64 publish_platform_id = 1;
+}
+
+message UpdatePublishPlatformRequest {
+    int64 publish_platform_id = 1;
+    optional string name = 2;
+    optional bool is_publish = 3;
+    optional File icon = 4;
+}
+
+message ListPublishPlatformsRequest {
+    bool is_mine = 1;
+	optional string name = 2;
+	optional bool is_publish = 3;
+	optional int64 studio_id = 4;
+
+    int32 skip = 11;
+    int32 limit = 12;
+}
+
+message ListPublishPlatformsResponse {
+	int32 total_count = 1;
+	repeated PublishPlatform publish_platforms = 2;
+}
