@@ -16,6 +16,9 @@ import {
   SortDirection,
   sortDirectionFromJSON,
   sortDirectionToJSON,
+  Status,
+  statusFromJSON,
+  statusToJSON,
 } from "./enum";
 import { File } from "./file";
 import {
@@ -167,6 +170,10 @@ export interface ListEpisodesRequest {
   /** 에피소드 회차 + name 조회 */
   name?:
     | string
+    | undefined;
+  /** 에피소드 상태 */
+  status?:
+    | Status
     | undefined;
   /** 정렬 순서 (정렬 기준 값) */
   sortDirection: SortDirection;
@@ -345,6 +352,22 @@ export interface ListProjectTagsRequest {
 export interface ListProjectTagsResponse {
   totalCount: number;
   projectTags: ProjectTag[];
+}
+
+export interface BatchCreateEpisodeRequest {
+  /** 프로젝트 ID (파라미터) */
+  projectId: number;
+  /** 시작 회차 */
+  startRating: number;
+  /** 끝 회차 */
+  endRating: number;
+}
+
+export interface BatchCreateEpisodeResponse {
+  /** 요청 회차 수 */
+  requestCount: number;
+  /** 생성 회차 수 */
+  createdCount: number;
 }
 
 function createBaseGetProjectRequest(): GetProjectRequest {
@@ -1631,7 +1654,7 @@ export const CreateEpisodeRequest = {
 };
 
 function createBaseListEpisodesRequest(): ListEpisodesRequest {
-  return { projectId: 0, name: undefined, sortDirection: 0, skip: 0, limit: 0 };
+  return { projectId: 0, name: undefined, status: undefined, sortDirection: 0, skip: 0, limit: 0 };
 }
 
 export const ListEpisodesRequest = {
@@ -1641,6 +1664,9 @@ export const ListEpisodesRequest = {
     }
     if (message.name !== undefined) {
       writer.uint32(18).string(message.name);
+    }
+    if (message.status !== undefined) {
+      writer.uint32(24).int32(message.status);
     }
     if (message.sortDirection !== 0) {
       writer.uint32(80).int32(message.sortDirection);
@@ -1674,6 +1700,13 @@ export const ListEpisodesRequest = {
           }
 
           message.name = reader.string();
+          continue;
+        case 3:
+          if (tag !== 24) {
+            break;
+          }
+
+          message.status = reader.int32() as any;
           continue;
         case 10:
           if (tag !== 80) {
@@ -1709,6 +1742,7 @@ export const ListEpisodesRequest = {
     return {
       projectId: isSet(object.projectId) ? globalThis.Number(object.projectId) : 0,
       name: isSet(object.name) ? globalThis.String(object.name) : undefined,
+      status: isSet(object.status) ? statusFromJSON(object.status) : undefined,
       sortDirection: isSet(object.sortDirection) ? sortDirectionFromJSON(object.sortDirection) : 0,
       skip: isSet(object.skip) ? globalThis.Number(object.skip) : 0,
       limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
@@ -1722,6 +1756,9 @@ export const ListEpisodesRequest = {
     }
     if (message.name !== undefined) {
       obj.name = message.name;
+    }
+    if (message.status !== undefined) {
+      obj.status = statusToJSON(message.status);
     }
     if (message.sortDirection !== undefined) {
       obj.sortDirection = sortDirectionToJSON(message.sortDirection);
@@ -1742,6 +1779,7 @@ export const ListEpisodesRequest = {
     const message = createBaseListEpisodesRequest();
     message.projectId = object.projectId ?? 0;
     message.name = object.name ?? undefined;
+    message.status = object.status ?? undefined;
     message.sortDirection = object.sortDirection ?? 0;
     message.skip = object.skip ?? 0;
     message.limit = object.limit ?? 0;
@@ -3881,6 +3919,169 @@ export const ListProjectTagsResponse = {
   },
 };
 
+function createBaseBatchCreateEpisodeRequest(): BatchCreateEpisodeRequest {
+  return { projectId: 0, startRating: 0, endRating: 0 };
+}
+
+export const BatchCreateEpisodeRequest = {
+  encode(message: BatchCreateEpisodeRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.projectId !== 0) {
+      writer.uint32(8).int64(message.projectId);
+    }
+    if (message.startRating !== 0) {
+      writer.uint32(16).int32(message.startRating);
+    }
+    if (message.endRating !== 0) {
+      writer.uint32(24).int32(message.endRating);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): BatchCreateEpisodeRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseBatchCreateEpisodeRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.projectId = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.startRating = reader.int32();
+          continue;
+        case 3:
+          if (tag !== 24) {
+            break;
+          }
+
+          message.endRating = reader.int32();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): BatchCreateEpisodeRequest {
+    return {
+      projectId: isSet(object.projectId) ? globalThis.Number(object.projectId) : 0,
+      startRating: isSet(object.startRating) ? globalThis.Number(object.startRating) : 0,
+      endRating: isSet(object.endRating) ? globalThis.Number(object.endRating) : 0,
+    };
+  },
+
+  toJSON(message: BatchCreateEpisodeRequest): unknown {
+    const obj: any = {};
+    if (message.projectId !== undefined) {
+      obj.projectId = Math.round(message.projectId);
+    }
+    if (message.startRating !== undefined) {
+      obj.startRating = Math.round(message.startRating);
+    }
+    if (message.endRating !== undefined) {
+      obj.endRating = Math.round(message.endRating);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<BatchCreateEpisodeRequest>, I>>(base?: I): BatchCreateEpisodeRequest {
+    return BatchCreateEpisodeRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<BatchCreateEpisodeRequest>, I>>(object: I): BatchCreateEpisodeRequest {
+    const message = createBaseBatchCreateEpisodeRequest();
+    message.projectId = object.projectId ?? 0;
+    message.startRating = object.startRating ?? 0;
+    message.endRating = object.endRating ?? 0;
+    return message;
+  },
+};
+
+function createBaseBatchCreateEpisodeResponse(): BatchCreateEpisodeResponse {
+  return { requestCount: 0, createdCount: 0 };
+}
+
+export const BatchCreateEpisodeResponse = {
+  encode(message: BatchCreateEpisodeResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.requestCount !== 0) {
+      writer.uint32(8).int32(message.requestCount);
+    }
+    if (message.createdCount !== 0) {
+      writer.uint32(16).int32(message.createdCount);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): BatchCreateEpisodeResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseBatchCreateEpisodeResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.requestCount = reader.int32();
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.createdCount = reader.int32();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): BatchCreateEpisodeResponse {
+    return {
+      requestCount: isSet(object.requestCount) ? globalThis.Number(object.requestCount) : 0,
+      createdCount: isSet(object.createdCount) ? globalThis.Number(object.createdCount) : 0,
+    };
+  },
+
+  toJSON(message: BatchCreateEpisodeResponse): unknown {
+    const obj: any = {};
+    if (message.requestCount !== undefined) {
+      obj.requestCount = Math.round(message.requestCount);
+    }
+    if (message.createdCount !== undefined) {
+      obj.createdCount = Math.round(message.createdCount);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<BatchCreateEpisodeResponse>, I>>(base?: I): BatchCreateEpisodeResponse {
+    return BatchCreateEpisodeResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<BatchCreateEpisodeResponse>, I>>(object: I): BatchCreateEpisodeResponse {
+    const message = createBaseBatchCreateEpisodeResponse();
+    message.requestCount = object.requestCount ?? 0;
+    message.createdCount = object.createdCount ?? 0;
+    return message;
+  },
+};
+
 export interface ProjectService {
   /** 프로젝트 상세 정보 조회 */
   GetProject(request: GetProjectRequest): Promise<ProjectDetail>;
@@ -3928,6 +4129,8 @@ export interface ProjectService {
   UpdateProjectUserFavorite(request: UpdateProjectUserFavoriteRequest): Promise<Empty>;
   /** 프로젝트 태그 리스트 */
   ListProjectTags(request: ListProjectTagsRequest): Promise<ListProjectTagsResponse>;
+  /** 회차 일괄 생성 */
+  BatchCreateEpisode(request: BatchCreateEpisodeRequest): Promise<BatchCreateEpisodeResponse>;
 }
 
 export const ProjectServiceServiceName = "webtoon_viewer.rpc.v1.ProjectService";
@@ -3961,6 +4164,7 @@ export class ProjectServiceClientImpl implements ProjectService {
     this.UpdateProjectUserAlarm = this.UpdateProjectUserAlarm.bind(this);
     this.UpdateProjectUserFavorite = this.UpdateProjectUserFavorite.bind(this);
     this.ListProjectTags = this.ListProjectTags.bind(this);
+    this.BatchCreateEpisode = this.BatchCreateEpisode.bind(this);
   }
   GetProject(request: GetProjectRequest): Promise<ProjectDetail> {
     const data = GetProjectRequest.encode(request).finish();
@@ -4106,6 +4310,12 @@ export class ProjectServiceClientImpl implements ProjectService {
     const data = ListProjectTagsRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "ListProjectTags", data);
     return promise.then((data) => ListProjectTagsResponse.decode(_m0.Reader.create(data)));
+  }
+
+  BatchCreateEpisode(request: BatchCreateEpisodeRequest): Promise<BatchCreateEpisodeResponse> {
+    const data = BatchCreateEpisodeRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "BatchCreateEpisode", data);
+    return promise.then((data) => BatchCreateEpisodeResponse.decode(_m0.Reader.create(data)));
   }
 }
 
