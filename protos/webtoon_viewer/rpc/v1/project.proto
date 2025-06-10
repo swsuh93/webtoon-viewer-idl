@@ -546,9 +546,9 @@ message ListProjectSchedulesRequest {
     google.protobuf.Timestamp start_date = 2;
     google.protobuf.Timestamp end_date = 3;
     
-    repeated int64 project_schedule_type_id = 4;
+    repeated int64 project_schedule_type_ids = 4;
     
-    repeated int64 project_process_id = 5;
+    repeated int64 project_process_ids = 5;
     
     optional bool is_mine = 6;
 
