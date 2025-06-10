@@ -143,8 +143,8 @@ export interface ListUserProjectSchedulesRequest {
   projectId?: number | undefined;
   startDate: Date | undefined;
   endDate: Date | undefined;
-  projectScheduleTypeId: number[];
-  projectProcessId: number[];
+  projectScheduleTypeIds: number[];
+  projectProcessIds: number[];
   isContainsAllRelatedSchedule: boolean;
   isVisible: boolean;
   /** 리스트 호출시 시작 인덱스 (파라미터) */
@@ -1936,8 +1936,8 @@ function createBaseListUserProjectSchedulesRequest(): ListUserProjectSchedulesRe
     projectId: undefined,
     startDate: undefined,
     endDate: undefined,
-    projectScheduleTypeId: [],
-    projectProcessId: [],
+    projectScheduleTypeIds: [],
+    projectProcessIds: [],
     isContainsAllRelatedSchedule: false,
     isVisible: false,
     skip: 0,
@@ -1957,12 +1957,12 @@ export const ListUserProjectSchedulesRequest = {
       Timestamp.encode(toTimestamp(message.endDate), writer.uint32(26).fork()).ldelim();
     }
     writer.uint32(34).fork();
-    for (const v of message.projectScheduleTypeId) {
+    for (const v of message.projectScheduleTypeIds) {
       writer.int64(v);
     }
     writer.ldelim();
     writer.uint32(42).fork();
-    for (const v of message.projectProcessId) {
+    for (const v of message.projectProcessIds) {
       writer.int64(v);
     }
     writer.ldelim();
@@ -2011,7 +2011,7 @@ export const ListUserProjectSchedulesRequest = {
           continue;
         case 4:
           if (tag === 32) {
-            message.projectScheduleTypeId.push(longToNumber(reader.int64() as Long));
+            message.projectScheduleTypeIds.push(longToNumber(reader.int64() as Long));
 
             continue;
           }
@@ -2019,7 +2019,7 @@ export const ListUserProjectSchedulesRequest = {
           if (tag === 34) {
             const end2 = reader.uint32() + reader.pos;
             while (reader.pos < end2) {
-              message.projectScheduleTypeId.push(longToNumber(reader.int64() as Long));
+              message.projectScheduleTypeIds.push(longToNumber(reader.int64() as Long));
             }
 
             continue;
@@ -2028,7 +2028,7 @@ export const ListUserProjectSchedulesRequest = {
           break;
         case 5:
           if (tag === 40) {
-            message.projectProcessId.push(longToNumber(reader.int64() as Long));
+            message.projectProcessIds.push(longToNumber(reader.int64() as Long));
 
             continue;
           }
@@ -2036,7 +2036,7 @@ export const ListUserProjectSchedulesRequest = {
           if (tag === 42) {
             const end2 = reader.uint32() + reader.pos;
             while (reader.pos < end2) {
-              message.projectProcessId.push(longToNumber(reader.int64() as Long));
+              message.projectProcessIds.push(longToNumber(reader.int64() as Long));
             }
 
             continue;
@@ -2085,11 +2085,11 @@ export const ListUserProjectSchedulesRequest = {
       projectId: isSet(object.projectId) ? globalThis.Number(object.projectId) : undefined,
       startDate: isSet(object.startDate) ? fromJsonTimestamp(object.startDate) : undefined,
       endDate: isSet(object.endDate) ? fromJsonTimestamp(object.endDate) : undefined,
-      projectScheduleTypeId: globalThis.Array.isArray(object?.projectScheduleTypeId)
-        ? object.projectScheduleTypeId.map((e: any) => globalThis.Number(e))
+      projectScheduleTypeIds: globalThis.Array.isArray(object?.projectScheduleTypeIds)
+        ? object.projectScheduleTypeIds.map((e: any) => globalThis.Number(e))
         : [],
-      projectProcessId: globalThis.Array.isArray(object?.projectProcessId)
-        ? object.projectProcessId.map((e: any) => globalThis.Number(e))
+      projectProcessIds: globalThis.Array.isArray(object?.projectProcessIds)
+        ? object.projectProcessIds.map((e: any) => globalThis.Number(e))
         : [],
       isContainsAllRelatedSchedule: isSet(object.isContainsAllRelatedSchedule)
         ? globalThis.Boolean(object.isContainsAllRelatedSchedule)
@@ -2111,11 +2111,11 @@ export const ListUserProjectSchedulesRequest = {
     if (message.endDate !== undefined) {
       obj.endDate = message.endDate.toISOString();
     }
-    if (message.projectScheduleTypeId?.length) {
-      obj.projectScheduleTypeId = message.projectScheduleTypeId.map((e) => Math.round(e));
+    if (message.projectScheduleTypeIds?.length) {
+      obj.projectScheduleTypeIds = message.projectScheduleTypeIds.map((e) => Math.round(e));
     }
-    if (message.projectProcessId?.length) {
-      obj.projectProcessId = message.projectProcessId.map((e) => Math.round(e));
+    if (message.projectProcessIds?.length) {
+      obj.projectProcessIds = message.projectProcessIds.map((e) => Math.round(e));
     }
     if (message.isContainsAllRelatedSchedule !== undefined) {
       obj.isContainsAllRelatedSchedule = message.isContainsAllRelatedSchedule;
@@ -2142,8 +2142,8 @@ export const ListUserProjectSchedulesRequest = {
     message.projectId = object.projectId ?? undefined;
     message.startDate = object.startDate ?? undefined;
     message.endDate = object.endDate ?? undefined;
-    message.projectScheduleTypeId = object.projectScheduleTypeId?.map((e) => e) || [];
-    message.projectProcessId = object.projectProcessId?.map((e) => e) || [];
+    message.projectScheduleTypeIds = object.projectScheduleTypeIds?.map((e) => e) || [];
+    message.projectProcessIds = object.projectProcessIds?.map((e) => e) || [];
     message.isContainsAllRelatedSchedule = object.isContainsAllRelatedSchedule ?? false;
     message.isVisible = object.isVisible ?? false;
     message.skip = object.skip ?? 0;
