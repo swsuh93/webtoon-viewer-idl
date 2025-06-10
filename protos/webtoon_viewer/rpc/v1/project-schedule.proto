@@ -1,0 +1,114 @@
+syntax = "proto3";
+package webtoon_viewer.rpc.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+
+import "webtoon_viewer/rpc/v1/types.proto";
+import "webtoon_viewer/rpc/v1/enum.proto";
+import "webtoon_viewer/rpc/v1/file.proto";
+
+service ProjectScheduleService {
+    //  프로젝트 일정 추가 
+    rpc CreateProjectSchedule(CreateProjectScheduleRequest) returns (ProjectSchedule) {
+        option (google.api.http) = {
+            post : "/v1/project-schedules"
+            body : "*"
+        };
+    }
+
+    // 프로젝트 일정 조회 
+    rpc GetProjectSchedule(GetProjectScheduleRequest) returns (ProjectSchedule) {
+        option (google.api.http) = {
+            get : "/v1/project-schedules/{project_schedule_id}"
+        };	
+    }
+
+    // 프로젝트 일정 수정
+    rpc UpdateProjectSchedule(UpdateProjectScheduleRequest) returns (ProjectSchedule) {
+        option (google.api.http) = {
+            patch : "/v1/project-schedules/{project_schedule_id}"
+            body: "*"
+        };
+    }
+
+    // 프로젝트 일정 삭제
+    rpc DeleteProjectSchedule(DeleteProjectScheduleRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            delete : "/v1/project-schedules/{project_schedule_id}"
+        };
+    }
+
+    // 프로젝트 일정 타입 추가
+    rpc CreateProjectScheduleType(CreateProjectScheduleTypeRequest) returns (ProjectScheduleType) {
+        option (google.api.http) = {
+            post : "/v1/project-schedules/type"
+            body : "*"
+        };
+    }
+
+    // 프로젝트 일정 타입 수정
+    rpc UpdateProjectScheduleType(UpdateProjectScheduleTypeRequest) returns (ProjectScheduleType) {
+        option (google.api.http) = {
+            patch : "/v1/project-schedules/type/{project_schedule_type_id}"
+            body: "*"
+        };
+    }
+
+    // 프로젝트 일정 타입 삭제
+    rpc DeleteProjectScheduleType(DeleteProjectScheduleTypeRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            delete : "/v1/project-schedules/type/{project_schedule_type_id}"
+        };
+    }
+}
+
+message CreateProjectScheduleRequest {
+	int64 schedule_type_id = 1;
+	optional int64 episode_id = 2;
+	optional int64 project_process_id = 3;
+	string name = 4;
+	optional string description = 5;
+	google.protobuf.Timestamp start_time = 6;
+	google.protobuf.Timestamp end_time = 7;
+	bool is_all_related = 8;
+}
+
+message GetProjectScheduleRequest {
+	int64 project_schedule_id = 1;
+}
+
+message UpdateProjectScheduleRequest {
+	int64 project_schedule_id = 1;
+	optional int64 schedule_type_id = 2;
+	optional int64 episode_id = 3;
+	optional int64 project_process_id = 4;
+	optional string name = 5;
+	optional string description = 6;
+	optional google.protobuf.Timestamp start_time = 7;
+	optional google.protobuf.Timestamp end_time = 8;
+	optional bool is_all_related = 9;
+}
+
+message DeleteProjectScheduleRequest {
+    int64 project_schedule_id = 1;
+}
+
+message CreateProjectScheduleTypeRequest {
+	int64 project_id = 1;
+	ScheduleType schedule_type = 2;
+	string name = 3;
+	string color = 4;
+}
+
+message UpdateProjectScheduleTypeRequest {
+	int64 project_schedule_type_id = 1;
+	optional ScheduleType schedule_type = 2;
+	optional string name = 3;
+	optional string color = 4;
+}
+
+message DeleteProjectScheduleTypeRequest {
+    int64 project_schedule_type_id = 1;
+}

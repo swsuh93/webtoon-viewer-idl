@@ -196,6 +196,20 @@ service ProjectService {
             body: "*"
         };
     };
+
+    // 프로젝트 일정 리스트
+    rpc ListProjectSchedules(ListProjectSchedulesRequest) returns (ListProjectSchedulesResponse) {
+        option (google.api.http) = {
+            get: "/v1/projects/{project_id}/project-schedule"
+        };
+    };
+
+    // 프로젝트 일정 타입 리스트 (필터 / 드롭다운 용)
+    rpc ListProjectScheduleTypes(ListProjectScheduleTypesRequest) returns (ListProjectScheduleTypesResponse) {
+        option (google.api.http) = {
+            get: "/v1/projects/{project_id}/project-schedule/type"
+        };
+    };
 }
 
 
@@ -524,4 +538,33 @@ message BatchCreateEpisodeResponse {
 	int32 request_count = 1;
     // 생성 회차 수
     int32 created_count = 2;
+}
+
+message ListProjectSchedulesRequest {
+    int64 project_id = 1;
+    
+    google.protobuf.Timestamp start_date = 2;
+    google.protobuf.Timestamp end_date = 3;
+    
+    repeated int64 project_schedule_type_id = 4;
+    
+    repeated int64 project_process_id = 5;
+    
+    optional bool is_mine = 6;
+
+}
+
+message ListProjectSchedulesResponse {
+	int32 total_count = 1;
+	repeated ProjectSchedule project_schedules = 2;
+}
+
+message ListProjectScheduleTypesRequest {
+    int64 project_id = 1;
+    optional string name = 2;
+}
+
+message ListProjectScheduleTypesResponse {
+	int32 total_count = 1;
+	repeated ProjectScheduleType project_schedule_types = 2;
 }

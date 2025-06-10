@@ -46,6 +46,9 @@ import {
   RoleTarget,
   roleTargetFromJSON,
   roleTargetToJSON,
+  ScheduleType,
+  scheduleTypeFromJSON,
+  scheduleTypeToJSON,
   Status,
   statusFromJSON,
   statusToJSON,
@@ -838,6 +841,28 @@ export interface ProjectPublishPlatform {
 export interface ProjectTag {
   id: number;
   name: string;
+}
+
+export interface ProjectSchedule {
+  id: number;
+  creator: User | undefined;
+  scheduleType: ProjectScheduleType | undefined;
+  episode?: Episode | undefined;
+  projectProcess?: ProjectProcess | undefined;
+  name: string;
+  description?: string | undefined;
+  startTime: Date | undefined;
+  endTime: Date | undefined;
+  isAllRelated: boolean;
+  relatedUseres: User[];
+}
+
+export interface ProjectScheduleType {
+  id: number;
+  scheduleType: ScheduleType;
+  name: string;
+  /** Hex 코드 ??? */
+  color: string;
 }
 
 function createBaseUser(): User {
@@ -10008,6 +10033,341 @@ export const ProjectTag = {
     const message = createBaseProjectTag();
     message.id = object.id ?? 0;
     message.name = object.name ?? "";
+    return message;
+  },
+};
+
+function createBaseProjectSchedule(): ProjectSchedule {
+  return {
+    id: 0,
+    creator: undefined,
+    scheduleType: undefined,
+    episode: undefined,
+    projectProcess: undefined,
+    name: "",
+    description: undefined,
+    startTime: undefined,
+    endTime: undefined,
+    isAllRelated: false,
+    relatedUseres: [],
+  };
+}
+
+export const ProjectSchedule = {
+  encode(message: ProjectSchedule, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.id !== 0) {
+      writer.uint32(8).int64(message.id);
+    }
+    if (message.creator !== undefined) {
+      User.encode(message.creator, writer.uint32(18).fork()).ldelim();
+    }
+    if (message.scheduleType !== undefined) {
+      ProjectScheduleType.encode(message.scheduleType, writer.uint32(26).fork()).ldelim();
+    }
+    if (message.episode !== undefined) {
+      Episode.encode(message.episode, writer.uint32(34).fork()).ldelim();
+    }
+    if (message.projectProcess !== undefined) {
+      ProjectProcess.encode(message.projectProcess, writer.uint32(42).fork()).ldelim();
+    }
+    if (message.name !== "") {
+      writer.uint32(50).string(message.name);
+    }
+    if (message.description !== undefined) {
+      writer.uint32(58).string(message.description);
+    }
+    if (message.startTime !== undefined) {
+      Timestamp.encode(toTimestamp(message.startTime), writer.uint32(66).fork()).ldelim();
+    }
+    if (message.endTime !== undefined) {
+      Timestamp.encode(toTimestamp(message.endTime), writer.uint32(74).fork()).ldelim();
+    }
+    if (message.isAllRelated !== false) {
+      writer.uint32(80).bool(message.isAllRelated);
+    }
+    for (const v of message.relatedUseres) {
+      User.encode(v!, writer.uint32(170).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): ProjectSchedule {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseProjectSchedule();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.id = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.creator = User.decode(reader, reader.uint32());
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.scheduleType = ProjectScheduleType.decode(reader, reader.uint32());
+          continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.episode = Episode.decode(reader, reader.uint32());
+          continue;
+        case 5:
+          if (tag !== 42) {
+            break;
+          }
+
+          message.projectProcess = ProjectProcess.decode(reader, reader.uint32());
+          continue;
+        case 6:
+          if (tag !== 50) {
+            break;
+          }
+
+          message.name = reader.string();
+          continue;
+        case 7:
+          if (tag !== 58) {
+            break;
+          }
+
+          message.description = reader.string();
+          continue;
+        case 8:
+          if (tag !== 66) {
+            break;
+          }
+
+          message.startTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+          continue;
+        case 9:
+          if (tag !== 74) {
+            break;
+          }
+
+          message.endTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+          continue;
+        case 10:
+          if (tag !== 80) {
+            break;
+          }
+
+          message.isAllRelated = reader.bool();
+          continue;
+        case 21:
+          if (tag !== 170) {
+            break;
+          }
+
+          message.relatedUseres.push(User.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ProjectSchedule {
+    return {
+      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
+      creator: isSet(object.creator) ? User.fromJSON(object.creator) : undefined,
+      scheduleType: isSet(object.scheduleType) ? ProjectScheduleType.fromJSON(object.scheduleType) : undefined,
+      episode: isSet(object.episode) ? Episode.fromJSON(object.episode) : undefined,
+      projectProcess: isSet(object.projectProcess) ? ProjectProcess.fromJSON(object.projectProcess) : undefined,
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      description: isSet(object.description) ? globalThis.String(object.description) : undefined,
+      startTime: isSet(object.startTime) ? fromJsonTimestamp(object.startTime) : undefined,
+      endTime: isSet(object.endTime) ? fromJsonTimestamp(object.endTime) : undefined,
+      isAllRelated: isSet(object.isAllRelated) ? globalThis.Boolean(object.isAllRelated) : false,
+      relatedUseres: globalThis.Array.isArray(object?.relatedUseres)
+        ? object.relatedUseres.map((e: any) => User.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: ProjectSchedule): unknown {
+    const obj: any = {};
+    if (message.id !== undefined) {
+      obj.id = Math.round(message.id);
+    }
+    if (message.creator !== undefined) {
+      obj.creator = User.toJSON(message.creator);
+    }
+    if (message.scheduleType !== undefined) {
+      obj.scheduleType = ProjectScheduleType.toJSON(message.scheduleType);
+    }
+    if (message.episode !== undefined) {
+      obj.episode = Episode.toJSON(message.episode);
+    }
+    if (message.projectProcess !== undefined) {
+      obj.projectProcess = ProjectProcess.toJSON(message.projectProcess);
+    }
+    if (message.name !== undefined) {
+      obj.name = message.name;
+    }
+    if (message.description !== undefined) {
+      obj.description = message.description;
+    }
+    if (message.startTime !== undefined) {
+      obj.startTime = message.startTime.toISOString();
+    }
+    if (message.endTime !== undefined) {
+      obj.endTime = message.endTime.toISOString();
+    }
+    if (message.isAllRelated !== undefined) {
+      obj.isAllRelated = message.isAllRelated;
+    }
+    if (message.relatedUseres?.length) {
+      obj.relatedUseres = message.relatedUseres.map((e) => User.toJSON(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ProjectSchedule>, I>>(base?: I): ProjectSchedule {
+    return ProjectSchedule.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ProjectSchedule>, I>>(object: I): ProjectSchedule {
+    const message = createBaseProjectSchedule();
+    message.id = object.id ?? 0;
+    message.creator = (object.creator !== undefined && object.creator !== null)
+      ? User.fromPartial(object.creator)
+      : undefined;
+    message.scheduleType = (object.scheduleType !== undefined && object.scheduleType !== null)
+      ? ProjectScheduleType.fromPartial(object.scheduleType)
+      : undefined;
+    message.episode = (object.episode !== undefined && object.episode !== null)
+      ? Episode.fromPartial(object.episode)
+      : undefined;
+    message.projectProcess = (object.projectProcess !== undefined && object.projectProcess !== null)
+      ? ProjectProcess.fromPartial(object.projectProcess)
+      : undefined;
+    message.name = object.name ?? "";
+    message.description = object.description ?? undefined;
+    message.startTime = object.startTime ?? undefined;
+    message.endTime = object.endTime ?? undefined;
+    message.isAllRelated = object.isAllRelated ?? false;
+    message.relatedUseres = object.relatedUseres?.map((e) => User.fromPartial(e)) || [];
+    return message;
+  },
+};
+
+function createBaseProjectScheduleType(): ProjectScheduleType {
+  return { id: 0, scheduleType: 0, name: "", color: "" };
+}
+
+export const ProjectScheduleType = {
+  encode(message: ProjectScheduleType, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.id !== 0) {
+      writer.uint32(8).int64(message.id);
+    }
+    if (message.scheduleType !== 0) {
+      writer.uint32(16).int32(message.scheduleType);
+    }
+    if (message.name !== "") {
+      writer.uint32(26).string(message.name);
+    }
+    if (message.color !== "") {
+      writer.uint32(34).string(message.color);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): ProjectScheduleType {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseProjectScheduleType();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.id = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.scheduleType = reader.int32() as any;
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.name = reader.string();
+          continue;
+        case 4:
+          if (tag !== 34) {
+            break;
+          }
+
+          message.color = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ProjectScheduleType {
+    return {
+      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
+      scheduleType: isSet(object.scheduleType) ? scheduleTypeFromJSON(object.scheduleType) : 0,
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      color: isSet(object.color) ? globalThis.String(object.color) : "",
+    };
+  },
+
+  toJSON(message: ProjectScheduleType): unknown {
+    const obj: any = {};
+    if (message.id !== undefined) {
+      obj.id = Math.round(message.id);
+    }
+    if (message.scheduleType !== undefined) {
+      obj.scheduleType = scheduleTypeToJSON(message.scheduleType);
+    }
+    if (message.name !== undefined) {
+      obj.name = message.name;
+    }
+    if (message.color !== undefined) {
+      obj.color = message.color;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ProjectScheduleType>, I>>(base?: I): ProjectScheduleType {
+    return ProjectScheduleType.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ProjectScheduleType>, I>>(object: I): ProjectScheduleType {
+    const message = createBaseProjectScheduleType();
+    message.id = object.id ?? 0;
+    message.scheduleType = object.scheduleType ?? 0;
+    message.name = object.name ?? "";
+    message.color = object.color ?? "";
     return message;
   },
 };
