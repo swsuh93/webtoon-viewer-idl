@@ -855,14 +855,14 @@ export interface ProjectSchedule {
   id: number;
   creator: User | undefined;
   scheduleType: ProjectScheduleType | undefined;
-  episode?: Episode | undefined;
+  episode?: EpisodeName | undefined;
   projectProcess?: ProjectProcess | undefined;
   name: string;
   description?: string | undefined;
   startTime: Date | undefined;
   endTime: Date | undefined;
   isAllRelated: boolean;
-  relatedUseres: User[];
+  relatedUsers: User[];
 }
 
 export interface ProjectScheduleType {
@@ -10099,7 +10099,7 @@ function createBaseProjectSchedule(): ProjectSchedule {
     startTime: undefined,
     endTime: undefined,
     isAllRelated: false,
-    relatedUseres: [],
+    relatedUsers: [],
   };
 }
 
@@ -10115,7 +10115,7 @@ export const ProjectSchedule = {
       ProjectScheduleType.encode(message.scheduleType, writer.uint32(26).fork()).ldelim();
     }
     if (message.episode !== undefined) {
-      Episode.encode(message.episode, writer.uint32(34).fork()).ldelim();
+      EpisodeName.encode(message.episode, writer.uint32(34).fork()).ldelim();
     }
     if (message.projectProcess !== undefined) {
       ProjectProcess.encode(message.projectProcess, writer.uint32(42).fork()).ldelim();
@@ -10135,7 +10135,7 @@ export const ProjectSchedule = {
     if (message.isAllRelated !== false) {
       writer.uint32(80).bool(message.isAllRelated);
     }
-    for (const v of message.relatedUseres) {
+    for (const v of message.relatedUsers) {
       User.encode(v!, writer.uint32(170).fork()).ldelim();
     }
     return writer;
@@ -10174,7 +10174,7 @@ export const ProjectSchedule = {
             break;
           }
 
-          message.episode = Episode.decode(reader, reader.uint32());
+          message.episode = EpisodeName.decode(reader, reader.uint32());
           continue;
         case 5:
           if (tag !== 42) {
@@ -10223,7 +10223,7 @@ export const ProjectSchedule = {
             break;
           }
 
-          message.relatedUseres.push(User.decode(reader, reader.uint32()));
+          message.relatedUsers.push(User.decode(reader, reader.uint32()));
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -10239,15 +10239,15 @@ export const ProjectSchedule = {
       id: isSet(object.id) ? globalThis.Number(object.id) : 0,
       creator: isSet(object.creator) ? User.fromJSON(object.creator) : undefined,
       scheduleType: isSet(object.scheduleType) ? ProjectScheduleType.fromJSON(object.scheduleType) : undefined,
-      episode: isSet(object.episode) ? Episode.fromJSON(object.episode) : undefined,
+      episode: isSet(object.episode) ? EpisodeName.fromJSON(object.episode) : undefined,
       projectProcess: isSet(object.projectProcess) ? ProjectProcess.fromJSON(object.projectProcess) : undefined,
       name: isSet(object.name) ? globalThis.String(object.name) : "",
       description: isSet(object.description) ? globalThis.String(object.description) : undefined,
       startTime: isSet(object.startTime) ? fromJsonTimestamp(object.startTime) : undefined,
       endTime: isSet(object.endTime) ? fromJsonTimestamp(object.endTime) : undefined,
       isAllRelated: isSet(object.isAllRelated) ? globalThis.Boolean(object.isAllRelated) : false,
-      relatedUseres: globalThis.Array.isArray(object?.relatedUseres)
-        ? object.relatedUseres.map((e: any) => User.fromJSON(e))
+      relatedUsers: globalThis.Array.isArray(object?.relatedUsers)
+        ? object.relatedUsers.map((e: any) => User.fromJSON(e))
         : [],
     };
   },
@@ -10264,7 +10264,7 @@ export const ProjectSchedule = {
       obj.scheduleType = ProjectScheduleType.toJSON(message.scheduleType);
     }
     if (message.episode !== undefined) {
-      obj.episode = Episode.toJSON(message.episode);
+      obj.episode = EpisodeName.toJSON(message.episode);
     }
     if (message.projectProcess !== undefined) {
       obj.projectProcess = ProjectProcess.toJSON(message.projectProcess);
@@ -10284,8 +10284,8 @@ export const ProjectSchedule = {
     if (message.isAllRelated !== undefined) {
       obj.isAllRelated = message.isAllRelated;
     }
-    if (message.relatedUseres?.length) {
-      obj.relatedUseres = message.relatedUseres.map((e) => User.toJSON(e));
+    if (message.relatedUsers?.length) {
+      obj.relatedUsers = message.relatedUsers.map((e) => User.toJSON(e));
     }
     return obj;
   },
@@ -10303,7 +10303,7 @@ export const ProjectSchedule = {
       ? ProjectScheduleType.fromPartial(object.scheduleType)
       : undefined;
     message.episode = (object.episode !== undefined && object.episode !== null)
-      ? Episode.fromPartial(object.episode)
+      ? EpisodeName.fromPartial(object.episode)
       : undefined;
     message.projectProcess = (object.projectProcess !== undefined && object.projectProcess !== null)
       ? ProjectProcess.fromPartial(object.projectProcess)
@@ -10313,7 +10313,7 @@ export const ProjectSchedule = {
     message.startTime = object.startTime ?? undefined;
     message.endTime = object.endTime ?? undefined;
     message.isAllRelated = object.isAllRelated ?? false;
-    message.relatedUseres = object.relatedUseres?.map((e) => User.fromPartial(e)) || [];
+    message.relatedUsers = object.relatedUsers?.map((e) => User.fromPartial(e)) || [];
     return message;
   },
 };
