@@ -146,7 +146,6 @@ export interface ListUserProjectSchedulesRequest {
   projectScheduleTypeIds: number[];
   projectProcessIds: number[];
   isContainsAllRelatedSchedule: boolean;
-  isVisible: boolean;
   /** 리스트 호출시 시작 인덱스 (파라미터) */
   skip: number;
   /** 한번에 요청하는 최대 개수 (파라미터) */
@@ -1939,7 +1938,6 @@ function createBaseListUserProjectSchedulesRequest(): ListUserProjectSchedulesRe
     projectScheduleTypeIds: [],
     projectProcessIds: [],
     isContainsAllRelatedSchedule: false,
-    isVisible: false,
     skip: 0,
     limit: 0,
   };
@@ -1968,9 +1966,6 @@ export const ListUserProjectSchedulesRequest = {
     writer.ldelim();
     if (message.isContainsAllRelatedSchedule !== false) {
       writer.uint32(48).bool(message.isContainsAllRelatedSchedule);
-    }
-    if (message.isVisible !== false) {
-      writer.uint32(56).bool(message.isVisible);
     }
     if (message.skip !== 0) {
       writer.uint32(88).int32(message.skip);
@@ -2050,13 +2045,6 @@ export const ListUserProjectSchedulesRequest = {
 
           message.isContainsAllRelatedSchedule = reader.bool();
           continue;
-        case 7:
-          if (tag !== 56) {
-            break;
-          }
-
-          message.isVisible = reader.bool();
-          continue;
         case 11:
           if (tag !== 88) {
             break;
@@ -2094,7 +2082,6 @@ export const ListUserProjectSchedulesRequest = {
       isContainsAllRelatedSchedule: isSet(object.isContainsAllRelatedSchedule)
         ? globalThis.Boolean(object.isContainsAllRelatedSchedule)
         : false,
-      isVisible: isSet(object.isVisible) ? globalThis.Boolean(object.isVisible) : false,
       skip: isSet(object.skip) ? globalThis.Number(object.skip) : 0,
       limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
     };
@@ -2120,9 +2107,6 @@ export const ListUserProjectSchedulesRequest = {
     if (message.isContainsAllRelatedSchedule !== undefined) {
       obj.isContainsAllRelatedSchedule = message.isContainsAllRelatedSchedule;
     }
-    if (message.isVisible !== undefined) {
-      obj.isVisible = message.isVisible;
-    }
     if (message.skip !== undefined) {
       obj.skip = Math.round(message.skip);
     }
@@ -2145,7 +2129,6 @@ export const ListUserProjectSchedulesRequest = {
     message.projectScheduleTypeIds = object.projectScheduleTypeIds?.map((e) => e) || [];
     message.projectProcessIds = object.projectProcessIds?.map((e) => e) || [];
     message.isContainsAllRelatedSchedule = object.isContainsAllRelatedSchedule ?? false;
-    message.isVisible = object.isVisible ?? false;
     message.skip = object.skip ?? 0;
     message.limit = object.limit ?? 0;
     return message;

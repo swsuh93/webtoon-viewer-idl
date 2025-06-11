@@ -274,8 +274,6 @@ message ListUserProjectSchedulesRequest {
     
     bool is_contains_all_related_schedule = 6;
     
-    bool is_visible = 7;
-
     // 리스트 호출시 시작 인덱스 (파라미터)
     int32 skip = 11;
     // 한번에 요청하는 최대 개수 (파라미터)
