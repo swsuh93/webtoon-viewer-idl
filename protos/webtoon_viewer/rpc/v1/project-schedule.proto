@@ -73,6 +73,7 @@ message CreateProjectScheduleRequest {
 	google.protobuf.Timestamp start_time = 6;
 	google.protobuf.Timestamp end_time = 7;
 	bool is_all_related = 8;
+    bool is_public = 9;
 }
 
 message GetProjectScheduleRequest {
@@ -89,6 +90,7 @@ message UpdateProjectScheduleRequest {
 	optional google.protobuf.Timestamp start_time = 7;
 	optional google.protobuf.Timestamp end_time = 8;
 	optional bool is_all_related = 9;
+    optional bool is_public = 10;
 }
 
 message DeleteProjectScheduleRequest {

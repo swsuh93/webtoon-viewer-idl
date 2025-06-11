@@ -21,6 +21,7 @@ export interface CreateProjectScheduleRequest {
   startTime: Date | undefined;
   endTime: Date | undefined;
   isAllRelated: boolean;
+  isPublic: boolean;
 }
 
 export interface GetProjectScheduleRequest {
@@ -37,6 +38,7 @@ export interface UpdateProjectScheduleRequest {
   startTime?: Date | undefined;
   endTime?: Date | undefined;
   isAllRelated?: boolean | undefined;
+  isPublic?: boolean | undefined;
 }
 
 export interface DeleteProjectScheduleRequest {
@@ -71,6 +73,7 @@ function createBaseCreateProjectScheduleRequest(): CreateProjectScheduleRequest 
     startTime: undefined,
     endTime: undefined,
     isAllRelated: false,
+    isPublic: false,
   };
 }
 
@@ -99,6 +102,9 @@ export const CreateProjectScheduleRequest = {
     }
     if (message.isAllRelated !== false) {
       writer.uint32(64).bool(message.isAllRelated);
+    }
+    if (message.isPublic !== false) {
+      writer.uint32(72).bool(message.isPublic);
     }
     return writer;
   },
@@ -166,6 +172,13 @@ export const CreateProjectScheduleRequest = {
 
           message.isAllRelated = reader.bool();
           continue;
+        case 9:
+          if (tag !== 72) {
+            break;
+          }
+
+          message.isPublic = reader.bool();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -185,6 +198,7 @@ export const CreateProjectScheduleRequest = {
       startTime: isSet(object.startTime) ? fromJsonTimestamp(object.startTime) : undefined,
       endTime: isSet(object.endTime) ? fromJsonTimestamp(object.endTime) : undefined,
       isAllRelated: isSet(object.isAllRelated) ? globalThis.Boolean(object.isAllRelated) : false,
+      isPublic: isSet(object.isPublic) ? globalThis.Boolean(object.isPublic) : false,
     };
   },
 
@@ -214,6 +228,9 @@ export const CreateProjectScheduleRequest = {
     if (message.isAllRelated !== undefined) {
       obj.isAllRelated = message.isAllRelated;
     }
+    if (message.isPublic !== undefined) {
+      obj.isPublic = message.isPublic;
+    }
     return obj;
   },
 
@@ -230,6 +247,7 @@ export const CreateProjectScheduleRequest = {
     message.startTime = object.startTime ?? undefined;
     message.endTime = object.endTime ?? undefined;
     message.isAllRelated = object.isAllRelated ?? false;
+    message.isPublic = object.isPublic ?? false;
     return message;
   },
 };
@@ -302,6 +320,7 @@ function createBaseUpdateProjectScheduleRequest(): UpdateProjectScheduleRequest 
     startTime: undefined,
     endTime: undefined,
     isAllRelated: undefined,
+    isPublic: undefined,
   };
 }
 
@@ -333,6 +352,9 @@ export const UpdateProjectScheduleRequest = {
     }
     if (message.isAllRelated !== undefined) {
       writer.uint32(72).bool(message.isAllRelated);
+    }
+    if (message.isPublic !== undefined) {
+      writer.uint32(80).bool(message.isPublic);
     }
     return writer;
   },
@@ -407,6 +429,13 @@ export const UpdateProjectScheduleRequest = {
 
           message.isAllRelated = reader.bool();
           continue;
+        case 10:
+          if (tag !== 80) {
+            break;
+          }
+
+          message.isPublic = reader.bool();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -427,6 +456,7 @@ export const UpdateProjectScheduleRequest = {
       startTime: isSet(object.startTime) ? fromJsonTimestamp(object.startTime) : undefined,
       endTime: isSet(object.endTime) ? fromJsonTimestamp(object.endTime) : undefined,
       isAllRelated: isSet(object.isAllRelated) ? globalThis.Boolean(object.isAllRelated) : undefined,
+      isPublic: isSet(object.isPublic) ? globalThis.Boolean(object.isPublic) : undefined,
     };
   },
 
@@ -459,6 +489,9 @@ export const UpdateProjectScheduleRequest = {
     if (message.isAllRelated !== undefined) {
       obj.isAllRelated = message.isAllRelated;
     }
+    if (message.isPublic !== undefined) {
+      obj.isPublic = message.isPublic;
+    }
     return obj;
   },
 
@@ -476,6 +509,7 @@ export const UpdateProjectScheduleRequest = {
     message.startTime = object.startTime ?? undefined;
     message.endTime = object.endTime ?? undefined;
     message.isAllRelated = object.isAllRelated ?? undefined;
+    message.isPublic = object.isPublic ?? undefined;
     return message;
   },
 };
