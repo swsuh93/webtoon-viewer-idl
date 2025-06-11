@@ -87,8 +87,8 @@ export interface CreateProjectRequest {
   applyStudioDefaultRole: boolean;
   projectPlatforms: CreateUpdateProjectPlatform[];
   tags: CreateUpdateProjectTag[];
-  projectScheduleEditRoleId?: number | undefined;
-  projectScheduleViewRoleId?: number | undefined;
+  projectScheduleEditRoleId: number;
+  projectScheduleViewRoleId: number;
   studioId?: number | undefined;
 }
 
@@ -744,8 +744,8 @@ function createBaseCreateProjectRequest(): CreateProjectRequest {
     applyStudioDefaultRole: false,
     projectPlatforms: [],
     tags: [],
-    projectScheduleEditRoleId: undefined,
-    projectScheduleViewRoleId: undefined,
+    projectScheduleEditRoleId: 0,
+    projectScheduleViewRoleId: 0,
     studioId: undefined,
   };
 }
@@ -776,10 +776,10 @@ export const CreateProjectRequest = {
     for (const v of message.tags) {
       CreateUpdateProjectTag.encode(v!, writer.uint32(66).fork()).ldelim();
     }
-    if (message.projectScheduleEditRoleId !== undefined) {
+    if (message.projectScheduleEditRoleId !== 0) {
       writer.uint32(72).int64(message.projectScheduleEditRoleId);
     }
-    if (message.projectScheduleViewRoleId !== undefined) {
+    if (message.projectScheduleViewRoleId !== 0) {
       writer.uint32(80).int64(message.projectScheduleViewRoleId);
     }
     if (message.studioId !== undefined) {
@@ -901,10 +901,10 @@ export const CreateProjectRequest = {
         : [],
       projectScheduleEditRoleId: isSet(object.projectScheduleEditRoleId)
         ? globalThis.Number(object.projectScheduleEditRoleId)
-        : undefined,
+        : 0,
       projectScheduleViewRoleId: isSet(object.projectScheduleViewRoleId)
         ? globalThis.Number(object.projectScheduleViewRoleId)
-        : undefined,
+        : 0,
       studioId: isSet(object.studioId) ? globalThis.Number(object.studioId) : undefined,
     };
   },
@@ -960,8 +960,8 @@ export const CreateProjectRequest = {
     message.applyStudioDefaultRole = object.applyStudioDefaultRole ?? false;
     message.projectPlatforms = object.projectPlatforms?.map((e) => CreateUpdateProjectPlatform.fromPartial(e)) || [];
     message.tags = object.tags?.map((e) => CreateUpdateProjectTag.fromPartial(e)) || [];
-    message.projectScheduleEditRoleId = object.projectScheduleEditRoleId ?? undefined;
-    message.projectScheduleViewRoleId = object.projectScheduleViewRoleId ?? undefined;
+    message.projectScheduleEditRoleId = object.projectScheduleEditRoleId ?? 0;
+    message.projectScheduleViewRoleId = object.projectScheduleViewRoleId ?? 0;
     message.studioId = object.studioId ?? undefined;
     return message;
   },
