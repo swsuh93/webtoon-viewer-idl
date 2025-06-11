@@ -13,6 +13,7 @@ import { ScheduleType, scheduleTypeFromJSON, scheduleTypeToJSON } from "./enum";
 import { ProjectSchedule, ProjectScheduleType } from "./types";
 
 export interface CreateProjectScheduleRequest {
+  projectId: number;
   scheduleTypeId: number;
   episodeId?: number | undefined;
   projectProcessId?: number | undefined;
@@ -21,7 +22,6 @@ export interface CreateProjectScheduleRequest {
   startTime: Date | undefined;
   endTime: Date | undefined;
   isAllRelated: boolean;
-  isPublic: boolean;
 }
 
 export interface GetProjectScheduleRequest {
@@ -38,7 +38,6 @@ export interface UpdateProjectScheduleRequest {
   startTime?: Date | undefined;
   endTime?: Date | undefined;
   isAllRelated?: boolean | undefined;
-  isPublic?: boolean | undefined;
 }
 
 export interface DeleteProjectScheduleRequest {
@@ -65,6 +64,7 @@ export interface DeleteProjectScheduleTypeRequest {
 
 function createBaseCreateProjectScheduleRequest(): CreateProjectScheduleRequest {
   return {
+    projectId: 0,
     scheduleTypeId: 0,
     episodeId: undefined,
     projectProcessId: undefined,
@@ -73,38 +73,37 @@ function createBaseCreateProjectScheduleRequest(): CreateProjectScheduleRequest 
     startTime: undefined,
     endTime: undefined,
     isAllRelated: false,
-    isPublic: false,
   };
 }
 
 export const CreateProjectScheduleRequest = {
   encode(message: CreateProjectScheduleRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.projectId !== 0) {
+      writer.uint32(8).int64(message.projectId);
+    }
     if (message.scheduleTypeId !== 0) {
-      writer.uint32(8).int64(message.scheduleTypeId);
+      writer.uint32(16).int64(message.scheduleTypeId);
     }
     if (message.episodeId !== undefined) {
-      writer.uint32(16).int64(message.episodeId);
+      writer.uint32(24).int64(message.episodeId);
     }
     if (message.projectProcessId !== undefined) {
-      writer.uint32(24).int64(message.projectProcessId);
+      writer.uint32(32).int64(message.projectProcessId);
     }
     if (message.name !== "") {
-      writer.uint32(34).string(message.name);
+      writer.uint32(42).string(message.name);
     }
     if (message.description !== undefined) {
-      writer.uint32(42).string(message.description);
+      writer.uint32(50).string(message.description);
     }
     if (message.startTime !== undefined) {
-      Timestamp.encode(toTimestamp(message.startTime), writer.uint32(50).fork()).ldelim();
+      Timestamp.encode(toTimestamp(message.startTime), writer.uint32(58).fork()).ldelim();
     }
     if (message.endTime !== undefined) {
-      Timestamp.encode(toTimestamp(message.endTime), writer.uint32(58).fork()).ldelim();
+      Timestamp.encode(toTimestamp(message.endTime), writer.uint32(66).fork()).ldelim();
     }
     if (message.isAllRelated !== false) {
-      writer.uint32(64).bool(message.isAllRelated);
-    }
-    if (message.isPublic !== false) {
-      writer.uint32(72).bool(message.isPublic);
+      writer.uint32(72).bool(message.isAllRelated);
     }
     return writer;
   },
@@ -121,63 +120,63 @@ export const CreateProjectScheduleRequest = {
             break;
           }
 
-          message.scheduleTypeId = longToNumber(reader.int64() as Long);
+          message.projectId = longToNumber(reader.int64() as Long);
           continue;
         case 2:
           if (tag !== 16) {
             break;
           }
 
-          message.episodeId = longToNumber(reader.int64() as Long);
+          message.scheduleTypeId = longToNumber(reader.int64() as Long);
           continue;
         case 3:
           if (tag !== 24) {
             break;
           }
 
-          message.projectProcessId = longToNumber(reader.int64() as Long);
+          message.episodeId = longToNumber(reader.int64() as Long);
           continue;
         case 4:
-          if (tag !== 34) {
+          if (tag !== 32) {
             break;
           }
 
-          message.name = reader.string();
+          message.projectProcessId = longToNumber(reader.int64() as Long);
           continue;
         case 5:
           if (tag !== 42) {
             break;
           }
 
-          message.description = reader.string();
+          message.name = reader.string();
           continue;
         case 6:
           if (tag !== 50) {
             break;
           }
 
-          message.startTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+          message.description = reader.string();
           continue;
         case 7:
           if (tag !== 58) {
             break;
           }
 
-          message.endTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+          message.startTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
           continue;
         case 8:
-          if (tag !== 64) {
+          if (tag !== 66) {
             break;
           }
 
-          message.isAllRelated = reader.bool();
+          message.endTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
           continue;
         case 9:
           if (tag !== 72) {
             break;
           }
 
-          message.isPublic = reader.bool();
+          message.isAllRelated = reader.bool();
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -190,6 +189,7 @@ export const CreateProjectScheduleRequest = {
 
   fromJSON(object: any): CreateProjectScheduleRequest {
     return {
+      projectId: isSet(object.projectId) ? globalThis.Number(object.projectId) : 0,
       scheduleTypeId: isSet(object.scheduleTypeId) ? globalThis.Number(object.scheduleTypeId) : 0,
       episodeId: isSet(object.episodeId) ? globalThis.Number(object.episodeId) : undefined,
       projectProcessId: isSet(object.projectProcessId) ? globalThis.Number(object.projectProcessId) : undefined,
@@ -198,12 +198,14 @@ export const CreateProjectScheduleRequest = {
       startTime: isSet(object.startTime) ? fromJsonTimestamp(object.startTime) : undefined,
       endTime: isSet(object.endTime) ? fromJsonTimestamp(object.endTime) : undefined,
       isAllRelated: isSet(object.isAllRelated) ? globalThis.Boolean(object.isAllRelated) : false,
-      isPublic: isSet(object.isPublic) ? globalThis.Boolean(object.isPublic) : false,
     };
   },
 
   toJSON(message: CreateProjectScheduleRequest): unknown {
     const obj: any = {};
+    if (message.projectId !== undefined) {
+      obj.projectId = Math.round(message.projectId);
+    }
     if (message.scheduleTypeId !== undefined) {
       obj.scheduleTypeId = Math.round(message.scheduleTypeId);
     }
@@ -228,9 +230,6 @@ export const CreateProjectScheduleRequest = {
     if (message.isAllRelated !== undefined) {
       obj.isAllRelated = message.isAllRelated;
     }
-    if (message.isPublic !== undefined) {
-      obj.isPublic = message.isPublic;
-    }
     return obj;
   },
 
@@ -239,6 +238,7 @@ export const CreateProjectScheduleRequest = {
   },
   fromPartial<I extends Exact<DeepPartial<CreateProjectScheduleRequest>, I>>(object: I): CreateProjectScheduleRequest {
     const message = createBaseCreateProjectScheduleRequest();
+    message.projectId = object.projectId ?? 0;
     message.scheduleTypeId = object.scheduleTypeId ?? 0;
     message.episodeId = object.episodeId ?? undefined;
     message.projectProcessId = object.projectProcessId ?? undefined;
@@ -247,7 +247,6 @@ export const CreateProjectScheduleRequest = {
     message.startTime = object.startTime ?? undefined;
     message.endTime = object.endTime ?? undefined;
     message.isAllRelated = object.isAllRelated ?? false;
-    message.isPublic = object.isPublic ?? false;
     return message;
   },
 };
@@ -320,7 +319,6 @@ function createBaseUpdateProjectScheduleRequest(): UpdateProjectScheduleRequest 
     startTime: undefined,
     endTime: undefined,
     isAllRelated: undefined,
-    isPublic: undefined,
   };
 }
 
@@ -352,9 +350,6 @@ export const UpdateProjectScheduleRequest = {
     }
     if (message.isAllRelated !== undefined) {
       writer.uint32(72).bool(message.isAllRelated);
-    }
-    if (message.isPublic !== undefined) {
-      writer.uint32(80).bool(message.isPublic);
     }
     return writer;
   },
@@ -429,13 +424,6 @@ export const UpdateProjectScheduleRequest = {
 
           message.isAllRelated = reader.bool();
           continue;
-        case 10:
-          if (tag !== 80) {
-            break;
-          }
-
-          message.isPublic = reader.bool();
-          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -456,7 +444,6 @@ export const UpdateProjectScheduleRequest = {
       startTime: isSet(object.startTime) ? fromJsonTimestamp(object.startTime) : undefined,
       endTime: isSet(object.endTime) ? fromJsonTimestamp(object.endTime) : undefined,
       isAllRelated: isSet(object.isAllRelated) ? globalThis.Boolean(object.isAllRelated) : undefined,
-      isPublic: isSet(object.isPublic) ? globalThis.Boolean(object.isPublic) : undefined,
     };
   },
 
@@ -489,9 +476,6 @@ export const UpdateProjectScheduleRequest = {
     if (message.isAllRelated !== undefined) {
       obj.isAllRelated = message.isAllRelated;
     }
-    if (message.isPublic !== undefined) {
-      obj.isPublic = message.isPublic;
-    }
     return obj;
   },
 
@@ -509,7 +493,6 @@ export const UpdateProjectScheduleRequest = {
     message.startTime = object.startTime ?? undefined;
     message.endTime = object.endTime ?? undefined;
     message.isAllRelated = object.isAllRelated ?? undefined;
-    message.isPublic = object.isPublic ?? undefined;
     return message;
   },
 };

@@ -789,7 +789,6 @@ message ProjectSchedule {
 	google.protobuf.Timestamp start_time = 8;
 	google.protobuf.Timestamp end_time = 9;
 	bool is_all_related = 10;
-    bool is_public = 11;
 	
 	repeated User related_useres = 21;
 }

@@ -854,7 +854,6 @@ export interface ProjectSchedule {
   startTime: Date | undefined;
   endTime: Date | undefined;
   isAllRelated: boolean;
-  isPublic: boolean;
   relatedUseres: User[];
 }
 
@@ -10050,7 +10049,6 @@ function createBaseProjectSchedule(): ProjectSchedule {
     startTime: undefined,
     endTime: undefined,
     isAllRelated: false,
-    isPublic: false,
     relatedUseres: [],
   };
 }
@@ -10086,9 +10084,6 @@ export const ProjectSchedule = {
     }
     if (message.isAllRelated !== false) {
       writer.uint32(80).bool(message.isAllRelated);
-    }
-    if (message.isPublic !== false) {
-      writer.uint32(88).bool(message.isPublic);
     }
     for (const v of message.relatedUseres) {
       User.encode(v!, writer.uint32(170).fork()).ldelim();
@@ -10173,13 +10168,6 @@ export const ProjectSchedule = {
 
           message.isAllRelated = reader.bool();
           continue;
-        case 11:
-          if (tag !== 88) {
-            break;
-          }
-
-          message.isPublic = reader.bool();
-          continue;
         case 21:
           if (tag !== 170) {
             break;
@@ -10208,7 +10196,6 @@ export const ProjectSchedule = {
       startTime: isSet(object.startTime) ? fromJsonTimestamp(object.startTime) : undefined,
       endTime: isSet(object.endTime) ? fromJsonTimestamp(object.endTime) : undefined,
       isAllRelated: isSet(object.isAllRelated) ? globalThis.Boolean(object.isAllRelated) : false,
-      isPublic: isSet(object.isPublic) ? globalThis.Boolean(object.isPublic) : false,
       relatedUseres: globalThis.Array.isArray(object?.relatedUseres)
         ? object.relatedUseres.map((e: any) => User.fromJSON(e))
         : [],
@@ -10247,9 +10234,6 @@ export const ProjectSchedule = {
     if (message.isAllRelated !== undefined) {
       obj.isAllRelated = message.isAllRelated;
     }
-    if (message.isPublic !== undefined) {
-      obj.isPublic = message.isPublic;
-    }
     if (message.relatedUseres?.length) {
       obj.relatedUseres = message.relatedUseres.map((e) => User.toJSON(e));
     }
@@ -10279,7 +10263,6 @@ export const ProjectSchedule = {
     message.startTime = object.startTime ?? undefined;
     message.endTime = object.endTime ?? undefined;
     message.isAllRelated = object.isAllRelated ?? false;
-    message.isPublic = object.isPublic ?? false;
     message.relatedUseres = object.relatedUseres?.map((e) => User.fromPartial(e)) || [];
     return message;
   },
