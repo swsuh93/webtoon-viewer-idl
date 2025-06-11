@@ -74,6 +74,7 @@ message CreateProjectScheduleRequest {
 	google.protobuf.Timestamp start_time = 7;
 	google.protobuf.Timestamp end_time = 8;
 	bool is_all_related = 9;
+    repeated int64 related_user_ids = 10;
 }
 
 message GetProjectScheduleRequest {
@@ -90,6 +91,7 @@ message UpdateProjectScheduleRequest {
 	optional google.protobuf.Timestamp start_time = 7;
 	optional google.protobuf.Timestamp end_time = 8;
 	optional bool is_all_related = 9;
+    repeated int64 related_user_ids = 10;
 }
 
 message DeleteProjectScheduleRequest {

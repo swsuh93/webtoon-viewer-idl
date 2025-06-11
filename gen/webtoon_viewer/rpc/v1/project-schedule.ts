@@ -22,6 +22,7 @@ export interface CreateProjectScheduleRequest {
   startTime: Date | undefined;
   endTime: Date | undefined;
   isAllRelated: boolean;
+  relatedUserIds: number[];
 }
 
 export interface GetProjectScheduleRequest {
@@ -38,6 +39,7 @@ export interface UpdateProjectScheduleRequest {
   startTime?: Date | undefined;
   endTime?: Date | undefined;
   isAllRelated?: boolean | undefined;
+  relatedUserIds: number[];
 }
 
 export interface DeleteProjectScheduleRequest {
@@ -73,6 +75,7 @@ function createBaseCreateProjectScheduleRequest(): CreateProjectScheduleRequest 
     startTime: undefined,
     endTime: undefined,
     isAllRelated: false,
+    relatedUserIds: [],
   };
 }
 
@@ -105,6 +108,11 @@ export const CreateProjectScheduleRequest = {
     if (message.isAllRelated !== false) {
       writer.uint32(72).bool(message.isAllRelated);
     }
+    writer.uint32(82).fork();
+    for (const v of message.relatedUserIds) {
+      writer.int64(v);
+    }
+    writer.ldelim();
     return writer;
   },
 
@@ -178,6 +186,23 @@ export const CreateProjectScheduleRequest = {
 
           message.isAllRelated = reader.bool();
           continue;
+        case 10:
+          if (tag === 80) {
+            message.relatedUserIds.push(longToNumber(reader.int64() as Long));
+
+            continue;
+          }
+
+          if (tag === 82) {
+            const end2 = reader.uint32() + reader.pos;
+            while (reader.pos < end2) {
+              message.relatedUserIds.push(longToNumber(reader.int64() as Long));
+            }
+
+            continue;
+          }
+
+          break;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -198,6 +223,9 @@ export const CreateProjectScheduleRequest = {
       startTime: isSet(object.startTime) ? fromJsonTimestamp(object.startTime) : undefined,
       endTime: isSet(object.endTime) ? fromJsonTimestamp(object.endTime) : undefined,
       isAllRelated: isSet(object.isAllRelated) ? globalThis.Boolean(object.isAllRelated) : false,
+      relatedUserIds: globalThis.Array.isArray(object?.relatedUserIds)
+        ? object.relatedUserIds.map((e: any) => globalThis.Number(e))
+        : [],
     };
   },
 
@@ -230,6 +258,9 @@ export const CreateProjectScheduleRequest = {
     if (message.isAllRelated !== undefined) {
       obj.isAllRelated = message.isAllRelated;
     }
+    if (message.relatedUserIds?.length) {
+      obj.relatedUserIds = message.relatedUserIds.map((e) => Math.round(e));
+    }
     return obj;
   },
 
@@ -247,6 +278,7 @@ export const CreateProjectScheduleRequest = {
     message.startTime = object.startTime ?? undefined;
     message.endTime = object.endTime ?? undefined;
     message.isAllRelated = object.isAllRelated ?? false;
+    message.relatedUserIds = object.relatedUserIds?.map((e) => e) || [];
     return message;
   },
 };
@@ -319,6 +351,7 @@ function createBaseUpdateProjectScheduleRequest(): UpdateProjectScheduleRequest 
     startTime: undefined,
     endTime: undefined,
     isAllRelated: undefined,
+    relatedUserIds: [],
   };
 }
 
@@ -351,6 +384,11 @@ export const UpdateProjectScheduleRequest = {
     if (message.isAllRelated !== undefined) {
       writer.uint32(72).bool(message.isAllRelated);
     }
+    writer.uint32(82).fork();
+    for (const v of message.relatedUserIds) {
+      writer.int64(v);
+    }
+    writer.ldelim();
     return writer;
   },
 
@@ -424,6 +462,23 @@ export const UpdateProjectScheduleRequest = {
 
           message.isAllRelated = reader.bool();
           continue;
+        case 10:
+          if (tag === 80) {
+            message.relatedUserIds.push(longToNumber(reader.int64() as Long));
+
+            continue;
+          }
+
+          if (tag === 82) {
+            const end2 = reader.uint32() + reader.pos;
+            while (reader.pos < end2) {
+              message.relatedUserIds.push(longToNumber(reader.int64() as Long));
+            }
+
+            continue;
+          }
+
+          break;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -444,6 +499,9 @@ export const UpdateProjectScheduleRequest = {
       startTime: isSet(object.startTime) ? fromJsonTimestamp(object.startTime) : undefined,
       endTime: isSet(object.endTime) ? fromJsonTimestamp(object.endTime) : undefined,
       isAllRelated: isSet(object.isAllRelated) ? globalThis.Boolean(object.isAllRelated) : undefined,
+      relatedUserIds: globalThis.Array.isArray(object?.relatedUserIds)
+        ? object.relatedUserIds.map((e: any) => globalThis.Number(e))
+        : [],
     };
   },
 
@@ -476,6 +534,9 @@ export const UpdateProjectScheduleRequest = {
     if (message.isAllRelated !== undefined) {
       obj.isAllRelated = message.isAllRelated;
     }
+    if (message.relatedUserIds?.length) {
+      obj.relatedUserIds = message.relatedUserIds.map((e) => Math.round(e));
+    }
     return obj;
   },
 
@@ -493,6 +554,7 @@ export const UpdateProjectScheduleRequest = {
     message.startTime = object.startTime ?? undefined;
     message.endTime = object.endTime ?? undefined;
     message.isAllRelated = object.isAllRelated ?? undefined;
+    message.relatedUserIds = object.relatedUserIds?.map((e) => e) || [];
     return message;
   },
 };
