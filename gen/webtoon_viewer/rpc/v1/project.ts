@@ -87,6 +87,8 @@ export interface CreateProjectRequest {
   applyStudioDefaultRole: boolean;
   projectPlatforms: CreateUpdateProjectPlatform[];
   tags: CreateUpdateProjectTag[];
+  projectScheduleEditRoleId?: number | undefined;
+  projectScheduleViewRoleId?: number | undefined;
   studioId?: number | undefined;
 }
 
@@ -127,6 +129,8 @@ export interface UpdateProjectRequest {
   applyStudioDefaultRole?: boolean | undefined;
   projectPlatforms: CreateUpdateProjectPlatform[];
   tags: CreateUpdateProjectTag[];
+  projectScheduleEditRoleId?: number | undefined;
+  projectScheduleViewRoleId?: number | undefined;
 }
 
 export interface DeleteProjectRequest {
@@ -740,6 +744,8 @@ function createBaseCreateProjectRequest(): CreateProjectRequest {
     applyStudioDefaultRole: false,
     projectPlatforms: [],
     tags: [],
+    projectScheduleEditRoleId: undefined,
+    projectScheduleViewRoleId: undefined,
     studioId: undefined,
   };
 }
@@ -769,6 +775,12 @@ export const CreateProjectRequest = {
     }
     for (const v of message.tags) {
       CreateUpdateProjectTag.encode(v!, writer.uint32(66).fork()).ldelim();
+    }
+    if (message.projectScheduleEditRoleId !== undefined) {
+      writer.uint32(72).int64(message.projectScheduleEditRoleId);
+    }
+    if (message.projectScheduleViewRoleId !== undefined) {
+      writer.uint32(80).int64(message.projectScheduleViewRoleId);
     }
     if (message.studioId !== undefined) {
       writer.uint32(88).int64(message.studioId);
@@ -839,6 +851,20 @@ export const CreateProjectRequest = {
 
           message.tags.push(CreateUpdateProjectTag.decode(reader, reader.uint32()));
           continue;
+        case 9:
+          if (tag !== 72) {
+            break;
+          }
+
+          message.projectScheduleEditRoleId = longToNumber(reader.int64() as Long);
+          continue;
+        case 10:
+          if (tag !== 80) {
+            break;
+          }
+
+          message.projectScheduleViewRoleId = longToNumber(reader.int64() as Long);
+          continue;
         case 11:
           if (tag !== 88) {
             break;
@@ -873,6 +899,12 @@ export const CreateProjectRequest = {
       tags: globalThis.Array.isArray(object?.tags)
         ? object.tags.map((e: any) => CreateUpdateProjectTag.fromJSON(e))
         : [],
+      projectScheduleEditRoleId: isSet(object.projectScheduleEditRoleId)
+        ? globalThis.Number(object.projectScheduleEditRoleId)
+        : undefined,
+      projectScheduleViewRoleId: isSet(object.projectScheduleViewRoleId)
+        ? globalThis.Number(object.projectScheduleViewRoleId)
+        : undefined,
       studioId: isSet(object.studioId) ? globalThis.Number(object.studioId) : undefined,
     };
   },
@@ -903,6 +935,12 @@ export const CreateProjectRequest = {
     if (message.tags?.length) {
       obj.tags = message.tags.map((e) => CreateUpdateProjectTag.toJSON(e));
     }
+    if (message.projectScheduleEditRoleId !== undefined) {
+      obj.projectScheduleEditRoleId = Math.round(message.projectScheduleEditRoleId);
+    }
+    if (message.projectScheduleViewRoleId !== undefined) {
+      obj.projectScheduleViewRoleId = Math.round(message.projectScheduleViewRoleId);
+    }
     if (message.studioId !== undefined) {
       obj.studioId = Math.round(message.studioId);
     }
@@ -922,6 +960,8 @@ export const CreateProjectRequest = {
     message.applyStudioDefaultRole = object.applyStudioDefaultRole ?? false;
     message.projectPlatforms = object.projectPlatforms?.map((e) => CreateUpdateProjectPlatform.fromPartial(e)) || [];
     message.tags = object.tags?.map((e) => CreateUpdateProjectTag.fromPartial(e)) || [];
+    message.projectScheduleEditRoleId = object.projectScheduleEditRoleId ?? undefined;
+    message.projectScheduleViewRoleId = object.projectScheduleViewRoleId ?? undefined;
     message.studioId = object.studioId ?? undefined;
     return message;
   },
@@ -1231,6 +1271,8 @@ function createBaseUpdateProjectRequest(): UpdateProjectRequest {
     applyStudioDefaultRole: undefined,
     projectPlatforms: [],
     tags: [],
+    projectScheduleEditRoleId: undefined,
+    projectScheduleViewRoleId: undefined,
   };
 }
 
@@ -1262,6 +1304,12 @@ export const UpdateProjectRequest = {
     }
     for (const v of message.tags) {
       CreateUpdateProjectTag.encode(v!, writer.uint32(74).fork()).ldelim();
+    }
+    if (message.projectScheduleEditRoleId !== undefined) {
+      writer.uint32(80).int64(message.projectScheduleEditRoleId);
+    }
+    if (message.projectScheduleViewRoleId !== undefined) {
+      writer.uint32(88).int64(message.projectScheduleViewRoleId);
     }
     return writer;
   },
@@ -1336,6 +1384,20 @@ export const UpdateProjectRequest = {
 
           message.tags.push(CreateUpdateProjectTag.decode(reader, reader.uint32()));
           continue;
+        case 10:
+          if (tag !== 80) {
+            break;
+          }
+
+          message.projectScheduleEditRoleId = longToNumber(reader.int64() as Long);
+          continue;
+        case 11:
+          if (tag !== 88) {
+            break;
+          }
+
+          message.projectScheduleViewRoleId = longToNumber(reader.int64() as Long);
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -1362,6 +1424,12 @@ export const UpdateProjectRequest = {
       tags: globalThis.Array.isArray(object?.tags)
         ? object.tags.map((e: any) => CreateUpdateProjectTag.fromJSON(e))
         : [],
+      projectScheduleEditRoleId: isSet(object.projectScheduleEditRoleId)
+        ? globalThis.Number(object.projectScheduleEditRoleId)
+        : undefined,
+      projectScheduleViewRoleId: isSet(object.projectScheduleViewRoleId)
+        ? globalThis.Number(object.projectScheduleViewRoleId)
+        : undefined,
     };
   },
 
@@ -1394,6 +1462,12 @@ export const UpdateProjectRequest = {
     if (message.tags?.length) {
       obj.tags = message.tags.map((e) => CreateUpdateProjectTag.toJSON(e));
     }
+    if (message.projectScheduleEditRoleId !== undefined) {
+      obj.projectScheduleEditRoleId = Math.round(message.projectScheduleEditRoleId);
+    }
+    if (message.projectScheduleViewRoleId !== undefined) {
+      obj.projectScheduleViewRoleId = Math.round(message.projectScheduleViewRoleId);
+    }
     return obj;
   },
 
@@ -1411,6 +1485,8 @@ export const UpdateProjectRequest = {
     message.applyStudioDefaultRole = object.applyStudioDefaultRole ?? undefined;
     message.projectPlatforms = object.projectPlatforms?.map((e) => CreateUpdateProjectPlatform.fromPartial(e)) || [];
     message.tags = object.tags?.map((e) => CreateUpdateProjectTag.fromPartial(e)) || [];
+    message.projectScheduleEditRoleId = object.projectScheduleEditRoleId ?? undefined;
+    message.projectScheduleViewRoleId = object.projectScheduleViewRoleId ?? undefined;
     return message;
   },
 };

@@ -37,6 +37,7 @@ export interface GetProjectUiStatusResponse {
   createUpdateEpisode: UiStatus;
   deleteEpisode: UiStatus;
   readProjectInfo: UiStatus;
+  editProjectSchedule: UiStatus;
 }
 
 export interface GetEpisodeUiStatusRequest {
@@ -319,6 +320,7 @@ function createBaseGetProjectUiStatusResponse(): GetProjectUiStatusResponse {
     createUpdateEpisode: 0,
     deleteEpisode: 0,
     readProjectInfo: 0,
+    editProjectSchedule: 0,
   };
 }
 
@@ -350,6 +352,9 @@ export const GetProjectUiStatusResponse = {
     }
     if (message.readProjectInfo !== 0) {
       writer.uint32(72).int32(message.readProjectInfo);
+    }
+    if (message.editProjectSchedule !== 0) {
+      writer.uint32(80).int32(message.editProjectSchedule);
     }
     return writer;
   },
@@ -424,6 +429,13 @@ export const GetProjectUiStatusResponse = {
 
           message.readProjectInfo = reader.int32() as any;
           continue;
+        case 10:
+          if (tag !== 80) {
+            break;
+          }
+
+          message.editProjectSchedule = reader.int32() as any;
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -446,6 +458,7 @@ export const GetProjectUiStatusResponse = {
       createUpdateEpisode: isSet(object.createUpdateEpisode) ? uiStatusFromJSON(object.createUpdateEpisode) : 0,
       deleteEpisode: isSet(object.deleteEpisode) ? uiStatusFromJSON(object.deleteEpisode) : 0,
       readProjectInfo: isSet(object.readProjectInfo) ? uiStatusFromJSON(object.readProjectInfo) : 0,
+      editProjectSchedule: isSet(object.editProjectSchedule) ? uiStatusFromJSON(object.editProjectSchedule) : 0,
     };
   },
 
@@ -478,6 +491,9 @@ export const GetProjectUiStatusResponse = {
     if (message.readProjectInfo !== undefined) {
       obj.readProjectInfo = uiStatusToJSON(message.readProjectInfo);
     }
+    if (message.editProjectSchedule !== undefined) {
+      obj.editProjectSchedule = uiStatusToJSON(message.editProjectSchedule);
+    }
     return obj;
   },
 
@@ -495,6 +511,7 @@ export const GetProjectUiStatusResponse = {
     message.createUpdateEpisode = object.createUpdateEpisode ?? 0;
     message.deleteEpisode = object.deleteEpisode ?? 0;
     message.readProjectInfo = object.readProjectInfo ?? 0;
+    message.editProjectSchedule = object.editProjectSchedule ?? 0;
     return message;
   },
 };

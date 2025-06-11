@@ -123,6 +123,11 @@ message Project {
         int32 output_count = 13;
         // 구성원 수 
         int32 member_count = 14;
+
+        // 프로젝트 캘린더 편집 권한
+        Role project_schedule_edit_role = 15;
+        // 프로젝트 캘린더 보기 권한
+        Role project_schedule_view_role = 16;
         
         // me 
         optional ProjectUser.Me me = 20;

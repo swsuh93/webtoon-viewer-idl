@@ -175,6 +175,14 @@ export interface ProjectDetail {
   outputCount: number;
   /** 구성원 수 */
   memberCount: number;
+  /** 프로젝트 캘린더 편집 권한 */
+  projectScheduleEditRole:
+    | Role
+    | undefined;
+  /** 프로젝트 캘린더 보기 권한 */
+  projectScheduleViewRole:
+    | Role
+    | undefined;
   /** me */
   me?:
     | ProjectUserMe
@@ -1750,6 +1758,8 @@ function createBaseProjectDetail(): ProjectDetail {
     publishPlatforms: [],
     outputCount: 0,
     memberCount: 0,
+    projectScheduleEditRole: undefined,
+    projectScheduleViewRole: undefined,
     me: undefined,
     studio: undefined,
   };
@@ -1795,6 +1805,12 @@ export const ProjectDetail = {
     }
     if (message.memberCount !== 0) {
       writer.uint32(112).int32(message.memberCount);
+    }
+    if (message.projectScheduleEditRole !== undefined) {
+      Role.encode(message.projectScheduleEditRole, writer.uint32(122).fork()).ldelim();
+    }
+    if (message.projectScheduleViewRole !== undefined) {
+      Role.encode(message.projectScheduleViewRole, writer.uint32(130).fork()).ldelim();
     }
     if (message.me !== undefined) {
       ProjectUserMe.encode(message.me, writer.uint32(162).fork()).ldelim();
@@ -1903,6 +1919,20 @@ export const ProjectDetail = {
 
           message.memberCount = reader.int32();
           continue;
+        case 15:
+          if (tag !== 122) {
+            break;
+          }
+
+          message.projectScheduleEditRole = Role.decode(reader, reader.uint32());
+          continue;
+        case 16:
+          if (tag !== 130) {
+            break;
+          }
+
+          message.projectScheduleViewRole = Role.decode(reader, reader.uint32());
+          continue;
         case 20:
           if (tag !== 162) {
             break;
@@ -1949,6 +1979,12 @@ export const ProjectDetail = {
         : [],
       outputCount: isSet(object.outputCount) ? globalThis.Number(object.outputCount) : 0,
       memberCount: isSet(object.memberCount) ? globalThis.Number(object.memberCount) : 0,
+      projectScheduleEditRole: isSet(object.projectScheduleEditRole)
+        ? Role.fromJSON(object.projectScheduleEditRole)
+        : undefined,
+      projectScheduleViewRole: isSet(object.projectScheduleViewRole)
+        ? Role.fromJSON(object.projectScheduleViewRole)
+        : undefined,
       me: isSet(object.me) ? ProjectUserMe.fromJSON(object.me) : undefined,
       studio: isSet(object.studio) ? StudioSimple.fromJSON(object.studio) : undefined,
     };
@@ -1995,6 +2031,12 @@ export const ProjectDetail = {
     if (message.memberCount !== undefined) {
       obj.memberCount = Math.round(message.memberCount);
     }
+    if (message.projectScheduleEditRole !== undefined) {
+      obj.projectScheduleEditRole = Role.toJSON(message.projectScheduleEditRole);
+    }
+    if (message.projectScheduleViewRole !== undefined) {
+      obj.projectScheduleViewRole = Role.toJSON(message.projectScheduleViewRole);
+    }
     if (message.me !== undefined) {
       obj.me = ProjectUserMe.toJSON(message.me);
     }
@@ -2027,6 +2069,14 @@ export const ProjectDetail = {
     message.publishPlatforms = object.publishPlatforms?.map((e) => ProjectPublishPlatform.fromPartial(e)) || [];
     message.outputCount = object.outputCount ?? 0;
     message.memberCount = object.memberCount ?? 0;
+    message.projectScheduleEditRole =
+      (object.projectScheduleEditRole !== undefined && object.projectScheduleEditRole !== null)
+        ? Role.fromPartial(object.projectScheduleEditRole)
+        : undefined;
+    message.projectScheduleViewRole =
+      (object.projectScheduleViewRole !== undefined && object.projectScheduleViewRole !== null)
+        ? Role.fromPartial(object.projectScheduleViewRole)
+        : undefined;
     message.me = (object.me !== undefined && object.me !== null) ? ProjectUserMe.fromPartial(object.me) : undefined;
     message.studio = (object.studio !== undefined && object.studio !== null)
       ? StudioSimple.fromPartial(object.studio)
