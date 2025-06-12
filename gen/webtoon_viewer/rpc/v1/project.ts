@@ -13,6 +13,9 @@ import {
   ProjectSortType,
   projectSortTypeFromJSON,
   projectSortTypeToJSON,
+  RoleProjectProcess,
+  roleProjectProcessFromJSON,
+  roleProjectProcessToJSON,
   SortDirection,
   sortDirectionFromJSON,
   sortDirectionToJSON,
@@ -398,6 +401,18 @@ export interface ListProjectScheduleTypesRequest {
 export interface ListProjectScheduleTypesResponse {
   totalCount: number;
   projectScheduleTypes: ProjectScheduleType[];
+}
+
+export interface ListProjectProcessUsersRequest {
+  /** 파라미터 */
+  projectId: number;
+  projectProcessId: number;
+  minimumProcessRoleTargetId?: RoleProjectProcess | undefined;
+}
+
+export interface ListProjectProcessUsersResponse {
+  totalCount: number;
+  projectUsers: ProjectUser[];
 }
 
 function createBaseGetProjectRequest(): GetProjectRequest {
@@ -4585,6 +4600,177 @@ export const ListProjectScheduleTypesResponse = {
   },
 };
 
+function createBaseListProjectProcessUsersRequest(): ListProjectProcessUsersRequest {
+  return { projectId: 0, projectProcessId: 0, minimumProcessRoleTargetId: undefined };
+}
+
+export const ListProjectProcessUsersRequest = {
+  encode(message: ListProjectProcessUsersRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.projectId !== 0) {
+      writer.uint32(8).int64(message.projectId);
+    }
+    if (message.projectProcessId !== 0) {
+      writer.uint32(16).int64(message.projectProcessId);
+    }
+    if (message.minimumProcessRoleTargetId !== undefined) {
+      writer.uint32(24).int32(message.minimumProcessRoleTargetId);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): ListProjectProcessUsersRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseListProjectProcessUsersRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.projectId = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.projectProcessId = longToNumber(reader.int64() as Long);
+          continue;
+        case 3:
+          if (tag !== 24) {
+            break;
+          }
+
+          message.minimumProcessRoleTargetId = reader.int32() as any;
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ListProjectProcessUsersRequest {
+    return {
+      projectId: isSet(object.projectId) ? globalThis.Number(object.projectId) : 0,
+      projectProcessId: isSet(object.projectProcessId) ? globalThis.Number(object.projectProcessId) : 0,
+      minimumProcessRoleTargetId: isSet(object.minimumProcessRoleTargetId)
+        ? roleProjectProcessFromJSON(object.minimumProcessRoleTargetId)
+        : undefined,
+    };
+  },
+
+  toJSON(message: ListProjectProcessUsersRequest): unknown {
+    const obj: any = {};
+    if (message.projectId !== undefined) {
+      obj.projectId = Math.round(message.projectId);
+    }
+    if (message.projectProcessId !== undefined) {
+      obj.projectProcessId = Math.round(message.projectProcessId);
+    }
+    if (message.minimumProcessRoleTargetId !== undefined) {
+      obj.minimumProcessRoleTargetId = roleProjectProcessToJSON(message.minimumProcessRoleTargetId);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ListProjectProcessUsersRequest>, I>>(base?: I): ListProjectProcessUsersRequest {
+    return ListProjectProcessUsersRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ListProjectProcessUsersRequest>, I>>(
+    object: I,
+  ): ListProjectProcessUsersRequest {
+    const message = createBaseListProjectProcessUsersRequest();
+    message.projectId = object.projectId ?? 0;
+    message.projectProcessId = object.projectProcessId ?? 0;
+    message.minimumProcessRoleTargetId = object.minimumProcessRoleTargetId ?? undefined;
+    return message;
+  },
+};
+
+function createBaseListProjectProcessUsersResponse(): ListProjectProcessUsersResponse {
+  return { totalCount: 0, projectUsers: [] };
+}
+
+export const ListProjectProcessUsersResponse = {
+  encode(message: ListProjectProcessUsersResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.totalCount !== 0) {
+      writer.uint32(8).int32(message.totalCount);
+    }
+    for (const v of message.projectUsers) {
+      ProjectUser.encode(v!, writer.uint32(18).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): ListProjectProcessUsersResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseListProjectProcessUsersResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.totalCount = reader.int32();
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.projectUsers.push(ProjectUser.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ListProjectProcessUsersResponse {
+    return {
+      totalCount: isSet(object.totalCount) ? globalThis.Number(object.totalCount) : 0,
+      projectUsers: globalThis.Array.isArray(object?.projectUsers)
+        ? object.projectUsers.map((e: any) => ProjectUser.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: ListProjectProcessUsersResponse): unknown {
+    const obj: any = {};
+    if (message.totalCount !== undefined) {
+      obj.totalCount = Math.round(message.totalCount);
+    }
+    if (message.projectUsers?.length) {
+      obj.projectUsers = message.projectUsers.map((e) => ProjectUser.toJSON(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ListProjectProcessUsersResponse>, I>>(base?: I): ListProjectProcessUsersResponse {
+    return ListProjectProcessUsersResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ListProjectProcessUsersResponse>, I>>(
+    object: I,
+  ): ListProjectProcessUsersResponse {
+    const message = createBaseListProjectProcessUsersResponse();
+    message.totalCount = object.totalCount ?? 0;
+    message.projectUsers = object.projectUsers?.map((e) => ProjectUser.fromPartial(e)) || [];
+    return message;
+  },
+};
+
 export interface ProjectService {
   /** 프로젝트 상세 정보 조회 */
   GetProject(request: GetProjectRequest): Promise<ProjectDetail>;
@@ -4638,6 +4824,8 @@ export interface ProjectService {
   ListProjectSchedules(request: ListProjectSchedulesRequest): Promise<ListProjectSchedulesResponse>;
   /** 프로젝트 일정 타입 리스트 (필터 / 드롭다운 용) */
   ListProjectScheduleTypes(request: ListProjectScheduleTypesRequest): Promise<ListProjectScheduleTypesResponse>;
+  /** 프로젝트 공정 제한된 편집 허용 이상의 구성원 리스트 */
+  ListProjectProcessUsers(request: ListProjectProcessUsersRequest): Promise<ListProjectProcessUsersResponse>;
 }
 
 export const ProjectServiceServiceName = "webtoon_viewer.rpc.v1.ProjectService";
@@ -4674,6 +4862,7 @@ export class ProjectServiceClientImpl implements ProjectService {
     this.BatchCreateEpisode = this.BatchCreateEpisode.bind(this);
     this.ListProjectSchedules = this.ListProjectSchedules.bind(this);
     this.ListProjectScheduleTypes = this.ListProjectScheduleTypes.bind(this);
+    this.ListProjectProcessUsers = this.ListProjectProcessUsers.bind(this);
   }
   GetProject(request: GetProjectRequest): Promise<ProjectDetail> {
     const data = GetProjectRequest.encode(request).finish();
@@ -4837,6 +5026,12 @@ export class ProjectServiceClientImpl implements ProjectService {
     const data = ListProjectScheduleTypesRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "ListProjectScheduleTypes", data);
     return promise.then((data) => ListProjectScheduleTypesResponse.decode(_m0.Reader.create(data)));
+  }
+
+  ListProjectProcessUsers(request: ListProjectProcessUsersRequest): Promise<ListProjectProcessUsersResponse> {
+    const data = ListProjectProcessUsersRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "ListProjectProcessUsers", data);
+    return promise.then((data) => ListProjectProcessUsersResponse.decode(_m0.Reader.create(data)));
   }
 }
 
