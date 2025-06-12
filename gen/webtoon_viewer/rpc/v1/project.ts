@@ -4824,7 +4824,7 @@ export interface ProjectService {
   ListProjectSchedules(request: ListProjectSchedulesRequest): Promise<ListProjectSchedulesResponse>;
   /** 프로젝트 일정 타입 리스트 (필터 / 드롭다운 용) */
   ListProjectScheduleTypes(request: ListProjectScheduleTypesRequest): Promise<ListProjectScheduleTypesResponse>;
-  /** 프로젝트 공정 제한된 편집 허용 이상의 구성원 리스트 */
+  /** 프로젝트 공정에 특정 권한 이상의 구성원 리스트 */
   ListProjectProcessUsers(request: ListProjectProcessUsersRequest): Promise<ListProjectProcessUsersResponse>;
 }
 
