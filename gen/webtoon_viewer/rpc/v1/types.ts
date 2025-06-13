@@ -852,8 +852,8 @@ export interface ProjectTag {
 }
 
 export interface ProjectSchedule {
-  id: number;
-  creator: User | undefined;
+  id?: number | undefined;
+  creator?: User | undefined;
   scheduleType: ProjectScheduleType | undefined;
   episode?: EpisodeName | undefined;
   projectProcess?: ProjectProcess | undefined;
@@ -869,7 +869,6 @@ export interface ProjectScheduleType {
   id: number;
   scheduleType: ScheduleType;
   name: string;
-  /** Hex 코드 ??? */
   color: string;
 }
 
@@ -10089,7 +10088,7 @@ export const ProjectTag = {
 
 function createBaseProjectSchedule(): ProjectSchedule {
   return {
-    id: 0,
+    id: undefined,
     creator: undefined,
     scheduleType: undefined,
     episode: undefined,
@@ -10105,7 +10104,7 @@ function createBaseProjectSchedule(): ProjectSchedule {
 
 export const ProjectSchedule = {
   encode(message: ProjectSchedule, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.id !== 0) {
+    if (message.id !== undefined) {
       writer.uint32(8).int64(message.id);
     }
     if (message.creator !== undefined) {
@@ -10236,7 +10235,7 @@ export const ProjectSchedule = {
 
   fromJSON(object: any): ProjectSchedule {
     return {
-      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
+      id: isSet(object.id) ? globalThis.Number(object.id) : undefined,
       creator: isSet(object.creator) ? User.fromJSON(object.creator) : undefined,
       scheduleType: isSet(object.scheduleType) ? ProjectScheduleType.fromJSON(object.scheduleType) : undefined,
       episode: isSet(object.episode) ? EpisodeName.fromJSON(object.episode) : undefined,
@@ -10295,7 +10294,7 @@ export const ProjectSchedule = {
   },
   fromPartial<I extends Exact<DeepPartial<ProjectSchedule>, I>>(object: I): ProjectSchedule {
     const message = createBaseProjectSchedule();
-    message.id = object.id ?? 0;
+    message.id = object.id ?? undefined;
     message.creator = (object.creator !== undefined && object.creator !== null)
       ? User.fromPartial(object.creator)
       : undefined;
