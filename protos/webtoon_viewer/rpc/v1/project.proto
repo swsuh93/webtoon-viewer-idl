@@ -562,9 +562,6 @@ message ListProjectSchedulesRequest {
     repeated int64 project_schedule_type_ids = 4;
     
     repeated int64 project_process_ids = 5;
-    
-    optional bool is_mine = 6;
-
 }
 
 message ListProjectSchedulesResponse {

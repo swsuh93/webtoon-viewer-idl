@@ -385,7 +385,6 @@ export interface ListProjectSchedulesRequest {
   endDate: Date | undefined;
   projectScheduleTypeIds: number[];
   projectProcessIds: number[];
-  isMine?: boolean | undefined;
 }
 
 export interface ListProjectSchedulesResponse {
@@ -4200,14 +4199,7 @@ export const BatchCreateEpisodeResponse = {
 };
 
 function createBaseListProjectSchedulesRequest(): ListProjectSchedulesRequest {
-  return {
-    projectId: 0,
-    startDate: undefined,
-    endDate: undefined,
-    projectScheduleTypeIds: [],
-    projectProcessIds: [],
-    isMine: undefined,
-  };
+  return { projectId: 0, startDate: undefined, endDate: undefined, projectScheduleTypeIds: [], projectProcessIds: [] };
 }
 
 export const ListProjectSchedulesRequest = {
@@ -4231,9 +4223,6 @@ export const ListProjectSchedulesRequest = {
       writer.int64(v);
     }
     writer.ldelim();
-    if (message.isMine !== undefined) {
-      writer.uint32(48).bool(message.isMine);
-    }
     return writer;
   },
 
@@ -4299,13 +4288,6 @@ export const ListProjectSchedulesRequest = {
           }
 
           break;
-        case 6:
-          if (tag !== 48) {
-            break;
-          }
-
-          message.isMine = reader.bool();
-          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -4326,7 +4308,6 @@ export const ListProjectSchedulesRequest = {
       projectProcessIds: globalThis.Array.isArray(object?.projectProcessIds)
         ? object.projectProcessIds.map((e: any) => globalThis.Number(e))
         : [],
-      isMine: isSet(object.isMine) ? globalThis.Boolean(object.isMine) : undefined,
     };
   },
 
@@ -4347,9 +4328,6 @@ export const ListProjectSchedulesRequest = {
     if (message.projectProcessIds?.length) {
       obj.projectProcessIds = message.projectProcessIds.map((e) => Math.round(e));
     }
-    if (message.isMine !== undefined) {
-      obj.isMine = message.isMine;
-    }
     return obj;
   },
 
@@ -4363,7 +4341,6 @@ export const ListProjectSchedulesRequest = {
     message.endDate = object.endDate ?? undefined;
     message.projectScheduleTypeIds = object.projectScheduleTypeIds?.map((e) => e) || [];
     message.projectProcessIds = object.projectProcessIds?.map((e) => e) || [];
-    message.isMine = object.isMine ?? undefined;
     return message;
   },
 };
