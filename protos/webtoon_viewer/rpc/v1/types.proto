@@ -788,7 +788,7 @@ message ProjectSchedule {
 	optional User creator = 2;
 	ProjectScheduleType schedule_type = 3;
 	optional Episode.Name episode = 4;
-	optional ProjectProcess project_process = 5;
+	optional ProjectScheduleProcess project_process = 5;
 	string name = 6;
 	optional string description = 7;
 	google.protobuf.Timestamp start_time = 8;
@@ -796,6 +796,12 @@ message ProjectSchedule {
 	bool is_all_related = 10;
 	
 	repeated User related_users = 21;
+}
+
+message ProjectScheduleProcess {
+    int64 project_process_id = 1;
+    optional int64 episode_process_id = 2;
+    string process_name = 3;
 }
 
 message ProjectScheduleType {
