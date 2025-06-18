@@ -243,8 +243,9 @@ export interface ListProjectUsersRequest {
   /** 파라미터 */
   projectId: number;
   isCompleteOnly: boolean;
-  keyword?:
-    | string
+  keyword?: string | undefined;
+  projectProcessId?:
+    | number
     | undefined;
   /** 리스트 호출시 시작 인덱스 (파라미터) */
   skip: number;
@@ -2340,7 +2341,7 @@ export const ListProjectHistoriesResponse = {
 };
 
 function createBaseListProjectUsersRequest(): ListProjectUsersRequest {
-  return { projectId: 0, isCompleteOnly: false, keyword: undefined, skip: 0, limit: 0 };
+  return { projectId: 0, isCompleteOnly: false, keyword: undefined, projectProcessId: undefined, skip: 0, limit: 0 };
 }
 
 export const ListProjectUsersRequest = {
@@ -2353,6 +2354,9 @@ export const ListProjectUsersRequest = {
     }
     if (message.keyword !== undefined) {
       writer.uint32(26).string(message.keyword);
+    }
+    if (message.projectProcessId !== undefined) {
+      writer.uint32(32).int64(message.projectProcessId);
     }
     if (message.skip !== 0) {
       writer.uint32(88).int32(message.skip);
@@ -2391,6 +2395,13 @@ export const ListProjectUsersRequest = {
 
           message.keyword = reader.string();
           continue;
+        case 4:
+          if (tag !== 32) {
+            break;
+          }
+
+          message.projectProcessId = longToNumber(reader.int64() as Long);
+          continue;
         case 11:
           if (tag !== 88) {
             break;
@@ -2419,6 +2430,7 @@ export const ListProjectUsersRequest = {
       projectId: isSet(object.projectId) ? globalThis.Number(object.projectId) : 0,
       isCompleteOnly: isSet(object.isCompleteOnly) ? globalThis.Boolean(object.isCompleteOnly) : false,
       keyword: isSet(object.keyword) ? globalThis.String(object.keyword) : undefined,
+      projectProcessId: isSet(object.projectProcessId) ? globalThis.Number(object.projectProcessId) : undefined,
       skip: isSet(object.skip) ? globalThis.Number(object.skip) : 0,
       limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
     };
@@ -2434,6 +2446,9 @@ export const ListProjectUsersRequest = {
     }
     if (message.keyword !== undefined) {
       obj.keyword = message.keyword;
+    }
+    if (message.projectProcessId !== undefined) {
+      obj.projectProcessId = Math.round(message.projectProcessId);
     }
     if (message.skip !== undefined) {
       obj.skip = Math.round(message.skip);
@@ -2452,6 +2467,7 @@ export const ListProjectUsersRequest = {
     message.projectId = object.projectId ?? 0;
     message.isCompleteOnly = object.isCompleteOnly ?? false;
     message.keyword = object.keyword ?? undefined;
+    message.projectProcessId = object.projectProcessId ?? undefined;
     message.skip = object.skip ?? 0;
     message.limit = object.limit ?? 0;
     return message;
