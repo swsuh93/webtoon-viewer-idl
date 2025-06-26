@@ -282,7 +282,12 @@ message ListUserProjectSchedulesRequest {
 
 message ListUserProjectSchedulesResponse {
 	int32 total_count = 1;
-	repeated ProjectSchedule project_schedules = 2;
+	repeated UserProjectScheduleResponse project_schedules = 2;
+}
+
+message UserProjectScheduleResponse {
+    Project.Detail project = 1;
+    ProjectSchedule project_schedule = 2;
 }
 
 message UpdateUserProjectScheduleVisibleRequest {
