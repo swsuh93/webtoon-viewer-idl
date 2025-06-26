@@ -854,6 +854,7 @@ export interface ProjectTag {
 export interface ProjectSchedule {
   id?: number | undefined;
   creator?: User | undefined;
+  project: Project | undefined;
   scheduleType: ProjectScheduleType | undefined;
   episode?: EpisodeName | undefined;
   projectProcess?: ProjectScheduleProcess | undefined;
@@ -10096,6 +10097,7 @@ function createBaseProjectSchedule(): ProjectSchedule {
   return {
     id: undefined,
     creator: undefined,
+    project: undefined,
     scheduleType: undefined,
     episode: undefined,
     projectProcess: undefined,
@@ -10116,29 +10118,32 @@ export const ProjectSchedule = {
     if (message.creator !== undefined) {
       User.encode(message.creator, writer.uint32(18).fork()).ldelim();
     }
+    if (message.project !== undefined) {
+      Project.encode(message.project, writer.uint32(26).fork()).ldelim();
+    }
     if (message.scheduleType !== undefined) {
-      ProjectScheduleType.encode(message.scheduleType, writer.uint32(26).fork()).ldelim();
+      ProjectScheduleType.encode(message.scheduleType, writer.uint32(34).fork()).ldelim();
     }
     if (message.episode !== undefined) {
-      EpisodeName.encode(message.episode, writer.uint32(34).fork()).ldelim();
+      EpisodeName.encode(message.episode, writer.uint32(42).fork()).ldelim();
     }
     if (message.projectProcess !== undefined) {
-      ProjectScheduleProcess.encode(message.projectProcess, writer.uint32(42).fork()).ldelim();
+      ProjectScheduleProcess.encode(message.projectProcess, writer.uint32(50).fork()).ldelim();
     }
     if (message.name !== "") {
-      writer.uint32(50).string(message.name);
+      writer.uint32(58).string(message.name);
     }
     if (message.description !== undefined) {
-      writer.uint32(58).string(message.description);
+      writer.uint32(66).string(message.description);
     }
     if (message.startTime !== undefined) {
-      Timestamp.encode(toTimestamp(message.startTime), writer.uint32(66).fork()).ldelim();
+      Timestamp.encode(toTimestamp(message.startTime), writer.uint32(74).fork()).ldelim();
     }
     if (message.endTime !== undefined) {
-      Timestamp.encode(toTimestamp(message.endTime), writer.uint32(74).fork()).ldelim();
+      Timestamp.encode(toTimestamp(message.endTime), writer.uint32(82).fork()).ldelim();
     }
     if (message.isAllRelated !== false) {
-      writer.uint32(80).bool(message.isAllRelated);
+      writer.uint32(88).bool(message.isAllRelated);
     }
     for (const v of message.relatedUsers) {
       User.encode(v!, writer.uint32(170).fork()).ldelim();
@@ -10172,52 +10177,59 @@ export const ProjectSchedule = {
             break;
           }
 
-          message.scheduleType = ProjectScheduleType.decode(reader, reader.uint32());
+          message.project = Project.decode(reader, reader.uint32());
           continue;
         case 4:
           if (tag !== 34) {
             break;
           }
 
-          message.episode = EpisodeName.decode(reader, reader.uint32());
+          message.scheduleType = ProjectScheduleType.decode(reader, reader.uint32());
           continue;
         case 5:
           if (tag !== 42) {
             break;
           }
 
-          message.projectProcess = ProjectScheduleProcess.decode(reader, reader.uint32());
+          message.episode = EpisodeName.decode(reader, reader.uint32());
           continue;
         case 6:
           if (tag !== 50) {
             break;
           }
 
-          message.name = reader.string();
+          message.projectProcess = ProjectScheduleProcess.decode(reader, reader.uint32());
           continue;
         case 7:
           if (tag !== 58) {
             break;
           }
 
-          message.description = reader.string();
+          message.name = reader.string();
           continue;
         case 8:
           if (tag !== 66) {
             break;
           }
 
-          message.startTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+          message.description = reader.string();
           continue;
         case 9:
           if (tag !== 74) {
             break;
           }
 
-          message.endTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+          message.startTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
           continue;
         case 10:
-          if (tag !== 80) {
+          if (tag !== 82) {
+            break;
+          }
+
+          message.endTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+          continue;
+        case 11:
+          if (tag !== 88) {
             break;
           }
 
@@ -10243,6 +10255,7 @@ export const ProjectSchedule = {
     return {
       id: isSet(object.id) ? globalThis.Number(object.id) : undefined,
       creator: isSet(object.creator) ? User.fromJSON(object.creator) : undefined,
+      project: isSet(object.project) ? Project.fromJSON(object.project) : undefined,
       scheduleType: isSet(object.scheduleType) ? ProjectScheduleType.fromJSON(object.scheduleType) : undefined,
       episode: isSet(object.episode) ? EpisodeName.fromJSON(object.episode) : undefined,
       projectProcess: isSet(object.projectProcess) ? ProjectScheduleProcess.fromJSON(object.projectProcess) : undefined,
@@ -10264,6 +10277,9 @@ export const ProjectSchedule = {
     }
     if (message.creator !== undefined) {
       obj.creator = User.toJSON(message.creator);
+    }
+    if (message.project !== undefined) {
+      obj.project = Project.toJSON(message.project);
     }
     if (message.scheduleType !== undefined) {
       obj.scheduleType = ProjectScheduleType.toJSON(message.scheduleType);
@@ -10303,6 +10319,9 @@ export const ProjectSchedule = {
     message.id = object.id ?? undefined;
     message.creator = (object.creator !== undefined && object.creator !== null)
       ? User.fromPartial(object.creator)
+      : undefined;
+    message.project = (object.project !== undefined && object.project !== null)
+      ? Project.fromPartial(object.project)
       : undefined;
     message.scheduleType = (object.scheduleType !== undefined && object.scheduleType !== null)
       ? ProjectScheduleType.fromPartial(object.scheduleType)

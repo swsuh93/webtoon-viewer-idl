@@ -10,7 +10,7 @@ import _m0 from "protobufjs/minimal";
 import { Empty } from "../../../google/protobuf/empty";
 import { Timestamp } from "../../../google/protobuf/timestamp";
 import { File } from "./file";
-import { EpisodeThumbnail, Project, ProjectDetail, ProjectSchedule, User, UserMe, UserViewerSetting } from "./types";
+import { EpisodeThumbnail, Project, ProjectSchedule, User, UserMe, UserViewerSetting } from "./types";
 
 export interface CreateUserRequest {
   /** 로그인 아이디 */
@@ -154,12 +154,7 @@ export interface ListUserProjectSchedulesRequest {
 
 export interface ListUserProjectSchedulesResponse {
   totalCount: number;
-  projectSchedules: UserProjectScheduleResponse[];
-}
-
-export interface UserProjectScheduleResponse {
-  project: ProjectDetail | undefined;
-  projectSchedule: ProjectSchedule | undefined;
+  projectSchedules: ProjectSchedule[];
 }
 
 export interface UpdateUserProjectScheduleVisibleRequest {
@@ -2150,7 +2145,7 @@ export const ListUserProjectSchedulesResponse = {
       writer.uint32(8).int32(message.totalCount);
     }
     for (const v of message.projectSchedules) {
-      UserProjectScheduleResponse.encode(v!, writer.uint32(18).fork()).ldelim();
+      ProjectSchedule.encode(v!, writer.uint32(18).fork()).ldelim();
     }
     return writer;
   },
@@ -2174,7 +2169,7 @@ export const ListUserProjectSchedulesResponse = {
             break;
           }
 
-          message.projectSchedules.push(UserProjectScheduleResponse.decode(reader, reader.uint32()));
+          message.projectSchedules.push(ProjectSchedule.decode(reader, reader.uint32()));
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -2189,7 +2184,7 @@ export const ListUserProjectSchedulesResponse = {
     return {
       totalCount: isSet(object.totalCount) ? globalThis.Number(object.totalCount) : 0,
       projectSchedules: globalThis.Array.isArray(object?.projectSchedules)
-        ? object.projectSchedules.map((e: any) => UserProjectScheduleResponse.fromJSON(e))
+        ? object.projectSchedules.map((e: any) => ProjectSchedule.fromJSON(e))
         : [],
     };
   },
@@ -2200,7 +2195,7 @@ export const ListUserProjectSchedulesResponse = {
       obj.totalCount = Math.round(message.totalCount);
     }
     if (message.projectSchedules?.length) {
-      obj.projectSchedules = message.projectSchedules.map((e) => UserProjectScheduleResponse.toJSON(e));
+      obj.projectSchedules = message.projectSchedules.map((e) => ProjectSchedule.toJSON(e));
     }
     return obj;
   },
@@ -2215,85 +2210,7 @@ export const ListUserProjectSchedulesResponse = {
   ): ListUserProjectSchedulesResponse {
     const message = createBaseListUserProjectSchedulesResponse();
     message.totalCount = object.totalCount ?? 0;
-    message.projectSchedules = object.projectSchedules?.map((e) => UserProjectScheduleResponse.fromPartial(e)) || [];
-    return message;
-  },
-};
-
-function createBaseUserProjectScheduleResponse(): UserProjectScheduleResponse {
-  return { project: undefined, projectSchedule: undefined };
-}
-
-export const UserProjectScheduleResponse = {
-  encode(message: UserProjectScheduleResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.project !== undefined) {
-      ProjectDetail.encode(message.project, writer.uint32(10).fork()).ldelim();
-    }
-    if (message.projectSchedule !== undefined) {
-      ProjectSchedule.encode(message.projectSchedule, writer.uint32(18).fork()).ldelim();
-    }
-    return writer;
-  },
-
-  decode(input: _m0.Reader | Uint8Array, length?: number): UserProjectScheduleResponse {
-    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseUserProjectScheduleResponse();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1:
-          if (tag !== 10) {
-            break;
-          }
-
-          message.project = ProjectDetail.decode(reader, reader.uint32());
-          continue;
-        case 2:
-          if (tag !== 18) {
-            break;
-          }
-
-          message.projectSchedule = ProjectSchedule.decode(reader, reader.uint32());
-          continue;
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skipType(tag & 7);
-    }
-    return message;
-  },
-
-  fromJSON(object: any): UserProjectScheduleResponse {
-    return {
-      project: isSet(object.project) ? ProjectDetail.fromJSON(object.project) : undefined,
-      projectSchedule: isSet(object.projectSchedule) ? ProjectSchedule.fromJSON(object.projectSchedule) : undefined,
-    };
-  },
-
-  toJSON(message: UserProjectScheduleResponse): unknown {
-    const obj: any = {};
-    if (message.project !== undefined) {
-      obj.project = ProjectDetail.toJSON(message.project);
-    }
-    if (message.projectSchedule !== undefined) {
-      obj.projectSchedule = ProjectSchedule.toJSON(message.projectSchedule);
-    }
-    return obj;
-  },
-
-  create<I extends Exact<DeepPartial<UserProjectScheduleResponse>, I>>(base?: I): UserProjectScheduleResponse {
-    return UserProjectScheduleResponse.fromPartial(base ?? ({} as any));
-  },
-  fromPartial<I extends Exact<DeepPartial<UserProjectScheduleResponse>, I>>(object: I): UserProjectScheduleResponse {
-    const message = createBaseUserProjectScheduleResponse();
-    message.project = (object.project !== undefined && object.project !== null)
-      ? ProjectDetail.fromPartial(object.project)
-      : undefined;
-    message.projectSchedule = (object.projectSchedule !== undefined && object.projectSchedule !== null)
-      ? ProjectSchedule.fromPartial(object.projectSchedule)
-      : undefined;
+    message.projectSchedules = object.projectSchedules?.map((e) => ProjectSchedule.fromPartial(e)) || [];
     return message;
   },
 };

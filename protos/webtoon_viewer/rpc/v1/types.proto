@@ -786,14 +786,15 @@ message ProjectTag {
 message ProjectSchedule {
 	optional int64 id = 1;
 	optional User creator = 2;
-	ProjectScheduleType schedule_type = 3;
-	optional Episode.Name episode = 4;
-	optional ProjectScheduleProcess project_process = 5;
-	string name = 6;
-	optional string description = 7;
-	google.protobuf.Timestamp start_time = 8;
-	google.protobuf.Timestamp end_time = 9;
-	bool is_all_related = 10;
+    Project project = 3;
+	ProjectScheduleType schedule_type = 4;
+	optional Episode.Name episode = 5;
+	optional ProjectScheduleProcess project_process = 6;
+	string name = 7;
+	optional string description = 8;
+	google.protobuf.Timestamp start_time = 9;
+	google.protobuf.Timestamp end_time = 10;
+	bool is_all_related = 11;
 	
 	repeated User related_users = 21;
 }
