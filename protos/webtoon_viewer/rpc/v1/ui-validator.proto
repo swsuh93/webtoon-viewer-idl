@@ -58,6 +58,10 @@ message GetProjectUiStatusResponse {
     UiStatus create_update_episode = 7;
     UiStatus delete_episode = 8;
     UiStatus read_project_info = 9;
+    UiStatus edit_project_schedule = 10;
+
+    
+    Role project_role = 21;
 }
 
 message GetEpisodeUiStatusRequest {

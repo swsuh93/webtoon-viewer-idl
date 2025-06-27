@@ -8,6 +8,7 @@
 import Long from "long";
 import _m0 from "protobufjs/minimal";
 import { UiStatus, uiStatusFromJSON, uiStatusToJSON } from "./enum";
+import { Role } from "./types";
 
 export interface GetStudioUiStatusRequest {
   /** 파라미터 */
@@ -37,6 +38,8 @@ export interface GetProjectUiStatusResponse {
   createUpdateEpisode: UiStatus;
   deleteEpisode: UiStatus;
   readProjectInfo: UiStatus;
+  editProjectSchedule: UiStatus;
+  projectRole: Role | undefined;
 }
 
 export interface GetEpisodeUiStatusRequest {
@@ -319,6 +322,8 @@ function createBaseGetProjectUiStatusResponse(): GetProjectUiStatusResponse {
     createUpdateEpisode: 0,
     deleteEpisode: 0,
     readProjectInfo: 0,
+    editProjectSchedule: 0,
+    projectRole: undefined,
   };
 }
 
@@ -350,6 +355,12 @@ export const GetProjectUiStatusResponse = {
     }
     if (message.readProjectInfo !== 0) {
       writer.uint32(72).int32(message.readProjectInfo);
+    }
+    if (message.editProjectSchedule !== 0) {
+      writer.uint32(80).int32(message.editProjectSchedule);
+    }
+    if (message.projectRole !== undefined) {
+      Role.encode(message.projectRole, writer.uint32(170).fork()).ldelim();
     }
     return writer;
   },
@@ -424,6 +435,20 @@ export const GetProjectUiStatusResponse = {
 
           message.readProjectInfo = reader.int32() as any;
           continue;
+        case 10:
+          if (tag !== 80) {
+            break;
+          }
+
+          message.editProjectSchedule = reader.int32() as any;
+          continue;
+        case 21:
+          if (tag !== 170) {
+            break;
+          }
+
+          message.projectRole = Role.decode(reader, reader.uint32());
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -446,6 +471,8 @@ export const GetProjectUiStatusResponse = {
       createUpdateEpisode: isSet(object.createUpdateEpisode) ? uiStatusFromJSON(object.createUpdateEpisode) : 0,
       deleteEpisode: isSet(object.deleteEpisode) ? uiStatusFromJSON(object.deleteEpisode) : 0,
       readProjectInfo: isSet(object.readProjectInfo) ? uiStatusFromJSON(object.readProjectInfo) : 0,
+      editProjectSchedule: isSet(object.editProjectSchedule) ? uiStatusFromJSON(object.editProjectSchedule) : 0,
+      projectRole: isSet(object.projectRole) ? Role.fromJSON(object.projectRole) : undefined,
     };
   },
 
@@ -478,6 +505,12 @@ export const GetProjectUiStatusResponse = {
     if (message.readProjectInfo !== undefined) {
       obj.readProjectInfo = uiStatusToJSON(message.readProjectInfo);
     }
+    if (message.editProjectSchedule !== undefined) {
+      obj.editProjectSchedule = uiStatusToJSON(message.editProjectSchedule);
+    }
+    if (message.projectRole !== undefined) {
+      obj.projectRole = Role.toJSON(message.projectRole);
+    }
     return obj;
   },
 
@@ -495,6 +528,10 @@ export const GetProjectUiStatusResponse = {
     message.createUpdateEpisode = object.createUpdateEpisode ?? 0;
     message.deleteEpisode = object.deleteEpisode ?? 0;
     message.readProjectInfo = object.readProjectInfo ?? 0;
+    message.editProjectSchedule = object.editProjectSchedule ?? 0;
+    message.projectRole = (object.projectRole !== undefined && object.projectRole !== null)
+      ? Role.fromPartial(object.projectRole)
+      : undefined;
     return message;
   },
 };

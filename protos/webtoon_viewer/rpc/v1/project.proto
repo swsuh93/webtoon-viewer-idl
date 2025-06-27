@@ -196,6 +196,27 @@ service ProjectService {
             body: "*"
         };
     };
+
+    // 프로젝트 일정 리스트
+    rpc ListProjectSchedules(ListProjectSchedulesRequest) returns (ListProjectSchedulesResponse) {
+        option (google.api.http) = {
+            get: "/v1/projects/{project_id}/project-schedule"
+        };
+    };
+
+    // 프로젝트 일정 타입 리스트 (필터 / 드롭다운 용)
+    rpc ListProjectScheduleTypes(ListProjectScheduleTypesRequest) returns (ListProjectScheduleTypesResponse) {
+        option (google.api.http) = {
+            get: "/v1/projects/{project_id}/project-schedule/type"
+        };
+    };
+
+    // 프로젝트 공정에 특정 권한 이상의 구성원 리스트 
+    rpc ListProjectProcessUsers(ListProjectProcessUsersRequest) returns (ListProjectProcessUsersResponse) {
+        option (google.api.http) = {
+            get: "/v1/projects/{project_id}/project-process/users"
+        };
+    };
 }
 
 
@@ -256,6 +277,9 @@ message CreateProjectRequest {
 
     repeated CreateUpdateProjectTag tags = 8;
 
+    int64 project_schedule_edit_role_id = 9;
+    int64 project_schedule_view_role_id = 10;
+
     optional int64 studio_id = 11;
 }
 
@@ -297,6 +321,9 @@ message UpdateProjectRequest {
     repeated CreateUpdateProjectPlatform project_platforms = 8;
 
     repeated CreateUpdateProjectTag tags = 9;
+
+    optional int64 project_schedule_edit_role_id = 10;
+    optional int64 project_schedule_view_role_id = 11;
 }
 
 message DeleteProjectRequest {
@@ -392,6 +419,9 @@ message ListProjectUsersRequest {
     int64 project_id = 1;
     bool is_complete_only = 2;
     optional string keyword = 3;
+
+
+    optional int64 sort_by_project_process_id = 10;
 
     // 리스트 호출시 시작 인덱스 (파라미터)
     int32 skip = 11;
@@ -524,4 +554,43 @@ message BatchCreateEpisodeResponse {
 	int32 request_count = 1;
     // 생성 회차 수
     int32 created_count = 2;
+}
+
+message ListProjectSchedulesRequest {
+    int64 project_id = 1;
+    
+    google.protobuf.Timestamp start_date = 2;
+    google.protobuf.Timestamp end_date = 3;
+    
+    repeated int64 project_schedule_type_ids = 4;
+    
+    repeated int64 project_process_ids = 5;
+}
+
+message ListProjectSchedulesResponse {
+	int32 total_count = 1;
+	repeated ProjectSchedule project_schedules = 2;
+}
+
+message ListProjectScheduleTypesRequest {
+    int64 project_id = 1;
+    optional string name = 2;
+}
+
+message ListProjectScheduleTypesResponse {
+	int32 total_count = 1;
+	repeated ProjectScheduleType project_schedule_types = 2;
+}
+
+message ListProjectProcessUsersRequest {
+    // 파라미터
+    int64 project_id = 1;
+    int64 project_process_id = 2;
+    optional RoleProjectProcess minimum_process_role_target_id = 3;
+}
+
+message ListProjectProcessUsersResponse {
+    int32 total_count = 1;
+    repeated ProjectUser project_users = 2;
+
 }

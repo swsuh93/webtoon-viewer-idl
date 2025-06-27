@@ -3,6 +3,8 @@ package webtoon_viewer.rpc.v1;
 
 import "google/api/annotations.proto";
 import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+
 import "webtoon_viewer/rpc/v1/types.proto";
 import "webtoon_viewer/rpc/v1/file.proto";
 
@@ -113,6 +115,21 @@ service UserService {
         option (google.api.http) = {
             get : "/v1/users/recent-episode"
         };	
+    }
+
+    // 나의 프로젝트 일정 리스트
+    rpc ListUserProjectSchedules(ListUserProjectSchedulesRequest) returns (ListUserProjectSchedulesResponse) {
+        option (google.api.http) = {
+            get: "/v1/users/project-schedule"
+        };
+    };
+
+    // 나의 프로젝트 일정 표시 상태 수정
+    rpc UpdateUserProjectScheduleVisible(UpdateUserProjectScheduleVisibleRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            patch : "/v1/users/project-schedule/{project_schedule_id}/visible"
+            body : "*"
+        };
     }
 }
 
@@ -243,4 +260,32 @@ message UserRecentEpisodeResponse {
     int64 project_id = 11;
     string project_name = 12;
     string project_abbreviation = 13;
+}
+
+message ListUserProjectSchedulesRequest {
+    optional int64 project_id = 1;
+    
+    google.protobuf.Timestamp start_date = 2;
+    google.protobuf.Timestamp end_date = 3;
+    
+    repeated int64 project_schedule_type_ids = 4;
+    
+    repeated int64 project_process_ids = 5;
+    
+    bool is_contains_all_related_schedule = 6;
+    
+    // 리스트 호출시 시작 인덱스 (파라미터)
+    int32 skip = 11;
+    // 한번에 요청하는 최대 개수 (파라미터)
+    int32 limit = 12;
+}
+
+message ListUserProjectSchedulesResponse {
+	int32 total_count = 1;
+	repeated ProjectSchedule project_schedules = 2;
+}
+
+message UpdateUserProjectScheduleVisibleRequest {
+	int64 project_schedule_id = 1;
+	bool is_visible = 2;
 }
