@@ -8,6 +8,7 @@
 import Long from "long";
 import _m0 from "protobufjs/minimal";
 import { UiStatus, uiStatusFromJSON, uiStatusToJSON } from "./enum";
+import { Role } from "./types";
 
 export interface GetStudioUiStatusRequest {
   /** 파라미터 */
@@ -38,6 +39,7 @@ export interface GetProjectUiStatusResponse {
   deleteEpisode: UiStatus;
   readProjectInfo: UiStatus;
   editProjectSchedule: UiStatus;
+  projectRole: Role | undefined;
 }
 
 export interface GetEpisodeUiStatusRequest {
@@ -321,6 +323,7 @@ function createBaseGetProjectUiStatusResponse(): GetProjectUiStatusResponse {
     deleteEpisode: 0,
     readProjectInfo: 0,
     editProjectSchedule: 0,
+    projectRole: undefined,
   };
 }
 
@@ -355,6 +358,9 @@ export const GetProjectUiStatusResponse = {
     }
     if (message.editProjectSchedule !== 0) {
       writer.uint32(80).int32(message.editProjectSchedule);
+    }
+    if (message.projectRole !== undefined) {
+      Role.encode(message.projectRole, writer.uint32(170).fork()).ldelim();
     }
     return writer;
   },
@@ -436,6 +442,13 @@ export const GetProjectUiStatusResponse = {
 
           message.editProjectSchedule = reader.int32() as any;
           continue;
+        case 21:
+          if (tag !== 170) {
+            break;
+          }
+
+          message.projectRole = Role.decode(reader, reader.uint32());
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -459,6 +472,7 @@ export const GetProjectUiStatusResponse = {
       deleteEpisode: isSet(object.deleteEpisode) ? uiStatusFromJSON(object.deleteEpisode) : 0,
       readProjectInfo: isSet(object.readProjectInfo) ? uiStatusFromJSON(object.readProjectInfo) : 0,
       editProjectSchedule: isSet(object.editProjectSchedule) ? uiStatusFromJSON(object.editProjectSchedule) : 0,
+      projectRole: isSet(object.projectRole) ? Role.fromJSON(object.projectRole) : undefined,
     };
   },
 
@@ -494,6 +508,9 @@ export const GetProjectUiStatusResponse = {
     if (message.editProjectSchedule !== undefined) {
       obj.editProjectSchedule = uiStatusToJSON(message.editProjectSchedule);
     }
+    if (message.projectRole !== undefined) {
+      obj.projectRole = Role.toJSON(message.projectRole);
+    }
     return obj;
   },
 
@@ -512,6 +529,9 @@ export const GetProjectUiStatusResponse = {
     message.deleteEpisode = object.deleteEpisode ?? 0;
     message.readProjectInfo = object.readProjectInfo ?? 0;
     message.editProjectSchedule = object.editProjectSchedule ?? 0;
+    message.projectRole = (object.projectRole !== undefined && object.projectRole !== null)
+      ? Role.fromPartial(object.projectRole)
+      : undefined;
     return message;
   },
 };
