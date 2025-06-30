@@ -217,6 +217,7 @@ message UserAlarmSetting {
 	bool is_allow_invite = 8;
 	bool is_allow_notice = 9;
 	bool is_allow_update_notice = 10;
+    bool is_allow_schedule = 11;
 }
 
 message UpdateUserAlarmSettingRequest {
@@ -229,6 +230,7 @@ message UpdateUserAlarmSettingRequest {
 	optional bool is_allow_invite = 7;
 	optional bool is_allow_notice = 8;
 	optional bool is_allow_update_notice = 9;
+    optional bool is_allow_schedule = 10;
 }
 
 message ListProjectUserFavoritesRequest {
