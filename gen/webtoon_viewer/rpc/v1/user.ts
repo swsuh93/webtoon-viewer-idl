@@ -96,6 +96,7 @@ export interface UserAlarmSetting {
   isAllowInvite: boolean;
   isAllowNotice: boolean;
   isAllowUpdateNotice: boolean;
+  isAllowSchedule: boolean;
 }
 
 export interface UpdateUserAlarmSettingRequest {
@@ -108,6 +109,7 @@ export interface UpdateUserAlarmSettingRequest {
   isAllowInvite?: boolean | undefined;
   isAllowNotice?: boolean | undefined;
   isAllowUpdateNotice?: boolean | undefined;
+  isAllowSchedule?: boolean | undefined;
 }
 
 export interface ListProjectUserFavoritesRequest {
@@ -1089,6 +1091,7 @@ function createBaseUserAlarmSetting(): UserAlarmSetting {
     isAllowInvite: false,
     isAllowNotice: false,
     isAllowUpdateNotice: false,
+    isAllowSchedule: false,
   };
 }
 
@@ -1123,6 +1126,9 @@ export const UserAlarmSetting = {
     }
     if (message.isAllowUpdateNotice !== false) {
       writer.uint32(80).bool(message.isAllowUpdateNotice);
+    }
+    if (message.isAllowSchedule !== false) {
+      writer.uint32(88).bool(message.isAllowSchedule);
     }
     return writer;
   },
@@ -1204,6 +1210,13 @@ export const UserAlarmSetting = {
 
           message.isAllowUpdateNotice = reader.bool();
           continue;
+        case 11:
+          if (tag !== 88) {
+            break;
+          }
+
+          message.isAllowSchedule = reader.bool();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -1227,6 +1240,7 @@ export const UserAlarmSetting = {
       isAllowInvite: isSet(object.isAllowInvite) ? globalThis.Boolean(object.isAllowInvite) : false,
       isAllowNotice: isSet(object.isAllowNotice) ? globalThis.Boolean(object.isAllowNotice) : false,
       isAllowUpdateNotice: isSet(object.isAllowUpdateNotice) ? globalThis.Boolean(object.isAllowUpdateNotice) : false,
+      isAllowSchedule: isSet(object.isAllowSchedule) ? globalThis.Boolean(object.isAllowSchedule) : false,
     };
   },
 
@@ -1262,6 +1276,9 @@ export const UserAlarmSetting = {
     if (message.isAllowUpdateNotice !== undefined) {
       obj.isAllowUpdateNotice = message.isAllowUpdateNotice;
     }
+    if (message.isAllowSchedule !== undefined) {
+      obj.isAllowSchedule = message.isAllowSchedule;
+    }
     return obj;
   },
 
@@ -1280,6 +1297,7 @@ export const UserAlarmSetting = {
     message.isAllowInvite = object.isAllowInvite ?? false;
     message.isAllowNotice = object.isAllowNotice ?? false;
     message.isAllowUpdateNotice = object.isAllowUpdateNotice ?? false;
+    message.isAllowSchedule = object.isAllowSchedule ?? false;
     return message;
   },
 };
@@ -1295,6 +1313,7 @@ function createBaseUpdateUserAlarmSettingRequest(): UpdateUserAlarmSettingReques
     isAllowInvite: undefined,
     isAllowNotice: undefined,
     isAllowUpdateNotice: undefined,
+    isAllowSchedule: undefined,
   };
 }
 
@@ -1326,6 +1345,9 @@ export const UpdateUserAlarmSettingRequest = {
     }
     if (message.isAllowUpdateNotice !== undefined) {
       writer.uint32(72).bool(message.isAllowUpdateNotice);
+    }
+    if (message.isAllowSchedule !== undefined) {
+      writer.uint32(80).bool(message.isAllowSchedule);
     }
     return writer;
   },
@@ -1400,6 +1422,13 @@ export const UpdateUserAlarmSettingRequest = {
 
           message.isAllowUpdateNotice = reader.bool();
           continue;
+        case 10:
+          if (tag !== 80) {
+            break;
+          }
+
+          message.isAllowSchedule = reader.bool();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -1424,6 +1453,7 @@ export const UpdateUserAlarmSettingRequest = {
       isAllowUpdateNotice: isSet(object.isAllowUpdateNotice)
         ? globalThis.Boolean(object.isAllowUpdateNotice)
         : undefined,
+      isAllowSchedule: isSet(object.isAllowSchedule) ? globalThis.Boolean(object.isAllowSchedule) : undefined,
     };
   },
 
@@ -1456,6 +1486,9 @@ export const UpdateUserAlarmSettingRequest = {
     if (message.isAllowUpdateNotice !== undefined) {
       obj.isAllowUpdateNotice = message.isAllowUpdateNotice;
     }
+    if (message.isAllowSchedule !== undefined) {
+      obj.isAllowSchedule = message.isAllowSchedule;
+    }
     return obj;
   },
 
@@ -1475,6 +1508,7 @@ export const UpdateUserAlarmSettingRequest = {
     message.isAllowInvite = object.isAllowInvite ?? undefined;
     message.isAllowNotice = object.isAllowNotice ?? undefined;
     message.isAllowUpdateNotice = object.isAllowUpdateNotice ?? undefined;
+    message.isAllowSchedule = object.isAllowSchedule ?? undefined;
     return message;
   },
 };
