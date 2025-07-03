@@ -1512,6 +1512,7 @@ export function noticeAlarmReceiveTargetToJSON(object: NoticeAlarmReceiveTarget)
 export enum ScheduleType {
   SCHEDULE_TYPE_UNSPCIFIED = 0,
   SCHEDULE_TYPE_AUTO_CREATED = 1,
+  SCHEDULE_TYPE_DEFAULT = 2,
   SCHEDULE_TYPE_HOLIDAY = 3,
   SCHEDULE_TYPE_CUSTOM = 4,
   UNRECOGNIZED = -1,
@@ -1525,6 +1526,9 @@ export function scheduleTypeFromJSON(object: any): ScheduleType {
     case 1:
     case "SCHEDULE_TYPE_AUTO_CREATED":
       return ScheduleType.SCHEDULE_TYPE_AUTO_CREATED;
+    case 2:
+    case "SCHEDULE_TYPE_DEFAULT":
+      return ScheduleType.SCHEDULE_TYPE_DEFAULT;
     case 3:
     case "SCHEDULE_TYPE_HOLIDAY":
       return ScheduleType.SCHEDULE_TYPE_HOLIDAY;
@@ -1544,6 +1548,8 @@ export function scheduleTypeToJSON(object: ScheduleType): number {
       return 0;
     case ScheduleType.SCHEDULE_TYPE_AUTO_CREATED:
       return 1;
+    case ScheduleType.SCHEDULE_TYPE_DEFAULT:
+      return 2;
     case ScheduleType.SCHEDULE_TYPE_HOLIDAY:
       return 3;
     case ScheduleType.SCHEDULE_TYPE_CUSTOM:
