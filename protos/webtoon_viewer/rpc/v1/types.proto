@@ -52,6 +52,7 @@ message UserViewerSetting {
     optional bool page_header_on = 6;
     optional int32 right_panel_width = 7;
     optional bool is_new_ui = 8;
+    optional int32 background_type = 9;
 }
 
 message Project {
