@@ -99,6 +99,7 @@ export interface UserViewerSetting {
   pageHeaderOn?: boolean | undefined;
   rightPanelWidth?: number | undefined;
   isNewUi?: boolean | undefined;
+  backgroundType?: number | undefined;
 }
 
 export interface Project {
@@ -1251,6 +1252,7 @@ function createBaseUserViewerSetting(): UserViewerSetting {
     pageHeaderOn: undefined,
     rightPanelWidth: undefined,
     isNewUi: undefined,
+    backgroundType: undefined,
   };
 }
 
@@ -1279,6 +1281,9 @@ export const UserViewerSetting = {
     }
     if (message.isNewUi !== undefined) {
       writer.uint32(64).bool(message.isNewUi);
+    }
+    if (message.backgroundType !== undefined) {
+      writer.uint32(72).int32(message.backgroundType);
     }
     return writer;
   },
@@ -1346,6 +1351,13 @@ export const UserViewerSetting = {
 
           message.isNewUi = reader.bool();
           continue;
+        case 9:
+          if (tag !== 72) {
+            break;
+          }
+
+          message.backgroundType = reader.int32();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -1365,6 +1377,7 @@ export const UserViewerSetting = {
       pageHeaderOn: isSet(object.pageHeaderOn) ? globalThis.Boolean(object.pageHeaderOn) : undefined,
       rightPanelWidth: isSet(object.rightPanelWidth) ? globalThis.Number(object.rightPanelWidth) : undefined,
       isNewUi: isSet(object.isNewUi) ? globalThis.Boolean(object.isNewUi) : undefined,
+      backgroundType: isSet(object.backgroundType) ? globalThis.Number(object.backgroundType) : undefined,
     };
   },
 
@@ -1394,6 +1407,9 @@ export const UserViewerSetting = {
     if (message.isNewUi !== undefined) {
       obj.isNewUi = message.isNewUi;
     }
+    if (message.backgroundType !== undefined) {
+      obj.backgroundType = Math.round(message.backgroundType);
+    }
     return obj;
   },
 
@@ -1410,6 +1426,7 @@ export const UserViewerSetting = {
     message.pageHeaderOn = object.pageHeaderOn ?? undefined;
     message.rightPanelWidth = object.rightPanelWidth ?? undefined;
     message.isNewUi = object.isNewUi ?? undefined;
+    message.backgroundType = object.backgroundType ?? undefined;
     return message;
   },
 };
