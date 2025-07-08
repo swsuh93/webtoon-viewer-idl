@@ -51,14 +51,9 @@ message DeleteEpisodePageProcessOutputRequest {
 }
 
 message BatchCreateEpisodePageProcessOutputRequest {
-    // Thumbnail(이미지)의 경우 multi/form-data를 통해 전송
-    // 아래의 형태로 전송 됩니다.
-    /*
-        image: img.png
-    */
     int64 episode_process_id = 1;
     repeated PageProcessIdWithType page_process_id_with_types = 2;
-    repeated File images = 3;
+
 }
 
 message BatchCreateEpisodePageProcessOutputResponse {

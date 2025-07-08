@@ -652,7 +652,9 @@ export interface PublishLinkImage {
 export interface PageProcessIdWithType {
   pageProcessId: number | undefined;
   createType: PageProcessOutputCreateType;
+  /** original Filename */
   filename: string;
+  /** s3 Key */
   key: string;
   size: number;
   height?: number | undefined;

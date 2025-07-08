@@ -25,15 +25,9 @@ export interface DeleteEpisodePageProcessOutputRequest {
   pageProcessOutputId: number;
 }
 
-/**
- * Thumbnail(이미지)의 경우 multi/form-data를 통해 전송
- * 아래의 형태로 전송 됩니다.
- */
 export interface BatchCreateEpisodePageProcessOutputRequest {
-  /** image: img.png */
   episodeProcessId: number;
   pageProcessIdWithTypes: PageProcessIdWithType[];
-  images: File[];
 }
 
 export interface BatchCreateEpisodePageProcessOutputResponse {
@@ -182,7 +176,7 @@ export const DeleteEpisodePageProcessOutputRequest = {
 };
 
 function createBaseBatchCreateEpisodePageProcessOutputRequest(): BatchCreateEpisodePageProcessOutputRequest {
-  return { episodeProcessId: 0, pageProcessIdWithTypes: [], images: [] };
+  return { episodeProcessId: 0, pageProcessIdWithTypes: [] };
 }
 
 export const BatchCreateEpisodePageProcessOutputRequest = {
@@ -192,9 +186,6 @@ export const BatchCreateEpisodePageProcessOutputRequest = {
     }
     for (const v of message.pageProcessIdWithTypes) {
       PageProcessIdWithType.encode(v!, writer.uint32(18).fork()).ldelim();
-    }
-    for (const v of message.images) {
-      File.encode(v!, writer.uint32(26).fork()).ldelim();
     }
     return writer;
   },
@@ -220,13 +211,6 @@ export const BatchCreateEpisodePageProcessOutputRequest = {
 
           message.pageProcessIdWithTypes.push(PageProcessIdWithType.decode(reader, reader.uint32()));
           continue;
-        case 3:
-          if (tag !== 26) {
-            break;
-          }
-
-          message.images.push(File.decode(reader, reader.uint32()));
-          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -242,7 +226,6 @@ export const BatchCreateEpisodePageProcessOutputRequest = {
       pageProcessIdWithTypes: globalThis.Array.isArray(object?.pageProcessIdWithTypes)
         ? object.pageProcessIdWithTypes.map((e: any) => PageProcessIdWithType.fromJSON(e))
         : [],
-      images: globalThis.Array.isArray(object?.images) ? object.images.map((e: any) => File.fromJSON(e)) : [],
     };
   },
 
@@ -253,9 +236,6 @@ export const BatchCreateEpisodePageProcessOutputRequest = {
     }
     if (message.pageProcessIdWithTypes?.length) {
       obj.pageProcessIdWithTypes = message.pageProcessIdWithTypes.map((e) => PageProcessIdWithType.toJSON(e));
-    }
-    if (message.images?.length) {
-      obj.images = message.images.map((e) => File.toJSON(e));
     }
     return obj;
   },
@@ -272,7 +252,6 @@ export const BatchCreateEpisodePageProcessOutputRequest = {
     message.episodeProcessId = object.episodeProcessId ?? 0;
     message.pageProcessIdWithTypes = object.pageProcessIdWithTypes?.map((e) => PageProcessIdWithType.fromPartial(e)) ||
       [];
-    message.images = object.images?.map((e) => File.fromPartial(e)) || [];
     return message;
   },
 };
