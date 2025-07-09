@@ -28,6 +28,25 @@ export interface UploadImageResponse {
   imageUrl: string;
 }
 
+export interface UploadFileInfo {
+  filename: string;
+  mimeType: string;
+}
+
+export interface PresignedUrl {
+  requestFilename: string;
+  key: string;
+  url: string;
+}
+
+export interface CreatePresignedUrlsRequest {
+  uploadFileInfos: UploadFileInfo[];
+}
+
+export interface CreatePresignedUrlsResponse {
+  presignedUrls: PresignedUrl[];
+}
+
 function createBaseFile(): File {
   return {
     fieldName: "",
@@ -332,9 +351,295 @@ export const UploadImageResponse = {
   },
 };
 
+function createBaseUploadFileInfo(): UploadFileInfo {
+  return { filename: "", mimeType: "" };
+}
+
+export const UploadFileInfo = {
+  encode(message: UploadFileInfo, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.filename !== "") {
+      writer.uint32(10).string(message.filename);
+    }
+    if (message.mimeType !== "") {
+      writer.uint32(18).string(message.mimeType);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): UploadFileInfo {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseUploadFileInfo();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.filename = reader.string();
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.mimeType = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): UploadFileInfo {
+    return {
+      filename: isSet(object.filename) ? globalThis.String(object.filename) : "",
+      mimeType: isSet(object.mimeType) ? globalThis.String(object.mimeType) : "",
+    };
+  },
+
+  toJSON(message: UploadFileInfo): unknown {
+    const obj: any = {};
+    if (message.filename !== undefined) {
+      obj.filename = message.filename;
+    }
+    if (message.mimeType !== undefined) {
+      obj.mimeType = message.mimeType;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<UploadFileInfo>, I>>(base?: I): UploadFileInfo {
+    return UploadFileInfo.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<UploadFileInfo>, I>>(object: I): UploadFileInfo {
+    const message = createBaseUploadFileInfo();
+    message.filename = object.filename ?? "";
+    message.mimeType = object.mimeType ?? "";
+    return message;
+  },
+};
+
+function createBasePresignedUrl(): PresignedUrl {
+  return { requestFilename: "", key: "", url: "" };
+}
+
+export const PresignedUrl = {
+  encode(message: PresignedUrl, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.requestFilename !== "") {
+      writer.uint32(10).string(message.requestFilename);
+    }
+    if (message.key !== "") {
+      writer.uint32(18).string(message.key);
+    }
+    if (message.url !== "") {
+      writer.uint32(26).string(message.url);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): PresignedUrl {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBasePresignedUrl();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.requestFilename = reader.string();
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.key = reader.string();
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.url = reader.string();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): PresignedUrl {
+    return {
+      requestFilename: isSet(object.requestFilename) ? globalThis.String(object.requestFilename) : "",
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      url: isSet(object.url) ? globalThis.String(object.url) : "",
+    };
+  },
+
+  toJSON(message: PresignedUrl): unknown {
+    const obj: any = {};
+    if (message.requestFilename !== undefined) {
+      obj.requestFilename = message.requestFilename;
+    }
+    if (message.key !== undefined) {
+      obj.key = message.key;
+    }
+    if (message.url !== undefined) {
+      obj.url = message.url;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<PresignedUrl>, I>>(base?: I): PresignedUrl {
+    return PresignedUrl.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<PresignedUrl>, I>>(object: I): PresignedUrl {
+    const message = createBasePresignedUrl();
+    message.requestFilename = object.requestFilename ?? "";
+    message.key = object.key ?? "";
+    message.url = object.url ?? "";
+    return message;
+  },
+};
+
+function createBaseCreatePresignedUrlsRequest(): CreatePresignedUrlsRequest {
+  return { uploadFileInfos: [] };
+}
+
+export const CreatePresignedUrlsRequest = {
+  encode(message: CreatePresignedUrlsRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    for (const v of message.uploadFileInfos) {
+      UploadFileInfo.encode(v!, writer.uint32(10).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): CreatePresignedUrlsRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseCreatePresignedUrlsRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.uploadFileInfos.push(UploadFileInfo.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): CreatePresignedUrlsRequest {
+    return {
+      uploadFileInfos: globalThis.Array.isArray(object?.uploadFileInfos)
+        ? object.uploadFileInfos.map((e: any) => UploadFileInfo.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: CreatePresignedUrlsRequest): unknown {
+    const obj: any = {};
+    if (message.uploadFileInfos?.length) {
+      obj.uploadFileInfos = message.uploadFileInfos.map((e) => UploadFileInfo.toJSON(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<CreatePresignedUrlsRequest>, I>>(base?: I): CreatePresignedUrlsRequest {
+    return CreatePresignedUrlsRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<CreatePresignedUrlsRequest>, I>>(object: I): CreatePresignedUrlsRequest {
+    const message = createBaseCreatePresignedUrlsRequest();
+    message.uploadFileInfos = object.uploadFileInfos?.map((e) => UploadFileInfo.fromPartial(e)) || [];
+    return message;
+  },
+};
+
+function createBaseCreatePresignedUrlsResponse(): CreatePresignedUrlsResponse {
+  return { presignedUrls: [] };
+}
+
+export const CreatePresignedUrlsResponse = {
+  encode(message: CreatePresignedUrlsResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    for (const v of message.presignedUrls) {
+      PresignedUrl.encode(v!, writer.uint32(10).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): CreatePresignedUrlsResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseCreatePresignedUrlsResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.presignedUrls.push(PresignedUrl.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): CreatePresignedUrlsResponse {
+    return {
+      presignedUrls: globalThis.Array.isArray(object?.presignedUrls)
+        ? object.presignedUrls.map((e: any) => PresignedUrl.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: CreatePresignedUrlsResponse): unknown {
+    const obj: any = {};
+    if (message.presignedUrls?.length) {
+      obj.presignedUrls = message.presignedUrls.map((e) => PresignedUrl.toJSON(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<CreatePresignedUrlsResponse>, I>>(base?: I): CreatePresignedUrlsResponse {
+    return CreatePresignedUrlsResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<CreatePresignedUrlsResponse>, I>>(object: I): CreatePresignedUrlsResponse {
+    const message = createBaseCreatePresignedUrlsResponse();
+    message.presignedUrls = object.presignedUrls?.map((e) => PresignedUrl.fromPartial(e)) || [];
+    return message;
+  },
+};
+
 export interface FileService {
   /** 이미지 업로드(url 이용을 위하여) */
   UploadImage(request: UploadImageRequest): Promise<UploadImageResponse>;
+  CreatePresignedUrls(request: CreatePresignedUrlsRequest): Promise<CreatePresignedUrlsResponse>;
 }
 
 export const FileServiceServiceName = "webtoon_viewer.rpc.v1.FileService";
@@ -345,11 +650,18 @@ export class FileServiceClientImpl implements FileService {
     this.service = opts?.service || FileServiceServiceName;
     this.rpc = rpc;
     this.UploadImage = this.UploadImage.bind(this);
+    this.CreatePresignedUrls = this.CreatePresignedUrls.bind(this);
   }
   UploadImage(request: UploadImageRequest): Promise<UploadImageResponse> {
     const data = UploadImageRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "UploadImage", data);
     return promise.then((data) => UploadImageResponse.decode(_m0.Reader.create(data)));
+  }
+
+  CreatePresignedUrls(request: CreatePresignedUrlsRequest): Promise<CreatePresignedUrlsResponse> {
+    const data = CreatePresignedUrlsRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "CreatePresignedUrls", data);
+    return promise.then((data) => CreatePresignedUrlsResponse.decode(_m0.Reader.create(data)));
   }
 }
 

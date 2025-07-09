@@ -652,8 +652,11 @@ export interface PublishLinkImage {
 export interface PageProcessIdWithType {
   pageProcessId: number | undefined;
   createType: PageProcessOutputCreateType;
+  /** original Filename */
   filename: string;
+  /** s3 Key */
   key: string;
+  mimeType: string;
   size: number;
   height?: number | undefined;
   width?: number | undefined;
@@ -7014,6 +7017,7 @@ function createBasePageProcessIdWithType(): PageProcessIdWithType {
     createType: 0,
     filename: "",
     key: "",
+    mimeType: "",
     size: 0,
     height: undefined,
     width: undefined,
@@ -7034,14 +7038,17 @@ export const PageProcessIdWithType = {
     if (message.key !== "") {
       writer.uint32(34).string(message.key);
     }
+    if (message.mimeType !== "") {
+      writer.uint32(42).string(message.mimeType);
+    }
     if (message.size !== 0) {
-      writer.uint32(40).int32(message.size);
+      writer.uint32(48).int32(message.size);
     }
     if (message.height !== undefined) {
-      writer.uint32(48).int32(message.height);
+      writer.uint32(56).int32(message.height);
     }
     if (message.width !== undefined) {
-      writer.uint32(56).int32(message.width);
+      writer.uint32(64).int32(message.width);
     }
     return writer;
   },
@@ -7082,21 +7089,28 @@ export const PageProcessIdWithType = {
           message.key = reader.string();
           continue;
         case 5:
-          if (tag !== 40) {
+          if (tag !== 42) {
             break;
           }
 
-          message.size = reader.int32();
+          message.mimeType = reader.string();
           continue;
         case 6:
           if (tag !== 48) {
             break;
           }
 
-          message.height = reader.int32();
+          message.size = reader.int32();
           continue;
         case 7:
           if (tag !== 56) {
+            break;
+          }
+
+          message.height = reader.int32();
+          continue;
+        case 8:
+          if (tag !== 64) {
             break;
           }
 
@@ -7117,6 +7131,7 @@ export const PageProcessIdWithType = {
       createType: isSet(object.createType) ? pageProcessOutputCreateTypeFromJSON(object.createType) : 0,
       filename: isSet(object.filename) ? globalThis.String(object.filename) : "",
       key: isSet(object.key) ? globalThis.String(object.key) : "",
+      mimeType: isSet(object.mimeType) ? globalThis.String(object.mimeType) : "",
       size: isSet(object.size) ? globalThis.Number(object.size) : 0,
       height: isSet(object.height) ? globalThis.Number(object.height) : undefined,
       width: isSet(object.width) ? globalThis.Number(object.width) : undefined,
@@ -7136,6 +7151,9 @@ export const PageProcessIdWithType = {
     }
     if (message.key !== undefined) {
       obj.key = message.key;
+    }
+    if (message.mimeType !== undefined) {
+      obj.mimeType = message.mimeType;
     }
     if (message.size !== undefined) {
       obj.size = Math.round(message.size);
@@ -7158,6 +7176,7 @@ export const PageProcessIdWithType = {
     message.createType = object.createType ?? 0;
     message.filename = object.filename ?? "";
     message.key = object.key ?? "";
+    message.mimeType = object.mimeType ?? "";
     message.size = object.size ?? 0;
     message.height = object.height ?? undefined;
     message.width = object.width ?? undefined;

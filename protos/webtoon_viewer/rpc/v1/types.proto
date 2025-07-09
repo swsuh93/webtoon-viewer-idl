@@ -582,11 +582,12 @@ message PublishLinkImage {
 message PageProcessIdWithType {
     google.protobuf.UInt64Value page_process_id = 1;
     PageProcessOutputCreateType create_type = 2;   
-    string filename = 3;
-    string key = 4; 
-    int32 size = 5;
-    optional int32 height = 6;
-    optional int32 width = 7;
+    string filename = 3; // original Filename
+    string key = 4; // s3 Key
+    string mime_type = 5;
+    int32 size = 6;
+    optional int32 height = 7;
+    optional int32 width = 8;
 }
 
 message EpisodeSnapshot {
