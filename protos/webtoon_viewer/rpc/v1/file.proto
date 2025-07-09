@@ -48,8 +48,9 @@ message UploadFileInfo {
 }
 
 message PresignedUrl {
-  string key = 1;
-  string url = 2;
+  string request_filename = 1;
+  string key = 2;
+  string url = 3;
 }
 
 message CreatePresignedUrlsRequest {
