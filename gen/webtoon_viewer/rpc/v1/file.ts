@@ -34,7 +34,6 @@ export interface UploadFileInfo {
 }
 
 export interface PresignedUrl {
-  requestFilename: string;
   key: string;
   url: string;
 }
@@ -426,19 +425,16 @@ export const UploadFileInfo = {
 };
 
 function createBasePresignedUrl(): PresignedUrl {
-  return { requestFilename: "", key: "", url: "" };
+  return { key: "", url: "" };
 }
 
 export const PresignedUrl = {
   encode(message: PresignedUrl, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
-    if (message.requestFilename !== "") {
-      writer.uint32(10).string(message.requestFilename);
-    }
     if (message.key !== "") {
-      writer.uint32(18).string(message.key);
+      writer.uint32(10).string(message.key);
     }
     if (message.url !== "") {
-      writer.uint32(26).string(message.url);
+      writer.uint32(18).string(message.url);
     }
     return writer;
   },
@@ -455,17 +451,10 @@ export const PresignedUrl = {
             break;
           }
 
-          message.requestFilename = reader.string();
+          message.key = reader.string();
           continue;
         case 2:
           if (tag !== 18) {
-            break;
-          }
-
-          message.key = reader.string();
-          continue;
-        case 3:
-          if (tag !== 26) {
             break;
           }
 
@@ -482,7 +471,6 @@ export const PresignedUrl = {
 
   fromJSON(object: any): PresignedUrl {
     return {
-      requestFilename: isSet(object.requestFilename) ? globalThis.String(object.requestFilename) : "",
       key: isSet(object.key) ? globalThis.String(object.key) : "",
       url: isSet(object.url) ? globalThis.String(object.url) : "",
     };
@@ -490,9 +478,6 @@ export const PresignedUrl = {
 
   toJSON(message: PresignedUrl): unknown {
     const obj: any = {};
-    if (message.requestFilename !== undefined) {
-      obj.requestFilename = message.requestFilename;
-    }
     if (message.key !== undefined) {
       obj.key = message.key;
     }
@@ -507,7 +492,6 @@ export const PresignedUrl = {
   },
   fromPartial<I extends Exact<DeepPartial<PresignedUrl>, I>>(object: I): PresignedUrl {
     const message = createBasePresignedUrl();
-    message.requestFilename = object.requestFilename ?? "";
     message.key = object.key ?? "";
     message.url = object.url ?? "";
     return message;
