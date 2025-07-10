@@ -52,6 +52,7 @@ message UserViewerSetting {
     optional bool page_header_on = 6;
     optional int32 right_panel_width = 7;
     optional bool is_new_ui = 8;
+    optional int32 background_type = 9;
 }
 
 message Project {
@@ -123,6 +124,11 @@ message Project {
         int32 output_count = 13;
         // 구성원 수 
         int32 member_count = 14;
+
+        // 프로젝트 캘린더 편집 권한
+        Role project_schedule_edit_role = 15;
+        // 프로젝트 캘린더 보기 권한
+        Role project_schedule_view_role = 16;
         
         // me 
         optional ProjectUser.Me me = 20;
@@ -576,11 +582,12 @@ message PublishLinkImage {
 message PageProcessIdWithType {
     google.protobuf.UInt64Value page_process_id = 1;
     PageProcessOutputCreateType create_type = 2;   
-    string filename = 3;
-    string key = 4; 
-    int32 size = 5;
-    optional int32 height = 6;
-    optional int32 width = 7;
+    string filename = 3; // original Filename
+    string key = 4; // s3 Key
+    string mime_type = 5;
+    int32 size = 6;
+    optional int32 height = 7;
+    optional int32 width = 8;
 }
 
 message EpisodeSnapshot {
@@ -776,4 +783,33 @@ message ProjectPublishPlatform {
 message ProjectTag {
 	int64 id = 1;
 	string name = 2;
+}
+
+message ProjectSchedule {
+	optional int64 id = 1;
+	optional User creator = 2;
+    Project project = 3;
+	ProjectScheduleType schedule_type = 4;
+	optional Episode.Name episode = 5;
+	optional ProjectScheduleProcess project_process = 6;
+	string name = 7;
+	optional string description = 8;
+	google.protobuf.Timestamp start_time = 9;
+	google.protobuf.Timestamp end_time = 10;
+	bool is_all_related = 11;
+	
+	repeated User related_users = 21;
+}
+
+message ProjectScheduleProcess {
+    int64 project_process_id = 1;
+    optional int64 episode_process_id = 2;
+    string process_name = 3;
+}
+
+message ProjectScheduleType {
+	int64 id = 1;
+	ScheduleType schedule_type = 2;
+	string name = 3;
+	string color = 4;
 }

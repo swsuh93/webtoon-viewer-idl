@@ -13,6 +13,13 @@ service FileService {
             body: "*"
         };
     };
+
+    rpc CreatePresignedUrls(CreatePresignedUrlsRequest) returns (CreatePresignedUrlsResponse) {
+        option (google.api.http) = {
+            post: "/v1/files/presigned-urls"
+            body: "*"
+        };
+    };
 }
 
 message File {
@@ -33,4 +40,22 @@ message UploadImageRequest {
 
 message UploadImageResponse {
     string image_url = 1;
+}
+
+message UploadFileInfo {
+  string filename = 1;
+  string mime_type = 2;
+}
+
+message PresignedUrl {
+  string key = 1;
+  string url = 2;
+}
+
+message CreatePresignedUrlsRequest {
+  repeated UploadFileInfo upload_file_infos = 1;
+}
+
+message CreatePresignedUrlsResponse {
+  repeated PresignedUrl presigned_urls = 1; 
 }
