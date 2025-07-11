@@ -150,11 +150,15 @@ export interface CreateEpisodeRequest {
   rating?:
     | number
     | undefined;
-  /** 맨 앞 */
+  /** 일반 회차 + 순번 뒤의 회차 +1 처리 여부 */
+  isReorderAfterInsert?:
+    | boolean
+    | undefined;
+  /** 특별 회차 - 맨 앞 */
   isFirst?:
     | boolean
     | undefined;
-  /** 특정 회차 뒤 */
+  /** 특별 회차 - 특정 회차 뒤 */
   beforeEpisodeId?:
     | number
     | undefined;
@@ -1568,6 +1572,7 @@ function createBaseCreateEpisodeRequest(): CreateEpisodeRequest {
     projectId: 0,
     isSpecial: false,
     rating: undefined,
+    isReorderAfterInsert: undefined,
     isFirst: undefined,
     beforeEpisodeId: undefined,
     name: undefined,
@@ -1589,26 +1594,29 @@ export const CreateEpisodeRequest = {
     if (message.rating !== undefined) {
       writer.uint32(24).int32(message.rating);
     }
+    if (message.isReorderAfterInsert !== undefined) {
+      writer.uint32(32).bool(message.isReorderAfterInsert);
+    }
     if (message.isFirst !== undefined) {
-      writer.uint32(32).bool(message.isFirst);
+      writer.uint32(40).bool(message.isFirst);
     }
     if (message.beforeEpisodeId !== undefined) {
-      writer.uint32(40).int64(message.beforeEpisodeId);
+      writer.uint32(48).int64(message.beforeEpisodeId);
     }
     if (message.name !== undefined) {
-      writer.uint32(50).string(message.name);
+      writer.uint32(58).string(message.name);
     }
     if (message.useEpisodeCutCount !== false) {
-      writer.uint32(56).bool(message.useEpisodeCutCount);
+      writer.uint32(64).bool(message.useEpisodeCutCount);
     }
     if (message.cutCount !== undefined) {
-      writer.uint32(64).int32(message.cutCount);
+      writer.uint32(72).int32(message.cutCount);
     }
     if (message.treatment !== undefined) {
-      writer.uint32(74).string(message.treatment);
+      writer.uint32(82).string(message.treatment);
     }
     if (message.thumbnail !== undefined) {
-      File.encode(message.thumbnail, writer.uint32(82).fork()).ldelim();
+      File.encode(message.thumbnail, writer.uint32(90).fork()).ldelim();
     }
     return writer;
   },
@@ -1646,45 +1654,52 @@ export const CreateEpisodeRequest = {
             break;
           }
 
-          message.isFirst = reader.bool();
+          message.isReorderAfterInsert = reader.bool();
           continue;
         case 5:
           if (tag !== 40) {
             break;
           }
 
-          message.beforeEpisodeId = longToNumber(reader.int64() as Long);
+          message.isFirst = reader.bool();
           continue;
         case 6:
-          if (tag !== 50) {
+          if (tag !== 48) {
+            break;
+          }
+
+          message.beforeEpisodeId = longToNumber(reader.int64() as Long);
+          continue;
+        case 7:
+          if (tag !== 58) {
             break;
           }
 
           message.name = reader.string();
-          continue;
-        case 7:
-          if (tag !== 56) {
-            break;
-          }
-
-          message.useEpisodeCutCount = reader.bool();
           continue;
         case 8:
           if (tag !== 64) {
             break;
           }
 
-          message.cutCount = reader.int32();
+          message.useEpisodeCutCount = reader.bool();
           continue;
         case 9:
-          if (tag !== 74) {
+          if (tag !== 72) {
+            break;
+          }
+
+          message.cutCount = reader.int32();
+          continue;
+        case 10:
+          if (tag !== 82) {
             break;
           }
 
           message.treatment = reader.string();
           continue;
-        case 10:
-          if (tag !== 82) {
+        case 11:
+          if (tag !== 90) {
             break;
           }
 
@@ -1704,6 +1719,9 @@ export const CreateEpisodeRequest = {
       projectId: isSet(object.projectId) ? globalThis.Number(object.projectId) : 0,
       isSpecial: isSet(object.isSpecial) ? globalThis.Boolean(object.isSpecial) : false,
       rating: isSet(object.rating) ? globalThis.Number(object.rating) : undefined,
+      isReorderAfterInsert: isSet(object.isReorderAfterInsert)
+        ? globalThis.Boolean(object.isReorderAfterInsert)
+        : undefined,
       isFirst: isSet(object.isFirst) ? globalThis.Boolean(object.isFirst) : undefined,
       beforeEpisodeId: isSet(object.beforeEpisodeId) ? globalThis.Number(object.beforeEpisodeId) : undefined,
       name: isSet(object.name) ? globalThis.String(object.name) : undefined,
@@ -1724,6 +1742,9 @@ export const CreateEpisodeRequest = {
     }
     if (message.rating !== undefined) {
       obj.rating = Math.round(message.rating);
+    }
+    if (message.isReorderAfterInsert !== undefined) {
+      obj.isReorderAfterInsert = message.isReorderAfterInsert;
     }
     if (message.isFirst !== undefined) {
       obj.isFirst = message.isFirst;
@@ -1757,6 +1778,7 @@ export const CreateEpisodeRequest = {
     message.projectId = object.projectId ?? 0;
     message.isSpecial = object.isSpecial ?? false;
     message.rating = object.rating ?? undefined;
+    message.isReorderAfterInsert = object.isReorderAfterInsert ?? undefined;
     message.isFirst = object.isFirst ?? undefined;
     message.beforeEpisodeId = object.beforeEpisodeId ?? undefined;
     message.name = object.name ?? undefined;

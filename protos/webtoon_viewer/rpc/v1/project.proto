@@ -336,24 +336,30 @@ message CreateEpisodeRequest {
     int64 project_id = 1;
     // 특별 회차 여부
     bool is_special = 2;
+
     // 순번
 	optional int32 rating = 3;
-    // 맨 앞
-    optional bool is_first = 4;
-    // 특정 회차 뒤
-    optional int64 before_episode_id = 5;
+
+    // 일반 회차 + 순번 뒤의 회차 +1 처리 여부
+    optional bool isReorderAfterInsert = 4;
+
+    // 특별 회차 - 맨 앞
+    optional bool is_first = 5;
+    // 특별 회차 - 특정 회차 뒤
+    optional int64 before_episode_id = 6;
+
 	// 제목
-	optional string name = 6;
+	optional string name = 7;
 
 
     // 회차 컷 수 사용 여부
-    bool use_episode_cut_count = 7;
+    bool use_episode_cut_count = 8;
     // 회차 컷 수 
-    optional int32 cut_count = 8;
+    optional int32 cut_count = 9;
     // 트리트먼트
-    optional string treatment = 9;
+    optional string treatment = 10;
     
-    optional File thumbnail = 10;
+    optional File thumbnail = 11;
 }
 
 message ListEpisodesRequest {
