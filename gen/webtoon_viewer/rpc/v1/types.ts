@@ -100,6 +100,9 @@ export interface UserViewerSetting {
   rightPanelWidth?: number | undefined;
   isNewUi?: boolean | undefined;
   backgroundType?: number | undefined;
+  drawingBackgroundColor?: string | undefined;
+  drawingStrokeColor?: string | undefined;
+  drawingStrokeWidth?: number | undefined;
 }
 
 export interface Project {
@@ -1256,6 +1259,9 @@ function createBaseUserViewerSetting(): UserViewerSetting {
     rightPanelWidth: undefined,
     isNewUi: undefined,
     backgroundType: undefined,
+    drawingBackgroundColor: undefined,
+    drawingStrokeColor: undefined,
+    drawingStrokeWidth: undefined,
   };
 }
 
@@ -1287,6 +1293,15 @@ export const UserViewerSetting = {
     }
     if (message.backgroundType !== undefined) {
       writer.uint32(72).int32(message.backgroundType);
+    }
+    if (message.drawingBackgroundColor !== undefined) {
+      writer.uint32(82).string(message.drawingBackgroundColor);
+    }
+    if (message.drawingStrokeColor !== undefined) {
+      writer.uint32(90).string(message.drawingStrokeColor);
+    }
+    if (message.drawingStrokeWidth !== undefined) {
+      writer.uint32(96).int32(message.drawingStrokeWidth);
     }
     return writer;
   },
@@ -1361,6 +1376,27 @@ export const UserViewerSetting = {
 
           message.backgroundType = reader.int32();
           continue;
+        case 10:
+          if (tag !== 82) {
+            break;
+          }
+
+          message.drawingBackgroundColor = reader.string();
+          continue;
+        case 11:
+          if (tag !== 90) {
+            break;
+          }
+
+          message.drawingStrokeColor = reader.string();
+          continue;
+        case 12:
+          if (tag !== 96) {
+            break;
+          }
+
+          message.drawingStrokeWidth = reader.int32();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -1381,6 +1417,11 @@ export const UserViewerSetting = {
       rightPanelWidth: isSet(object.rightPanelWidth) ? globalThis.Number(object.rightPanelWidth) : undefined,
       isNewUi: isSet(object.isNewUi) ? globalThis.Boolean(object.isNewUi) : undefined,
       backgroundType: isSet(object.backgroundType) ? globalThis.Number(object.backgroundType) : undefined,
+      drawingBackgroundColor: isSet(object.drawingBackgroundColor)
+        ? globalThis.String(object.drawingBackgroundColor)
+        : undefined,
+      drawingStrokeColor: isSet(object.drawingStrokeColor) ? globalThis.String(object.drawingStrokeColor) : undefined,
+      drawingStrokeWidth: isSet(object.drawingStrokeWidth) ? globalThis.Number(object.drawingStrokeWidth) : undefined,
     };
   },
 
@@ -1413,6 +1454,15 @@ export const UserViewerSetting = {
     if (message.backgroundType !== undefined) {
       obj.backgroundType = Math.round(message.backgroundType);
     }
+    if (message.drawingBackgroundColor !== undefined) {
+      obj.drawingBackgroundColor = message.drawingBackgroundColor;
+    }
+    if (message.drawingStrokeColor !== undefined) {
+      obj.drawingStrokeColor = message.drawingStrokeColor;
+    }
+    if (message.drawingStrokeWidth !== undefined) {
+      obj.drawingStrokeWidth = Math.round(message.drawingStrokeWidth);
+    }
     return obj;
   },
 
@@ -1430,6 +1480,9 @@ export const UserViewerSetting = {
     message.rightPanelWidth = object.rightPanelWidth ?? undefined;
     message.isNewUi = object.isNewUi ?? undefined;
     message.backgroundType = object.backgroundType ?? undefined;
+    message.drawingBackgroundColor = object.drawingBackgroundColor ?? undefined;
+    message.drawingStrokeColor = object.drawingStrokeColor ?? undefined;
+    message.drawingStrokeWidth = object.drawingStrokeWidth ?? undefined;
     return message;
   },
 };
