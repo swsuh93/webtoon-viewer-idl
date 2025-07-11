@@ -53,6 +53,9 @@ message UserViewerSetting {
     optional int32 right_panel_width = 7;
     optional bool is_new_ui = 8;
     optional int32 background_type = 9;
+    optional string drawing_background_color = 10;
+    optional string drawing_stroke_color = 11;
+    optional int32 drawing_stroke_width = 12;
 }
 
 message Project {
