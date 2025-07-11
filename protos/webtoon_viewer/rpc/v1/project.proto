@@ -341,7 +341,7 @@ message CreateEpisodeRequest {
 	optional int32 rating = 3;
 
     // 일반 회차 + 순번 뒤의 회차 +1 처리 여부
-    optional bool isReorderAfterInsert = 4;
+    optional bool is_reorder_after_create = 4;
 
     // 특별 회차 - 맨 앞
     optional bool is_first = 5;

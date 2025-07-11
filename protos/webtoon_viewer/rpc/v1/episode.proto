@@ -110,7 +110,7 @@ message UpdateEpisodeRequest {
 message DeleteEpisodeRequest {
     // 회차 ID (파라미터)
     int64 episode_id = 1;
-    optional bool isReorderAfterDelete = 2;
+    optional bool is_reorder_after_delete = 2;
 }
 
 message GetEpisodeResponse {

@@ -151,7 +151,7 @@ export interface CreateEpisodeRequest {
     | number
     | undefined;
   /** 일반 회차 + 순번 뒤의 회차 +1 처리 여부 */
-  isReorderAfterInsert?:
+  isReorderAfterCreate?:
     | boolean
     | undefined;
   /** 특별 회차 - 맨 앞 */
@@ -1572,7 +1572,7 @@ function createBaseCreateEpisodeRequest(): CreateEpisodeRequest {
     projectId: 0,
     isSpecial: false,
     rating: undefined,
-    isReorderAfterInsert: undefined,
+    isReorderAfterCreate: undefined,
     isFirst: undefined,
     beforeEpisodeId: undefined,
     name: undefined,
@@ -1594,8 +1594,8 @@ export const CreateEpisodeRequest = {
     if (message.rating !== undefined) {
       writer.uint32(24).int32(message.rating);
     }
-    if (message.isReorderAfterInsert !== undefined) {
-      writer.uint32(32).bool(message.isReorderAfterInsert);
+    if (message.isReorderAfterCreate !== undefined) {
+      writer.uint32(32).bool(message.isReorderAfterCreate);
     }
     if (message.isFirst !== undefined) {
       writer.uint32(40).bool(message.isFirst);
@@ -1654,7 +1654,7 @@ export const CreateEpisodeRequest = {
             break;
           }
 
-          message.isReorderAfterInsert = reader.bool();
+          message.isReorderAfterCreate = reader.bool();
           continue;
         case 5:
           if (tag !== 40) {
@@ -1719,8 +1719,8 @@ export const CreateEpisodeRequest = {
       projectId: isSet(object.projectId) ? globalThis.Number(object.projectId) : 0,
       isSpecial: isSet(object.isSpecial) ? globalThis.Boolean(object.isSpecial) : false,
       rating: isSet(object.rating) ? globalThis.Number(object.rating) : undefined,
-      isReorderAfterInsert: isSet(object.isReorderAfterInsert)
-        ? globalThis.Boolean(object.isReorderAfterInsert)
+      isReorderAfterCreate: isSet(object.isReorderAfterCreate)
+        ? globalThis.Boolean(object.isReorderAfterCreate)
         : undefined,
       isFirst: isSet(object.isFirst) ? globalThis.Boolean(object.isFirst) : undefined,
       beforeEpisodeId: isSet(object.beforeEpisodeId) ? globalThis.Number(object.beforeEpisodeId) : undefined,
@@ -1743,8 +1743,8 @@ export const CreateEpisodeRequest = {
     if (message.rating !== undefined) {
       obj.rating = Math.round(message.rating);
     }
-    if (message.isReorderAfterInsert !== undefined) {
-      obj.isReorderAfterInsert = message.isReorderAfterInsert;
+    if (message.isReorderAfterCreate !== undefined) {
+      obj.isReorderAfterCreate = message.isReorderAfterCreate;
     }
     if (message.isFirst !== undefined) {
       obj.isFirst = message.isFirst;
@@ -1778,7 +1778,7 @@ export const CreateEpisodeRequest = {
     message.projectId = object.projectId ?? 0;
     message.isSpecial = object.isSpecial ?? false;
     message.rating = object.rating ?? undefined;
-    message.isReorderAfterInsert = object.isReorderAfterInsert ?? undefined;
+    message.isReorderAfterCreate = object.isReorderAfterCreate ?? undefined;
     message.isFirst = object.isFirst ?? undefined;
     message.beforeEpisodeId = object.beforeEpisodeId ?? undefined;
     message.name = object.name ?? undefined;
