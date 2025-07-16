@@ -75,6 +75,7 @@ export interface CreateEpisodeSnapshotSlicedOutputsRequest {
   extension: string;
   zipFilename: string;
   isIncludeThumbnail: boolean;
+  quality?: number | undefined;
 }
 
 export interface CreateEpisodeSnapshotSlicedOutputsResponse {
@@ -867,6 +868,7 @@ function createBaseCreateEpisodeSnapshotSlicedOutputsRequest(): CreateEpisodeSna
     extension: "",
     zipFilename: "",
     isIncludeThumbnail: false,
+    quality: undefined,
   };
 }
 
@@ -892,6 +894,9 @@ export const CreateEpisodeSnapshotSlicedOutputsRequest = {
     }
     if (message.isIncludeThumbnail !== false) {
       writer.uint32(56).bool(message.isIncludeThumbnail);
+    }
+    if (message.quality !== undefined) {
+      writer.uint32(64).int32(message.quality);
     }
     return writer;
   },
@@ -952,6 +957,13 @@ export const CreateEpisodeSnapshotSlicedOutputsRequest = {
 
           message.isIncludeThumbnail = reader.bool();
           continue;
+        case 8:
+          if (tag !== 64) {
+            break;
+          }
+
+          message.quality = reader.int32();
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -970,6 +982,7 @@ export const CreateEpisodeSnapshotSlicedOutputsRequest = {
       extension: isSet(object.extension) ? globalThis.String(object.extension) : "",
       zipFilename: isSet(object.zipFilename) ? globalThis.String(object.zipFilename) : "",
       isIncludeThumbnail: isSet(object.isIncludeThumbnail) ? globalThis.Boolean(object.isIncludeThumbnail) : false,
+      quality: isSet(object.quality) ? globalThis.Number(object.quality) : undefined,
     };
   },
 
@@ -996,6 +1009,9 @@ export const CreateEpisodeSnapshotSlicedOutputsRequest = {
     if (message.isIncludeThumbnail !== undefined) {
       obj.isIncludeThumbnail = message.isIncludeThumbnail;
     }
+    if (message.quality !== undefined) {
+      obj.quality = Math.round(message.quality);
+    }
     return obj;
   },
 
@@ -1015,6 +1031,7 @@ export const CreateEpisodeSnapshotSlicedOutputsRequest = {
     message.extension = object.extension ?? "";
     message.zipFilename = object.zipFilename ?? "";
     message.isIncludeThumbnail = object.isIncludeThumbnail ?? false;
+    message.quality = object.quality ?? undefined;
     return message;
   },
 };
