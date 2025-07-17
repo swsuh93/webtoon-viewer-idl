@@ -136,7 +136,7 @@ message CreateEpisodeSnapshotSlicedOutputsRequest {
     string extension = 5;
     string zip_filename = 6;
     bool is_include_thumbnail = 7;
-    optional int32 quality = 8;
+    int32 quality = 8;
 }
 
 message CreateEpisodeSnapshotSlicedOutputsResponse {

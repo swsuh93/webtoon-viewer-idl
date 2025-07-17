@@ -75,7 +75,7 @@ export interface CreateEpisodeSnapshotSlicedOutputsRequest {
   extension: string;
   zipFilename: string;
   isIncludeThumbnail: boolean;
-  quality?: number | undefined;
+  quality: number;
 }
 
 export interface CreateEpisodeSnapshotSlicedOutputsResponse {
@@ -868,7 +868,7 @@ function createBaseCreateEpisodeSnapshotSlicedOutputsRequest(): CreateEpisodeSna
     extension: "",
     zipFilename: "",
     isIncludeThumbnail: false,
-    quality: undefined,
+    quality: 0,
   };
 }
 
@@ -895,7 +895,7 @@ export const CreateEpisodeSnapshotSlicedOutputsRequest = {
     if (message.isIncludeThumbnail !== false) {
       writer.uint32(56).bool(message.isIncludeThumbnail);
     }
-    if (message.quality !== undefined) {
+    if (message.quality !== 0) {
       writer.uint32(64).int32(message.quality);
     }
     return writer;
@@ -982,7 +982,7 @@ export const CreateEpisodeSnapshotSlicedOutputsRequest = {
       extension: isSet(object.extension) ? globalThis.String(object.extension) : "",
       zipFilename: isSet(object.zipFilename) ? globalThis.String(object.zipFilename) : "",
       isIncludeThumbnail: isSet(object.isIncludeThumbnail) ? globalThis.Boolean(object.isIncludeThumbnail) : false,
-      quality: isSet(object.quality) ? globalThis.Number(object.quality) : undefined,
+      quality: isSet(object.quality) ? globalThis.Number(object.quality) : 0,
     };
   },
 
@@ -1031,7 +1031,7 @@ export const CreateEpisodeSnapshotSlicedOutputsRequest = {
     message.extension = object.extension ?? "";
     message.zipFilename = object.zipFilename ?? "";
     message.isIncludeThumbnail = object.isIncludeThumbnail ?? false;
-    message.quality = object.quality ?? undefined;
+    message.quality = object.quality ?? 0;
     return message;
   },
 };
