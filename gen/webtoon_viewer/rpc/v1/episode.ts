@@ -67,6 +67,12 @@ export interface UpdateEpisodeRequest {
   thumbnail?: File | undefined;
 }
 
+export interface DeleteEpisodeRequest {
+  /** 회차 ID (파라미터) */
+  episodeId: number;
+  isReorderAfterDelete?: boolean | undefined;
+}
+
 export interface GetEpisodeResponse {
   episode:
     | EpisodeDetail
@@ -428,6 +434,82 @@ export const UpdateEpisodeRequest = {
     message.thumbnail = (object.thumbnail !== undefined && object.thumbnail !== null)
       ? File.fromPartial(object.thumbnail)
       : undefined;
+    return message;
+  },
+};
+
+function createBaseDeleteEpisodeRequest(): DeleteEpisodeRequest {
+  return { episodeId: 0, isReorderAfterDelete: undefined };
+}
+
+export const DeleteEpisodeRequest = {
+  encode(message: DeleteEpisodeRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.episodeId !== 0) {
+      writer.uint32(8).int64(message.episodeId);
+    }
+    if (message.isReorderAfterDelete !== undefined) {
+      writer.uint32(16).bool(message.isReorderAfterDelete);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): DeleteEpisodeRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseDeleteEpisodeRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.episodeId = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.isReorderAfterDelete = reader.bool();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): DeleteEpisodeRequest {
+    return {
+      episodeId: isSet(object.episodeId) ? globalThis.Number(object.episodeId) : 0,
+      isReorderAfterDelete: isSet(object.isReorderAfterDelete)
+        ? globalThis.Boolean(object.isReorderAfterDelete)
+        : undefined,
+    };
+  },
+
+  toJSON(message: DeleteEpisodeRequest): unknown {
+    const obj: any = {};
+    if (message.episodeId !== undefined) {
+      obj.episodeId = Math.round(message.episodeId);
+    }
+    if (message.isReorderAfterDelete !== undefined) {
+      obj.isReorderAfterDelete = message.isReorderAfterDelete;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<DeleteEpisodeRequest>, I>>(base?: I): DeleteEpisodeRequest {
+    return DeleteEpisodeRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<DeleteEpisodeRequest>, I>>(object: I): DeleteEpisodeRequest {
+    const message = createBaseDeleteEpisodeRequest();
+    message.episodeId = object.episodeId ?? 0;
+    message.isReorderAfterDelete = object.isReorderAfterDelete ?? undefined;
     return message;
   },
 };
@@ -1631,7 +1713,7 @@ export interface EpisodeService {
   /** 회차 정보 조회 */
   GetEpisode(request: GetEpisodeRequest): Promise<GetEpisodeResponse>;
   UpdateEpisode(request: UpdateEpisodeRequest): Promise<Episode>;
-  DeleteEpisode(request: GetEpisodeRequest): Promise<Empty>;
+  DeleteEpisode(request: DeleteEpisodeRequest): Promise<Empty>;
   /** 페이지(컷) 생성 */
   CreateEpisodePage(request: CreateEpisodePageRequest): Promise<EpisodePage>;
   /** 회차 전체 네비게이션 용 조회 */
@@ -1677,8 +1759,8 @@ export class EpisodeServiceClientImpl implements EpisodeService {
     return promise.then((data) => Episode.decode(_m0.Reader.create(data)));
   }
 
-  DeleteEpisode(request: GetEpisodeRequest): Promise<Empty> {
-    const data = GetEpisodeRequest.encode(request).finish();
+  DeleteEpisode(request: DeleteEpisodeRequest): Promise<Empty> {
+    const data = DeleteEpisodeRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "DeleteEpisode", data);
     return promise.then((data) => Empty.decode(_m0.Reader.create(data)));
   }
