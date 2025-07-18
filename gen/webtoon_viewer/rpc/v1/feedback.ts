@@ -96,6 +96,11 @@ export interface UpdateFeedbackRequest {
   mentions: number[];
 }
 
+export interface BatchUpdateDraftFeedbacksRequest {
+  episodeProcessId: number;
+  episodeSnapshotId?: number | undefined;
+}
+
 function createBaseCreateFeedbackRequest(): CreateFeedbackRequest {
   return {
     targetTable: 0,
@@ -987,6 +992,84 @@ export const UpdateFeedbackRequest = {
   },
 };
 
+function createBaseBatchUpdateDraftFeedbacksRequest(): BatchUpdateDraftFeedbacksRequest {
+  return { episodeProcessId: 0, episodeSnapshotId: undefined };
+}
+
+export const BatchUpdateDraftFeedbacksRequest = {
+  encode(message: BatchUpdateDraftFeedbacksRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.episodeProcessId !== 0) {
+      writer.uint32(8).int64(message.episodeProcessId);
+    }
+    if (message.episodeSnapshotId !== undefined) {
+      writer.uint32(16).int64(message.episodeSnapshotId);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): BatchUpdateDraftFeedbacksRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseBatchUpdateDraftFeedbacksRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.episodeProcessId = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.episodeSnapshotId = longToNumber(reader.int64() as Long);
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): BatchUpdateDraftFeedbacksRequest {
+    return {
+      episodeProcessId: isSet(object.episodeProcessId) ? globalThis.Number(object.episodeProcessId) : 0,
+      episodeSnapshotId: isSet(object.episodeSnapshotId) ? globalThis.Number(object.episodeSnapshotId) : undefined,
+    };
+  },
+
+  toJSON(message: BatchUpdateDraftFeedbacksRequest): unknown {
+    const obj: any = {};
+    if (message.episodeProcessId !== undefined) {
+      obj.episodeProcessId = Math.round(message.episodeProcessId);
+    }
+    if (message.episodeSnapshotId !== undefined) {
+      obj.episodeSnapshotId = Math.round(message.episodeSnapshotId);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<BatchUpdateDraftFeedbacksRequest>, I>>(
+    base?: I,
+  ): BatchUpdateDraftFeedbacksRequest {
+    return BatchUpdateDraftFeedbacksRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<BatchUpdateDraftFeedbacksRequest>, I>>(
+    object: I,
+  ): BatchUpdateDraftFeedbacksRequest {
+    const message = createBaseBatchUpdateDraftFeedbacksRequest();
+    message.episodeProcessId = object.episodeProcessId ?? 0;
+    message.episodeSnapshotId = object.episodeSnapshotId ?? undefined;
+    return message;
+  },
+};
+
 export interface FeedbackService {
   /** 피드백 생성 */
   CreateFeedback(request: CreateFeedbackRequest): Promise<Feedback>;
@@ -1001,6 +1084,8 @@ export interface FeedbackService {
   UpdateFeedback(request: UpdateFeedbackRequest): Promise<Feedback>;
   /** 피드백 confirm 상태 업데이트 */
   UpdateFeedbackConfirmStatus(request: UpdateFeedbackConfirmStatusRequest): Promise<Feedback>;
+  /** 초안 피드백 일괄 발행 */
+  BatchUpdateDraftFeedbacks(request: BatchUpdateDraftFeedbacksRequest): Promise<Empty>;
 }
 
 export const FeedbackServiceServiceName = "webtoon_viewer.rpc.v1.FeedbackService";
@@ -1017,6 +1102,7 @@ export class FeedbackServiceClientImpl implements FeedbackService {
     this.ListFeedbacksByTarget = this.ListFeedbacksByTarget.bind(this);
     this.UpdateFeedback = this.UpdateFeedback.bind(this);
     this.UpdateFeedbackConfirmStatus = this.UpdateFeedbackConfirmStatus.bind(this);
+    this.BatchUpdateDraftFeedbacks = this.BatchUpdateDraftFeedbacks.bind(this);
   }
   CreateFeedback(request: CreateFeedbackRequest): Promise<Feedback> {
     const data = CreateFeedbackRequest.encode(request).finish();
@@ -1058,6 +1144,12 @@ export class FeedbackServiceClientImpl implements FeedbackService {
     const data = UpdateFeedbackConfirmStatusRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "UpdateFeedbackConfirmStatus", data);
     return promise.then((data) => Feedback.decode(_m0.Reader.create(data)));
+  }
+
+  BatchUpdateDraftFeedbacks(request: BatchUpdateDraftFeedbacksRequest): Promise<Empty> {
+    const data = BatchUpdateDraftFeedbacksRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "BatchUpdateDraftFeedbacks", data);
+    return promise.then((data) => Empty.decode(_m0.Reader.create(data)));
   }
 }
 
