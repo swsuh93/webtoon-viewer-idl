@@ -41,6 +41,7 @@ export interface CreateFeedbackRequest {
   drawingFile?: File | undefined;
   tags: string[];
   mentions: number[];
+  status: FeedbackStatus;
 }
 
 export interface DeleteFeedbackRequest {
@@ -115,6 +116,7 @@ function createBaseCreateFeedbackRequest(): CreateFeedbackRequest {
     drawingFile: undefined,
     tags: [],
     mentions: [],
+    status: 0,
   };
 }
 
@@ -158,6 +160,9 @@ export const CreateFeedbackRequest = {
       writer.int64(v);
     }
     writer.ldelim();
+    if (message.status !== 0) {
+      writer.uint32(104).int32(message.status);
+    }
     return writer;
   },
 
@@ -262,6 +267,13 @@ export const CreateFeedbackRequest = {
           }
 
           break;
+        case 13:
+          if (tag !== 104) {
+            break;
+          }
+
+          message.status = reader.int32() as any;
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -285,6 +297,7 @@ export const CreateFeedbackRequest = {
       drawingFile: isSet(object.drawingFile) ? File.fromJSON(object.drawingFile) : undefined,
       tags: globalThis.Array.isArray(object?.tags) ? object.tags.map((e: any) => globalThis.String(e)) : [],
       mentions: globalThis.Array.isArray(object?.mentions) ? object.mentions.map((e: any) => globalThis.Number(e)) : [],
+      status: isSet(object.status) ? feedbackStatusFromJSON(object.status) : 0,
     };
   },
 
@@ -326,6 +339,9 @@ export const CreateFeedbackRequest = {
     if (message.mentions?.length) {
       obj.mentions = message.mentions.map((e) => Math.round(e));
     }
+    if (message.status !== undefined) {
+      obj.status = feedbackStatusToJSON(message.status);
+    }
     return obj;
   },
 
@@ -352,6 +368,7 @@ export const CreateFeedbackRequest = {
       : undefined;
     message.tags = object.tags?.map((e) => e) || [];
     message.mentions = object.mentions?.map((e) => e) || [];
+    message.status = object.status ?? 0;
     return message;
   },
 };

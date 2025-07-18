@@ -83,6 +83,7 @@ message CreateFeedbackRequest {
     optional File drawing_file = 10;
     repeated string tags = 11;
     repeated int64 mentions = 12;
+    FeedbackStatus status = 13;
 }
 
 message DeleteFeedbackRequest {
