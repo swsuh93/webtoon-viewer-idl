@@ -60,6 +60,14 @@ service FeedbackService {
             body : "*"
         };
     };
+
+    // 초안 피드백 일괄 발행
+    rpc BatchUpdateDraftFeedbacks(BatchUpdateDraftFeedbacksRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            patch: "/v1/feedbacks/draft/batch-update"
+            body : "*"
+        };
+    }
 }
 
 message CreateFeedbackRequest {
@@ -130,4 +138,9 @@ message UpdateFeedbackRequest {
     FeedbackLevel feedback_level = 7;
     repeated string tags = 8;
     repeated int64 mentions = 9;
+}
+
+message BatchUpdateDraftFeedbacksRequest {
+    int64 episode_process_id = 1;
+    optional int64 episode_snapshot_id = 2;
 }
