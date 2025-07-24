@@ -17,6 +17,7 @@ enum ReactionType {
 enum FeedbackStatus {
     TODO = 0;
     DONE = 1;
+    DRAFT = 2;
 }
 
 enum FeedbackAreaShape {
