@@ -76,6 +76,7 @@ export interface CreateEpisodeSnapshotSlicedOutputsRequest {
   zipFilename: string;
   isIncludeThumbnail: boolean;
   quality: number;
+  episodeThumbnailIds: number[];
 }
 
 export interface CreateEpisodeSnapshotSlicedOutputsResponse {
@@ -869,6 +870,7 @@ function createBaseCreateEpisodeSnapshotSlicedOutputsRequest(): CreateEpisodeSna
     zipFilename: "",
     isIncludeThumbnail: false,
     quality: 0,
+    episodeThumbnailIds: [],
   };
 }
 
@@ -898,6 +900,11 @@ export const CreateEpisodeSnapshotSlicedOutputsRequest = {
     if (message.quality !== 0) {
       writer.uint32(64).int32(message.quality);
     }
+    writer.uint32(74).fork();
+    for (const v of message.episodeThumbnailIds) {
+      writer.int64(v);
+    }
+    writer.ldelim();
     return writer;
   },
 
@@ -964,6 +971,23 @@ export const CreateEpisodeSnapshotSlicedOutputsRequest = {
 
           message.quality = reader.int32();
           continue;
+        case 9:
+          if (tag === 72) {
+            message.episodeThumbnailIds.push(longToNumber(reader.int64() as Long));
+
+            continue;
+          }
+
+          if (tag === 74) {
+            const end2 = reader.uint32() + reader.pos;
+            while (reader.pos < end2) {
+              message.episodeThumbnailIds.push(longToNumber(reader.int64() as Long));
+            }
+
+            continue;
+          }
+
+          break;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -983,6 +1007,9 @@ export const CreateEpisodeSnapshotSlicedOutputsRequest = {
       zipFilename: isSet(object.zipFilename) ? globalThis.String(object.zipFilename) : "",
       isIncludeThumbnail: isSet(object.isIncludeThumbnail) ? globalThis.Boolean(object.isIncludeThumbnail) : false,
       quality: isSet(object.quality) ? globalThis.Number(object.quality) : 0,
+      episodeThumbnailIds: globalThis.Array.isArray(object?.episodeThumbnailIds)
+        ? object.episodeThumbnailIds.map((e: any) => globalThis.Number(e))
+        : [],
     };
   },
 
@@ -1012,6 +1039,9 @@ export const CreateEpisodeSnapshotSlicedOutputsRequest = {
     if (message.quality !== undefined) {
       obj.quality = Math.round(message.quality);
     }
+    if (message.episodeThumbnailIds?.length) {
+      obj.episodeThumbnailIds = message.episodeThumbnailIds.map((e) => Math.round(e));
+    }
     return obj;
   },
 
@@ -1032,6 +1062,7 @@ export const CreateEpisodeSnapshotSlicedOutputsRequest = {
     message.zipFilename = object.zipFilename ?? "";
     message.isIncludeThumbnail = object.isIncludeThumbnail ?? false;
     message.quality = object.quality ?? 0;
+    message.episodeThumbnailIds = object.episodeThumbnailIds?.map((e) => e) || [];
     return message;
   },
 };

@@ -104,7 +104,7 @@ message UpdateEpisodeRequest {
     // 트리트먼트
     optional string treatment = 9;
     
-    optional File thumbnail = 10;
+    repeated CreateUpdateEpisodeThumbnail thumbnails = 10;
 }
 
 message DeleteEpisodeRequest {

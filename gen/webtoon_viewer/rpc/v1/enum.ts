@@ -1565,3 +1565,48 @@ export function scheduleTypeToJSON(object: ScheduleType): number {
       return -1;
   }
 }
+
+export enum ThumbnailShape {
+  THUMBNAIL_SHAPE_UNSPCIFIED = 0,
+  THUMBNAIL_SHAPE_VERTICAL = 1,
+  THUMBNAIL_SHAPE_SQUARE = 2,
+  THUMBNAIL_SHAPE_HORIZONTAL = 3,
+  UNRECOGNIZED = -1,
+}
+
+export function thumbnailShapeFromJSON(object: any): ThumbnailShape {
+  switch (object) {
+    case 0:
+    case "THUMBNAIL_SHAPE_UNSPCIFIED":
+      return ThumbnailShape.THUMBNAIL_SHAPE_UNSPCIFIED;
+    case 1:
+    case "THUMBNAIL_SHAPE_VERTICAL":
+      return ThumbnailShape.THUMBNAIL_SHAPE_VERTICAL;
+    case 2:
+    case "THUMBNAIL_SHAPE_SQUARE":
+      return ThumbnailShape.THUMBNAIL_SHAPE_SQUARE;
+    case 3:
+    case "THUMBNAIL_SHAPE_HORIZONTAL":
+      return ThumbnailShape.THUMBNAIL_SHAPE_HORIZONTAL;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return ThumbnailShape.UNRECOGNIZED;
+  }
+}
+
+export function thumbnailShapeToJSON(object: ThumbnailShape): number {
+  switch (object) {
+    case ThumbnailShape.THUMBNAIL_SHAPE_UNSPCIFIED:
+      return 0;
+    case ThumbnailShape.THUMBNAIL_SHAPE_VERTICAL:
+      return 1;
+    case ThumbnailShape.THUMBNAIL_SHAPE_SQUARE:
+      return 2;
+    case ThumbnailShape.THUMBNAIL_SHAPE_HORIZONTAL:
+      return 3;
+    case ThumbnailShape.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}

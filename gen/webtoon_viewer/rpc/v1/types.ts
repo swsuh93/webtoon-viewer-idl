@@ -59,6 +59,7 @@ import {
   userStatusFromJSON,
   userStatusToJSON,
 } from "./enum";
+import { File } from "./file";
 
 export interface User {
   id: number;
@@ -279,6 +280,10 @@ export interface EpisodeDetail {
 
 export interface EpisodeThumbnail {
   id: number;
+  isMain: boolean;
+  name: string;
+  width: number;
+  height: number;
   uploadFile: UploadFile | undefined;
   compressedFile: UploadFile | undefined;
 }
@@ -884,6 +889,22 @@ export interface ProjectScheduleType {
   scheduleType: ScheduleType;
   name: string;
   color: string;
+}
+
+export interface StudioEpisodeThumbnailSize {
+  id: number;
+  name: string;
+  width: number;
+  height: number;
+}
+
+export interface CreateUpdateEpisodeThumbnail {
+  id?: number | undefined;
+  isMain: boolean;
+  name: string;
+  width: number;
+  height: number;
+  thumbnail?: File | undefined;
 }
 
 function createBaseUser(): User {
@@ -2969,13 +2990,25 @@ export const EpisodeDetail = {
 };
 
 function createBaseEpisodeThumbnail(): EpisodeThumbnail {
-  return { id: 0, uploadFile: undefined, compressedFile: undefined };
+  return { id: 0, isMain: false, name: "", width: 0, height: 0, uploadFile: undefined, compressedFile: undefined };
 }
 
 export const EpisodeThumbnail = {
   encode(message: EpisodeThumbnail, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
     if (message.id !== 0) {
       writer.uint32(8).int64(message.id);
+    }
+    if (message.isMain !== false) {
+      writer.uint32(16).bool(message.isMain);
+    }
+    if (message.name !== "") {
+      writer.uint32(26).string(message.name);
+    }
+    if (message.width !== 0) {
+      writer.uint32(32).int32(message.width);
+    }
+    if (message.height !== 0) {
+      writer.uint32(40).int32(message.height);
     }
     if (message.uploadFile !== undefined) {
       UploadFile.encode(message.uploadFile, writer.uint32(50).fork()).ldelim();
@@ -2999,6 +3032,34 @@ export const EpisodeThumbnail = {
           }
 
           message.id = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.isMain = reader.bool();
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.name = reader.string();
+          continue;
+        case 4:
+          if (tag !== 32) {
+            break;
+          }
+
+          message.width = reader.int32();
+          continue;
+        case 5:
+          if (tag !== 40) {
+            break;
+          }
+
+          message.height = reader.int32();
           continue;
         case 6:
           if (tag !== 50) {
@@ -3026,6 +3087,10 @@ export const EpisodeThumbnail = {
   fromJSON(object: any): EpisodeThumbnail {
     return {
       id: isSet(object.id) ? globalThis.Number(object.id) : 0,
+      isMain: isSet(object.isMain) ? globalThis.Boolean(object.isMain) : false,
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      width: isSet(object.width) ? globalThis.Number(object.width) : 0,
+      height: isSet(object.height) ? globalThis.Number(object.height) : 0,
       uploadFile: isSet(object.uploadFile) ? UploadFile.fromJSON(object.uploadFile) : undefined,
       compressedFile: isSet(object.compressedFile) ? UploadFile.fromJSON(object.compressedFile) : undefined,
     };
@@ -3035,6 +3100,18 @@ export const EpisodeThumbnail = {
     const obj: any = {};
     if (message.id !== undefined) {
       obj.id = Math.round(message.id);
+    }
+    if (message.isMain !== undefined) {
+      obj.isMain = message.isMain;
+    }
+    if (message.name !== undefined) {
+      obj.name = message.name;
+    }
+    if (message.width !== undefined) {
+      obj.width = Math.round(message.width);
+    }
+    if (message.height !== undefined) {
+      obj.height = Math.round(message.height);
     }
     if (message.uploadFile !== undefined) {
       obj.uploadFile = UploadFile.toJSON(message.uploadFile);
@@ -3051,6 +3128,10 @@ export const EpisodeThumbnail = {
   fromPartial<I extends Exact<DeepPartial<EpisodeThumbnail>, I>>(object: I): EpisodeThumbnail {
     const message = createBaseEpisodeThumbnail();
     message.id = object.id ?? 0;
+    message.isMain = object.isMain ?? false;
+    message.name = object.name ?? "";
+    message.width = object.width ?? 0;
+    message.height = object.height ?? 0;
     message.uploadFile = (object.uploadFile !== undefined && object.uploadFile !== null)
       ? UploadFile.fromPartial(object.uploadFile)
       : undefined;
@@ -10620,6 +10701,246 @@ export const ProjectScheduleType = {
     message.scheduleType = object.scheduleType ?? 0;
     message.name = object.name ?? "";
     message.color = object.color ?? "";
+    return message;
+  },
+};
+
+function createBaseStudioEpisodeThumbnailSize(): StudioEpisodeThumbnailSize {
+  return { id: 0, name: "", width: 0, height: 0 };
+}
+
+export const StudioEpisodeThumbnailSize = {
+  encode(message: StudioEpisodeThumbnailSize, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.id !== 0) {
+      writer.uint32(8).int64(message.id);
+    }
+    if (message.name !== "") {
+      writer.uint32(18).string(message.name);
+    }
+    if (message.width !== 0) {
+      writer.uint32(24).int32(message.width);
+    }
+    if (message.height !== 0) {
+      writer.uint32(32).int32(message.height);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): StudioEpisodeThumbnailSize {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseStudioEpisodeThumbnailSize();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.id = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.name = reader.string();
+          continue;
+        case 3:
+          if (tag !== 24) {
+            break;
+          }
+
+          message.width = reader.int32();
+          continue;
+        case 4:
+          if (tag !== 32) {
+            break;
+          }
+
+          message.height = reader.int32();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): StudioEpisodeThumbnailSize {
+    return {
+      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      width: isSet(object.width) ? globalThis.Number(object.width) : 0,
+      height: isSet(object.height) ? globalThis.Number(object.height) : 0,
+    };
+  },
+
+  toJSON(message: StudioEpisodeThumbnailSize): unknown {
+    const obj: any = {};
+    if (message.id !== undefined) {
+      obj.id = Math.round(message.id);
+    }
+    if (message.name !== undefined) {
+      obj.name = message.name;
+    }
+    if (message.width !== undefined) {
+      obj.width = Math.round(message.width);
+    }
+    if (message.height !== undefined) {
+      obj.height = Math.round(message.height);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<StudioEpisodeThumbnailSize>, I>>(base?: I): StudioEpisodeThumbnailSize {
+    return StudioEpisodeThumbnailSize.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<StudioEpisodeThumbnailSize>, I>>(object: I): StudioEpisodeThumbnailSize {
+    const message = createBaseStudioEpisodeThumbnailSize();
+    message.id = object.id ?? 0;
+    message.name = object.name ?? "";
+    message.width = object.width ?? 0;
+    message.height = object.height ?? 0;
+    return message;
+  },
+};
+
+function createBaseCreateUpdateEpisodeThumbnail(): CreateUpdateEpisodeThumbnail {
+  return { id: undefined, isMain: false, name: "", width: 0, height: 0, thumbnail: undefined };
+}
+
+export const CreateUpdateEpisodeThumbnail = {
+  encode(message: CreateUpdateEpisodeThumbnail, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.id !== undefined) {
+      writer.uint32(8).int64(message.id);
+    }
+    if (message.isMain !== false) {
+      writer.uint32(16).bool(message.isMain);
+    }
+    if (message.name !== "") {
+      writer.uint32(26).string(message.name);
+    }
+    if (message.width !== 0) {
+      writer.uint32(32).int32(message.width);
+    }
+    if (message.height !== 0) {
+      writer.uint32(40).int32(message.height);
+    }
+    if (message.thumbnail !== undefined) {
+      File.encode(message.thumbnail, writer.uint32(50).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): CreateUpdateEpisodeThumbnail {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseCreateUpdateEpisodeThumbnail();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.id = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.isMain = reader.bool();
+          continue;
+        case 3:
+          if (tag !== 26) {
+            break;
+          }
+
+          message.name = reader.string();
+          continue;
+        case 4:
+          if (tag !== 32) {
+            break;
+          }
+
+          message.width = reader.int32();
+          continue;
+        case 5:
+          if (tag !== 40) {
+            break;
+          }
+
+          message.height = reader.int32();
+          continue;
+        case 6:
+          if (tag !== 50) {
+            break;
+          }
+
+          message.thumbnail = File.decode(reader, reader.uint32());
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): CreateUpdateEpisodeThumbnail {
+    return {
+      id: isSet(object.id) ? globalThis.Number(object.id) : undefined,
+      isMain: isSet(object.isMain) ? globalThis.Boolean(object.isMain) : false,
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      width: isSet(object.width) ? globalThis.Number(object.width) : 0,
+      height: isSet(object.height) ? globalThis.Number(object.height) : 0,
+      thumbnail: isSet(object.thumbnail) ? File.fromJSON(object.thumbnail) : undefined,
+    };
+  },
+
+  toJSON(message: CreateUpdateEpisodeThumbnail): unknown {
+    const obj: any = {};
+    if (message.id !== undefined) {
+      obj.id = Math.round(message.id);
+    }
+    if (message.isMain !== undefined) {
+      obj.isMain = message.isMain;
+    }
+    if (message.name !== undefined) {
+      obj.name = message.name;
+    }
+    if (message.width !== undefined) {
+      obj.width = Math.round(message.width);
+    }
+    if (message.height !== undefined) {
+      obj.height = Math.round(message.height);
+    }
+    if (message.thumbnail !== undefined) {
+      obj.thumbnail = File.toJSON(message.thumbnail);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<CreateUpdateEpisodeThumbnail>, I>>(base?: I): CreateUpdateEpisodeThumbnail {
+    return CreateUpdateEpisodeThumbnail.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<CreateUpdateEpisodeThumbnail>, I>>(object: I): CreateUpdateEpisodeThumbnail {
+    const message = createBaseCreateUpdateEpisodeThumbnail();
+    message.id = object.id ?? undefined;
+    message.isMain = object.isMain ?? false;
+    message.name = object.name ?? "";
+    message.width = object.width ?? 0;
+    message.height = object.height ?? 0;
+    message.thumbnail = (object.thumbnail !== undefined && object.thumbnail !== null)
+      ? File.fromPartial(object.thumbnail)
+      : undefined;
     return message;
   },
 };
