@@ -218,6 +218,11 @@ message Episode {
 
 message EpisodeThumbnail {
     int64 id = 1;
+	bool is_main = 2;
+	string name = 3;
+	int32 width = 4;
+	int32 height = 5;
+
 	UploadFile upload_file = 6;
 	UploadFile compressed_file = 7;
 }
@@ -815,4 +820,21 @@ message ProjectScheduleType {
 	ScheduleType schedule_type = 2;
 	string name = 3;
 	string color = 4;
+}
+
+message StudioEpisodeThumbnailSize {
+	int64 id = 1;
+	string name = 2;
+    int32 width = 3;
+    int32 height = 4;
+}
+
+message CreateUpdateEpisodeThumbnail {
+	optional int64 id = 1;
+	bool is_main = 2;
+	string name = 3;
+	int32 width = 4;
+	int32 height = 5;
+
+	optional File thumbnail = 6;
 }
