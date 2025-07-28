@@ -105,6 +105,7 @@ message UpdateEpisodeRequest {
     optional string treatment = 9;
     
     repeated CreateUpdateEpisodeThumbnail thumbnails = 10;
+    repeated File thumbnail_files = 11;
 }
 
 message DeleteEpisodeRequest {
