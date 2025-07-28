@@ -132,6 +132,8 @@ message Project {
         Role project_schedule_edit_role = 15;
         // 프로젝트 캘린더 보기 권한
         Role project_schedule_view_role = 16;
+
+        ThumbnailShape episode_thumbnail_shape = 17;
         
         // me 
         optional ProjectUser.Me me = 20;

@@ -55,6 +55,9 @@ import {
   TargetTable,
   targetTableFromJSON,
   targetTableToJSON,
+  ThumbnailShape,
+  thumbnailShapeFromJSON,
+  thumbnailShapeToJSON,
   UserStatus,
   userStatusFromJSON,
   userStatusToJSON,
@@ -185,9 +188,8 @@ export interface ProjectDetail {
     | Role
     | undefined;
   /** 프로젝트 캘린더 보기 권한 */
-  projectScheduleViewRole:
-    | Role
-    | undefined;
+  projectScheduleViewRole: Role | undefined;
+  episodeThumbnailShape: ThumbnailShape;
   /** me */
   me?:
     | ProjectUserMe
@@ -1860,6 +1862,7 @@ function createBaseProjectDetail(): ProjectDetail {
     memberCount: 0,
     projectScheduleEditRole: undefined,
     projectScheduleViewRole: undefined,
+    episodeThumbnailShape: 0,
     me: undefined,
     studio: undefined,
   };
@@ -1911,6 +1914,9 @@ export const ProjectDetail = {
     }
     if (message.projectScheduleViewRole !== undefined) {
       Role.encode(message.projectScheduleViewRole, writer.uint32(130).fork()).ldelim();
+    }
+    if (message.episodeThumbnailShape !== 0) {
+      writer.uint32(136).int32(message.episodeThumbnailShape);
     }
     if (message.me !== undefined) {
       ProjectUserMe.encode(message.me, writer.uint32(162).fork()).ldelim();
@@ -2033,6 +2039,13 @@ export const ProjectDetail = {
 
           message.projectScheduleViewRole = Role.decode(reader, reader.uint32());
           continue;
+        case 17:
+          if (tag !== 136) {
+            break;
+          }
+
+          message.episodeThumbnailShape = reader.int32() as any;
+          continue;
         case 20:
           if (tag !== 162) {
             break;
@@ -2085,6 +2098,9 @@ export const ProjectDetail = {
       projectScheduleViewRole: isSet(object.projectScheduleViewRole)
         ? Role.fromJSON(object.projectScheduleViewRole)
         : undefined,
+      episodeThumbnailShape: isSet(object.episodeThumbnailShape)
+        ? thumbnailShapeFromJSON(object.episodeThumbnailShape)
+        : 0,
       me: isSet(object.me) ? ProjectUserMe.fromJSON(object.me) : undefined,
       studio: isSet(object.studio) ? StudioSimple.fromJSON(object.studio) : undefined,
     };
@@ -2137,6 +2153,9 @@ export const ProjectDetail = {
     if (message.projectScheduleViewRole !== undefined) {
       obj.projectScheduleViewRole = Role.toJSON(message.projectScheduleViewRole);
     }
+    if (message.episodeThumbnailShape !== undefined) {
+      obj.episodeThumbnailShape = thumbnailShapeToJSON(message.episodeThumbnailShape);
+    }
     if (message.me !== undefined) {
       obj.me = ProjectUserMe.toJSON(message.me);
     }
@@ -2177,6 +2196,7 @@ export const ProjectDetail = {
       (object.projectScheduleViewRole !== undefined && object.projectScheduleViewRole !== null)
         ? Role.fromPartial(object.projectScheduleViewRole)
         : undefined;
+    message.episodeThumbnailShape = object.episodeThumbnailShape ?? 0;
     message.me = (object.me !== undefined && object.me !== null) ? ProjectUserMe.fromPartial(object.me) : undefined;
     message.studio = (object.studio !== undefined && object.studio !== null)
       ? StudioSimple.fromPartial(object.studio)
