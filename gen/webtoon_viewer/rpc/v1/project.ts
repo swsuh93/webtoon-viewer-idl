@@ -181,6 +181,7 @@ export interface CreateEpisodeRequest {
   /** 트리트먼트 */
   treatment?: string | undefined;
   thumbnails: CreateUpdateEpisodeThumbnail[];
+  thumbnailFiles: File[];
 }
 
 export interface ListEpisodesRequest {
@@ -1622,6 +1623,7 @@ function createBaseCreateEpisodeRequest(): CreateEpisodeRequest {
     cutCount: undefined,
     treatment: undefined,
     thumbnails: [],
+    thumbnailFiles: [],
   };
 }
 
@@ -1659,6 +1661,9 @@ export const CreateEpisodeRequest = {
     }
     for (const v of message.thumbnails) {
       CreateUpdateEpisodeThumbnail.encode(v!, writer.uint32(90).fork()).ldelim();
+    }
+    for (const v of message.thumbnailFiles) {
+      File.encode(v!, writer.uint32(98).fork()).ldelim();
     }
     return writer;
   },
@@ -1747,6 +1752,13 @@ export const CreateEpisodeRequest = {
 
           message.thumbnails.push(CreateUpdateEpisodeThumbnail.decode(reader, reader.uint32()));
           continue;
+        case 12:
+          if (tag !== 98) {
+            break;
+          }
+
+          message.thumbnailFiles.push(File.decode(reader, reader.uint32()));
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -1772,6 +1784,9 @@ export const CreateEpisodeRequest = {
       treatment: isSet(object.treatment) ? globalThis.String(object.treatment) : undefined,
       thumbnails: globalThis.Array.isArray(object?.thumbnails)
         ? object.thumbnails.map((e: any) => CreateUpdateEpisodeThumbnail.fromJSON(e))
+        : [],
+      thumbnailFiles: globalThis.Array.isArray(object?.thumbnailFiles)
+        ? object.thumbnailFiles.map((e: any) => File.fromJSON(e))
         : [],
     };
   },
@@ -1811,6 +1826,9 @@ export const CreateEpisodeRequest = {
     if (message.thumbnails?.length) {
       obj.thumbnails = message.thumbnails.map((e) => CreateUpdateEpisodeThumbnail.toJSON(e));
     }
+    if (message.thumbnailFiles?.length) {
+      obj.thumbnailFiles = message.thumbnailFiles.map((e) => File.toJSON(e));
+    }
     return obj;
   },
 
@@ -1830,6 +1848,7 @@ export const CreateEpisodeRequest = {
     message.cutCount = object.cutCount ?? undefined;
     message.treatment = object.treatment ?? undefined;
     message.thumbnails = object.thumbnails?.map((e) => CreateUpdateEpisodeThumbnail.fromPartial(e)) || [];
+    message.thumbnailFiles = object.thumbnailFiles?.map((e) => File.fromPartial(e)) || [];
     return message;
   },
 };

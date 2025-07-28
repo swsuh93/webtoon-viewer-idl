@@ -364,6 +364,7 @@ message CreateEpisodeRequest {
     optional string treatment = 10;
     
     repeated CreateUpdateEpisodeThumbnail thumbnails = 11;
+    repeated File thumbnail_files = 12; 
 }
 
 message ListEpisodesRequest {
