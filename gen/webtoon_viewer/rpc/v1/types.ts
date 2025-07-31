@@ -906,7 +906,7 @@ export interface CreateUpdateEpisodeThumbnail {
   name: string;
   width: number;
   height: number;
-  filename: string;
+  filename?: string | undefined;
   thumbnail?: File | undefined;
 }
 
@@ -10831,7 +10831,7 @@ export const StudioEpisodeThumbnailSize = {
 };
 
 function createBaseCreateUpdateEpisodeThumbnail(): CreateUpdateEpisodeThumbnail {
-  return { id: undefined, isMain: false, name: "", width: 0, height: 0, filename: "", thumbnail: undefined };
+  return { id: undefined, isMain: false, name: "", width: 0, height: 0, filename: undefined, thumbnail: undefined };
 }
 
 export const CreateUpdateEpisodeThumbnail = {
@@ -10851,8 +10851,8 @@ export const CreateUpdateEpisodeThumbnail = {
     if (message.height !== 0) {
       writer.uint32(40).int32(message.height);
     }
-    if (message.filename !== "") {
-      writer.uint32(50).string(message.filename);
+    if (message.filename !== undefined) {
+      writer.uint32(82).string(message.filename);
     }
     if (message.thumbnail !== undefined) {
       File.encode(message.thumbnail, writer.uint32(90).fork()).ldelim();
@@ -10902,8 +10902,8 @@ export const CreateUpdateEpisodeThumbnail = {
 
           message.height = reader.int32();
           continue;
-        case 6:
-          if (tag !== 50) {
+        case 10:
+          if (tag !== 82) {
             break;
           }
 
@@ -10932,7 +10932,7 @@ export const CreateUpdateEpisodeThumbnail = {
       name: isSet(object.name) ? globalThis.String(object.name) : "",
       width: isSet(object.width) ? globalThis.Number(object.width) : 0,
       height: isSet(object.height) ? globalThis.Number(object.height) : 0,
-      filename: isSet(object.filename) ? globalThis.String(object.filename) : "",
+      filename: isSet(object.filename) ? globalThis.String(object.filename) : undefined,
       thumbnail: isSet(object.thumbnail) ? File.fromJSON(object.thumbnail) : undefined,
     };
   },
@@ -10973,7 +10973,7 @@ export const CreateUpdateEpisodeThumbnail = {
     message.name = object.name ?? "";
     message.width = object.width ?? 0;
     message.height = object.height ?? 0;
-    message.filename = object.filename ?? "";
+    message.filename = object.filename ?? undefined;
     message.thumbnail = (object.thumbnail !== undefined && object.thumbnail !== null)
       ? File.fromPartial(object.thumbnail)
       : undefined;
