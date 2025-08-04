@@ -287,7 +287,6 @@ export interface EpisodeThumbnail {
   width: number;
   height: number;
   uploadFile: UploadFile | undefined;
-  compressedFile: UploadFile | undefined;
 }
 
 export interface EpisodeProcessStatus {
@@ -3011,7 +3010,7 @@ export const EpisodeDetail = {
 };
 
 function createBaseEpisodeThumbnail(): EpisodeThumbnail {
-  return { id: 0, isMain: false, name: "", width: 0, height: 0, uploadFile: undefined, compressedFile: undefined };
+  return { id: 0, isMain: false, name: "", width: 0, height: 0, uploadFile: undefined };
 }
 
 export const EpisodeThumbnail = {
@@ -3033,9 +3032,6 @@ export const EpisodeThumbnail = {
     }
     if (message.uploadFile !== undefined) {
       UploadFile.encode(message.uploadFile, writer.uint32(50).fork()).ldelim();
-    }
-    if (message.compressedFile !== undefined) {
-      UploadFile.encode(message.compressedFile, writer.uint32(58).fork()).ldelim();
     }
     return writer;
   },
@@ -3089,13 +3085,6 @@ export const EpisodeThumbnail = {
 
           message.uploadFile = UploadFile.decode(reader, reader.uint32());
           continue;
-        case 7:
-          if (tag !== 58) {
-            break;
-          }
-
-          message.compressedFile = UploadFile.decode(reader, reader.uint32());
-          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -3113,7 +3102,6 @@ export const EpisodeThumbnail = {
       width: isSet(object.width) ? globalThis.Number(object.width) : 0,
       height: isSet(object.height) ? globalThis.Number(object.height) : 0,
       uploadFile: isSet(object.uploadFile) ? UploadFile.fromJSON(object.uploadFile) : undefined,
-      compressedFile: isSet(object.compressedFile) ? UploadFile.fromJSON(object.compressedFile) : undefined,
     };
   },
 
@@ -3137,9 +3125,6 @@ export const EpisodeThumbnail = {
     if (message.uploadFile !== undefined) {
       obj.uploadFile = UploadFile.toJSON(message.uploadFile);
     }
-    if (message.compressedFile !== undefined) {
-      obj.compressedFile = UploadFile.toJSON(message.compressedFile);
-    }
     return obj;
   },
 
@@ -3155,9 +3140,6 @@ export const EpisodeThumbnail = {
     message.height = object.height ?? 0;
     message.uploadFile = (object.uploadFile !== undefined && object.uploadFile !== null)
       ? UploadFile.fromPartial(object.uploadFile)
-      : undefined;
-    message.compressedFile = (object.compressedFile !== undefined && object.compressedFile !== null)
-      ? UploadFile.fromPartial(object.compressedFile)
       : undefined;
     return message;
   },
