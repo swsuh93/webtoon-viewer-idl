@@ -76,6 +76,11 @@ service EpisodeSnapshotService {
         };
     }
 
+    rpc GetEpisodeSnapshotSyncCutCount(GetEpisodeSnapshotSyncCutCountRequest) returns (GetEpisodeSnapshotSyncCutCountResponse) {
+        option (google.api.http) = {
+            get: "/v1/episode-snapshots/{episode_snapshot_id}/sync-cut-count"
+        };
+    }
 }
 
 message GetEpisodeSnapshotRequest {
@@ -112,7 +117,8 @@ message UpdateEpisodeSnapshotRequest {
     int64 episode_snapshot_id = 1;
     optional string title = 2;
     optional string description = 3;
-    repeated int64 participant_user_ids = 4;
+    bool is_sync_cut = 4;
+    repeated int64 participant_user_ids = 5;
 }
 
 message DeleteEpisodeSnapshotRequest {
@@ -174,4 +180,12 @@ message EpisodeSnapshotPageProcessOutputDeletableInfo {
     string filename = 4;
     UploadFile compressed_upload_file = 5;
     PageProcessOutputDeletableStatus status = 6;   
+}
+
+message GetEpisodeSnapshotSyncCutCountRequest {
+    int64 episode_snapshot_id = 1;
+}
+
+message GetEpisodeSnapshotSyncCutCountResponse {
+    int32 cut_count = 1;
 }
