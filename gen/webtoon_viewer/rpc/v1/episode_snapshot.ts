@@ -123,6 +123,16 @@ export interface GetEpisodeSnapshotSyncCutCountResponse {
   cutCount: number;
 }
 
+export interface EpisodeSnapshotPageCutCount {
+  id: number;
+  cutCount: number;
+}
+
+export interface UpdateEpisodeSnapshotResponse {
+  episodeSnapshot: EpisodeSnapshot | undefined;
+  episodePageSnapshots: EpisodeSnapshotPageCutCount[];
+}
+
 function createBaseGetEpisodeSnapshotRequest(): GetEpisodeSnapshotRequest {
   return { episodeSnapshotId: 0, episodeId: 0, episodeProcessId: 0 };
 }
@@ -1690,6 +1700,161 @@ export const GetEpisodeSnapshotSyncCutCountResponse = {
   ): GetEpisodeSnapshotSyncCutCountResponse {
     const message = createBaseGetEpisodeSnapshotSyncCutCountResponse();
     message.cutCount = object.cutCount ?? 0;
+    return message;
+  },
+};
+
+function createBaseEpisodeSnapshotPageCutCount(): EpisodeSnapshotPageCutCount {
+  return { id: 0, cutCount: 0 };
+}
+
+export const EpisodeSnapshotPageCutCount = {
+  encode(message: EpisodeSnapshotPageCutCount, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.id !== 0) {
+      writer.uint32(8).int32(message.id);
+    }
+    if (message.cutCount !== 0) {
+      writer.uint32(16).int32(message.cutCount);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): EpisodeSnapshotPageCutCount {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseEpisodeSnapshotPageCutCount();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.id = reader.int32();
+          continue;
+        case 2:
+          if (tag !== 16) {
+            break;
+          }
+
+          message.cutCount = reader.int32();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): EpisodeSnapshotPageCutCount {
+    return {
+      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
+      cutCount: isSet(object.cutCount) ? globalThis.Number(object.cutCount) : 0,
+    };
+  },
+
+  toJSON(message: EpisodeSnapshotPageCutCount): unknown {
+    const obj: any = {};
+    if (message.id !== undefined) {
+      obj.id = Math.round(message.id);
+    }
+    if (message.cutCount !== undefined) {
+      obj.cutCount = Math.round(message.cutCount);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<EpisodeSnapshotPageCutCount>, I>>(base?: I): EpisodeSnapshotPageCutCount {
+    return EpisodeSnapshotPageCutCount.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<EpisodeSnapshotPageCutCount>, I>>(object: I): EpisodeSnapshotPageCutCount {
+    const message = createBaseEpisodeSnapshotPageCutCount();
+    message.id = object.id ?? 0;
+    message.cutCount = object.cutCount ?? 0;
+    return message;
+  },
+};
+
+function createBaseUpdateEpisodeSnapshotResponse(): UpdateEpisodeSnapshotResponse {
+  return { episodeSnapshot: undefined, episodePageSnapshots: [] };
+}
+
+export const UpdateEpisodeSnapshotResponse = {
+  encode(message: UpdateEpisodeSnapshotResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.episodeSnapshot !== undefined) {
+      EpisodeSnapshot.encode(message.episodeSnapshot, writer.uint32(10).fork()).ldelim();
+    }
+    for (const v of message.episodePageSnapshots) {
+      EpisodeSnapshotPageCutCount.encode(v!, writer.uint32(18).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): UpdateEpisodeSnapshotResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseUpdateEpisodeSnapshotResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 10) {
+            break;
+          }
+
+          message.episodeSnapshot = EpisodeSnapshot.decode(reader, reader.uint32());
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.episodePageSnapshots.push(EpisodeSnapshotPageCutCount.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): UpdateEpisodeSnapshotResponse {
+    return {
+      episodeSnapshot: isSet(object.episodeSnapshot) ? EpisodeSnapshot.fromJSON(object.episodeSnapshot) : undefined,
+      episodePageSnapshots: globalThis.Array.isArray(object?.episodePageSnapshots)
+        ? object.episodePageSnapshots.map((e: any) => EpisodeSnapshotPageCutCount.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: UpdateEpisodeSnapshotResponse): unknown {
+    const obj: any = {};
+    if (message.episodeSnapshot !== undefined) {
+      obj.episodeSnapshot = EpisodeSnapshot.toJSON(message.episodeSnapshot);
+    }
+    if (message.episodePageSnapshots?.length) {
+      obj.episodePageSnapshots = message.episodePageSnapshots.map((e) => EpisodeSnapshotPageCutCount.toJSON(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<UpdateEpisodeSnapshotResponse>, I>>(base?: I): UpdateEpisodeSnapshotResponse {
+    return UpdateEpisodeSnapshotResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<UpdateEpisodeSnapshotResponse>, I>>(
+    object: I,
+  ): UpdateEpisodeSnapshotResponse {
+    const message = createBaseUpdateEpisodeSnapshotResponse();
+    message.episodeSnapshot = (object.episodeSnapshot !== undefined && object.episodeSnapshot !== null)
+      ? EpisodeSnapshot.fromPartial(object.episodeSnapshot)
+      : undefined;
+    message.episodePageSnapshots =
+      object.episodePageSnapshots?.map((e) => EpisodeSnapshotPageCutCount.fromPartial(e)) || [];
     return message;
   },
 };

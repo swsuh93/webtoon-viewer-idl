@@ -189,3 +189,13 @@ message GetEpisodeSnapshotSyncCutCountRequest {
 message GetEpisodeSnapshotSyncCutCountResponse {
     int32 cut_count = 1;
 }
+
+message EpisodeSnapshotPageCutCount {
+    int32 id = 1;
+    int32 cut_count = 2;
+}
+
+message UpdateEpisodeSnapshotResponse {
+    EpisodeSnapshot episode_snapshot = 1;
+    repeated EpisodeSnapshotPageCutCount episode_page_snapshots = 2;
+}
