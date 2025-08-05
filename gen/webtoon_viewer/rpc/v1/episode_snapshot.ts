@@ -1865,7 +1865,7 @@ export interface EpisodeSnapshotService {
   /** 스냅샷 생성 */
   CreateEpisodeSnapshot(request: CreateEpisodeSnapshotRequest): Promise<EpisodeSnapshot>;
   /** 스냅샷 업데이트 (제목 / 설명 ) */
-  UpdateEpisodeSnapshot(request: UpdateEpisodeSnapshotRequest): Promise<EpisodeSnapshot>;
+  UpdateEpisodeSnapshot(request: UpdateEpisodeSnapshotRequest): Promise<UpdateEpisodeSnapshotResponse>;
   /** 스냅샷 삭제 */
   DeleteEpisodeSnapshot(request: DeleteEpisodeSnapshotRequest): Promise<Empty>;
   /** 스냅샷에 포함된 페이지 및 결과물의 원본 정보 호출 */
@@ -1920,10 +1920,10 @@ export class EpisodeSnapshotServiceClientImpl implements EpisodeSnapshotService 
     return promise.then((data) => EpisodeSnapshot.decode(_m0.Reader.create(data)));
   }
 
-  UpdateEpisodeSnapshot(request: UpdateEpisodeSnapshotRequest): Promise<EpisodeSnapshot> {
+  UpdateEpisodeSnapshot(request: UpdateEpisodeSnapshotRequest): Promise<UpdateEpisodeSnapshotResponse> {
     const data = UpdateEpisodeSnapshotRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "UpdateEpisodeSnapshot", data);
-    return promise.then((data) => EpisodeSnapshot.decode(_m0.Reader.create(data)));
+    return promise.then((data) => UpdateEpisodeSnapshotResponse.decode(_m0.Reader.create(data)));
   }
 
   DeleteEpisodeSnapshot(request: DeleteEpisodeSnapshotRequest): Promise<Empty> {
