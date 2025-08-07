@@ -83,6 +83,22 @@ service StudioService {
             body : "*"
         };	
     }
+
+    // 스튜디오 에피소드 썸네일 규격 추가 
+    rpc CreateStudioEpisodeThumbnailSize(CreateStudioEpisodeThumbnailSizeRequest) returns (StudioEpisodeThumbnailSize) {
+        option (google.api.http) = {
+            post : "/v1/studios/{studio_id}/episode-thumbnail-size"
+            body : "*"
+        };
+    }
+
+    // 스튜디오 에피소드 썸네일 규격 리스트
+    rpc ListStudioEpisodeThumbnailSizes(ListStudioEpisodeThumbnailSizesRequest) returns (ListStudioEpisodeThumbnailSizesResponse) {
+        option (google.api.http) = {
+            get : "/v1/studios/{studio_id}/episode-thumbnail-size"
+            body : "*"
+        };	
+    }
 }
 
 message GetStudioRequest {
@@ -209,4 +225,23 @@ message StudioPublishPlatformResponse {
 	optional int64 id = 1;
 	optional UploadFile icon = 2;
 	PublishPlatform publish_platform = 3;
+}
+
+message CreateStudioEpisodeThumbnailSizeRequest {
+    int64 studio_id = 1;
+    string name = 2;
+    int32 width = 3;
+    int32 height = 4;
+}
+
+message ListStudioEpisodeThumbnailSizesRequest {
+    int64 studio_id = 1;
+
+    int32 skip = 11;
+    int32 limit = 12;
+}
+
+message ListStudioEpisodeThumbnailSizesResponse {
+	int32 total_count = 1;
+	repeated StudioEpisodeThumbnailSize studio_episode_thumbnail_sizes = 2;
 }

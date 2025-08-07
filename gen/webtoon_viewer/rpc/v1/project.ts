@@ -22,9 +22,13 @@ import {
   Status,
   statusFromJSON,
   statusToJSON,
+  ThumbnailShape,
+  thumbnailShapeFromJSON,
+  thumbnailShapeToJSON,
 } from "./enum";
 import { File } from "./file";
 import {
+  CreateUpdateEpisodeThumbnail,
   Episode,
   EpisodeDetail,
   EpisodeName,
@@ -93,6 +97,7 @@ export interface CreateProjectRequest {
   projectScheduleEditRoleId: number;
   projectScheduleViewRoleId: number;
   studioId?: number | undefined;
+  episodeThumbnailShape: ThumbnailShape;
 }
 
 export interface CreateProjectProcess {
@@ -134,6 +139,7 @@ export interface UpdateProjectRequest {
   tags: CreateUpdateProjectTag[];
   projectScheduleEditRoleId?: number | undefined;
   projectScheduleViewRoleId?: number | undefined;
+  episodeThumbnailShape: ThumbnailShape;
 }
 
 export interface DeleteProjectRequest {
@@ -174,7 +180,8 @@ export interface CreateEpisodeRequest {
     | undefined;
   /** 트리트먼트 */
   treatment?: string | undefined;
-  thumbnail?: File | undefined;
+  thumbnails: CreateUpdateEpisodeThumbnail[];
+  thumbnailFiles: File[];
 }
 
 export interface ListEpisodesRequest {
@@ -766,6 +773,7 @@ function createBaseCreateProjectRequest(): CreateProjectRequest {
     projectScheduleEditRoleId: 0,
     projectScheduleViewRoleId: 0,
     studioId: undefined,
+    episodeThumbnailShape: 0,
   };
 }
 
@@ -803,6 +811,9 @@ export const CreateProjectRequest = {
     }
     if (message.studioId !== undefined) {
       writer.uint32(88).int64(message.studioId);
+    }
+    if (message.episodeThumbnailShape !== 0) {
+      writer.uint32(96).int32(message.episodeThumbnailShape);
     }
     return writer;
   },
@@ -891,6 +902,13 @@ export const CreateProjectRequest = {
 
           message.studioId = longToNumber(reader.int64() as Long);
           continue;
+        case 12:
+          if (tag !== 96) {
+            break;
+          }
+
+          message.episodeThumbnailShape = reader.int32() as any;
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -925,6 +943,9 @@ export const CreateProjectRequest = {
         ? globalThis.Number(object.projectScheduleViewRoleId)
         : 0,
       studioId: isSet(object.studioId) ? globalThis.Number(object.studioId) : undefined,
+      episodeThumbnailShape: isSet(object.episodeThumbnailShape)
+        ? thumbnailShapeFromJSON(object.episodeThumbnailShape)
+        : 0,
     };
   },
 
@@ -963,6 +984,9 @@ export const CreateProjectRequest = {
     if (message.studioId !== undefined) {
       obj.studioId = Math.round(message.studioId);
     }
+    if (message.episodeThumbnailShape !== undefined) {
+      obj.episodeThumbnailShape = thumbnailShapeToJSON(message.episodeThumbnailShape);
+    }
     return obj;
   },
 
@@ -982,6 +1006,7 @@ export const CreateProjectRequest = {
     message.projectScheduleEditRoleId = object.projectScheduleEditRoleId ?? 0;
     message.projectScheduleViewRoleId = object.projectScheduleViewRoleId ?? 0;
     message.studioId = object.studioId ?? undefined;
+    message.episodeThumbnailShape = object.episodeThumbnailShape ?? 0;
     return message;
   },
 };
@@ -1292,6 +1317,7 @@ function createBaseUpdateProjectRequest(): UpdateProjectRequest {
     tags: [],
     projectScheduleEditRoleId: undefined,
     projectScheduleViewRoleId: undefined,
+    episodeThumbnailShape: 0,
   };
 }
 
@@ -1329,6 +1355,9 @@ export const UpdateProjectRequest = {
     }
     if (message.projectScheduleViewRoleId !== undefined) {
       writer.uint32(88).int64(message.projectScheduleViewRoleId);
+    }
+    if (message.episodeThumbnailShape !== 0) {
+      writer.uint32(96).int32(message.episodeThumbnailShape);
     }
     return writer;
   },
@@ -1417,6 +1446,13 @@ export const UpdateProjectRequest = {
 
           message.projectScheduleViewRoleId = longToNumber(reader.int64() as Long);
           continue;
+        case 12:
+          if (tag !== 96) {
+            break;
+          }
+
+          message.episodeThumbnailShape = reader.int32() as any;
+          continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -1449,6 +1485,9 @@ export const UpdateProjectRequest = {
       projectScheduleViewRoleId: isSet(object.projectScheduleViewRoleId)
         ? globalThis.Number(object.projectScheduleViewRoleId)
         : undefined,
+      episodeThumbnailShape: isSet(object.episodeThumbnailShape)
+        ? thumbnailShapeFromJSON(object.episodeThumbnailShape)
+        : 0,
     };
   },
 
@@ -1487,6 +1526,9 @@ export const UpdateProjectRequest = {
     if (message.projectScheduleViewRoleId !== undefined) {
       obj.projectScheduleViewRoleId = Math.round(message.projectScheduleViewRoleId);
     }
+    if (message.episodeThumbnailShape !== undefined) {
+      obj.episodeThumbnailShape = thumbnailShapeToJSON(message.episodeThumbnailShape);
+    }
     return obj;
   },
 
@@ -1506,6 +1548,7 @@ export const UpdateProjectRequest = {
     message.tags = object.tags?.map((e) => CreateUpdateProjectTag.fromPartial(e)) || [];
     message.projectScheduleEditRoleId = object.projectScheduleEditRoleId ?? undefined;
     message.projectScheduleViewRoleId = object.projectScheduleViewRoleId ?? undefined;
+    message.episodeThumbnailShape = object.episodeThumbnailShape ?? 0;
     return message;
   },
 };
@@ -1579,7 +1622,8 @@ function createBaseCreateEpisodeRequest(): CreateEpisodeRequest {
     useEpisodeCutCount: false,
     cutCount: undefined,
     treatment: undefined,
-    thumbnail: undefined,
+    thumbnails: [],
+    thumbnailFiles: [],
   };
 }
 
@@ -1615,8 +1659,11 @@ export const CreateEpisodeRequest = {
     if (message.treatment !== undefined) {
       writer.uint32(82).string(message.treatment);
     }
-    if (message.thumbnail !== undefined) {
-      File.encode(message.thumbnail, writer.uint32(90).fork()).ldelim();
+    for (const v of message.thumbnails) {
+      CreateUpdateEpisodeThumbnail.encode(v!, writer.uint32(90).fork()).ldelim();
+    }
+    for (const v of message.thumbnailFiles) {
+      File.encode(v!, writer.uint32(98).fork()).ldelim();
     }
     return writer;
   },
@@ -1703,7 +1750,14 @@ export const CreateEpisodeRequest = {
             break;
           }
 
-          message.thumbnail = File.decode(reader, reader.uint32());
+          message.thumbnails.push(CreateUpdateEpisodeThumbnail.decode(reader, reader.uint32()));
+          continue;
+        case 12:
+          if (tag !== 98) {
+            break;
+          }
+
+          message.thumbnailFiles.push(File.decode(reader, reader.uint32()));
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -1728,7 +1782,12 @@ export const CreateEpisodeRequest = {
       useEpisodeCutCount: isSet(object.useEpisodeCutCount) ? globalThis.Boolean(object.useEpisodeCutCount) : false,
       cutCount: isSet(object.cutCount) ? globalThis.Number(object.cutCount) : undefined,
       treatment: isSet(object.treatment) ? globalThis.String(object.treatment) : undefined,
-      thumbnail: isSet(object.thumbnail) ? File.fromJSON(object.thumbnail) : undefined,
+      thumbnails: globalThis.Array.isArray(object?.thumbnails)
+        ? object.thumbnails.map((e: any) => CreateUpdateEpisodeThumbnail.fromJSON(e))
+        : [],
+      thumbnailFiles: globalThis.Array.isArray(object?.thumbnailFiles)
+        ? object.thumbnailFiles.map((e: any) => File.fromJSON(e))
+        : [],
     };
   },
 
@@ -1764,8 +1823,11 @@ export const CreateEpisodeRequest = {
     if (message.treatment !== undefined) {
       obj.treatment = message.treatment;
     }
-    if (message.thumbnail !== undefined) {
-      obj.thumbnail = File.toJSON(message.thumbnail);
+    if (message.thumbnails?.length) {
+      obj.thumbnails = message.thumbnails.map((e) => CreateUpdateEpisodeThumbnail.toJSON(e));
+    }
+    if (message.thumbnailFiles?.length) {
+      obj.thumbnailFiles = message.thumbnailFiles.map((e) => File.toJSON(e));
     }
     return obj;
   },
@@ -1785,9 +1847,8 @@ export const CreateEpisodeRequest = {
     message.useEpisodeCutCount = object.useEpisodeCutCount ?? false;
     message.cutCount = object.cutCount ?? undefined;
     message.treatment = object.treatment ?? undefined;
-    message.thumbnail = (object.thumbnail !== undefined && object.thumbnail !== null)
-      ? File.fromPartial(object.thumbnail)
-      : undefined;
+    message.thumbnails = object.thumbnails?.map((e) => CreateUpdateEpisodeThumbnail.fromPartial(e)) || [];
+    message.thumbnailFiles = object.thumbnailFiles?.map((e) => File.fromPartial(e)) || [];
     return message;
   },
 };

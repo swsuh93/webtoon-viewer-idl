@@ -9,7 +9,15 @@ import Long from "long";
 import _m0 from "protobufjs/minimal";
 import { Empty } from "../../../google/protobuf/empty";
 import { File } from "./file";
-import { Project, PublishPlatform, Studio, StudioPublishPlatform, StudioUser, UploadFile } from "./types";
+import {
+  Project,
+  PublishPlatform,
+  Studio,
+  StudioEpisodeThumbnailSize,
+  StudioPublishPlatform,
+  StudioUser,
+  UploadFile,
+} from "./types";
 
 export interface GetStudioRequest {
   /** 스튜디오 ID (파라미터) */
@@ -130,6 +138,24 @@ export interface StudioPublishPlatformResponse {
   id?: number | undefined;
   icon?: UploadFile | undefined;
   publishPlatform: PublishPlatform | undefined;
+}
+
+export interface CreateStudioEpisodeThumbnailSizeRequest {
+  studioId: number;
+  name: string;
+  width: number;
+  height: number;
+}
+
+export interface ListStudioEpisodeThumbnailSizesRequest {
+  studioId: number;
+  skip: number;
+  limit: number;
+}
+
+export interface ListStudioEpisodeThumbnailSizesResponse {
+  totalCount: number;
+  studioEpisodeThumbnailSizes: StudioEpisodeThumbnailSize[];
 }
 
 function createBaseGetStudioRequest(): GetStudioRequest {
@@ -1675,6 +1701,290 @@ export const StudioPublishPlatformResponse = {
   },
 };
 
+function createBaseCreateStudioEpisodeThumbnailSizeRequest(): CreateStudioEpisodeThumbnailSizeRequest {
+  return { studioId: 0, name: "", width: 0, height: 0 };
+}
+
+export const CreateStudioEpisodeThumbnailSizeRequest = {
+  encode(message: CreateStudioEpisodeThumbnailSizeRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.studioId !== 0) {
+      writer.uint32(8).int64(message.studioId);
+    }
+    if (message.name !== "") {
+      writer.uint32(18).string(message.name);
+    }
+    if (message.width !== 0) {
+      writer.uint32(24).int32(message.width);
+    }
+    if (message.height !== 0) {
+      writer.uint32(32).int32(message.height);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): CreateStudioEpisodeThumbnailSizeRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseCreateStudioEpisodeThumbnailSizeRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.studioId = longToNumber(reader.int64() as Long);
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.name = reader.string();
+          continue;
+        case 3:
+          if (tag !== 24) {
+            break;
+          }
+
+          message.width = reader.int32();
+          continue;
+        case 4:
+          if (tag !== 32) {
+            break;
+          }
+
+          message.height = reader.int32();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): CreateStudioEpisodeThumbnailSizeRequest {
+    return {
+      studioId: isSet(object.studioId) ? globalThis.Number(object.studioId) : 0,
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      width: isSet(object.width) ? globalThis.Number(object.width) : 0,
+      height: isSet(object.height) ? globalThis.Number(object.height) : 0,
+    };
+  },
+
+  toJSON(message: CreateStudioEpisodeThumbnailSizeRequest): unknown {
+    const obj: any = {};
+    if (message.studioId !== undefined) {
+      obj.studioId = Math.round(message.studioId);
+    }
+    if (message.name !== undefined) {
+      obj.name = message.name;
+    }
+    if (message.width !== undefined) {
+      obj.width = Math.round(message.width);
+    }
+    if (message.height !== undefined) {
+      obj.height = Math.round(message.height);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<CreateStudioEpisodeThumbnailSizeRequest>, I>>(
+    base?: I,
+  ): CreateStudioEpisodeThumbnailSizeRequest {
+    return CreateStudioEpisodeThumbnailSizeRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<CreateStudioEpisodeThumbnailSizeRequest>, I>>(
+    object: I,
+  ): CreateStudioEpisodeThumbnailSizeRequest {
+    const message = createBaseCreateStudioEpisodeThumbnailSizeRequest();
+    message.studioId = object.studioId ?? 0;
+    message.name = object.name ?? "";
+    message.width = object.width ?? 0;
+    message.height = object.height ?? 0;
+    return message;
+  },
+};
+
+function createBaseListStudioEpisodeThumbnailSizesRequest(): ListStudioEpisodeThumbnailSizesRequest {
+  return { studioId: 0, skip: 0, limit: 0 };
+}
+
+export const ListStudioEpisodeThumbnailSizesRequest = {
+  encode(message: ListStudioEpisodeThumbnailSizesRequest, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.studioId !== 0) {
+      writer.uint32(8).int64(message.studioId);
+    }
+    if (message.skip !== 0) {
+      writer.uint32(88).int32(message.skip);
+    }
+    if (message.limit !== 0) {
+      writer.uint32(96).int32(message.limit);
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): ListStudioEpisodeThumbnailSizesRequest {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseListStudioEpisodeThumbnailSizesRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.studioId = longToNumber(reader.int64() as Long);
+          continue;
+        case 11:
+          if (tag !== 88) {
+            break;
+          }
+
+          message.skip = reader.int32();
+          continue;
+        case 12:
+          if (tag !== 96) {
+            break;
+          }
+
+          message.limit = reader.int32();
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ListStudioEpisodeThumbnailSizesRequest {
+    return {
+      studioId: isSet(object.studioId) ? globalThis.Number(object.studioId) : 0,
+      skip: isSet(object.skip) ? globalThis.Number(object.skip) : 0,
+      limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
+    };
+  },
+
+  toJSON(message: ListStudioEpisodeThumbnailSizesRequest): unknown {
+    const obj: any = {};
+    if (message.studioId !== undefined) {
+      obj.studioId = Math.round(message.studioId);
+    }
+    if (message.skip !== undefined) {
+      obj.skip = Math.round(message.skip);
+    }
+    if (message.limit !== undefined) {
+      obj.limit = Math.round(message.limit);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ListStudioEpisodeThumbnailSizesRequest>, I>>(
+    base?: I,
+  ): ListStudioEpisodeThumbnailSizesRequest {
+    return ListStudioEpisodeThumbnailSizesRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ListStudioEpisodeThumbnailSizesRequest>, I>>(
+    object: I,
+  ): ListStudioEpisodeThumbnailSizesRequest {
+    const message = createBaseListStudioEpisodeThumbnailSizesRequest();
+    message.studioId = object.studioId ?? 0;
+    message.skip = object.skip ?? 0;
+    message.limit = object.limit ?? 0;
+    return message;
+  },
+};
+
+function createBaseListStudioEpisodeThumbnailSizesResponse(): ListStudioEpisodeThumbnailSizesResponse {
+  return { totalCount: 0, studioEpisodeThumbnailSizes: [] };
+}
+
+export const ListStudioEpisodeThumbnailSizesResponse = {
+  encode(message: ListStudioEpisodeThumbnailSizesResponse, writer: _m0.Writer = _m0.Writer.create()): _m0.Writer {
+    if (message.totalCount !== 0) {
+      writer.uint32(8).int32(message.totalCount);
+    }
+    for (const v of message.studioEpisodeThumbnailSizes) {
+      StudioEpisodeThumbnailSize.encode(v!, writer.uint32(18).fork()).ldelim();
+    }
+    return writer;
+  },
+
+  decode(input: _m0.Reader | Uint8Array, length?: number): ListStudioEpisodeThumbnailSizesResponse {
+    const reader = input instanceof _m0.Reader ? input : _m0.Reader.create(input);
+    let end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseListStudioEpisodeThumbnailSizesResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1:
+          if (tag !== 8) {
+            break;
+          }
+
+          message.totalCount = reader.int32();
+          continue;
+        case 2:
+          if (tag !== 18) {
+            break;
+          }
+
+          message.studioEpisodeThumbnailSizes.push(StudioEpisodeThumbnailSize.decode(reader, reader.uint32()));
+          continue;
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skipType(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ListStudioEpisodeThumbnailSizesResponse {
+    return {
+      totalCount: isSet(object.totalCount) ? globalThis.Number(object.totalCount) : 0,
+      studioEpisodeThumbnailSizes: globalThis.Array.isArray(object?.studioEpisodeThumbnailSizes)
+        ? object.studioEpisodeThumbnailSizes.map((e: any) => StudioEpisodeThumbnailSize.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: ListStudioEpisodeThumbnailSizesResponse): unknown {
+    const obj: any = {};
+    if (message.totalCount !== undefined) {
+      obj.totalCount = Math.round(message.totalCount);
+    }
+    if (message.studioEpisodeThumbnailSizes?.length) {
+      obj.studioEpisodeThumbnailSizes = message.studioEpisodeThumbnailSizes.map((e) =>
+        StudioEpisodeThumbnailSize.toJSON(e)
+      );
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ListStudioEpisodeThumbnailSizesResponse>, I>>(
+    base?: I,
+  ): ListStudioEpisodeThumbnailSizesResponse {
+    return ListStudioEpisodeThumbnailSizesResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ListStudioEpisodeThumbnailSizesResponse>, I>>(
+    object: I,
+  ): ListStudioEpisodeThumbnailSizesResponse {
+    const message = createBaseListStudioEpisodeThumbnailSizesResponse();
+    message.totalCount = object.totalCount ?? 0;
+    message.studioEpisodeThumbnailSizes =
+      object.studioEpisodeThumbnailSizes?.map((e) => StudioEpisodeThumbnailSize.fromPartial(e)) || [];
+    return message;
+  },
+};
+
 export interface StudioService {
   GetStudio(request: GetStudioRequest): Promise<Studio>;
   ListStudios(request: ListStudiosRequest): Promise<ListStudiosResponse>;
@@ -1691,6 +2001,14 @@ export interface StudioService {
   UpdateStudioPublishPlatform(request: UpdateStudioPublishPlatformRequest): Promise<StudioPublishPlatform>;
   /** 스튜디오 연재처 리스트 */
   ListStudioPublishPlatforms(request: ListStudioPublishPlatformsRequest): Promise<ListStudioPublishPlatformsResponse>;
+  /** 스튜디오 에피소드 썸네일 규격 추가 */
+  CreateStudioEpisodeThumbnailSize(
+    request: CreateStudioEpisodeThumbnailSizeRequest,
+  ): Promise<StudioEpisodeThumbnailSize>;
+  /** 스튜디오 에피소드 썸네일 규격 리스트 */
+  ListStudioEpisodeThumbnailSizes(
+    request: ListStudioEpisodeThumbnailSizesRequest,
+  ): Promise<ListStudioEpisodeThumbnailSizesResponse>;
 }
 
 export const StudioServiceServiceName = "webtoon_viewer.rpc.v1.StudioService";
@@ -1711,6 +2029,8 @@ export class StudioServiceClientImpl implements StudioService {
     this.CreateStudioPublishPlatform = this.CreateStudioPublishPlatform.bind(this);
     this.UpdateStudioPublishPlatform = this.UpdateStudioPublishPlatform.bind(this);
     this.ListStudioPublishPlatforms = this.ListStudioPublishPlatforms.bind(this);
+    this.CreateStudioEpisodeThumbnailSize = this.CreateStudioEpisodeThumbnailSize.bind(this);
+    this.ListStudioEpisodeThumbnailSizes = this.ListStudioEpisodeThumbnailSizes.bind(this);
   }
   GetStudio(request: GetStudioRequest): Promise<Studio> {
     const data = GetStudioRequest.encode(request).finish();
@@ -1776,6 +2096,22 @@ export class StudioServiceClientImpl implements StudioService {
     const data = ListStudioPublishPlatformsRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "ListStudioPublishPlatforms", data);
     return promise.then((data) => ListStudioPublishPlatformsResponse.decode(_m0.Reader.create(data)));
+  }
+
+  CreateStudioEpisodeThumbnailSize(
+    request: CreateStudioEpisodeThumbnailSizeRequest,
+  ): Promise<StudioEpisodeThumbnailSize> {
+    const data = CreateStudioEpisodeThumbnailSizeRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "CreateStudioEpisodeThumbnailSize", data);
+    return promise.then((data) => StudioEpisodeThumbnailSize.decode(_m0.Reader.create(data)));
+  }
+
+  ListStudioEpisodeThumbnailSizes(
+    request: ListStudioEpisodeThumbnailSizesRequest,
+  ): Promise<ListStudioEpisodeThumbnailSizesResponse> {
+    const data = ListStudioEpisodeThumbnailSizesRequest.encode(request).finish();
+    const promise = this.rpc.request(this.service, "ListStudioEpisodeThumbnailSizes", data);
+    return promise.then((data) => ListStudioEpisodeThumbnailSizesResponse.decode(_m0.Reader.create(data)));
   }
 }
 

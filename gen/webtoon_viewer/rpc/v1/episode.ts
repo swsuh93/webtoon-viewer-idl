@@ -21,6 +21,7 @@ import {
 } from "./enum";
 import { File } from "./file";
 import {
+  CreateUpdateEpisodeThumbnail,
   Episode,
   EpisodeDetail,
   EpisodePage,
@@ -64,7 +65,8 @@ export interface UpdateEpisodeRequest {
     | undefined;
   /** 트리트먼트 */
   treatment?: string | undefined;
-  thumbnail?: File | undefined;
+  thumbnails: CreateUpdateEpisodeThumbnail[];
+  thumbnailFiles: File[];
 }
 
 export interface DeleteEpisodeRequest {
@@ -257,7 +259,8 @@ function createBaseUpdateEpisodeRequest(): UpdateEpisodeRequest {
     useEpisodeCutCount: false,
     cutCount: undefined,
     treatment: undefined,
-    thumbnail: undefined,
+    thumbnails: [],
+    thumbnailFiles: [],
   };
 }
 
@@ -287,8 +290,11 @@ export const UpdateEpisodeRequest = {
     if (message.treatment !== undefined) {
       writer.uint32(74).string(message.treatment);
     }
-    if (message.thumbnail !== undefined) {
-      File.encode(message.thumbnail, writer.uint32(82).fork()).ldelim();
+    for (const v of message.thumbnails) {
+      CreateUpdateEpisodeThumbnail.encode(v!, writer.uint32(82).fork()).ldelim();
+    }
+    for (const v of message.thumbnailFiles) {
+      File.encode(v!, writer.uint32(90).fork()).ldelim();
     }
     return writer;
   },
@@ -361,7 +367,14 @@ export const UpdateEpisodeRequest = {
             break;
           }
 
-          message.thumbnail = File.decode(reader, reader.uint32());
+          message.thumbnails.push(CreateUpdateEpisodeThumbnail.decode(reader, reader.uint32()));
+          continue;
+        case 11:
+          if (tag !== 90) {
+            break;
+          }
+
+          message.thumbnailFiles.push(File.decode(reader, reader.uint32()));
           continue;
       }
       if ((tag & 7) === 4 || tag === 0) {
@@ -382,7 +395,12 @@ export const UpdateEpisodeRequest = {
       useEpisodeCutCount: isSet(object.useEpisodeCutCount) ? globalThis.Boolean(object.useEpisodeCutCount) : false,
       cutCount: isSet(object.cutCount) ? globalThis.Number(object.cutCount) : undefined,
       treatment: isSet(object.treatment) ? globalThis.String(object.treatment) : undefined,
-      thumbnail: isSet(object.thumbnail) ? File.fromJSON(object.thumbnail) : undefined,
+      thumbnails: globalThis.Array.isArray(object?.thumbnails)
+        ? object.thumbnails.map((e: any) => CreateUpdateEpisodeThumbnail.fromJSON(e))
+        : [],
+      thumbnailFiles: globalThis.Array.isArray(object?.thumbnailFiles)
+        ? object.thumbnailFiles.map((e: any) => File.fromJSON(e))
+        : [],
     };
   },
 
@@ -412,8 +430,11 @@ export const UpdateEpisodeRequest = {
     if (message.treatment !== undefined) {
       obj.treatment = message.treatment;
     }
-    if (message.thumbnail !== undefined) {
-      obj.thumbnail = File.toJSON(message.thumbnail);
+    if (message.thumbnails?.length) {
+      obj.thumbnails = message.thumbnails.map((e) => CreateUpdateEpisodeThumbnail.toJSON(e));
+    }
+    if (message.thumbnailFiles?.length) {
+      obj.thumbnailFiles = message.thumbnailFiles.map((e) => File.toJSON(e));
     }
     return obj;
   },
@@ -431,9 +452,8 @@ export const UpdateEpisodeRequest = {
     message.useEpisodeCutCount = object.useEpisodeCutCount ?? false;
     message.cutCount = object.cutCount ?? undefined;
     message.treatment = object.treatment ?? undefined;
-    message.thumbnail = (object.thumbnail !== undefined && object.thumbnail !== null)
-      ? File.fromPartial(object.thumbnail)
-      : undefined;
+    message.thumbnails = object.thumbnails?.map((e) => CreateUpdateEpisodeThumbnail.fromPartial(e)) || [];
+    message.thumbnailFiles = object.thumbnailFiles?.map((e) => File.fromPartial(e)) || [];
     return message;
   },
 };
